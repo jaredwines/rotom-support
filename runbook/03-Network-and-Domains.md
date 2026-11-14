@@ -4,7 +4,7 @@
 **Document role:** Canonical source for Rotom LAN, DNS, Docker networking, ports, Cloudflare, NPM, and domain routing
 **Hosts:** PVE hypervisor `pve` plus Debian VM `rotom`  
 **Baseline verified:** Mixed evidence dates; see section-level evidence notes  
-**Documentation updated:** 2026-11-13 — Publish Rotom Support portal
+**Documentation updated:** 2026-11-13 — Publish Rotom Support and PVE routes
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `02-Docker-Services.md`, `04-NAS-and-Storage.md`  
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
 **Change history and update rules:** [00-Rotom-Change-Log.md](00-Rotom-Change-Log.md)
@@ -98,7 +98,7 @@ Nginx Proxy Manager is host-networked and owns the guest's HTTP/HTTPS reverse-pr
 | `cloud.rotom.casa` | `127.0.0.1:8800` | Seafile CE; NPM host `29`, certificate `24`, forced HTTPS and WebSockets. Public and local-SNI checks return the expected sign-in redirect. |
 | `files.rotom.casa` | `127.0.0.1:8010` | Sambee authenticated SMB-drive service; NPM host `30`, wildcard certificate `24`, forced HTTPS, and WebSockets. Application authentication protects personal connections; direct and local-SNI checks returned `200`. |
 | `seerr.rotom.casa` | `127.0.0.1:5055` | Seerr media-request service; NPM host `31`, wildcard certificate `24`, and forced HTTPS. It has no NPM access list, matching the Jellyfin/Sonarr policy; Seerr application authentication protects access. Direct and local-SNI HTTPS checks returned `200`. The route is configured for the existing external wildcard/DNS path, but no independent external-vantage probe was captured. |
-| `pve.rotom.casa` | HTTPS `192.168.1.68:8006` | Forced TLS, WebSockets, and the configured access list |
+| `pve.rotom.casa` | HTTPS `192.168.1.68:8006` | Public PVE web UI route with forced TLS, WebSockets, wildcard certificate `24`, and no NPM access list |
 | `jaredwines.com` | `127.0.0.1:7777` | Supported by NPM proxy host `8`; publication remains loopback-only, but the upstream container was observed stopped on 2026-10-24 |
 | `alohamillworks.com` | `127.0.0.1:7778` | Active website; local-SNI and external public probes returned `200` |
 
@@ -147,7 +147,7 @@ NPM certificate-renewal behavior remains current. Jared confirmed a successful r
 ## 6. Administrative and Monitoring Access
 
 - Rotom SSH listens on the trusted LAN and is administered by authorized human accounts.
-- PVE UI is reachable directly on the LAN and through its restricted NPM route.
+- PVE UI is reachable directly on the LAN and through its public NPM route.
 - PVE CPU-temperature status is exposed read-only at `192.168.1.68:8788`.
 - PVE backup schedule status is exposed read-only at `192.168.1.68:8789`.
 - Rotom backup status is exposed read-only at `192.168.1.69:8787`.
@@ -166,7 +166,7 @@ The pre-virtualization bare-metal interface, routing, UFW, Docker bridge-address
 
 - Preserve Rotom reservation `192.168.1.69`, PVE `192.168.1.68`, NAS `192.168.1.70`, and the currently documented MAC/VM identity contracts.
 - Preserve NPM state, certificates, access lists, and host-networking role.
-- Preserve loopback-only upstream exposure for Jared Wines and Rotom Support. The canonical `support.rotom.casa` NPM route is public with no access list; preserve the trusted-LAN restriction on the legacy `docs.rotom.casa` redirect. Preserve qBittorrent's dual listener: loopback `127.0.0.1:8080` for NPM and trusted-LAN `192.168.1.69:8080` for Sonarr/Radarr.
+- Preserve loopback-only upstream exposure for Jared Wines and Rotom Support. The canonical `support.rotom.casa` and `pve.rotom.casa` NPM routes are public with no access list; preserve the trusted-LAN restriction on the legacy `docs.rotom.casa` redirect. Preserve qBittorrent's dual listener: loopback `127.0.0.1:8080` for NPM and trusted-LAN `192.168.1.69:8080` for Sonarr/Radarr.
 - Preserve the five exact guest NFS sources from document 04.
 - Preserve Command Center's loopback-only listener, NPM host `28`, wildcard certificate `24`, dedicated access list `2`, and unbuffered `/api/events` location. Revalidate rather than broaden the exact Homepage monitor exception.
 - Preserve Sambee's loopback-only listener, NPM host `30`, wildcard certificate `24`, forced HTTPS, and WebSocket support. Its personal-drive isolation is enforced by Sambee authentication and connection ownership, not a host SMB mount.

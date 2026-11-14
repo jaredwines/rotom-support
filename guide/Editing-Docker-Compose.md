@@ -45,7 +45,7 @@ The former `platform/rotom-docs` rollback stack was removed on 2026-10-18; `plat
 | `rotom.casa` | Homepage dashboard. |
 | `support.rotom.casa` | Public Rotom Support documentation. |
 | `docs.rotom.casa` | Legacy address that redirects to the Support runbook. |
-| `pve.rotom.casa` | Restricted access to the Proxmox interface. |
+| `pve.rotom.casa` | Public Proxmox interface. |
 | `alohamillworks.com` | Aloha Millworks website. |
 | `jaredwines.com` | Jared Wines website. |
 

@@ -92,6 +92,14 @@ Keep future entries brief: the change log should point to the detailed documents
 
 ## Change History
 
+## 2026-11-13 — Publish PVE web interface
+
+- **Files changed:** `00-Rotom-Change-Log.md`, `03-Network-and-Domains.md`, `architecture/Rotom-Architecture-System.md`, `architecture/Rotom-Architecture-Diagram.md`, `guide/Editing-Docker-Compose.md`.
+- **Status:** Implemented / Verified.
+- **Changes:** At Jared's explicit direction, changed NPM proxy host `23` for `pve.rotom.casa` from trusted-LAN access list `1` to no access list, making the PVE web interface public. Its HTTPS `192.168.1.68:8006` upstream, wildcard certificate `24`, forced TLS, and WebSocket support are unchanged. The legacy `docs.rotom.casa` redirect remains trusted-LAN restricted.
+- **Evidence:** The final NPM record has `access_list_id = 0`, its generated configuration contains no allow/deny access block, `nginx -t` passed before reload, and public-hostname HTTPS and direct-PVE probes returned `200` with trusted TLS. Recoverable pre-change NPM database and host-23 configuration copies were retained beside the active files.
+- **Outstanding:** PVE's administration login page is now publicly reachable; maintain strong PVE authentication and review exposure after any NPM, router, or DNS change. Available Sources replacement remains manual by Jared.
+
 ## 2026-11-13 — Publish Rotom Support portal
 
 - **Files changed:** `00-Rotom-Change-Log.md`, `01-Rotom-Server-Inventory.md`, `03-Network-and-Domains.md`, `architecture/Rotom-Architecture-System.md`, `architecture/Rotom-Architecture-Diagram.md`, `guide/Editing-Docker-Compose.md`, `internals/publisher/README.md`.
