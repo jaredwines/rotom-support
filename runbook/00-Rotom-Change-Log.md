@@ -92,6 +92,14 @@ Keep future entries brief: the change log should point to the detailed documents
 
 ## Change History
 
+## 2026-11-13 — Publish Rotom Support portal
+
+- **Files changed:** `00-Rotom-Change-Log.md`, `01-Rotom-Server-Inventory.md`, `03-Network-and-Domains.md`, `architecture/Rotom-Architecture-System.md`, `architecture/Rotom-Architecture-Diagram.md`, `guide/Editing-Docker-Compose.md`, `internals/publisher/README.md`.
+- **Status:** Implemented / Verified.
+- **Changes:** At Jared's explicit direction, changed NPM proxy host `27` for `support.rotom.casa` from trusted-LAN access list `1` to no access list, making the canonical Support portal public while retaining its HTTPS-only NPM route and loopback-only `127.0.0.1:8082` upstream. PVE host `23` and the legacy `docs.rotom.casa` redirect remain trusted-LAN restricted.
+- **Evidence:** Before the change, a mobile cellular request returned NPM `403`. The final NPM record has `access_list_id = 0`, its generated configuration contains no allow/deny access block, `nginx -t` passed before and after reload, and direct and public-hostname HTTPS probes returned `200` with a trusted wildcard certificate. Recoverable pre-change NPM database and host-27 configuration copies were retained beside the active files.
+- **Outstanding:** The canonical Support portal is publicly readable; review its published content before placing any sensitive operational detail in RS. Available Sources replacement remains manual by Jared.
+
 ## 2026-11-10 — Correct Seerr approval and cancellation behavior
 
 - **Files changed:** `00-Rotom-Change-Log.md`, `01-Rotom-Server-Inventory.md`, `02-Docker-Services.md`, `internals/tooling/test-rr-runbooks`.

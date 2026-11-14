@@ -34,7 +34,8 @@ flowchart LR
     GATEWAY["UniFi gateway"]
     NPM["Nginx Proxy Manager<br/>on Rotom"]
     WEB["Web applications<br/>and hosted websites"]
-    PRIVATE["Rotom Support and PVE UI<br/>trusted-LAN proxy routes"]
+    SUPPORT["Public Rotom Support<br/>loopback upstream"]
+    PRIVATE["PVE UI<br/>trusted-LAN proxy route"]
     DIRECT["Selected direct LAN listeners<br/>and Palworld UDP ports"]
     DDNS["Cloudflare DDNS<br/>on Rotom"]
     PUBLIC -. "DNS lookup" .-> DNS
@@ -45,6 +46,7 @@ flowchart LR
     LAN -->|"web requests"| NPM
     LAN -->|"direct access"| DIRECT
     NPM -->|"hostname routes"| WEB
+    NPM -->|"public route"| SUPPORT
     NPM -->|"trusted-LAN access list"| PRIVATE
 ```
 

@@ -4,7 +4,7 @@
 **Document role:** Canonical source for Rotom LAN, DNS, Docker networking, ports, Cloudflare, NPM, and domain routing
 **Hosts:** PVE hypervisor `pve` plus Debian VM `rotom`  
 **Baseline verified:** Mixed evidence dates; see section-level evidence notes  
-**Documentation updated:** 2026-11-10 — Record Seerr HTTPS access path
+**Documentation updated:** 2026-11-13 — Publish Rotom Support portal
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `02-Docker-Services.md`, `04-NAS-and-Storage.md`  
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
 **Change history and update rules:** [00-Rotom-Change-Log.md](00-Rotom-Change-Log.md)
@@ -91,7 +91,7 @@ Nginx Proxy Manager is host-networked and owns the guest's HTTP/HTTPS reverse-pr
 | Name | Upstream | Notes |
 |---|---|---|
 | `rotom.casa` | Homepage on `192.168.1.69:3001` | Homepage requires `Host: rotom.casa`; a bare loopback request returning `400` is expected |
-| `support.rotom.casa` | `127.0.0.1:8082` | Private Rotom Support portal; NPM host `27`, wildcard certificate `24`, and trusted-LAN access list `1` |
+| `support.rotom.casa` | `127.0.0.1:8082` | Public Rotom Support portal; NPM host `27`, wildcard certificate `24`, forced TLS, and no NPM access list. Its upstream remains loopback-only. |
 | `docs.rotom.casa` | `127.0.0.1:8082` | Legacy private hostname; NPM host `22` permanently redirects paths and query strings to `https://support.rotom.casa/runbook/` |
 | `arcane.rotom.casa` | `127.0.0.1:3552` | Arcane's canonical URL; local-SNI HTTPS returned `200` after its configuration update. The former `arcane.smart-hub.xyz` application URL is retired. |
 | `command-center.rotom.casa` | `127.0.0.1:8790` | Private Command Center route; NPM host `28`, wildcard certificate `24`, forced HTTPS, and dedicated access list `2`. `/api/events` disables response buffering for SSE. |
@@ -166,7 +166,7 @@ The pre-virtualization bare-metal interface, routing, UFW, Docker bridge-address
 
 - Preserve Rotom reservation `192.168.1.69`, PVE `192.168.1.68`, NAS `192.168.1.70`, and the currently documented MAC/VM identity contracts.
 - Preserve NPM state, certificates, access lists, and host-networking role.
-- Preserve loopback-only exposure for Jared Wines and Rotom Support. Preserve qBittorrent's dual listener: loopback `127.0.0.1:8080` for NPM and trusted-LAN `192.168.1.69:8080` for Sonarr/Radarr. Preserve the trusted-LAN restriction on both the support hostname and its legacy redirect.
+- Preserve loopback-only upstream exposure for Jared Wines and Rotom Support. The canonical `support.rotom.casa` NPM route is public with no access list; preserve the trusted-LAN restriction on the legacy `docs.rotom.casa` redirect. Preserve qBittorrent's dual listener: loopback `127.0.0.1:8080` for NPM and trusted-LAN `192.168.1.69:8080` for Sonarr/Radarr.
 - Preserve the five exact guest NFS sources from document 04.
 - Preserve Command Center's loopback-only listener, NPM host `28`, wildcard certificate `24`, dedicated access list `2`, and unbuffered `/api/events` location. Revalidate rather than broaden the exact Homepage monitor exception.
 - Preserve Sambee's loopback-only listener, NPM host `30`, wildcard certificate `24`, forced HTTPS, and WebSocket support. Its personal-drive isolation is enforced by Sambee authentication and connection ownership, not a host SMB mount.

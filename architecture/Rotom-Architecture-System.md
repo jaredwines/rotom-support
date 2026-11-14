@@ -2,8 +2,8 @@
 
 **Artifact class:** Supplementary RS architecture document; not a canonical operational source
 **Document role:** Newcomer-friendly map of Rotom's services, access paths, storage, and data protection
-**Evidence baseline:** Rotom Support plus read-only live inspection through 2026-10-20
-**Documentation updated:** 2026-10-20 — Record narrow RomM browser-upload access
+**Evidence baseline:** Rotom Support plus read-only live inspection through 2026-11-13
+**Documentation updated:** 2026-11-13 — Publish Rotom Support portal
 **RS index:** [01 - Rotom Server Inventory](../runbook/01-Rotom-Server-Inventory.md)
 
 This guide is for newcomers, administrators, and recovery operators who need to understand how Rotom's infrastructure and services fit together. Use it to learn the system and identify the right source; use the numbered Rotom Support (RS) documents for authoritative configuration, troubleshooting, and recovery procedures.
@@ -70,7 +70,8 @@ flowchart LR
     GATEWAY["UniFi gateway"]
     NPM["Nginx Proxy Manager<br/>on Rotom"]
     WEB["Web applications<br/>and hosted websites"]
-    PRIVATE["Rotom Support and PVE UI<br/>trusted-LAN proxy routes"]
+    SUPPORT["Public Rotom Support<br/>loopback upstream"]
+    PRIVATE["PVE UI<br/>trusted-LAN proxy route"]
     DIRECT["Selected direct LAN listeners<br/>and Palworld UDP ports"]
     DDNS["Cloudflare DDNS<br/>on Rotom"]
     PUBLIC -. "DNS lookup" .-> DNS
@@ -81,10 +82,11 @@ flowchart LR
     LAN -->|"web requests"| NPM
     LAN -->|"direct access"| DIRECT
     NPM -->|"hostname routes"| WEB
+    NPM -->|"public route"| SUPPORT
     NPM -->|"trusted-LAN access list"| PRIVATE
 ```
 
-In plain language: a named HTTPS request normally reaches NPM first. NPM chooses an upstream from the hostname and forwards the request. The support portal, its legacy redirect, and the PVE route have an NPM trusted-LAN boundary. Other NPM routes have no NPM access list; that fact alone does **not** prove Internet exposure because DNS and router forwarding are separate layers. Some applications also listen directly on the trusted LAN, and Palworld uses direct UDP ports rather than an HTTP hostname.
+In plain language: a named HTTPS request normally reaches NPM first. NPM chooses an upstream from the hostname and forwards the request. The canonical Support portal has no NPM access list; its legacy redirect and the PVE route retain trusted-LAN boundaries. A route with no NPM access list can be publicly reachable when DNS and router forwarding permit it. Some applications also listen directly on the trusted LAN, and Palworld uses direct UDP ports rather than an HTTP hostname.
 
 ### Terms used here
 
@@ -102,7 +104,7 @@ The following table combines current RS routes with the live NPM database, gener
 
 ### Current routes
 
-| Domain or subdomain | Purpose and service reached | Request path and access boundary | Status on 2026-10-17 |
+| Domain or subdomain | Purpose and service reached | Request path and access boundary | Status at recorded verification |
 |---|---|---|---|
 | `rotom.casa` | Homepage dashboard | Web request -> NPM -> Homepage at `127.0.0.1:3001`; Homepage expects this host name. Direct LAN port `3001` also exists. | **Verified live**, local HTTPS `200` |
 | `arcane.rotom.casa` | Arcane Docker management UI | NPM -> loopback port `3552`; direct LAN port `3552` also exists. No NPM access list is assigned. | **Verified live**, `200` |
@@ -116,7 +118,7 @@ The following table combines current RS routes with the live NPM database, gener
 | `radarr.rotom.casa` | Radarr movie management | NPM -> `127.0.0.1:7878`; direct LAN port `7878` also exists. | **Verified live**, `302` |
 | `romm.rotom.casa` | RomM game-library UI | NPM -> loopback-only port `8081`. | **Verified live**, `200` |
 | `sonarr.rotom.casa` | Sonarr TV management | NPM -> `127.0.0.1:8989`; direct LAN port `8989` also exists. | **Verified live**, `302` |
-| `support.rotom.casa` | Private Rotom Support portal | NPM host `27` -> loopback-only `127.0.0.1:8082`; generated configuration allows loopback and `192.168.1.0/24`, then denies all others. | **Verified live**, `200` |
+| `support.rotom.casa` | Public Rotom Support portal | NPM host `27` -> loopback-only `127.0.0.1:8082`; forced TLS with no NPM access list. | **Verified live** 2026-11-13, HTTPS `200` |
 | `docs.rotom.casa` | Legacy private documentation name | NPM host `22` uses the same trusted-LAN boundary and returns a permanent redirect to `https://support.rotom.casa/runbook/`, preserving the requested path/query in its generated rule. | **Verified live**, `301` |
 | `pve.rotom.casa` | Proxmox web interface | LAN request -> NPM on Rotom -> HTTPS `192.168.1.68:8006`; trusted-LAN NPM access list. The upstream is an external host, not a Rotom container. | Route **verified live**, `200`; backup status APIs verified, but host configuration itself **not freshly observed** |
 | `jaredwines.com` | Jared Wines website | Public or LAN request -> NPM -> loopback-only `127.0.0.1:7777` -> website container. RS records intentional public access. | **Verified live**, `200` |
