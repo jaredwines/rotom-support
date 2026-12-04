@@ -138,7 +138,10 @@ require_text 07-Users-and-Permissions.md 'Never use `chmod 777`'
 require_text 01-Rotom-Server-Inventory.md "the observed runtime had 29 containers total, 26 running, 22 networks including Docker defaults, 14 volumes, and 22 unique image IDs"
 require_text 01-Rotom-Server-Inventory.md "Rotom Support"
 require_text 02-Docker-Services.md '| Jared Wines | Supported service; observed stopped |'
-require_text 02-Docker-Services.md "The observed runtime has 29 containers total, 26 running, 22 networks including Docker defaults, 14 volumes, and 22 unique image IDs"
+require_text 02-Docker-Services.md "The 2026-11-10 observed runtime had 29 containers total, 26 running, 22 networks including Docker defaults, 14 volumes, and 22 unique image IDs"
+require_text 02-Docker-Services.md '| Master Interview | Supported active service |'
+require_text 03-Network-and-Domains.md '| `interview.rotom.casa` | `127.0.0.1:8791` |'
+require_text 05-Backup-and-Restore.md 'Master Interview'
 require_text 02-Docker-Services.md '| Rotom Support | Supported active service |'
 require_text 02-Docker-Services.md '| Seerr | Supported active service |'
 require_text 02-Docker-Services.md '## Completed Media Import Contract'

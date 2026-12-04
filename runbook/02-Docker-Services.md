@@ -219,7 +219,7 @@ Revalidate this runbook when a website's desired deployment state, Compose path,
 
 Use this procedure when Jared says **Update RC** or when recording a reviewed change to a tracked file in the nested Git working tree `/srv/rotom/stacks`, whose `origin` is `git@github.com:jaredwines/rotom-compose.git`. **RC** means **Rotom Compose**. The public remote holds only current non-secret configuration history and an off-site copy; it is not a secret store, a replacement for Restic/PVE/NAS recovery, or authority to recreate retired services.
 
-The reviewed allowlist is the 22 current `compose.yaml` definitions across `platform`, `libraries`, `hosted-websites`, `game-servers`, and `smart-home`, plus `platform/mkdocs-rr/mkdocs.yml`, `platform/mkdocs-rr/scripts/publish-source`, `README.md`, and `.gitignore`. Never add `/srv/rotom/secrets`, `/srv/rotom/appdata`, Docker volumes or `/var/lib/docker`, NAS data, databases, logs, certificates, credentials, `.env` files, generated output, `.git`, or historical `*.before-*`/`*.pre-*` files.
+The reviewed allowlist is the 23 current `compose.yaml` definitions across `platform`, `libraries`, `hosted-websites`, `game-servers`, and `smart-home`, plus `platform/mkdocs-rr/mkdocs.yml`, `platform/mkdocs-rr/scripts/publish-source`, `README.md`, and `.gitignore`. Never add `/srv/rotom/secrets`, `/srv/rotom/appdata`, Docker volumes or `/var/lib/docker`, NAS data, databases, logs, certificates, credentials, `.env` files, generated output, `.git`, or historical `*.before-*`/`*.pre-*` files.
 
 ### Read-only preflight and stop conditions
 
@@ -282,13 +282,13 @@ If validation or verification fails, preserve the changed configuration and diag
 
 ## 1. Current Docker Runtime and Deployment State
 
-**Evidence date:** 2026-11-10.
+**Evidence date:** 2026-11-10 for the baseline runtime count; Master Interview addition verified 2026-12-04.
 
-The reviewed deployment has 22 Compose definitions. The observed runtime has 29 containers total, 26 running, 22 networks including Docker defaults, 14 volumes, and 22 unique image IDs. Seerr added one healthy Libraries container; no unrelated container was intentionally started, stopped, recreated, or changed by this deployment. Palworld Jared, Palworld Fran, and Jared Wines were already stopped at 2026-10-20 18:01–18:02 PDT. The unused `arcane-backups` and `arcane-rustic-cache` volumes were created on 2026-10-21 and are not mounted by Arcane. The observed 14-volume inventory conflicts with the prior two-named-volume record and requires a separately authorized ownership/desired-state review; do not delete, recreate, or assign ownership to a volume merely to reconcile documentation.
+The reviewed deployment had 22 Compose definitions on 2026-11-10 and has 23 after the 2026-12-04 Master Interview addition. The 2026-11-10 observed runtime had 29 containers total, 26 running, 22 networks including Docker defaults, 14 volumes, and 22 unique image IDs. Seerr added one healthy Libraries container; no unrelated container was intentionally started, stopped, recreated, or changed by this deployment. Palworld Jared, Palworld Fran, and Jared Wines were already stopped at 2026-10-20 18:01–18:02 PDT. The unused `arcane-backups` and `arcane-rustic-cache` volumes were created on 2026-10-21 and are not mounted by Arcane. The observed 14-volume inventory conflicts with the prior two-named-volume record and requires a separately authorized ownership/desired-state review; do not delete, recreate, or assign ownership to a volume merely to reconcile documentation.
 
 | Domain | Compose definitions | Supported services |
 |---|---:|---|
-| Platform | 8 | Nginx Proxy Manager, Homepage with Glances, Arcane, Command Center, Cloudflare DDNS, Rotom Support, Seafile, Sambee |
+| Platform | 9 | Nginx Proxy Manager, Homepage with Glances, Arcane, Command Center, Master Interview, Cloudflare DDNS, Rotom Support, Seafile, Sambee |
 | Libraries | 8 | Jellyfin, Radarr, Sonarr, Prowlarr, qBittorrentVPN, RomM, Paperless, Seerr |
 | Hosted Websites | 2 | Aloha Millworks, Jared Wines |
 | Game Servers | 2 | Palworld Jared, Palworld Fran |
@@ -304,6 +304,7 @@ The runtime uses local Docker root `/var/lib/docker`. Supported mutable state is
 | Nginx Proxy Manager | Supported active service | Host networking; authoritative state under Platform appdata; no Docker socket |
 | Arcane | Supported active service | Canonical URL `https://arcane.rotom.casa`; zero registered Projects. It has writable appdata and Docker socket, read-only Platform secrets, and no host Compose-directory bind or `PROJECTS_DIRECTORY`; this removes Projects UI access to Compose files but Docker-socket control remains root-equivalent. |
 | Command Center | Supported active service | Compose path `/srv/rotom/stacks/platform/command-center/compose.yaml`; immutable linux/amd64 image digest `sha256:6f31d2117647d1db593ea1cbd9f5cb9cf2128c93014faf23c77a746fb3d3df01`; container UID `10001`; loopback-only `127.0.0.1:8790:8787`; writable appdata and exact read-only password-file bind only; no Docker socket, NAS, Platform-wide secret, or optional AI-provider access. |
+| Master Interview | Supported active service | Reviewed RC path `platform/master-interview/compose.yaml`; private local `master-interview:rotom-1` image (`linux/amd64`), UID:GID `997:5002`, loopback-only `127.0.0.1:8791:8765`; writable `/srv/rotom/appdata/platform/master-interview` and exact read-only résumé bind from `/srv/rotom/secrets/platform/master-interview`. Homepage has one HTTPS site monitor and a link after Command Center. The public no-login policy is owned by document 03. |
 | Cloudflare DDNS | Supported active service | Outbound-only DNS updater; explicit container DNS `192.168.1.1`; protected token remains under Platform secrets |
 | Seafile | Supported active service | `platform/seafile/compose.yaml`; Seafile, MariaDB, and Redis use VM-local state except `/mnt/nas-cloud/seafile-data`, which is a non-creating NAS bind. `rotom-seafile.service` first activates that existing automount with a read-only directory check, then runs an exact-source, sentinel, and writable-mount guard. Guard failure retries every 30 seconds for up to 15 minutes. |
 | Sambee | Supported active service | `platform/sambee/compose.yaml`; pinned image digest `sha256:6eba5da21ec64c4a0b9649645aaeae4f3f9d74d56787c2df5c67c019f8dac70e`; container UID:GID `1000:1000`; loopback-only `127.0.0.1:8010:8000`; writable local appdata only, with no NAS bind or Docker socket. Its SQLite database is staged consistently by Rotom Restic Backup. A read-only persisted asset override forces Sambee's built-in buffered browser-upload fallback; revalidate it before changing the image. |

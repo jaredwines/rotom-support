@@ -92,6 +92,14 @@ Keep future entries brief: the change log should point to the detailed documents
 
 ## Change History
 
+## 2026-12-04 — Deploy public Master Interview
+
+- **Files changed:** `00-Rotom-Change-Log.md`, `01-Rotom-Server-Inventory.md`, `02-Docker-Services.md`, `03-Network-and-Domains.md`, `05-Backup-and-Restore.md`, `08-Rotom-Directory-Tree.txt`, `internals/tooling/test-rr-runbooks`.
+- **Status:** Implemented / verified locally and by Jared on cellular.
+- **Changes:** Added the reviewed Platform Compose definition and local `linux/amd64` image, isolated appdata and read-only résumé mount, NPM host `32`, and a Homepage Platform card after Command Center. Jared explicitly replaced the original password requirement with public, unauthenticated access, including the API, résumé, and PDF exports. A host-specific exact-root proxy rule permits browser navigation marked cross-site without changing other app routes; the upstream remains loopback-only. The release archive and image remain local/private.
+- **Evidence:** RC commit `1c471d9` was pushed; the container is healthy, local-SNI HTTPS with a trusted wildcard certificate returned `200`, HTTP redirected to HTTPS, and a cross-site API request returned `403`. Homepage's live services response contains the card. Jared confirmed the app loads on cellular with Wi-Fi disabled. An isolated test instance generated both PDF editions and retained saved data across app-only recreation. Rotom Restic snapshot `dec72abb` completed retention/prune and a scoped verified restore matched the Compose, archive, and résumé. Disposable test and restore copies were removed.
+- **Outstanding:** Public access permits anyone to read the résumé and use or delete interview workspace data; there is no application login. Production workspace persistence was not exercised with user data; the isolated instance was. Available Sources replacement remains manual by Jared.
+
 ## 2026-11-13 — Publish PVE web interface
 
 - **Files changed:** `00-Rotom-Change-Log.md`, `03-Network-and-Domains.md`, `architecture/Rotom-Architecture-System.md`, `architecture/Rotom-Architecture-Diagram.md`, `guide/Editing-Docker-Compose.md`.
