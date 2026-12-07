@@ -4,7 +4,7 @@
 **Document role:** Canonical source for Linux accounts, UID/GID identities, groups, privileges, ACLs, and access policy
 **Hosts:** PVE hypervisor `pve` and Debian VM `rotom`  
 **Baseline verified:** Current state reconciled through 2026-10-15; SSH client and access evidence updated through 2026-10-24; Command Center exception verified 2026-10-24; Sambee ownership boundary verified 2026-11-09; see outstanding items for remaining verification
-**Documentation updated:** 2026-12-07 — Add Bitwarden workflow and remove retired proxy identity
+**Documentation updated:** 2026-12-07 — Standardize Bitwarden application credentials
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `02-Docker-Services.md`, `04-NAS-and-Storage.md`, `06-Maintenance-and-Automation.md`  
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
 **Change history and update rules:** [00-Rotom-Change-Log.md](00-Rotom-Change-Log.md)
@@ -162,11 +162,18 @@ Use the owning service identity for ordinary service-specific administration. Ro
 
 Use the dedicated **Rotom Credentials** project only for Rotom credentials Jared selects for future Codex retrieval. Do not bulk-import personal vault items or discover and copy credentials automatically. Jared may add values in Bitwarden, or Codex may add/update them when Jared explicitly asks. Routine retrieval of a requested credential does not require separate approval. Keep values out of RS, chat, recorded terminal output, command arguments, and logs; capture them without echoing or logging. Existing service-runtime files and their owners, modes, and mounts remain unchanged unless separately authorized.
 
-Name each key `ROTOM_<SERVICE>[_<ACCOUNT>]_<FIELD>` in uppercase with underscores. Use a concise service name, include an account label when needed to distinguish accounts, and use a field such as `USERNAME`, `PASSWORD`, `TOKEN`, or `API_KEY`. Examples: `ROTOM_CADDYUI_ADMIN_PASSWORD` and `ROTOM_RESTIC_REPOSITORY_PASSWORD`. Store one field per secret; notes may identify non-secret context only.
+Store each application login as one secret containing both username and password. Name it `ROTOM_<SERVICE>[_<ACCOUNT>]_CREDENTIALS` in uppercase with underscores; use a concise service name and include an account label when needed to distinguish logins. Examples are `ROTOM_HOME_ASSISTANT_CREDENTIALS` and `ROTOM_CADDYUI_ADMIN_CREDENTIALS`. Put the fields on separate lines in the value, labeled `User:` and `Password:`. For example:
+
+```text
+User: [username]
+Password: [password]
+```
+
+Give the secret a concise, useful note identifying the service and Rotom login context without repeating credential values. For other secret types that have no username/password pair, use `ROTOM_<SERVICE>[_<ACCOUNT>]_<FIELD>`, such as `ROTOM_RESTIC_REPOSITORY_PASSWORD` or a service-specific `TOKEN`/`API_KEY`. Keep the Restic password as its own password-only secret; do not change or rotate it as routine work.
 
 The **Rotom Codex** machine account is intentionally assigned **Can read, write** access only to the **Rotom Credentials** project, per Jared's direction. Use it to retrieve a requested credential without a separate approval for each lookup. Create, edit, rename, or delete a credential only when Jared explicitly directs that change. Verify presence or changes by key name only. For a retrieval test, use a disposable, noncritical test secret, suppress its value from output, and remove it after testing; do not recreate a test entry Jared has removed.
 
-Restic repository passwords must not be changed or rotated as routine work. When Jared authorizes a copy, it may be stored in this project under the naming rule above; preserve the root-only local credential file and never document the value. See [05 — Backup and Restore](05-Backup-and-Restore.md#run-and-verify-rotom-restic-backup) for its local handling boundary.
+Restic repository passwords must not be changed or rotated as routine work. When Jared authorizes a copy, it may be stored in this project under the field-based naming rule above; preserve the root-only local credential file and never document the value. See [05 — Backup and Restore](05-Backup-and-Restore.md#run-and-verify-rotom-restic-backup) for its local handling boundary.
 
 ## 6. Retired Identities and Paths
 

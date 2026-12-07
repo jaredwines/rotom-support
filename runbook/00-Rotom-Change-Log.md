@@ -4,7 +4,7 @@
 **Document role:** Canonical history of documentation/server changes, adopted decisions, corrections, status, outstanding checks, and the sole RS maintenance contract
 **Scope:** Rotom system history across bare metal, Proxmox host, and portable VM  
 **Baseline verified:** Historical record; evidence dates are entry-specific  
-**Documentation updated:** 2026-12-07 — Document Bitwarden credential workflow
+**Documentation updated:** 2026-12-07 — Standardize Bitwarden application credentials
 **Related canonical sources:** `01-Rotom-Server-Inventory.md` through `08-Rotom-Directory-Tree.txt`
 
 
@@ -91,6 +91,14 @@ Keep future entries brief: the change log should point to the detailed documents
 ```
 
 ## Change History
+
+## 2026-12-07 — Combine Bitwarden application login secrets
+
+- **Files changed:** `00-Rotom-Change-Log.md`, `01-Rotom-Server-Inventory.md`, `07-Users-and-Permissions.md`.
+- **Status:** Implemented / Verified.
+- **Changes:** Adopted one Bitwarden secret per application login, with `User:` and `Password:` lines in the value, a `ROTOM_<SERVICE>[_<ACCOUNT>]_CREDENTIALS` name, and a useful non-secret note. Converted 16 app logins in Rotom Credentials by updating their username entries and removing the 15 superseded password-only entries. Retained the separate Restic password secret unchanged.
+- **Evidence:** Bitwarden SDK verification confirmed all 16 combined secret names, values, and notes in memory; the final project inventory contained 17 keys, including the unchanged Restic password key. No credential values were displayed or recorded. The Restic password value was not read.
+- **Outstanding:** None for the Bitwarden conversion. Available Sources replacement remains manual by Jared.
 
 ## 2026-12-07 — Remove obsolete SQLite backup input and verify backup
 
