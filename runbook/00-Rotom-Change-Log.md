@@ -95,10 +95,10 @@ Keep future entries brief: the change log should point to the detailed documents
 ## 2026-12-07 — Document Bitwarden credential workflow
 
 - **Files changed:** `00-Rotom-Change-Log.md`, `01-Rotom-Server-Inventory.md`, `07-Users-and-Permissions.md`.
-- **Status:** Documentation implemented; six Bitwarden secret names standardized and verified; access policy updated per Jared's direction.
-- **Changes:** Added when/how guidance, the `ROTOM_<SERVICE>[_<ACCOUNT>]_<FIELD>` naming rule, and a task-router link. The Rotom Codex machine account retains Can read, write access only to Rotom Credentials. Retrieval of a requested credential needs no separate per-lookup approval; writes require Jared's explicit direction.
-- **Evidence:** Live `bws secret list` returned six keys in the Rotom Credentials project, with no test key present. The names were re-listed without displaying values. Jared confirmed to keep read/write access. No credential value was read, and no retrieval test was performed after Jared removed the disposable test secret.
-- **Outstanding:** Existing credential import remains incomplete. If retrieval testing is needed later, use a disposable noncritical test secret and remove it afterward.
+- **Status:** Documentation implemented; credential-file import completed; secret names standardized and verified; access policy updated per Jared's direction.
+- **Changes:** Added when/how guidance, the `ROTOM_<SERVICE>[_<ACCOUNT>]_<FIELD>` naming rule, and a task-router link. Imported all 31 username/password fields from Jared's credential file into Rotom Credentials, skipping existing matching entries and preserving the unrelated CaddyUI secret. The Rotom Codex machine account retains Can read, write access only to this project. Retrieval of a requested credential needs no separate per-lookup approval; writes require Jared's explicit direction.
+- **Evidence:** The protected credential file was mode `0600` and owned by `jared`. Final `bws secret list` showed 32 unique project keys: the 31 source fields and the existing CaddyUI entry; no test key remained. Verification used key names only; no credential values were displayed or recorded. Jared confirmed to keep read/write access. No retrieval test was performed after Jared removed the disposable test secret.
+- **Outstanding:** If retrieval testing is needed later, use a disposable noncritical test secret and remove it afterward. Available Sources replacement remains manual by Jared.
 
 ## 2026-12-07 — Add CaddyUI route procedure and remove retired proxy references
 
