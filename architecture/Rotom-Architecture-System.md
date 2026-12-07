@@ -2,11 +2,13 @@
 
 **Artifact class:** Supplementary RS architecture document; not a canonical operational source
 **Document role:** Newcomer-friendly map of Rotom's services, access paths, storage, and data protection
-**Evidence baseline:** Rotom Support plus read-only live inspection through 2026-11-13
-**Documentation updated:** 2026-11-13 — Publish Rotom Support and PVE routes
+**Evidence baseline:** Rotom Support plus dated read-only live inspections through 2026-11-13
+**Documentation updated:** 2026-12-07 — Clarify dated service inventory
 **RS index:** [01 - Rotom Server Inventory](../runbook/01-Rotom-Server-Inventory.md)
 
 This guide is for newcomers, administrators, and recovery operators who need to understand how Rotom's infrastructure and services fit together. Use it to learn the system and identify the right source; use the numbered Rotom Support (RS) documents for authoritative configuration, troubleshooting, and recovery procedures.
+
+**Dated inventory snapshot:** The detailed service inventory below combines read-only observations from 2026-10-17 and 2026-10-20 with later RS updates. It is an orientation aid, not a complete current inventory or health check. Later changes include Seerr, Seafile, Sambee, Audiobookshelf, the Caddy cutover, and Master Interview's retirement. Treat each **Verified live** status as evidence for its stated date; **Documented current** rows summarize RS and are not fresh live checks. Use runbooks [01](../runbook/01-Rotom-Server-Inventory.md), [02](../runbook/02-Docker-Services.md), and [03](../runbook/03-Network-and-Domains.md) for current services, deployment contracts, and routes.
 
 ## Quick orientation
 
@@ -105,6 +107,8 @@ Caddy's current route table and access-policy evidence are maintained canonicall
 
 ## Docker containers
 
+The table below is a compact architecture view, not a full service contract. “Verified live” labels refer to their dated observations; later services are identified as documented in the current RS. Check the linked runbooks for current state before an operational decision.
+
 The 2026-10-17 live inspection found 23 running containers across 18 active Compose definitions; its one intentionally stopped rollback container was removed on 2026-10-18. The 2026-10-20 pre-JAR-99 running set contained 21 containers because both supported Palworld containers were absent and need separate investigation. Each project normally has a private Docker network; Caddy, Home Assistant, and Homebridge intentionally use host networking. Glances is reachable only by Homepage on their shared private network.
 
 The main path convention is:
@@ -118,12 +122,15 @@ The main path convention is:
 
 | Container | What it does | Important connections and storage | Status |
 |---|---|---|---|
-| `caddy` and `caddyui` | HTTPS front door and web-based route management | Host network; Caddy owns ports 80/443 and manages certificates; CaddyUI is loopback-bound; persistent data is under `/srv/rotom/appdata/platform/caddy` and `/srv/rotom/appdata/platform/caddyui` | **Verified live** |
+| `caddy` and `caddyui` | HTTPS front door and web-based route management | Host network; Caddy owns ports 80/443 and manages certificates; CaddyUI is loopback-bound; persistent data is under `/srv/rotom/appdata/platform/caddy` and `/srv/rotom/appdata/platform/caddyui` | **Verified live 2026-12-07**; route details are in runbook 03 |
 | `homepage` | Main dashboard | Port `3001`; VM-local configuration; read-only Docker socket; reaches Glances by service name on `homepage_default` | **Verified live**, healthy |
 | `glances` | System metrics for Homepage | No host listener; read-only host root and Docker socket; shares `homepage_default` with Homepage | **Verified live** |
 | `arcane` | Docker/Compose management | Port `3552`; canonical URL `https://arcane.rotom.casa`; VM-local state; writable Docker socket; read-only Platform secrets; no host Compose-directory bind and zero registered Projects. The saved UI controls enable automatic update, image update watching, and auto-heal; scheduled pruning, image auto patch, and vulnerability scan are disabled. | **Verified live**, healthy; Docker-socket control remains root-equivalent |
 | `cloudflare-ddns` | Updates Cloudflare DNS from Rotom | Outbound-only; reads a protected token file from `/srv/rotom/secrets/platform`; explicit DNS `192.168.1.1`; no inbound listener | **Verified live** after resolver correction; reports apex record current |
 | `mkdocs-rr` | Serves the generated Rotom Support site | Loopback-only port `8082`; read-only generated site under `/srv/rotom/appdata/platform/mkdocs-rr/site` | **Verified live** |
+| Command Center | Rotom administration dashboard | VM-local state; loopback upstream with a public Caddy route | **Documented current**; deployment details are in runbooks 02 and 03 |
+| Seafile | File synchronization service | VM-local application state; library payload on the Cloud NAS mount | **Documented current**; startup and storage details are in runbooks 02 and 04 |
+| Sambee | Private SMB-drive file access | VM-local state; loopback upstream with a Caddy route; no NAS mount or Docker socket | **Documented current**; deployment details are in runbooks 02 and 03 |
 
 ### Libraries
 
@@ -140,6 +147,8 @@ The main path convention is:
 | `paperless` | Paperless document application | VM-local application/search/consume/export state; authoritative media at `/mnt/nas-libraries/documents/paperless`; talks to database and broker; loopback-only UI `8000` | **Verified live**, healthy; existing and controlled-import documents downloaded after JAR-99 |
 | `paperless-db` | Paperless PostgreSQL database | VM-local database under `/srv/rotom/appdata/libraries/paperless/database`; private `paperless_default` network | **Verified live** |
 | `paperless-broker` | Paperless Valkey job broker | VM-local broker data; private `paperless_default` network | **Verified live** |
+| Seerr | Media request portal | VM-local configuration; connects to Jellyfin, Sonarr, and Radarr | **Documented current**; request workflow is in runbook 02 |
+| Audiobookshelf | Audiobook upload and playback | VM-local configuration and metadata; audiobook files on the Libraries NAS mount | **Documented current**; upload and playback are in runbooks 02 and 04 |
 
 ### Hosted Websites
 
@@ -244,7 +253,7 @@ The live Rotom timers for Restic backup, qBittorrent NAS guarding, and weekly ma
 
 All primary backup destinations and NAS snapshots are at the same physical site, with substantial shared infrastructure and hardware failure domains. **No off-site backup layer is currently documented.** A green scheduled-job result proves much less than a verified, isolated restore, so recovery should always select and validate a specific recovery point before changing production data.
 
-## Documentation-to-live comparison
+## Historical documentation-to-live comparison
 
 The 2026-10-17 major topology matched then-current RS:
 

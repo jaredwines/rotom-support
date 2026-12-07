@@ -4,7 +4,7 @@
 **Document role:** Canonical history of documentation/server changes, adopted decisions, corrections, status, outstanding checks, and the sole RS maintenance contract
 **Scope:** Rotom system history across bare metal, Proxmox host, and portable VM  
 **Baseline verified:** Historical record; evidence dates are entry-specific  
-**Documentation updated:** 2026-12-07 — RS audience and quality policy
+**Documentation updated:** 2026-12-07 — RS quality audit and architecture evidence review
 **Related canonical sources:** `01-Rotom-Server-Inventory.md` through `08-Rotom-Directory-Tree.txt`
 
 
@@ -99,6 +99,14 @@ Keep future entries brief: the change log should point to the detailed documents
 ```
 
 ## Change History
+
+## 2026-12-07 — Clarify dated architecture evidence and topology wording
+
+- **Files changed:** `00-Rotom-Change-Log.md`, `architecture/Rotom-Architecture-System.md`, `08-Rotom-Directory-Tree.txt`, `internals/tooling/test-rr-runbooks`.
+- **Status:** Documentation only.
+- **Changes:** Marked the architecture service table as a dated orientation snapshot, distinguished dated observations from current RS facts, added brief entries for documented post-snapshot services, and corrected a sentence boundary in the current directory tree.
+- **Evidence:** Compared the architecture inventory with current runbooks 01–04; `test-rr-runbooks`, `test-guides`, `rs lint`, `test-rs-cli`, `test-rr-cli`, publisher source-selection tests, and `git diff --check` passed.
+- **Outstanding:** The architecture summary is not a live service-health audit; runbooks remain canonical for current state. Available Sources replacement remains manual by Jared.
 
 ## 2026-12-07 — Set RS audience and quality policy
 

@@ -18,7 +18,7 @@
 # and no host Compose-directory bind; only its own appdata is writable alongside its
 # Docker socket, while Platform secrets remain read-only.
 # The retired rotom-docs rollback stack and network were removed on 2026-10-18.
-# Master Interview's stack, appdata, and private files were removed on 2026-12-07. legacy proxy container, stack, appdata, and Caddy certificate mounts were removed on 2026-12-07.
+# Master Interview's stack, appdata, and private files were removed on 2026-12-07. The legacy proxy container, stack, appdata, and Caddy certificate mounts were also removed on 2026-12-07.
 #
 # /srv/rotom/
 #   stacks/
