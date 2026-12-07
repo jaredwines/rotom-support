@@ -10,7 +10,7 @@ This guide is for newcomers, administrators, and recovery operators who need to 
 
 ## Quick orientation
 
-Rotom is a Debian VM on the Proxmox host `pve`. It runs five groups of applications and stores their configuration and other state on the VM. A separate UniFi NAS holds Libraries data and backup destinations. Web requests reach applications through Nginx Proxy Manager or selected direct LAN ports.
+Rotom is a Debian VM on the Proxmox host `pve`. It runs five groups of applications and stores their configuration and other state on the VM. A separate UniFi NAS holds Libraries data and backup destinations. Web requests reach applications through Caddy or selected direct LAN ports.
 
 The protection layers have different jobs: Rotom Restic covers selected guest-local data, PVE backs up the VM disk and its own host configuration separately, and NAS snapshots protect Libraries data. External NFS content is not inside the VM backup. The main backup destinations share a physical site; no off-site layer is documented.
 
@@ -39,8 +39,8 @@ Rotom is a Debian 13 virtual machine, VMID `100`, hosted by the Proxmox VE serve
 
 Rotom's main responsibilities are:
 
-- run and supervise the Docker applications;
-- receive web requests through Nginx Proxy Manager (NPM), terminate HTTPS, and forward each hostname to the right application;
+- run and supervise Docker applications;
+- use Caddy for HTTPS termination and hostname routing, managed through CaddyUI;
 - keep VM-local application state under `/srv/rotom`;
 - mount authoritative shared data and backup repositories from the NAS;
 - publish the Homepage dashboard and read-only status surfaces;
@@ -55,11 +55,11 @@ The three core systems use reserved LAN addresses:
 | `rotom` | `192.168.1.69` | Debian VM and Docker application host | **Verified live** |
 | UniFi UNAS 2 | `192.168.1.70` | NFS storage for Libraries data and backup destinations | Exact Rotom NFS sources **verified live**; NAS control plane and snapshot protection **owner-confirmed** working |
 
-Important external dependencies are the UniFi router and LAN DNS/DHCP services, Cloudflare DNS and the outbound Cloudflare DDNS container, NPM certificates, the NAS, Proxmox, and the Internet services used by individual applications. Home Assistant also depends on passed-through hardware such as the ConBee II Zigbee adapter; qBittorrentVPN depends on its configured WireGuard VPN provider. Exact Cloudflare DNS records were verified through its API and independent resolution. Jared confirmed the router/WAN, PVE, NAS control plane, and NAS snapshot protection are working and waived further authenticated inspection; their exact control-plane settings were not exported into this review.
+Important external dependencies are the UniFi router and LAN DNS/DHCP services, Cloudflare DNS and outbound DDNS, Caddy's Cloudflare DNS-01 certificate path, the NAS, Proxmox, and Internet services used by individual applications. Home Assistant also depends on passed-through hardware such as the ConBee II Zigbee adapter; qBittorrentVPN depends on its configured WireGuard VPN provider. Exact route, listener, TLS, and exposure details are maintained in [runbook 03](../runbook/03-Network-and-Domains.md).
 
 ## How requests reach Rotom
 
-DNS answers a name lookup; it does not carry the application request. Solid arrows show request paths, and dotted arrows show DNS lookups or updates.
+DNS resolves hostnames; it does not carry application traffic. Configured `*.rotom.casa` routes are public by default unless a hostname is explicitly marked private. The route and application login policy are separate controls.
 
 ```mermaid
 flowchart LR
@@ -68,84 +68,44 @@ flowchart LR
     DNS["Cloudflare DNS"]
     LOCALDNS["LAN DNS"]
     GATEWAY["UniFi gateway"]
-    NPM["Nginx Proxy Manager<br/>on Rotom"]
-    WEB["Web applications<br/>and hosted websites"]
-    SUPPORT["Public Rotom Support<br/>loopback upstream"]
-    PVE["Public PVE UI<br/>HTTPS upstream"]
-    DIRECT["Selected direct LAN listeners<br/>and Palworld UDP ports"]
-    DDNS["Cloudflare DDNS<br/>on Rotom"]
+    CADDY["Caddy HTTPS proxy\non Rotom"]
+    UI["CaddyUI\nloopback administration"]
+    WEB["Web applications\nand hosted websites"]
+    SUPPORT["Rotom Support portal"]
+    PVE["PVE web interface"]
+    DIRECT["Selected direct LAN listeners\nand Palworld UDP ports"]
+    DDNS["Cloudflare DDNS\non Rotom"]
     PUBLIC -. "DNS lookup" .-> DNS
     LAN -. "DNS lookup" .-> LOCALDNS
     DDNS -. "updates DNS" .-> DNS
     PUBLIC -->|"where forwarding allows"| GATEWAY
-    GATEWAY -->|"web requests"| NPM
-    LAN -->|"web requests"| NPM
+    GATEWAY -->|"web requests"| CADDY
+    LAN -->|"web requests"| CADDY
     LAN -->|"direct access"| DIRECT
-    NPM -->|"hostname routes"| WEB
-    NPM -->|"public route"| SUPPORT
-    NPM -->|"public route"| PVE
+    CADDY -->|"hostname routes"| WEB
+    CADDY -->|"public route"| SUPPORT
+    CADDY -->|"public route"| PVE
+    UI -. "manages routes" .-> CADDY
 ```
 
-In plain language: a named HTTPS request normally reaches NPM first. NPM chooses an upstream from the hostname and forwards the request. The canonical Support portal and PVE route have no NPM access list. The former Docs redirect is retired, and NPM's two unused access lists were deleted on 2026-12-07. A route with no NPM access list can be publicly reachable when DNS and router forwarding permit it. Some applications also listen directly on the trusted LAN, and Palworld uses direct UDP ports rather than an HTTP hostname.
+Caddy owns ports 80/443 and uses the Caddy-managed Let's Encrypt wildcard certificate through Cloudflare DNS-01. CaddyUI's public login hostname is `caddy.rotom.casa`; its application listener and Caddy's admin API remain loopback-only. See document 03 for the current route inventory, private exceptions, verification evidence, and failure procedures. Some applications also listen directly on the trusted LAN; Palworld uses UDP ports rather than an HTTP route.
 
-### Terms used here
+## Terms used here
 
-- A **reverse proxy** is a front door that accepts a web request and sends it to the correct internal application.
-- An **upstream** is the application address and port behind that proxy.
-- **TLS termination** means NPM presents the HTTPS certificate, then talks to the internal application.
-- An **access list** is an NPM rule that allows or denies client networks.
-- **Loopback-only** means a port listens only on `127.0.0.1`, so another machine cannot reach it directly; NPM on the same VM can.
+- A **reverse proxy** accepts a web request and sends it to the correct internal application.
+- An **upstream** is the application address and port behind the proxy.
+- **TLS termination** means Caddy presents the HTTPS certificate, then connects to the application.
+- **Loopback-only** means a port listens only on `127.0.0.1`, so another machine cannot reach it directly.
 - A **Compose project** is one or more related Docker containers managed from one `compose.yaml` file.
 - An **automount** is a configured filesystem that connects when first used instead of remaining mounted all the time.
 
 ## Domains and access
 
-The following table combines current RS routes with the live NPM database, generated NPM configuration for the support routes, local HTTPS probes, and current listeners. An HTTP `200`, `301`, or `302` in the notes is an observed application response, not proof that the route is reachable from the public Internet.
-
-### Current routes
-
-| Domain or subdomain | Purpose and service reached | Request path and access boundary | Status at recorded verification |
-|---|---|---|---|
-| `rotom.casa` | Homepage dashboard | Web request -> NPM -> Homepage at `127.0.0.1:3001`; Homepage expects this host name. Direct LAN port `3001` also exists. | **Verified live**, local HTTPS `200` |
-| `arcane.rotom.casa` | Arcane Docker management UI | NPM -> loopback port `3552`; direct LAN port `3552` also exists. No NPM access list is assigned. | **Verified live**, `200` |
-| `home-assistant.rotom.casa` | Home Assistant | NPM -> `127.0.0.1:8123`; Home Assistant uses host networking and also listens on the LAN. | **Verified live**, `200` |
-| `homebridge.rotom.casa` | Homebridge | NPM -> `127.0.0.1:8581`; Homebridge uses host networking and discovery-related host ports. | **Verified live**, `200` |
-| `jellyfin.rotom.casa` | Jellyfin media server | NPM -> `127.0.0.1:8096`; direct LAN port `8096` also exists. | **Verified live**, `302` |
-| `nginx.rotom.casa` | NPM administration UI | NPM -> `127.0.0.1:81`; port `81` also listens on the LAN. No NPM access list is assigned. | **Verified live**, `200` |
-| `paperless.rotom.casa` | Paperless document management | NPM -> loopback-only port `8000`. | **Verified live**, `302` |
-| `prowlarr.rotom.casa` | Prowlarr indexer manager | NPM -> `127.0.0.1:9696`; direct LAN port `9696` also exists. | **Verified live**, `302` |
-| `qBittorrent.rotom.casa` | qBittorrentVPN web UI | NPM -> loopback-only port `8080`. DNS names are case-insensitive even though this NPM row contains a capital `B`. | **Verified live**, `200` |
-| `radarr.rotom.casa` | Radarr movie management | NPM -> `127.0.0.1:7878`; direct LAN port `7878` also exists. | **Verified live**, `302` |
-| `romm.rotom.casa` | RomM game-library UI | NPM -> loopback-only port `8081`. | **Verified live**, `200` |
-| `sonarr.rotom.casa` | Sonarr TV management | NPM -> `127.0.0.1:8989`; direct LAN port `8989` also exists. | **Verified live**, `302` |
-| `support.rotom.casa` | Public Rotom Support portal | NPM host `27` -> loopback-only `127.0.0.1:8082`; forced TLS with no NPM access list. | **Verified live** 2026-11-13, HTTPS `200` |
-| `pve.rotom.casa` | Public Proxmox web interface | Public or LAN request -> NPM on Rotom -> HTTPS `192.168.1.68:8006`; forced TLS and WebSockets with no NPM access list. The upstream is an external host, not a Rotom container. | **Verified live** 2026-11-13, HTTPS `200` |
-| `jaredwines.com` | Jared Wines website | Public or LAN request -> NPM -> loopback-only `127.0.0.1:7777` -> website container. RS records intentional public access. | **Verified live**, `200` |
-| `alohamillworks.com` | Aloha Millworks website | Public or LAN request -> NPM -> `127.0.0.1:7778` -> website container. | **Verified live**, local and external HTTPS `200`; canonical RS corrected to match the live route |
-| `*.rotom.casa` | Wildcard DNS behavior, not an application by itself | Cloudflare unproxied wildcard CNAME -> `rotom.casa`; a working service still requires an NPM route, listener, and applicable access policy. | **Verified active** through Cloudflare API and public DNS; LAN apex has a separate local override |
-
-### Historical, deleted, or otherwise non-current names
-
-These names remain visible either as deleted NPM database rows or in preserved RS history. They are included so a newcomer does not mistake DNS resolution or an old reference for a supported service.
-
-| Name | Former or uncertain purpose | Observed/documented state |
-|---|---|---|
-| `docs.rotom.casa` | Former documentation redirect | **Retired** on 2026-12-07; NPM host `22` is deleted and has no generated proxy file. Use `support.rotom.casa`. Wildcard DNS still resolves the name; the shared default host redirects plain HTTP to `rotom.casa` as it does for other unknown names. |
-| `gamarr.rotom.casa` | Former Gamarr service | **Retired**; NPM row is deleted and former port `6767` is not a current documented listener |
-| `syncthing.rotom.casa` | Former Syncthing service | **Retired**; NPM row is deleted |
-| `uptime.rotom.casa` | Former Uptime Kuma service | **Retired**; NPM row is deleted |
-| `romm-upload.rotom.casa` | Former browser upload bridge | **Retired**; NPM row is disabled and deleted |
-| `hb.smart-hub.local` | Legacy Homebridge name on an old address | **Retired**; NPM row is deleted |
-| `nginx.smart-hub.local` | Legacy NPM name on an old address | **Retired**; NPM row is deleted |
-| `portainer.smart-hub.local` | Legacy Portainer name | **Retired**; NPM row is deleted and Portainer is not a current supported container |
-| `olivetin.smart-hub.xyz` | Legacy OliveTin name | **Retired**; NPM row is deleted and OliveTin is not a current supported container |
-| `paltools.smart-hub.xyz` | Legacy PalTools name | **Retired**; NPM row is deleted |
-| `palworld.smart-hub.xyz` | Legacy Palworld web/proxy name | **Retired**; NPM row is deleted. Current Palworld access is by direct UDP ports, not this route. |
-| `homepage.rotom.casa` | Historical possible Homepage name | **Uncertain / not current:** preserved history says its explicit DNS record was never verified; no current NPM row was observed. Current Homepage name is `rotom.casa`. |
+Caddy's current route table and access-policy evidence are maintained canonically in [runbook 03](../runbook/03-Network-and-Domains.md#2-current-access-paths). Historical route names and verification results are not current service instructions.
 
 ## Docker containers
 
-The 2026-10-17 live inspection found 23 running containers across 18 active Compose definitions; its one intentionally stopped rollback container was removed on 2026-10-18. The 2026-10-20 pre-JAR-99 running set contained 21 containers because both supported Palworld containers were absent and need separate investigation. Each project normally has a private Docker network; NPM, Home Assistant, and Homebridge intentionally use host networking. Glances is reachable only by Homepage on their shared private network.
+The 2026-10-17 live inspection found 23 running containers across 18 active Compose definitions; its one intentionally stopped rollback container was removed on 2026-10-18. The 2026-10-20 pre-JAR-99 running set contained 21 containers because both supported Palworld containers were absent and need separate investigation. Each project normally has a private Docker network; Caddy, Home Assistant, and Homebridge intentionally use host networking. Glances is reachable only by Homepage on their shared private network.
 
 The main path convention is:
 
@@ -158,7 +118,7 @@ The main path convention is:
 
 | Container | What it does | Important connections and storage | Status |
 |---|---|---|---|
-| `nginx-proxy-manager` | HTTPS front door and hostname router | Host network; VM-local proxy database and certificates under `/srv/rotom/appdata/platform/nginx-proxy-manager`; read-only access to the NAS game library for a controlled route/use documented by the deployment | **Verified live** |
+| `caddy` and `caddyui` | HTTPS front door and web-based route management | Host network; Caddy owns ports 80/443 and manages certificates; CaddyUI is loopback-bound; persistent data is under `/srv/rotom/appdata/platform/caddy` and `/srv/rotom/appdata/platform/caddyui` | **Verified live** |
 | `homepage` | Main dashboard | Port `3001`; VM-local configuration; read-only Docker socket; reaches Glances by service name on `homepage_default` | **Verified live**, healthy |
 | `glances` | System metrics for Homepage | No host listener; read-only host root and Docker socket; shares `homepage_default` with Homepage | **Verified live** |
 | `arcane` | Docker/Compose management | Port `3552`; canonical URL `https://arcane.rotom.casa`; VM-local state; writable Docker socket; read-only Platform secrets; no host Compose-directory bind and zero registered Projects. The saved UI controls enable automatic update, image update watching, and auto-heal; scheduled pruning, image auto patch, and vulnerability scan are disabled. | **Verified live**, healthy; Docker-socket control remains root-equivalent |
@@ -212,8 +172,8 @@ Services documented as retired, including Uptime Kuma, Syncthing, Gamarr, JDownl
 
 | Mount or path | What it is and what it stores | Services that depend on it | Persistence and backup relationship | Status |
 |---|---|---|---|---|
-| `/mnt/nas-libraries` | NFSv3 export `Libraries/.data`; authoritative media/game library, torrents, and Paperless media | Jellyfin, Radarr, Sonarr, qBittorrentVPN, RomM, Paperless, and NPM's read-only game-library use | Excluded from Rotom Restic because `/mnt` is excluded; depends on NAS-side snapshots/restore | **Verified live**, mounted read/write; automount active |
-| `/mnt/nas-libraries/{games,movies,shows}` | Root-level authoritative game, movie, and TV libraries | Jellyfin reads all three; NPM reads games; RomM reads games except for its nested writable `games/roms` browser-upload destination; Radarr/Sonarr manage movies/shows through the broader Libraries mount | Same NAS snapshot protection as the Libraries export | **Verified live** after JAR-99; RomM upload exception verified 2026-10-20 |
+| `/mnt/nas-libraries` | NFSv3 export `Libraries/.data`; authoritative media/game library, torrents, and Paperless media | Jellyfin, Radarr, Sonarr, qBittorrentVPN, RomM, and Paperless | Excluded from Rotom Restic because `/mnt` is excluded; depends on NAS-side snapshots/restore | **Verified live**, mounted read/write; automount active |
+| `/mnt/nas-libraries/{games,movies,shows}` | Root-level authoritative game, movie, and TV libraries | Jellyfin reads all three; RomM reads games except for its nested writable `games/roms` browser-upload destination; Radarr/Sonarr manage movies/shows through the broader Libraries mount | Same NAS snapshot protection as the Libraries export | **Verified live** after JAR-99; RomM upload exception verified 2026-10-20 |
 | `/mnt/nas-libraries/torrents` | Download and seeding area | qBittorrentVPN writes; Radarr and Sonarr receive read-only binds in the observed container metadata | Same NAS snapshot protection as the Libraries export | **Verified live** |
 | `/mnt/nas-libraries/documents/paperless` | Authoritative Paperless media | Paperless application | NAS-side protection is required; Paperless database/config remain VM-local and must be restored consistently with media | **Verified live** after JAR-99 |
 | `/mnt/nas-rotom-restic-backup` | NFSv3 export `Rotom_Restic_Backup/.data` | Rotom Restic worker | Contains the repository that protects selected VM-local data; the repository is not itself backed up by that same job | **Verified live**, mounted read/write; automount active |
@@ -294,7 +254,7 @@ The 2026-10-17 major topology matched then-current RS:
 - two fresh Arcane-related named volumes;
 - five configured Rotom NFSv3 automount contracts;
 - the documented host/loopback listener model; and
-- all 17 current NPM hostnames returned their expected class of local HTTPS response.
+- all 17 current legacy proxy hostnames returned their expected class of local HTTPS response.
 
 Three NAS mounts were in the normal `active/waiting` automount state and had not been activated by this review. Libraries and Rotom Restic storage were actively mounted read/write. This is not a conflict with the five configured mount contracts.
 
@@ -308,13 +268,13 @@ On 2026-10-20, JAR-99 verified the new Libraries layout and all affected service
 
 Router/WAN, PVE, NAS control-plane, and NAS snapshot operation are not active discrepancies: Jared confirmed they work and asked that no further authenticated inspection be performed. Their exact control-plane exports remain intentionally outside this review.
 
-No active-but-undocumented container, NPM hostname, or Rotom `nas-*` fstab contract was found in this review. Deleted NPM rows, the stopped rollback container, PVE-only storage, and retired guest paths are included above rather than silently omitted.
+No active-but-undocumented container, legacy proxy hostname, or Rotom `nas-*` fstab contract was found in this review. Deleted legacy proxy rows, the stopped rollback container, PVE-only storage, and retired guest paths are included above rather than silently omitted.
 
 ## Further reading
 
 - [Server Inventory: task router and current system summary](../runbook/01-Rotom-Server-Inventory.md)
 - [Docker Services: container inventory, Compose contracts, and service recovery](../runbook/02-Docker-Services.md)
-- [Network and Domains: addresses, listeners, DNS, TLS, NPM routes, and access diagnosis](../runbook/03-Network-and-Domains.md)
+- [Network and Domains: addresses, listeners, DNS, TLS, legacy proxy routes, and access diagnosis](../runbook/03-Network-and-Domains.md)
 - [NAS and Storage: NFS contracts, automount behavior, dependencies, and mount recovery](../runbook/04-NAS-and-Storage.md)
 - [Backup and Restore: backup scope, retention, assurance, limitations, and ordinary restores](../runbook/05-Backup-and-Restore.md)
 - [Maintenance and Automation: timers, helpers, status services, and routine operations](../runbook/06-Maintenance-and-Automation.md)

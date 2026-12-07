@@ -124,7 +124,7 @@ Homepage, Glances, the Rotom/PVE backup-status APIs, and the PVE CPU-temperature
 
 Uptime Kuma and the Rotom/PVE alert-delivery layer are retired. No worker, service, timer, script, Homepage mapping, or delivery input remains. An empty root-only `/var/lib/rotom-alerting` directory persists; it is not active state and is not authorized for deletion by documentation cleanup.
 
-Caddy manages certificate renewal through Cloudflare DNS-01. Verify the currently served certificate and Caddy logs without exposing protected inputs. NPM is retired and its live appdata is removed; the pre-cutover Restic snapshot is the recovery copy.
+Caddy manages certificate renewal through Cloudflare DNS-01. Verify the currently served certificate and Caddy logs without exposing protected inputs. legacy proxy is retired and its live appdata is removed; the pre-cutover Restic snapshot is the recovery copy.
 
 ## 5. Command-Line Safety and Administration
 

@@ -845,7 +845,7 @@ For a complete prepare-now rehearsal on a functioning Rotom system, including Re
 | Troubleshooting | Prefer application-native export/import when raw database compatibility is uncertain |
 | Evidence/gate | Snapshot/path, diff, metadata, DB result, promotion record; do not continue until each selected set passes |
 
-**VERIFIED 2026-10-17:** the current NPM, Home Assistant, and Zigbee consistent SQLite copies plus every discovered restored application SQLite database passed full integrity checks; restored Paperless PostgreSQL 18 and RomM MariaDB 11.8.9 copies completed isolated crash recovery, native checks, and logical dumps. Revalidate with the canonical document 05 procedure after every major application or database-image upgrade. This closes the database-layer check, not authenticated application behavior or NAS-media consistency.
+**VERIFIED 2026-10-17:** the current legacy proxy, Home Assistant, and Zigbee consistent SQLite copies plus every discovered restored application SQLite database passed full integrity checks; restored Paperless PostgreSQL 18 and RomM MariaDB 11.8.9 copies completed isolated crash recovery, native checks, and logical dumps. Revalidate with the canonical document 05 procedure after every major application or database-image upgrade. This closes the database-layer check, not authenticated application behavior or NAS-media consistency.
 
 ## Phase 13 - Recover NAS-Resident Data
 
@@ -936,9 +936,9 @@ flowchart TD
     DOCKER --> DB[Paperless DB and broker; RomM DB and cache]
     DB --> APPS[Paperless, RomM, Libraries apps]
     DOCKER --> LOCAL[Home Assistant, Homebridge, Palworld, websites]
-    APPS --> NPM[Nginx Proxy Manager]
-    LOCAL --> NPM
-    NPM --> DNS[LAN/public DNS and TLS]
+    APPS --> CADDY[Caddy reverse proxy]
+    LOCAL --> CADDY
+    CADDY --> DNS[LAN/public DNS and TLS]
     DNS --> MON[Homepage and monitoring]
     MON --> AUTO[Backup and maintenance automation]
 ```
@@ -951,7 +951,7 @@ flowchart TD
 | 4 | Database/broker/cache tiers | Native readiness and configured health pass |
 | 5 | Storage-dependent apps | NAS sentinel/binds and app health pass |
 | 6 | VM-local apps/sites | Local state and device dependencies pass |
-| 7 | NPM | Upstreams work directly before proxy checks |
+| 7 | Caddy | Upstreams work directly before proxy checks |
 | 8 | DNS/TLS/external paths | Intended routes only; retired Docs route and access lists remain absent |
 | 9 | Monitoring/automation | Read-only endpoints and timers reflect accepted state |
 
@@ -995,7 +995,7 @@ systemctl --failed --no-pager
 | Palworld | Both configured health checks pass; known worlds/players/settings are present through approved test |
 | Libraries apps | Direct listeners and known library paths pass; qBittorrent `wg0` and sentinel contract pass |
 | Websites | Aloha and Jared Wines direct responses are `200` before proxy validation |
-| NPM | Exact routes, access lists, certificates, and upstreams match document 03; no stale row is activated |
+| Caddy | Routes, certificate, public/private policy, and upstreams match document 03; no stale route is activated |
 | DNS/TLS | Intended LAN/public resolution, certificate name/chain/expiry, SNI routing, and access policy pass separately |
 
 | Control | Requirement |

@@ -21,7 +21,7 @@ These domains are folders that group related applications. For each project belo
 
 | Domain | Project folder | What it runs |
 |---|---|---|
-| `platform` | `nginx-proxy-manager` | Nginx Proxy Manager routes web traffic and manages TLS. |
+| `platform` | Caddy with CaddyUI | Caddy routes web traffic and manages TLS; CaddyUI manages routes through its web interface. |
 | `platform` | `homepage` | Homepage is the dashboard; Glances supplies system monitoring. |
 | `platform` | `arcane` | Arcane manages Docker applications. |
 | `platform` | `cloudflare-ddns` | Cloudflare DDNS updates DNS when the public address changes. |

@@ -61,11 +61,11 @@ Caddy is shared by all proxied services. Do not restart or recreate it merely be
 | Site | Desired-state status | Compose file | Container | Direct check | Proxied check |
 |---|---|---|---|---|---|
 | Aloha Millworks | Supported active site | `/srv/rotom/stacks/hosted-websites/alohamillworks.com/compose.yaml` | `alohamillworks.com` | `http://127.0.0.1:7778/` → `200` | `https://alohamillworks.com/` → `200` |
-| Jared Wines | Supported service; observed stopped | `/srv/rotom/stacks/hosted-websites/jaredwines.com/compose.yaml` | `jaredwines.com` | Upstream unavailable while stopped | No active Caddy route; the former disabled NPM record was not migrated |
+| Jared Wines | Supported service; observed stopped | `/srv/rotom/stacks/hosted-websites/jaredwines.com/compose.yaml` | `jaredwines.com` | Upstream unavailable while stopped | No active Caddy route; the former disabled legacy proxy record was not migrated |
 
 The final 2026-10-15 recovery established `jaredwines.com` with loopback-only publication `127.0.0.1:7777:80`. The 2026-10-20 Docker reset recreated and started it, and it was then intentionally stopped later that day; it remained stopped at the 2026-10-24 observation. Changing its desired runtime state, content, listener, proxy route, or public exposure remains outside this task.
 
-Caddy and CaddyUI run host-networked from `/srv/rotom/stacks/platform/caddy/compose.yaml`; Caddy owns ports 80/443. The NPM container, tracked Compose definition, and NPM appdata are retired and removed. Caddy's own `/srv/rotom/appdata/platform/caddy/data` holds its active certificates and renewal state. The pre-cutover Restic snapshot is the retained NPM recovery copy. Current routes use host or loopback listeners rather than cross-project Docker DNS.
+Caddy and CaddyUI run host-networked from `/srv/rotom/stacks/platform/caddy/compose.yaml`; Caddy owns ports 80/443. The legacy proxy container, tracked Compose definition, and legacy proxy appdata are retired and removed. Caddy's own `/srv/rotom/appdata/platform/caddy/data` holds its active certificates and renewal state. The pre-cutover Restic snapshot is the retained legacy proxy recovery copy. Current routes use host or loopback listeners rather than cross-project Docker DNS.
 
 ### 5. Read-only preflight
 
@@ -91,7 +91,7 @@ curl -sS -o /dev/null -w 'local-sni %{http_code}\n' \
   https://alohamillworks.com/
 curl -sS -o /dev/null -w 'public %{http_code} %{remote_ip}\n' \
   --max-time 20 https://alohamillworks.com/
-sudo docker inspect nginx-proxy-manager \
+sudo docker inspect caddy \
   --format 'running={{.State.Running}} status={{.State.Status}} restarts={{.RestartCount}} network={{.HostConfig.NetworkMode}}'
 ```
 
@@ -156,13 +156,13 @@ Do not recreate the website. Inspect Caddy state and recent logs first.
 **Read-only**
 
 ```bash
-sudo docker inspect nginx-proxy-manager \
+sudo docker inspect caddy \
   --format 'running={{.State.Running}} status={{.State.Status}} error={{json .State.Error}} restarts={{.RestartCount}}'
-sudo docker logs --tail 150 nginx-proxy-manager
+sudo docker logs --tail 150 caddy
 sudo ss -ltnp | rg ':(80|443)\b'
 ```
 
-If Caddy is down or its logs show a broader proxy failure, inspect the migration recovery guidance in document 03 before changing shared proxy state.
+If Caddy is down or its logs show a broader proxy failure, inspect the Caddy recovery guidance in document 03 before changing shared proxy state.
 
 ### 8. Verification
 
@@ -273,7 +273,7 @@ Stop if no one domain clearly owns the application; the proposal would create a 
 2. Treat databases, caches, exporters, and sidecars that serve one application as companion containers. Represent them through the parent application's single Homepage entry unless they are separately operated applications with their own ownership, lifecycle, and operator purpose.
 3. Add one entry for each independently operated application to the matching existing Homepage section. Include an accurate name, description, and appropriate icon. Include a direct link only when an operator-facing URL exists.
 4. Configure exactly one availability indicator for every application entry. When an application has an authorized, supported operator-facing HTTP(S) endpoint, use only `siteMonitor`, which verifies the end-to-end application path. For a background-only application or one without that endpoint, use only Docker status. `siteMonitor` and Docker status are mutually exclusive on one entry; never configure both, and never fabricate a URL or monitor merely to satisfy this rule.
-5. A service-domain assignment or Homepage entry does not create an access path. Configure the required listener and proxy route under document 03. Every configured `*.rotom.casa` route is public by default under Jared's standing policy unless he explicitly identifies that hostname as private. DNS and certificate changes, firewall changes, and private-route controls still require review under document 03.
+5. A service-domain assignment or Homepage entry does not create an access path. After the app is healthy, add and verify its CaddyUI route using the [step-by-step procedure in document 03](03-Network-and-Domains.md#add-and-verify-a-web-ui-route-in-caddyui). Every configured `*.rotom.casa` route is public by default under Jared's standing policy unless he explicitly identifies that hostname as private. DNS and certificate changes, firewall changes, and private-route controls still require review under document 03.
 
 ### Verification, recovery, and evidence
 
@@ -299,7 +299,7 @@ If upload fails, inspect the Libraries mount and the application's sanitized log
 
 **Evidence date:** 2026-11-10 for the baseline runtime count; Audiobookshelf addition and Master Interview retirement verified 2026-12-07.
 
-The reviewed deployment had 22 Compose definitions on 2026-11-10, 23 after the 2026-12-04 Master Interview addition, and 24 after the 2026-12-07 Audiobookshelf addition; Master Interview retirement later that day left 23. Replacing NPM with Caddy preserved the current total of 23. The 2026-11-10 observed runtime had 29 containers total, 26 running, 22 networks including Docker defaults, 14 volumes, and 22 unique image IDs. Seerr added one healthy Libraries container at that baseline; Audiobookshelf is the newer Libraries service. Palworld Jared, Palworld Fran, and Jared Wines were already stopped at 2026-10-20 18:01–18:02 PDT. The unused `arcane-backups` and `arcane-rustic-cache` volumes were created on 2026-10-21 and are not mounted by Arcane. The observed 14-volume inventory conflicts with the prior two-named-volume record and requires a separately authorized ownership/desired-state review; do not delete, recreate, or assign ownership to a volume merely to reconcile documentation.
+The reviewed deployment had 22 Compose definitions on 2026-11-10, 23 after the 2026-12-04 Master Interview addition, and 24 after the 2026-12-07 Audiobookshelf addition; Master Interview retirement later that day left 23. Replacing legacy proxy with Caddy preserved the current total of 23. The 2026-11-10 observed runtime had 29 containers total, 26 running, 22 networks including Docker defaults, 14 volumes, and 22 unique image IDs. Seerr added one healthy Libraries container at that baseline; Audiobookshelf is the newer Libraries service. Palworld Jared, Palworld Fran, and Jared Wines were already stopped at 2026-10-20 18:01–18:02 PDT. The unused `arcane-backups` and `arcane-rustic-cache` volumes were created on 2026-10-21 and are not mounted by Arcane. The observed 14-volume inventory conflicts with the prior two-named-volume record and requires a separately authorized ownership/desired-state review; do not delete, recreate, or assign ownership to a volume merely to reconcile documentation.
 
 | Domain | Compose definitions | Supported services |
 |---|---:|---|
@@ -318,7 +318,7 @@ Master Interview was retired on 2026-12-07. Its RC definition, container, image,
 | Service | Status | Important contract |
 |---|---|---|
 | Homepage and Glances | Supported active pair | One Compose file at `/srv/rotom/stacks/platform/homepage/compose.yaml`; Glances has no host listener |
-| Caddy and CaddyUI | Supported active service | `/srv/rotom/stacks/platform/caddy/compose.yaml`; host networking; Caddy image `applegater/caddyui-caddy:v2.69.12` binds ports 80/443, CaddyUI image `applegater/caddyui:v2.71.0` listens on `127.0.0.1:19081` with ingest on `127.0.0.1:19019`, and the Caddy admin API is loopback-only at `127.0.0.1:2019`. Persistent data is under `/srv/rotom/appdata/platform/caddy` and `/srv/rotom/appdata/platform/caddyui`. CaddyUI requires sign-in; global TOTP enforcement is off and per-user TOTP remains optional. Its managed wildcard certificate uses Cloudflare DNS-01; credentials remain protected outside RC/RS. NPM appdata and Caddy mounts to it have been removed; the pre-cutover Restic snapshot is the recovery copy. |
+| Caddy and CaddyUI | Supported active service | `/srv/rotom/stacks/platform/caddy/compose.yaml`; host networking; Caddy image `applegater/caddyui-caddy:v2.69.12` binds ports 80/443, CaddyUI image `applegater/caddyui:v2.71.0` listens on `127.0.0.1:19081` with ingest on `127.0.0.1:19019`, and the Caddy admin API is loopback-only at `127.0.0.1:2019`. Persistent data is under `/srv/rotom/appdata/platform/caddy` and `/srv/rotom/appdata/platform/caddyui`. CaddyUI requires sign-in; global TOTP enforcement is off and per-user TOTP remains optional. Its managed wildcard certificate uses Cloudflare DNS-01; credentials remain protected outside RC/RS. Retired proxy appdata and Caddy mounts to it have been removed; the pre-cutover Restic snapshot is the recovery copy. |
 | Arcane | Supported active service | Canonical URL `https://arcane.rotom.casa`; zero registered Projects. It has writable appdata and Docker socket, read-only Platform secrets, and no host Compose-directory bind or `PROJECTS_DIRECTORY`; this removes Projects UI access to Compose files but Docker-socket control remains root-equivalent. |
 | Command Center | Supported active service | Compose path `/srv/rotom/stacks/platform/command-center/compose.yaml`; immutable linux/amd64 image digest `sha256:6f31d2117647d1db593ea1cbd9f5cb9cf2128c93014faf23c77a746fb3d3df01`; container UID `10001`; loopback-only `127.0.0.1:8790:8787`; writable appdata and exact read-only password-file bind only; no Docker socket, NAS, Platform-wide secret, or optional AI-provider access. |
 | Cloudflare DDNS | Supported active service | Outbound-only DNS updater; explicit container DNS `192.168.1.1`; protected token remains under Platform secrets |
@@ -328,7 +328,7 @@ Master Interview was retired on 2026-12-07. Its RC definition, container, image,
 | Audiobookshelf | Supported active service | `libraries/audiobookshelf/compose.yaml`; pinned `ghcr.io/advplyr/audiobookshelf:2.38.0@sha256:60064c23f32fd9099fd39e82c5132c51701d1221135bbca04cd099b589e1edc3`; UID:GID `127:5000`; loopback-only `127.0.0.1:13378:80`; VM-local `/config` and `/metadata` under `/srv/rotom/appdata/libraries/audiobookshelf`; writable non-creating NAS bind `/mnt/nas-libraries/audiobooks` at `/audiobooks`. The Audiobooks library points to `/audiobooks`. Public HTTPS uses Caddy; Homepage has one HTTPS site monitor. The root account username is `jwines760@gmail.com`; its current password is in a root-only host file under `/srv/rotom/secrets/libraries/audiobookshelf`; no secret is mounted in the container. |
 | Rotom Support | Supported active service | Read-only generated site from `/srv/rotom/{stacks,appdata}/platform/mkdocs-rr`; `mkdocs-rr` retains the loopback listener `127.0.0.1:8082` |
 | Aloha Millworks | Supported active site | Host publication `7778:80` |
-| Jared Wines | Supported service; observed stopped | Loopback-only `127.0.0.1:7777:80`; no active proxy route; disabled legacy NPM record was not migrated and is preserved only in historical backup data; container exited cleanly before this task at 2026-10-20 18:01 PDT |
+| Jared Wines | Supported service; observed stopped | Loopback-only `127.0.0.1:7777:80`; no active proxy route; disabled legacy proxy record was not migrated and is preserved only in historical backup data; container exited cleanly before this task at 2026-10-20 18:01 PDT |
 | Libraries applications | Supported active services | Authoritative NAS payload under `/mnt/nas-libraries`; media sources are root-level `games/`, `movies/`, and `shows/`; non-creating binds protect every direct source |
 | RomM | Supported active service | Parent game-library bind is read-only; only the nested ROM tree is writable for browser uploads. Protected IGDB variables are present without recording values; IGDB and LaunchBox provider health are verified. |
 | Paperless | Supported active service | VM-local database/configuration plus `/mnt/nas-libraries/documents/paperless` media |
@@ -416,7 +416,7 @@ Do not recreate a missing bind source as a local directory. Stop if an expected 
 
 Uptime Kuma, Syncthing, Gamarr, JDownloader, the qBittorrent Games importer, Igir automation, and the browser-upload bridge are retired. Their former Compose/appdata roots and dedicated listeners are absent. Do not redeploy them from repository history or dated change-log entries.
 
-Nextcloud AIO is retired as of 2026-11-08. Its tracked RC Compose project, AIO runtime and networks, loopback listeners, Homepage card, and two NFS automount contracts are absent. NPM proxy host `29` was reassigned to Seafile; do not redeploy Nextcloud or delete its retained NAS payload, Borg repository, or eight named volumes without separate destructive authorization.
+Nextcloud AIO is retired as of 2026-11-08. Its tracked RC Compose project, AIO runtime and networks, loopback listeners, Homepage card, and two NFS automount contracts are absent. legacy proxy host `29` was reassigned to Seafile; do not redeploy Nextcloud or delete its retained NAS payload, Borg repository, or eight named volumes without separate destructive authorization.
 
 The former standalone Glances stack is retired, but Glances itself is current as the second service in Homepage's Compose file.
 
@@ -429,7 +429,7 @@ The local `/srv/rotom/backup-staging` root is absent. Historical statements abou
 - Preserve numeric service identities and ownership contracts from document 07.
 - Preserve the exact current NFS sources and mountpoints from document 04.
 - Preserve non-creating NAS binds, qBittorrent sentinel checks, and current container restart policy.
-- Preserve the retained legacy NPM database/certificate files, Caddy configuration, Home Assistant/Homebridge state, both Palworld worlds, Paperless VM-local state, and authoritative NAS payload.
+- Preserve the Caddy configuration, pre-cutover Restic recovery snapshot, Home Assistant/Homebridge state, both Palworld worlds, Paperless VM-local state, and authoritative NAS payload.
 - Preserve Sambee's loopback-only listener, local appdata/secrets boundary, consistent SQLite staging, and read-only upload-compatibility override; revalidate the override against any new Sambee image before deployment.
 - Preserve Seerr's pinned image, loopback-only listener, rootless image identity, VM-local configuration boundary, and no-NAS/no-Docker-socket/no-secret-mount contract. Preserve its Sonarr/Radarr default-server selection. Its sole owner account auto-approves requests, so a separate non-admin requester account is required before claiming manual approval.
 - Do not place secret values in Compose files or the RS.

@@ -4,7 +4,7 @@
 **Document role:** Task-first starting page, symptom router, architecture overview, and source map
 **Hosts:** PVE hypervisor `pve` and portable Debian VM `rotom`  
 **Baseline verified:** Mixed evidence dates; see section-level evidence notes  
-**Documentation updated:** 2026-12-07 — Record Caddy cutover and NPM retirement
+**Documentation updated:** 2026-12-07 — Add CaddyUI route and Bitwarden workflow routing
 **Related canonical sources:** `02-Docker-Services.md`, `03-Network-and-Domains.md`, `04-NAS-and-Storage.md`, `05-Backup-and-Restore.md`, `06-Maintenance-and-Automation.md`, `07-Users-and-Permissions.md`, `08-Rotom-Directory-Tree.txt`
 **Change history and update rules:** [00-Rotom-Change-Log.md](00-Rotom-Change-Log.md)
 
@@ -28,12 +28,13 @@ Choose the row that best matches the work. In the destination, read the current-
 | Completed movie or show missing from Jellyfin | [02 — completed media import contract](02-Docker-Services.md#completed-media-import-contract) |
 | Cancel a Seerr request or its active delivery | [02 — cancel an active Seerr delivery](02-Docker-Services.md#cancel-an-active-seerr-delivery) |
 | Proxy, listener, DNS, TLS, domain, routing, or external-access problem | [03 — end-to-end access-path diagnosis](03-Network-and-Domains.md#diagnose-a-proxy-listener-dns-tls-routing-or-external-access-failure) |
-| Add or migrate a reverse-proxy route, or review its public/private policy | [03 — current access paths and public-by-default route policy](03-Network-and-Domains.md#2-current-access-paths) |
+| Add and verify a CaddyUI web UI route, or review its public/private policy | [03 — step-by-step CaddyUI route procedure](03-Network-and-Domains.md#add-and-verify-a-web-ui-route-in-caddyui) |
 | NAS path, NFS mount, or storage dependency unavailable | [04 — configured NAS-mount diagnosis and recovery](04-NAS-and-Storage.md#diagnose-and-recover-a-configured-nas-mount) |
 | RomM browser upload, ROM-library write boundary, or metadata-provider health | [02 — RomM upload and metadata-provider contract](02-Docker-Services.md#romm-upload-and-metadata-provider-contract) |
 | Backup execution, failure, repository verification, or restore | [05 — backup and restore task router](05-Backup-and-Restore.md#start-by-task-or-symptom) |
 | Timer, scheduled automation, update, or maintenance problem | [06 — automation and maintenance task router](06-Maintenance-and-Automation.md#start-by-task-or-symptom) |
 | Permission, ownership, user, group, identity, or access problem | [07 — identity and access task router](07-Users-and-Permissions.md#start-by-task-or-symptom) |
+| Add or retrieve a Rotom credential through Bitwarden Secrets Manager | [07 — Bitwarden Secrets Manager credential workflow](07-Users-and-Permissions.md#bitwarden-secrets-manager-credential-workflow) |
 | SSH alias, target account, authentication method, or access-policy lookup | [07 — current SSH client and access register](07-Users-and-Permissions.md#rotom-side-ssh-client-and-access-register) |
 | Filesystem-path lookup | [08 — current and historical filesystem topology](08-Rotom-Directory-Tree.txt) |
 | Website repository synchronization or publication | [06 — documentation and synchronization workflow](06-Maintenance-and-Automation.md#6-documentation-and-synchronization-workflow) |
@@ -59,7 +60,7 @@ The inventory summarizes cross-system facts but does not replace the detailed su
 
 ### Jared-confirmed recovery follow-up closure — 2026-10-14
 
-Jared confirmed completion and verification of the current Rotom Restic full-data-read plus restore rehearsal, current Rotom VM Backup VMA verification or disposable restore, Libraries/Paperless NAS snapshot retention plus isolated restore, NAS metadata persistence after a NAS/UniFi Drive event, controlled live Libraries-NFS-loss behavior, end-to-end Wake-on-LAN, VPN credential rotation, UniFi/router-policy review, full isolated Palworld disaster-recovery rehearsal, authenticated Paperless acceptance, Fran PVE browser login, legacy NPM-record review, certificate renewal, and dormant Docker-artifact review. Detailed transcripts, identifiers, and retain/remove decisions were not supplied in this chat; retain historical test evidence below as history, but do not present these items as current gaps.
+Jared confirmed completion and verification of the current Rotom Restic full-data-read plus restore rehearsal, current Rotom VM Backup VMA verification or disposable restore, Libraries/Paperless NAS snapshot retention plus isolated restore, NAS metadata persistence after a NAS/UniFi Drive event, controlled live Libraries-NFS-loss behavior, end-to-end Wake-on-LAN, VPN credential rotation, UniFi/router-policy review, full isolated Palworld disaster-recovery rehearsal, authenticated Paperless acceptance, Fran PVE browser login, legacy proxy-record review, certificate renewal, and dormant Docker-artifact review. Detailed transcripts, identifiers, and retain/remove decisions were not supplied in this chat; retain historical test evidence below as history, but do not present these items as current gaps.
 
 ### Choose by subject
 
@@ -84,7 +85,7 @@ Within each subject document, use the current-state sections first. Use historic
 
 Rotom is Debian 13 VMID 100 on Proxmox VE host `pve`. The guest uses reserved address `192.168.1.69`; PVE uses `192.168.1.68`; the UniFi NAS uses `192.168.1.70`.
 
-On 2026-11-10, the reviewed deployment had 22 Compose definitions and the observed runtime had 29 containers total, 26 running, 22 networks including Docker defaults, 14 volumes, and 22 unique image IDs. Seerr was the newest Libraries container at that baseline; Audiobookshelf was added and Master Interview retired on 2026-12-07. The NPM definition was replaced by Caddy, leaving 23 reviewed Compose definitions. Palworld Jared, Palworld Fran, and Jared Wines were already stopped at 2026-10-20 18:01–18:02 PDT; the two unused Arcane-created volumes date from 2026-10-21. The observed 14-volume inventory conflicts with the prior two-named-volume record and requires a separately authorized ownership/desired-state review; no volume was created, removed, or changed by the Seerr deployment. Those unrelated items remain unresolved rather than being restarted or removed by this task. The active definitions remain grouped under five local domains:
+On 2026-11-10, the reviewed deployment had 22 Compose definitions and the observed runtime had 29 containers total, 26 running, 22 networks including Docker defaults, 14 volumes, and 22 unique image IDs. Seerr was the newest Libraries container at that baseline; Audiobookshelf was added and Master Interview retired on 2026-12-07. The legacy proxy definition was replaced by Caddy, leaving 23 reviewed Compose definitions. Palworld Jared, Palworld Fran, and Jared Wines were already stopped at 2026-10-20 18:01–18:02 PDT; the two unused Arcane-created volumes date from 2026-10-21. The observed 14-volume inventory conflicts with the prior two-named-volume record and requires a separately authorized ownership/desired-state review; no volume was created, removed, or changed by the Seerr deployment. Those unrelated items remain unresolved rather than being restarted or removed by this task. The active definitions remain grouped under five local domains:
 
 | Domain | Identity | Active roots | Current services |
 |---|---:|---|---|
@@ -98,7 +99,7 @@ The five service accounts are locked. Their NSS home fields still name absent `/
 
 The current non-secret Compose definitions and necessary MkDocs support files are version-controlled in the nested `/srv/rotom/stacks` Git working tree and published at `https://github.com/jaredwines/rotom-compose`. The public repository is a reviewed configuration-history and off-site-copy layer only; secrets, `.env` files, appdata, Docker state, NAS data, historical copies, and generated output remain outside it. Follow the supported update workflow in document 02; do not treat this repository as a backup or a source for recreating retired services.
 
-Caddy/CaddyUI replaced NPM on 2026-12-07. Caddy owns ports 80/443; CaddyUI and the Caddy admin API are loopback-only, with public password-authenticated administration at `caddy.rotom.casa`; forced TOTP is off and optional per-user TOTP remains available. Twenty-one HTTPS routes passed trusted-certificate checks and all corresponding HTTP requests redirected to HTTPS. The Caddy-managed `*.rotom.casa` certificate uses Cloudflare DNS-01. The NPM container, Compose definition, stack and appdata directories, and Caddy mounts to NPM certificate files are removed. The pre-cutover Restic snapshot remains the NPM recovery copy; see document 03.
+Caddy/CaddyUI replaced legacy proxy on 2026-12-07. Caddy owns ports 80/443; CaddyUI and the Caddy admin API are loopback-only, with public password-authenticated administration at `caddy.rotom.casa`; forced TOTP is off and optional per-user TOTP remains available. Twenty-one HTTPS routes passed trusted-certificate checks and all corresponding HTTP requests redirected to HTTPS. The Caddy-managed `*.rotom.casa` certificate uses Cloudflare DNS-01. The legacy proxy container, Compose definition, stack and appdata directories, and Caddy mounts to legacy proxy certificate files are removed. The pre-cutover Restic snapshot remains the legacy proxy recovery copy; see document 03.
 
 Homepage and Glances share `/srv/rotom/stacks/platform/homepage/compose.yaml` and the private `homepage_default` network. Glances has no host listener. Command Center uses `/srv/rotom/stacks/platform/command-center/compose.yaml`, immutable linux/amd64 image digest `sha256:6f31d2117647d1db593ea1cbd9f5cb9cf2128c93014faf23c77a746fb3d3df01`, and loopback-only `127.0.0.1:8790`. Master Interview was retired on 2026-12-07; its Compose definition, container, local image and network, loopback listener, proxy route, Homepage entry, and dedicated local files are absent. `jaredwines.com` remains a supported loopback-only service but was observed stopped as described above. Aloha publishes `7778:80`.
 

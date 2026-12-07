@@ -52,7 +52,7 @@ Do **not** use this runbook to:
 
 Read-only commands do not intentionally change configuration. Accessing an automounted path or starting its `.mount` unit activates the existing NFS connection and is a live-state change, although it does not alter the mount contract.
 
-The installed `rotom-nas-docker-recovery.service` validates the exact configured `/mnt/nas-libraries` NFS source plus `games/`, `movies/`, `shows/`, `torrents/`, `documents/paperless/`, `audiobooks/`, and `.rotom-qbt-media-ready/`. It then considers only `qbittorrentvpn`, `radarr`, `sonarr`, `jellyfin`, `romm`, `paperless`, `audiobookshelf`, and `nginx-proxy-manager`. It starts a stopped container only when its restart policy is `unless-stopped` or `always` and its recorded error matches a NAS/mount startup failure. It leaves running, intentionally stopped, absent, and unrelated containers unchanged.
+The installed `rotom-nas-docker-recovery.service` validates the exact configured `/mnt/nas-libraries` NFS source plus `games/`, `movies/`, `shows/`, `torrents/`, `documents/paperless/`, `audiobooks/`, and `.rotom-qbt-media-ready/`. It then considers only `qbittorrentvpn`, `radarr`, `sonarr`, `jellyfin`, `romm`, `paperless`, `audiobookshelf`. It starts a stopped container only when its restart policy is `unless-stopped` or `always` and its recorded error matches a NAS/mount startup failure. It leaves running, intentionally stopped, absent, and unrelated containers unchanged.
 
 ### 4. Canonical current-state inputs
 
@@ -100,7 +100,6 @@ sudo docker ps -a \
   --filter name='jellyfin' \
   --filter name='romm' \
   --filter name='paperless' \
-  --filter name='nginx-proxy-manager' \
   --format 'table {{.Names}}\t{{.Status}}'
 ```
 
@@ -239,7 +238,6 @@ sudo docker ps -a \
   --filter name='jellyfin' \
   --filter name='romm' \
   --filter name='paperless' \
-  --filter name='nginx-proxy-manager' \
   --format 'table {{.Names}}\t{{.Status}}'
 systemctl --failed --no-pager
 ```
@@ -308,7 +306,7 @@ On 2026-10-20, the unused Game Servers, Smart Home, and Hosted Websites contract
 - `documents/paperless/` for authoritative Paperless media.
 - `audiobooks/` for authoritative Audiobookshelf media, owned by `127:5000`, mode `2770`.
 
-Jellyfin receives separate non-creating read-only binds for the three media roots while retaining `/data/library/{games,movies,shows}` internally. RomM receives `games/` read-only at `/romm/library` plus its only writable exception: the nested non-creating `games/roms` bind at `/romm/library/roms` for browser uploads. NPM receives `games/` through its preserved internal path. Radarr and Sonarr retain the broad `/media` bind and use `/media/movies` and `/media/shows` as their application roots. Paperless retains `/usr/src/paperless/media` internally. Audiobookshelf receives the non-creating writable `audiobooks/` bind at `/audiobooks`; its database and metadata remain VM-local under `/srv/rotom/appdata/libraries/audiobookshelf`.
+Jellyfin receives separate non-creating read-only binds for the three media roots while retaining `/data/library/{games,movies,shows}` internally. RomM receives `games/` read-only at `/romm/library` plus its only writable exception: the nested non-creating `games/roms` bind at `/romm/library/roms` for browser uploads. Radarr and Sonarr retain the broad `/media` bind and use `/media/movies` and `/media/shows` as their application roots. Paperless retains `/usr/src/paperless/media` internally. Audiobookshelf receives the non-creating writable `audiobooks/` bind at `/audiobooks`; its database and metadata remain VM-local under `/srv/rotom/appdata/libraries/audiobookshelf`.
 
 Compose uses non-creating binds where a missing source would risk local shadow directories. The recovery helper fails closed when the exact NFS filesystem, automount state, required directories, or sentinel is wrong. Verify numeric ownership and write access separately before an application write; the helper does not check those properties.
 

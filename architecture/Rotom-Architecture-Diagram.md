@@ -1,6 +1,6 @@
 # Rotom Architecture Diagram
 
-Rotom is the Debian application VM running on the Proxmox host `pve`. Its applications use both VM-local storage and a separate UniFi NAS. These diagrams explain the documented architecture as of 2026-10-17; they are an orientation, not an operational procedure or a new live audit. The [server inventory](../runbook/01-Rotom-Server-Inventory.md) and numbered runbooks own current facts and procedures.
+Rotom is the Debian application VM running on the Proxmox host `pve`. Its applications use both VM-local storage and a separate UniFi NAS. These diagrams explain the documented architecture as of 2026-12-07; they are an orientation, not an operational procedure or a new live audit. The [server inventory](../runbook/01-Rotom-Server-Inventory.md) and numbered runbooks own current facts and procedures.
 
 ## 1. Systems and services
 
@@ -32,7 +32,7 @@ flowchart LR
     DNS["Cloudflare DNS"]
     LOCALDNS["LAN DNS"]
     GATEWAY["UniFi gateway"]
-    NPM["Nginx Proxy Manager<br/>on Rotom"]
+    CADDY["Caddy HTTPS proxy<br/>on Rotom"]
     WEB["Web applications<br/>and hosted websites"]
     SUPPORT["Public Rotom Support<br/>loopback upstream"]
     PVE["Public PVE UI<br/>HTTPS upstream"]
@@ -42,15 +42,15 @@ flowchart LR
     LAN -. "DNS lookup" .-> LOCALDNS
     DDNS -. "updates DNS" .-> DNS
     PUBLIC -->|"where forwarding allows"| GATEWAY
-    GATEWAY -->|"web requests"| NPM
-    LAN -->|"web requests"| NPM
+    GATEWAY -->|"web requests"| CADDY
+    LAN -->|"web requests"| CADDY
     LAN -->|"direct access"| DIRECT
-    NPM -->|"hostname routes"| WEB
-    NPM -->|"public route"| SUPPORT
-    NPM -->|"public route"| PVE
+    CADDY -->|"hostname routes"| WEB
+    CADDY -->|"public route"| SUPPORT
+    CADDY -->|"public route"| PVE
 ```
 
-A DNS answer or proxy route alone does not establish public access: gateway forwarding, NPM rules, and application controls also matter. Some LAN services have direct listeners; Palworld uses UDP rather than NPM. See [network and domains](../runbook/03-Network-and-Domains.md) for exact routes and boundaries.
+A DNS answer or proxy route alone does not establish public access: gateway forwarding, Caddy routes, and application controls also matter. Some LAN services have direct listeners; Palworld uses UDP rather than an HTTP proxy. See [network and domains](../runbook/03-Network-and-Domains.md) for exact routes and boundaries.
 
 ## 3. Data and protection
 

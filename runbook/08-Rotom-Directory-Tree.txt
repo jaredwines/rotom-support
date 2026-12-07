@@ -4,11 +4,11 @@
 # Configuration semantics remain canonical in documents 02 through 07.
 # Index: 01-Rotom-Server-Inventory.md
 # Maintenance contract and protected history: 00-Rotom-Change-Log.md
-# Evidence date: mixed; Caddy cutover and NPM retirement verified 2026-12-07
+# Evidence date: mixed; Caddy cutover and legacy proxy retirement verified 2026-12-07
 #
 # CURRENT TOPOLOGY
 #
-# The reviewed deployment has 23 Compose definitions after replacing NPM with Caddy on 2026-12-07. The 2026-11-10 observed runtime had
+# The reviewed deployment has 23 Compose definitions after replacing legacy proxy with Caddy on 2026-12-07. The 2026-11-10 observed runtime had
 # 29 containers total, 26 running, 22 networks including Docker defaults, 14
 # volumes, and 22 unique image IDs. Audiobookshelf is the newer Libraries service. Palworld
 # Jared, Palworld Fran, and Jared Wines were already stopped before this task; two
@@ -18,7 +18,7 @@
 # and no host Compose-directory bind; only its own appdata is writable alongside its
 # Docker socket, while Platform secrets remain read-only.
 # The retired rotom-docs rollback stack and network were removed on 2026-10-18.
-# Master Interview's stack, appdata, and private files were removed on 2026-12-07. NPM container, stack, appdata, and Caddy certificate mounts were removed on 2026-12-07.
+# Master Interview's stack, appdata, and private files were removed on 2026-12-07. legacy proxy container, stack, appdata, and Caddy certificate mounts were removed on 2026-12-07.
 #
 # /srv/rotom/
 #   stacks/
