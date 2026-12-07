@@ -92,7 +92,7 @@ Caddy is host-networked and owns the guest's HTTP/HTTPS reverse-proxy listeners 
 
 Jared's standing policy is that every configured `*.rotom.casa` reverse-proxy route is reachable from the public internet over HTTPS by default, including future routes, unless Jared explicitly identifies that hostname as private. This policy authorizes public exposure of configured routes without separate exposure approval each time. It does not make an unconfigured hostname serve an application, remove application authentication, or create a listener or route by itself. Record and implement an explicitly private exception on that hostname.
 
-`caddy.rotom.casa` serves the public CaddyUI sign-in page. CaddyUI requires sign-in and forced TOTP; the administrator must complete authenticator enrollment at first login. Caddy's administration API remains bound to `127.0.0.1:2019`, and CaddyUI's own listener remains bound to `127.0.0.1:19081`. Neither admin listener is public.
+`caddy.rotom.casa` serves the public CaddyUI sign-in page. CaddyUI requires a password; global TOTP enforcement is off, and users may still enable TOTP for their own accounts. Caddy's administration API remains bound to `127.0.0.1:2019`, and CaddyUI's own listener remains bound to `127.0.0.1:19081`. Neither admin listener is public.
 
 | Name | Upstream | Notes |
 |---|---|---|
@@ -113,7 +113,7 @@ Jared's standing policy is that every configured `*.rotom.casa` reverse-proxy ro
 | `cloud.rotom.casa` | `127.0.0.1:8800` | Seafile; WebSockets and long transfer timeouts retained |
 | `files.rotom.casa` | `127.0.0.1:8010` | Sambee; application authentication and WebSockets retained |
 | `seerr.rotom.casa` | `127.0.0.1:5055` | Application sign-in redirect verified |
-| `caddy.rotom.casa` | `127.0.0.1:19081` | Public CaddyUI login; forced TOTP; admin APIs remain loopback-only |
+| `caddy.rotom.casa` | `127.0.0.1:19081` | Public CaddyUI password login; optional per-user TOTP; admin APIs remain loopback-only |
 | `romm.rotom.casa` | `127.0.0.1:8081` | NAS game-library path remains read-only except the configured X-Accel file delivery path |
 | `pve.rotom.casa` | HTTPS `192.168.1.68:8006` | Public PVE UI; upstream certificate verification is skipped as before |
 | `rotom.casa` | Homepage on `192.168.1.69:3001` | Homepage requires `Host: rotom.casa`; HTTPS `200` verified |
@@ -138,7 +138,29 @@ Before Master Interview retirement on 2026-12-07, external US HTTPS `HEAD` probe
 
 Caddy and CaddyUI now own ports 80/443. All 21 routes returned trusted HTTPS responses and all 21 HTTP requests redirected with `308`. Special behavior for SSE, streaming uploads, RomM file delivery, PVE upstream TLS, and the Nginx-to-Caddy compatibility redirect was retained and live configuration checks passed. The wildcard certificate is Caddy-managed through Cloudflare DNS-01. The NPM container, Compose definition, and Caddy mounts to NPM certificate files are removed; NPM appdata remains on disk pending authorized cleanup.
 
-Rollback requires freeing ports 80/443 by stopping Caddy, restoring the NPM Compose definition from RC commit `0590e55`, then restoring NPM appdata from pre-cutover Restic snapshot `2f3ade86`, and verifying its database/certificate paths and routes. Revalidate the Caddy route set, certificate renewal, CaddyUI TOTP enrollment, and Restic database staging during maintenance.
+Rollback requires freeing ports 80/443 by stopping Caddy, restoring the NPM Compose definition from RC commit `0590e55`, then restoring NPM appdata from pre-cutover Restic snapshot `2f3ade86`, and verifying its database/certificate paths and routes. Revalidate the Caddy route set, certificate renewal, CaddyUI sign-in policy, and Restic database staging during maintenance.
+
+### Remove retained NPM appdata
+
+The NPM container, Compose definition, stack directory, and Caddy certificate mounts are retired. The remaining appdata directory holds NPM's old database, logs, and certificate private keys; Caddy does not use it. Pre-cutover Restic snapshot `2f3ade86` contains the NPM database staging and certificate files for recovery.
+
+**Read-only**
+
+```bash
+sudo test -d /srv/rotom/appdata/platform/nginx-proxy-manager
+sudo du -sh /srv/rotom/appdata/platform/nginx-proxy-manager
+sudo docker inspect caddy --format '{{.State.Health.Status}}'
+sudo docker inspect caddy --format '{{range .Mounts}}{{.Source}}{{println}}{{end}}' | rg nginx-proxy-manager
+```
+
+Confirm the exact directory is the retired NPM appdata, Caddy is healthy, and the final command finds no mount. This permanently removes the live NPM database, logs, old private keys, and rollback copy from the VM; the retained Restic snapshot remains subject to normal backup retention.
+
+**Destructive — explicit approval required**
+
+```bash
+sudo rm -r -- /srv/rotom/appdata/platform/nginx-proxy-manager
+sudo test ! -e /srv/rotom/appdata/platform/nginx-proxy-manager && echo 'NPM appdata removed'
+```
 
 ## 3. Current Listener and Docker-Network Model
 

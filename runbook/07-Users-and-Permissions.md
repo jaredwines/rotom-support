@@ -154,7 +154,7 @@ Use the owning service identity for ordinary service-specific administration. Ro
 ## 5. Administrative and Credential Boundaries
 
 - RS GitHub operations run as `jared`; do not copy Jared's private key into a service account.
-- Protected Restic credentials remain root-only and are never documented by value.
+- Protected local Restic credential files remain root-only and their values are never documented. Do not change or rotate a repository password as routine work; an authorized copy may be stored in the dedicated Rotom Bitwarden Secrets Manager project.
 - Service secrets remain under `/srv/rotom/secrets`; the named ACL policy above gives Jared and Fran read/traverse access where effective. Preserve service ownership and avoid exposing credential contents.
 - Remote Desktop Commander remains locked, has no sudo or Docker membership, and uses its existing outbound service registration without exposing its device state.
 - Fran's PVE SSH key is authorized for her own `fran` account and was verified with key-only authentication on 2026-10-24. Rotom SSH authorization remains separate and unverified; password/sudo and PVE browser access do not establish it.
@@ -169,7 +169,7 @@ Do not recreate a legacy account or home from historical documentation. First id
 
 - Preserve numeric UID/GID contracts rather than names alone.
 - Preserve locked service-account status.
-- Preserve root-only secret and backup credential boundaries.
+- Preserve root-only local secret and backup credential files. An authorized protected Bitwarden copy does not change local ownership or permissions; never document credential values.
 - Preserve setgid and ACL behavior on service storage.
 - Preserve Docker-group membership as an explicit root-equivalent grant.
 - Preserve Jared's RS/GitHub identity separation from service accounts.

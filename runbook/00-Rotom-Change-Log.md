@@ -4,7 +4,7 @@
 **Document role:** Canonical history of documentation/server changes, adopted decisions, corrections, status, outstanding checks, and the sole RS maintenance contract
 **Scope:** Rotom system history across bare metal, Proxmox host, and portable VM  
 **Baseline verified:** Historical record; evidence dates are entry-specific  
-**Documentation updated:** 2026-12-07 — Rename Audiobookshelf root login
+**Documentation updated:** 2026-12-07 — Clarify Restic password handling
 **Related canonical sources:** `01-Rotom-Server-Inventory.md` through `08-Rotom-Directory-Tree.txt`
 
 
@@ -91,6 +91,21 @@ Keep future entries brief: the change log should point to the detailed documents
 ```
 
 ## Change History
+
+## 2026-12-07 — Clarify Restic password handling
+
+- **Files changed:** `00-Rotom-Change-Log.md`, `05-Backup-and-Restore.md`, `07-Users-and-Permissions.md`.
+- **Status:** Documentation only; no Rotom or PVE credential file or backup configuration was changed.
+- **Changes:** Clarified that routine work must not change or rotate a Restic repository password, while Jared may authorize copying its value into the dedicated protected Rotom Bitwarden Secrets Manager project. Local credential files remain root-only; values must never appear in chat, logs, documentation, or other routine evidence.
+- **Evidence and limitations:** This records Jared's explicit handling instruction. No Restic password value was read or verified, and no copy to Bitwarden was confirmed by this documentation change.
+
+## 2026-12-07 — Disable forced CaddyUI TOTP
+
+- **Files changed:** `00-Rotom-Change-Log.md`, `01-Rotom-Server-Inventory.md`, `02-Docker-Services.md`, `03-Network-and-Domains.md`, `06-Maintenance-and-Automation.md`.
+- **Status:** Implemented / verified.
+- **Changes:** Disabled CaddyUI's global TOTP requirement at Jared's request. Per-user TOTP remains available. Added the exact, scoped NPM appdata deletion procedure, including preflight and impact, after the prior shell safety check blocked permanent deletion; appdata itself remains pending Jared running that command.
+- **Evidence:** CaddyUI v2.71.0 source confirms the single Settings → Security TOTP policy writes the canonical and deprecated setting keys in lockstep. A root-only SQLite online backup was created and passed `PRAGMA quick_check`; both policy keys now read `0`, and the only admin account has TOTP disabled. CaddyUI's public login page returned `200` with trusted TLS after the change. NPM appdata remains at `/srv/rotom/appdata/platform/nginx-proxy-manager`; no deletion was attempted in this task.
+- **Outstanding:** Jared may remove the NPM appdata by following document 03. Available Sources replacement remains manual by Jared.
 
 ## 2026-12-07 — Remove NPM mounts and retire certificate renewal references
 
