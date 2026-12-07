@@ -2,6 +2,8 @@
 
 The numbered `00`–`08` files in this directory are the nine-file **Core Numbered Reference Set** within Rotom Support. Start with [01 — Rotom Server Inventory](01-Rotom-Server-Inventory.md) to choose the correct subject owner; use [00 — Rotom Change Log](00-Rotom-Change-Log.md) for the canonical maintenance contract and protected history.
 
+The runbook is optimized for AI assistants to retrieve and follow current facts and procedures accurately and safely. Human readability supports oversight. The [RS Audience and Quality Standard](00-Rotom-Change-Log.md#rs-audience-and-quality-standard) governs this approach and requires preservation of accuracy, completeness, safety, evidence, context, and authority boundaries.
+
 ## Numbered sources
 
 - [`00`](00-Rotom-Change-Log.md): maintenance contract and change history

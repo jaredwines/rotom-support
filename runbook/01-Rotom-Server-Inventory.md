@@ -158,7 +158,7 @@ The alerting worker, units, timers, scripts, Homepage integration, and delivery 
 
 Rotom Support is all intentionally tracked content in the Rotom-Support repository. Local untracked files, ignored files, temporary artifacts, generated output, and Git's internal metadata are not part of RS merely because they exist inside the checkout. The numbered files `00`–`08` in `runbook/` are the current nine-file Core Numbered Reference Set, and the runbook is RS's primary authority for Rotom's documented current state, operation, troubleshooting, configuration, maintenance, migration, recovery, Docker, networking, storage, backups, permissions, and services.
 
-Other tracked areas are RS components with narrower purposes: `architecture/` explains system relationships and orientation; `guide/` supplies supplementary task and recovery guidance; `internals/` supports agents, tooling, validation, and publication; and root-level files govern or navigate the repository and provide Git configuration or metadata according to their individual purpose. RS membership does not make these areas canonical operational procedure or allow them to override the runbook.
+Other tracked areas are RS components with narrower purposes: `architecture/` explains system relationships and orientation; `guide/` supplies supplementary task and recovery guidance; `internals/` supports agents, tooling, validation, and publication; and root-level files govern or navigate the repository and provide Git configuration or metadata according to their individual purpose. Optimize the runbook for AI assistants; optimize these and all other non-runbook RS components, including future areas and document types, for both AI assistants and humans. RS membership does not make these areas canonical operational procedure or allow them to override the runbook.
 
 The RS checkout is `/home/jared/rotom-support` on Rotom and `/Users/jared/Documents/ChatGPT/rotom-support` on the Mac. On Rotom, `rs path` resolves the checkout using the existing `~/.config/rr/repository` compatibility fallback; append `runbook/` to locate the numbered files. The Mac resolver configuration points to its checkout; `/usr/local/bin/rs` was independently installed and verified there. Its `/usr/local/bin/rr` is a verified compatibility wrapper for `rs`.
 
@@ -168,13 +168,13 @@ The public **Rotom Support** portal mirrors tracked files on GitHub `main` excep
 
 ## 8. Current Source Map
 
-| Repository area | Role and authority |
-|---|---|
-| `runbook/` | Primary operational documentation and documented-current-state authority; numbered fact and procedure ownership is listed below |
-| `architecture/` | Explanatory architecture and orientation; must defer to applicable current runbook facts and procedures |
-| `guide/` | Supplementary task and recovery orchestration; separately validated and not a canonical operational fact owner |
-| `internals/` | Agent support, guarded tooling, tests, and publication implementation; not an operational runbook collection |
-| Root-level tracked files | Repository governance, navigation, and Git configuration or metadata according to each file's purpose |
+| Repository area | Role and authority | Audience optimization |
+|---|---|---|
+| `runbook/` | Primary operational documentation and documented-current-state authority; numbered fact and procedure ownership is listed below | AI assistants; human readability supports oversight |
+| `architecture/` | Explanatory architecture and orientation; must defer to applicable current runbook facts and procedures | AI assistants and humans |
+| `guide/` | Supplementary task and recovery orchestration; separately validated and not a canonical operational fact owner | AI assistants and humans |
+| `internals/` | Agent support, guarded tooling, tests, and publication implementation; not an operational runbook collection | AI assistants and humans |
+| Root-level tracked files and future non-runbook areas | Repository governance, navigation, and other purposes according to each component's defined role | AI assistants and humans |
 
 If another RS component conflicts with the applicable current runbook about Rotom's operation or documented current state, preserve and report the discrepancy, investigate the evidence, and resolve current guidance in favor of the runbook authority rather than silently rewriting either source.
 

@@ -2,6 +2,8 @@
 
 This directory is an RS component containing material that supports work on and publication of the repository. It is not an operational runbook collection, and its tracked files do not override current runbook facts or procedures.
 
+Internals are optimized for both AI assistants and humans maintaining RS tooling, validation, agent support, and publication. Keep instructions precise and preserve the context needed to use and maintain these components safely. Follow the [RS Audience and Quality Standard](../runbook/00-Rotom-Change-Log.md#rs-audience-and-quality-standard).
+
 ## Areas
 
 - [`agents/`](agents/README.md) stores agent-support reference material.

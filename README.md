@@ -31,7 +31,7 @@ The primary operational authority within RS is the Core Numbered Reference Set i
 | [07 - Users and Permissions](runbook/07-Users-and-Permissions.md) | Identity, ownership, permission, privilege, and access operations |
 | [08 - Rotom Directory Tree](runbook/08-Rotom-Directory-Tree.txt) | Current filesystem reference with historical paths clearly separated |
 
-The runbook is RS's primary authority for Rotom's documented current state, operation, troubleshooting, configuration, maintenance, migration, recovery, Docker, networking, storage, backups, permissions, and services. The current repository-area model and source map live in [01 - Rotom Server Inventory](runbook/01-Rotom-Server-Inventory.md).
+The runbook is RS's primary authority for Rotom's documented current state, operation, troubleshooting, configuration, maintenance, migration, recovery, Docker, networking, storage, backups, permissions, and services. It is optimized for AI assistants, with human readability supporting oversight. Every other RS area, including areas and document types added in the future, is optimized for both AI assistants and humans. All RS optimization preserves accuracy, completeness, safety requirements, evidence, useful context, and authority boundaries. The current repository-area model and source map live in [01 - Rotom Server Inventory](runbook/01-Rotom-Server-Inventory.md).
 
 ## Repository map
 

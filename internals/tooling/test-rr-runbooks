@@ -60,6 +60,10 @@ do
 done
 
 require_text 00-Rotom-Change-Log.md "### Runbook-First Maintenance Standard"
+require_text 00-Rotom-Change-Log.md "### RS Audience and Quality Standard"
+require_text 00-Rotom-Change-Log.md 'Optimize the `runbook/` for **AI assistants**'
+require_text 00-Rotom-Change-Log.md "any areas or document types added later"
+require_text 00-Rotom-Change-Log.md "preserve accuracy, completeness, safety requirements"
 require_text 00-Rotom-Change-Log.md "An RS update is incomplete if it changes how Rotom is operated, diagnosed, maintained, or recovered"
 require_text 00-Rotom-Change-Log.md "internals/tooling/test-rr-runbooks"
 require_text 00-Rotom-Change-Log.md 'The sole canonical documentation-update command is **`Update the RS`**'
@@ -67,13 +71,21 @@ require_text 00-Rotom-Change-Log.md '### Linear Ticket Activation Contract'
 require_text 00-Rotom-Change-Log.md '`Work on ticket JAR-<number>` starts or resumes that Linear ticket.'
 require_text 00-Rotom-Change-Log.md '`Resume ticket JAR-<number>` is equivalent.'
 require_text README.md "# Rotom Support"
+require_text README.md "Every other RS area, including areas and document types added in the future, is optimized for both AI assistants and humans"
 require_text AGENTS.md "## RS Git workflow"
+require_text AGENTS.md 'Optimize `runbook/` for AI assistants'
+require_text architecture/README.md "Architecture material is optimized for both AI assistants and humans"
+require_text guide/README.md "Guides are optimized for both AI assistants and humans"
+require_text internals/README.md "Internals are optimized for both AI assistants and humans"
+require_text runbook/README.md "The runbook is optimized for AI assistants"
 require_text AGENTS.md 'follow the canonical [Linear Ticket Activation Contract]'
 require_text AGENTS.md 'Rotom Support (RS) is all intentionally tracked content in this repository'
 require_text AGENTS.md '`runbook/` is the primary authority for Rotom'
 require_text AGENTS.md 'Available Sources is a separate, manually maintained publication or reference destination'
 require_text README.md 'Every tracked file under `guide/` is an RS component but remains outside the Core Numbered Reference Set'
 require_text 01-Rotom-Server-Inventory.md 'Rotom Support is all intentionally tracked content in the Rotom-Support repository'
+require_text 01-Rotom-Server-Inventory.md 'Optimize the runbook for AI assistants'
+require_text 01-Rotom-Server-Inventory.md '| Root-level tracked files and future non-runbook areas |'
 require_text 01-Rotom-Server-Inventory.md 'If another RS component conflicts with the applicable current runbook'
 require_text 01-Rotom-Server-Inventory.md '| Start or resume work from a Linear ticket | [00 — Linear Ticket Activation Contract]'
 require_text internals/agents/rotom-global-AGENTS.md 'follow the canonical **Linear Ticket Activation Contract**'

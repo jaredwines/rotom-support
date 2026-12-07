@@ -4,6 +4,8 @@
 
 This directory is an RS component containing supplementary guides. The guides remain outside the Core Numbered Reference Set, use guide-specific validation, and may explain or orchestrate material owned by the numbered runbooks, but they do not become authoritative operational fact owners.
 
+Guides are optimized for both AI assistants and humans. Preserve their task guidance, safety, context, and links to canonical runbook owners. Follow the [RS Audience and Quality Standard](../runbook/00-Rotom-Change-Log.md#rs-audience-and-quality-standard) when maintaining them.
+
 ## Contents
 
 - [Editing Docker Compose on Rotom](Editing-Docker-Compose.md) maps Compose paths, workloads, and website addresses and provides an editing walkthrough linked to the authoritative runbooks.

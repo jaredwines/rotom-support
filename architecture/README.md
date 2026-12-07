@@ -4,6 +4,8 @@
 
 This directory is an RS component containing supplementary architecture material that helps readers understand Rotom without replacing the authoritative numbered runbook documents.
 
+Architecture material is optimized for both AI assistants and humans. Preserve its explanatory purpose and make clear when current operational facts or procedures belong to the runbook. Follow the [RS Audience and Quality Standard](../runbook/00-Rotom-Change-Log.md#rs-audience-and-quality-standard) when maintaining it.
+
 ## Contents
 
 - [Rotom Architecture Diagram](Rotom-Architecture-Diagram.md) provides a compact Mermaid view of the system and its backup relationships.

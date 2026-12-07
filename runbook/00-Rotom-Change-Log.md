@@ -4,7 +4,7 @@
 **Document role:** Canonical history of documentation/server changes, adopted decisions, corrections, status, outstanding checks, and the sole RS maintenance contract
 **Scope:** Rotom system history across bare metal, Proxmox host, and portable VM  
 **Baseline verified:** Historical record; evidence dates are entry-specific  
-**Documentation updated:** 2026-12-07 — Seafile sync path and client configuration
+**Documentation updated:** 2026-12-07 — RS audience and quality policy
 **Related canonical sources:** `01-Rotom-Server-Inventory.md` through `08-Rotom-Directory-Tree.txt`
 
 
@@ -25,15 +25,23 @@ This file records meaningful changes to Rotom Support and the server changes or 
 
 This section is the **sole canonical maintenance contract** for Rotom Support. `01-Rotom-Server-Inventory.md` defines RS membership and the source map; other RS files may point here, but they should not duplicate this procedure.
 
+### RS Audience and Quality Standard
+
+Optimize the `runbook/` for **AI assistants**: make current facts, task routing, procedures, preconditions, stop conditions, and verification steps precise and easy for an assistant to retrieve and follow safely. The runbook's primary audience is AI assistants; human readability supports oversight and review, rather than being a co-equal optimization target.
+
+Optimize every other RS component—including `architecture/`, `guide/`, `internals/`, root-level files, and any areas or document types added later—for **both AI assistants and humans**. Keep each component's defined purpose and authority clear; supporting content must not create a competing operational source.
+
+For all RS content, optimization must preserve accuracy, completeness, safety requirements, evidence and its provenance, useful context, and clear authority boundaries. Do not simplify, restructure, or shorten content in a way that weakens understanding or safe use. During every RS change, assess the affected material against this standard and make focused improvements where they help the intended audience without reducing content quality.
+
 ### Runbook-First Maintenance Standard
 
 Every RS change must identify the canonical document owner for each changed fact or procedure and assess whether the change affects how Rotom is operated, diagnosed, maintained, recovered, or verified. When it does, review and update the affected operational procedure and current-state reference together. Keep operational procedures before detailed reference and historical evidence.
 
 Each supported state-changing procedure must preserve an observable outcome, precise entry conditions, explicit exclusions, authorization and impact, canonical current-state inputs, read-only preflight, stop conditions, the smallest targeted action, expected immediate result, observable verification, rollback or safe-stop recovery, troubleshooting branches, evidence to retain, and revalidation triggers. Command blocks must use the applicable approved label: **Read-only**, **Read-only; may activate an existing automount**, **Changes Rotom**, **Changes Rotom and protected storage/repository state**, **Credential-sensitive**, **PVE — Jared executes**, or **Destructive — explicit approval required**.
 
-Document `01` must be updated whenever a supported task, destination, filename, heading, or canonical owner changes, so a person or AI assistant can reach the canonical procedure within one or two links. It routes tasks and must not duplicate complete procedures. Do not maintain competing canonical procedures in multiple documents; supporting facts and cross-domain branches must link to the owning document.
+Document `01` must be updated whenever a supported task, destination, filename, heading, or canonical owner changes, so an AI assistant can reach the canonical procedure within one or two links. It routes tasks and must not duplicate complete procedures. Do not maintain competing canonical procedures in multiple documents; supporting facts and cross-domain branches must link to the owning document.
 
-Review the affected document's **Maintenance and Revalidation Triggers** whenever current state changes. Update automated tests whenever a supported task, procedure, ownership boundary, or required structure changes. Before publication, run `internals/tooling/test-rr-runbooks`, `internals/tooling/rs lint`, `git diff --check`, the required semantic ownership/duplication review, and `rs check` at clean Git checkpoints.
+Review the affected document's **Maintenance and Revalidation Triggers** whenever current state changes. For every RS change, review audience fit and content quality under the [RS Audience and Quality Standard](#rs-audience-and-quality-standard); include new areas and document types in the shared AI-assistant-and-human policy unless they are part of `runbook/`. Update automated tests whenever a supported task, procedure, ownership boundary, or required structure changes. Before publication, run `internals/tooling/test-rr-runbooks`, `internals/tooling/rs lint`, `git diff --check`, the required semantic ownership/duplication review, and `rs check` at clean Git checkpoints.
 
 > An RS update is incomplete if it changes how Rotom is operated, diagnosed, maintained, or recovered without also reviewing and updating the affected runbook procedure, task-router entry, revalidation triggers, and automated tests.
 
@@ -91,6 +99,14 @@ Keep future entries brief: the change log should point to the detailed documents
 ```
 
 ## Change History
+
+## 2026-12-07 — Set RS audience and quality policy
+
+- **Files changed:** `00-Rotom-Change-Log.md`, `01-Rotom-Server-Inventory.md`, `README.md`, `AGENTS.md`, `runbook/README.md`, `architecture/README.md`, `guide/README.md`, `internals/README.md`, `internals/tooling/test-rr-runbooks`.
+- **Status:** Documentation only.
+- **Changes:** Set the runbook's primary audience as AI assistants and the audience for all other current and future RS areas as AI assistants and humans. Added a shared quality rule to preserve accuracy, completeness, safety, evidence, useful context, and authority boundaries, and made audience fit part of future RS maintenance.
+- **Evidence:** Adopted policy from Jared; `test-rr-runbooks`, `test-guides`, `rs lint`, and `git diff --check` passed.
+- **Outstanding:** Available Sources replacement remains manual by Jared.
 
 ## 2026-12-07 — Rename Seafile sync folder and enable API-token access
 
