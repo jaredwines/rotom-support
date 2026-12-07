@@ -220,7 +220,7 @@ Revalidate this runbook when a website's desired deployment state, Compose path,
 
 Use this procedure when Jared says **Update RC** or when recording a reviewed change to a tracked file in the nested Git working tree `/srv/rotom/stacks`, whose `origin` is `git@github.com:jaredwines/rotom-compose.git`. **RC** means **Rotom Compose**. The public remote holds only current non-secret configuration history and an off-site copy; it is not a secret store, a replacement for Restic/PVE/NAS recovery, or authority to recreate retired services.
 
-The reviewed allowlist is the 24 current `compose.yaml` definitions across `platform`, `libraries`, `hosted-websites`, `game-servers`, and `smart-home`, plus `platform/mkdocs-rr/mkdocs.yml`, `platform/mkdocs-rr/scripts/publish-source`, `README.md`, and `.gitignore`. Never add `/srv/rotom/secrets`, `/srv/rotom/appdata`, Docker volumes or `/var/lib/docker`, NAS data, databases, logs, certificates, credentials, `.env` files, generated output, `.git`, or historical `*.before-*`/`*.pre-*` files.
+The reviewed allowlist is the 23 current `compose.yaml` definitions across `platform`, `libraries`, `hosted-websites`, `game-servers`, and `smart-home`, plus `platform/mkdocs-rr/mkdocs.yml`, `platform/mkdocs-rr/scripts/publish-source`, `README.md`, and `.gitignore`. Never add `/srv/rotom/secrets`, `/srv/rotom/appdata`, Docker volumes or `/var/lib/docker`, NAS data, databases, logs, certificates, credentials, `.env` files, generated output, `.git`, or historical `*.before-*`/`*.pre-*` files.
 
 ### Read-only preflight and stop conditions
 
@@ -257,7 +257,7 @@ Verify a clean worktree, the expected remote branch, and `docker compose ... con
 
 Every new Docker-based application or workload deployed on Rotom has exactly one current service-domain assignment and one Homepage entry in that domain's existing Homepage section. Each independently operated application's Homepage entry renders exactly one availability indicator. This contract applies to future deployments; it does not silently reclassify existing workloads or require a retroactive Homepage change.
 
-It does not authorize deployment, a container lifecycle action, persistent-data creation or migration, network exposure, DNS, NPM, TLS, certificates, firewall changes, or a new service identity. Obtain those permissions separately. Follow [Update Rotom Compose Configuration](#update-rotom-compose-configuration) for the reviewed RC change and document 03 for an explicitly authorized access-path change.
+It does not authorize deployment, a container lifecycle action, persistent-data creation or migration, DNS or certificate changes, firewall changes, or a new service identity. Rotom's standing policy makes every configured `*.rotom.casa` reverse-proxy route public by default unless Jared explicitly specifies that hostname as private; no separate public-exposure approval is needed for those routes. A hostname assignment or Homepage entry still does not itself create a listener or proxy route. Follow [Update Rotom Compose Configuration](#update-rotom-compose-configuration) for reviewed RC changes and document 03 for the exact access path and any private exception.
 
 ### Canonical inputs and read-only preflight
 
@@ -273,7 +273,7 @@ Stop if no one domain clearly owns the application; the proposal would create a 
 2. Treat databases, caches, exporters, and sidecars that serve one application as companion containers. Represent them through the parent application's single Homepage entry unless they are separately operated applications with their own ownership, lifecycle, and operator purpose.
 3. Add one entry for each independently operated application to the matching existing Homepage section. Include an accurate name, description, and appropriate icon. Include a direct link only when an operator-facing URL exists.
 4. Configure exactly one availability indicator for every application entry. When an application has an authorized, supported operator-facing HTTP(S) endpoint, use only `siteMonitor`, which verifies the end-to-end application path. For a background-only application or one without that endpoint, use only Docker status. `siteMonitor` and Docker status are mutually exclusive on one entry; never configure both, and never fabricate a URL or monitor merely to satisfy this rule.
-5. A service-domain assignment or Homepage entry does not create an access path. Published ports, `*.rotom.casa` hostnames, NPM proxy hosts, DNS records, certificates, access lists, and public access require a separately reviewed and authorized change under document 03.
+5. A service-domain assignment or Homepage entry does not create an access path. Configure the required listener and proxy route under document 03. Every configured `*.rotom.casa` route is public by default under Jared's standing policy unless he explicitly identifies that hostname as private. DNS and certificate changes, firewall changes, and private-route controls still require review under document 03.
 
 ### Verification, recovery, and evidence
 
@@ -297,19 +297,21 @@ If upload fails, inspect the Libraries mount and the application's sanitized log
 
 ## 1. Current Docker Runtime and Deployment State
 
-**Evidence date:** 2026-11-10 for the baseline runtime count; Master Interview addition verified 2026-12-04; Audiobookshelf verified 2026-12-07.
+**Evidence date:** 2026-11-10 for the baseline runtime count; Audiobookshelf addition and Master Interview retirement verified 2026-12-07.
 
-The reviewed deployment had 22 Compose definitions on 2026-11-10, 23 after the 2026-12-04 Master Interview addition, and 24 after the 2026-12-07 Audiobookshelf addition. The 2026-11-10 observed runtime had 29 containers total, 26 running, 22 networks including Docker defaults, 14 volumes, and 22 unique image IDs. Seerr added one healthy Libraries container at that baseline; Audiobookshelf is the newer Libraries service. Palworld Jared, Palworld Fran, and Jared Wines were already stopped at 2026-10-20 18:01–18:02 PDT. The unused `arcane-backups` and `arcane-rustic-cache` volumes were created on 2026-10-21 and are not mounted by Arcane. The observed 14-volume inventory conflicts with the prior two-named-volume record and requires a separately authorized ownership/desired-state review; do not delete, recreate, or assign ownership to a volume merely to reconcile documentation.
+The reviewed deployment had 22 Compose definitions on 2026-11-10, 23 after the 2026-12-04 Master Interview addition, and 24 after the 2026-12-07 Audiobookshelf addition; Master Interview retirement later that day left 23. The 2026-11-10 observed runtime had 29 containers total, 26 running, 22 networks including Docker defaults, 14 volumes, and 22 unique image IDs. Seerr added one healthy Libraries container at that baseline; Audiobookshelf is the newer Libraries service. Palworld Jared, Palworld Fran, and Jared Wines were already stopped at 2026-10-20 18:01–18:02 PDT. The unused `arcane-backups` and `arcane-rustic-cache` volumes were created on 2026-10-21 and are not mounted by Arcane. The observed 14-volume inventory conflicts with the prior two-named-volume record and requires a separately authorized ownership/desired-state review; do not delete, recreate, or assign ownership to a volume merely to reconcile documentation.
 
 | Domain | Compose definitions | Supported services |
 |---|---:|---|
-| Platform | 9 | Nginx Proxy Manager, Homepage with Glances, Arcane, Command Center, Master Interview, Cloudflare DDNS, Rotom Support, Seafile, Sambee |
+| Platform | 8 | Nginx Proxy Manager, Homepage with Glances, Arcane, Command Center, Cloudflare DDNS, Rotom Support, Seafile, Sambee |
 | Libraries | 9 | Jellyfin, Radarr, Sonarr, Prowlarr, qBittorrentVPN, RomM, Paperless, Seerr, Audiobookshelf |
 | Hosted Websites | 2 | Aloha Millworks, Jared Wines |
 | Game Servers | 2 | Palworld Jared, Palworld Fran |
 | Smart Home | 2 | Home Assistant, Homebridge |
 
 The runtime uses local Docker root `/var/lib/docker`. Supported mutable state is under `/srv/rotom/appdata/<domain>`; protected inputs are under `/srv/rotom/secrets/<domain>`; declarative Compose definitions are under `/srv/rotom/stacks/<domain>`. The nested `/srv/rotom/stacks` Git repository retains only the reviewed non-secret definitions and necessary support files; see the update procedure above.
+
+Master Interview was retired on 2026-12-07. Its RC definition, container, image, network, local appdata and secrets, Homepage entry, and loopback listener are absent. RC commit `0797c68` records the reviewed removal. Do not recreate it from older Git or backup history.
 
 ## 2. Current Service Contracts
 
@@ -319,7 +321,6 @@ The runtime uses local Docker root `/var/lib/docker`. Supported mutable state is
 | Nginx Proxy Manager | Supported active service | Host networking; authoritative state under Platform appdata; no Docker socket |
 | Arcane | Supported active service | Canonical URL `https://arcane.rotom.casa`; zero registered Projects. It has writable appdata and Docker socket, read-only Platform secrets, and no host Compose-directory bind or `PROJECTS_DIRECTORY`; this removes Projects UI access to Compose files but Docker-socket control remains root-equivalent. |
 | Command Center | Supported active service | Compose path `/srv/rotom/stacks/platform/command-center/compose.yaml`; immutable linux/amd64 image digest `sha256:6f31d2117647d1db593ea1cbd9f5cb9cf2128c93014faf23c77a746fb3d3df01`; container UID `10001`; loopback-only `127.0.0.1:8790:8787`; writable appdata and exact read-only password-file bind only; no Docker socket, NAS, Platform-wide secret, or optional AI-provider access. |
-| Master Interview | Supported active service | Reviewed RC path `platform/master-interview/compose.yaml`; private local `master-interview:rotom-1` image (`linux/amd64`), UID:GID `997:5002`, loopback-only `127.0.0.1:8791:8765`; writable `/srv/rotom/appdata/platform/master-interview` and exact read-only résumé bind from `/srv/rotom/secrets/platform/master-interview`. Homepage has one HTTPS site monitor and a link after Command Center. The public no-login policy is owned by document 03. |
 | Cloudflare DDNS | Supported active service | Outbound-only DNS updater; explicit container DNS `192.168.1.1`; protected token remains under Platform secrets |
 | Seafile | Supported active service | `platform/seafile/compose.yaml`; Seafile, MariaDB, and Redis use VM-local state except `/mnt/nas-cloud/seafile-data`, which is a non-creating NAS bind. `rotom-seafile.service` first activates that existing automount with a read-only directory check, then runs an exact-source, sentinel, and writable-mount guard. Guard failure retries every 30 seconds for up to 15 minutes. |
 | Sambee | Supported active service | `platform/sambee/compose.yaml`; pinned image digest `sha256:6eba5da21ec64c4a0b9649645aaeae4f3f9d74d56787c2df5c67c019f8dac70e`; container UID:GID `1000:1000`; loopback-only `127.0.0.1:8010:8000`; writable local appdata only, with no NAS bind or Docker socket. Its SQLite database is staged consistently by Rotom Restic Backup. A read-only persisted asset override forces Sambee's built-in buffered browser-upload fallback; revalidate it before changing the image. |

@@ -4,11 +4,11 @@
 # Configuration semantics remain canonical in documents 02 through 07.
 # Index: 01-Rotom-Server-Inventory.md
 # Maintenance contract and protected history: 00-Rotom-Change-Log.md
-# Evidence date: mixed; Audiobookshelf deployment verified 2026-12-07
+# Evidence date: mixed; Audiobookshelf deployment and Master Interview retirement verified 2026-12-07
 #
 # CURRENT TOPOLOGY
 #
-# The reviewed deployment has 24 Compose definitions as of 2026-12-07. The 2026-11-10 observed runtime had
+# The reviewed deployment has 23 Compose definitions after Master Interview retirement on 2026-12-07. The 2026-11-10 observed runtime had
 # 29 containers total, 26 running, 22 networks including Docker defaults, 14
 # volumes, and 22 unique image IDs. Audiobookshelf is the newer Libraries service. Palworld
 # Jared, Palworld Fran, and Jared Wines were already stopped before this task; two
@@ -18,6 +18,7 @@
 # and no host Compose-directory bind; only its own appdata is writable alongside its
 # Docker socket, while Platform secrets remain read-only.
 # The retired rotom-docs rollback stack and network were removed on 2026-10-18.
+# Master Interview's stack, appdata, and private files were removed on 2026-12-07.
 #
 # /srv/rotom/
 #   stacks/
@@ -27,7 +28,6 @@
 #       arcane/compose.yaml
 #       cloudflare-ddns/compose.yaml        explicit container DNS 192.168.1.1
 #       command-center/compose.yaml         immutable image digest; loopback-only 8790
-#       master-interview/compose.yaml        local linux/amd64 image; loopback-only 8791
 #       homepage/compose.yaml              Homepage + Glances
 #       nginx-proxy-manager/compose.yaml
 #       mkdocs-rr/compose.yaml              Rotom Support active stack
@@ -54,7 +54,6 @@
 #   appdata/                              authoritative VM-local mutable state
 #     platform/
 #       command-center/                     library.db plus active WAL/SHM; owner UID 10001, Platform GID
-#       master-interview/                   private VM-local saved interview state; UID:GID 997:5002
 #       seafile/{shared,database,backups}/  VM-local Seafile state and MariaDB dumps
 #       sambee/data/                         Sambee SQLite state; UID:GID 1000:1000
 #       sambee/overrides/api-DpbjD9iP.js     read-only buffered-upload compatibility override
@@ -76,7 +75,6 @@
 #     smart-home/
 #   secrets/                              root-protected; values never document
 #     platform/command-center/password    exact read-only container secret; contents never document
-#     platform/master-interview/           private release archive and exact read-only résumé input
 #     platform/seafile/seafile.env         Seafile runtime secrets; contents never document
 #     platform/sambee/                     protected Sambee credentials; contents never document
 #     libraries/audiobookshelf/            root-only initial admin credential; value never document

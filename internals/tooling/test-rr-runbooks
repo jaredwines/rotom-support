@@ -140,7 +140,7 @@ require_text 01-Rotom-Server-Inventory.md "the observed runtime had 29 container
 require_text 01-Rotom-Server-Inventory.md "Rotom Support"
 require_text 02-Docker-Services.md '| Jared Wines | Supported service; observed stopped |'
 require_text 02-Docker-Services.md "The 2026-11-10 observed runtime had 29 containers total, 26 running, 22 networks including Docker defaults, 14 volumes, and 22 unique image IDs"
-require_text 02-Docker-Services.md '| Master Interview | Supported active service |'
+reject_text '| Master Interview | Supported active service |' "$REPO_ROOT/runbook/02-Docker-Services.md"
 require_text 02-Docker-Services.md '## Audiobookshelf Upload and Playback'
 require_text 02-Docker-Services.md '| Audiobookshelf | Supported active service |'
 require_text 02-Docker-Services.md 'The root account username is `jwines760@gmail.com`'
@@ -148,7 +148,7 @@ require_text 03-Network-and-Domains.md '| `audiobookshelf.rotom.casa` | `127.0.0
 require_text 04-NAS-and-Storage.md '`audiobooks/` for authoritative Audiobookshelf media'
 require_text 05-Backup-and-Restore.md 'audiobookshelf-absdatabase.sqlite'
 require_text 07-Users-and-Permissions.md 'Audiobookshelf runs as Libraries UID:GID `127:5000`'
-require_text 03-Network-and-Domains.md '| `interview.rotom.casa` | `127.0.0.1:8791` |'
+reject_text '| `interview.rotom.casa` | `127.0.0.1:8791` |' "$REPO_ROOT/runbook/03-Network-and-Domains.md"
 require_text 05-Backup-and-Restore.md 'Master Interview'
 require_text 02-Docker-Services.md '| Rotom Support | Supported active service |'
 require_text 02-Docker-Services.md '| Seerr | Supported active service |'
@@ -166,7 +166,7 @@ require_text 03-Network-and-Domains.md '`jaredwines.com` remains supported throu
 require_text 03-Network-and-Domains.md 'Glances no longer has a host listener'
 require_text 03-Network-and-Domains.md '`support.rotom.casa`'
 require_text 03-Network-and-Domains.md '`seerr.rotom.casa`'
-require_text 03-Network-and-Domains.md "Assigning a Docker application to a Rotom service domain or adding its Homepage entry is not a network decision."
+require_text 03-Network-and-Domains.md "Assigning a Docker application to a Rotom service domain or adding its Homepage entry does not itself create a listener or proxy route."
 require_text 06-Maintenance-and-Automation.md 'Docker-socket access remains root-equivalent'
 require_text 06-Maintenance-and-Automation.md '/srv/rotom/appdata/platform/mkdocs-rr/repository'
 require_text 07-Users-and-Permissions.md 'Aloha'\''s and Jared Wines'\'' site content is owned within Hosted Websites roots'

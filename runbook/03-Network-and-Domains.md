@@ -88,13 +88,18 @@ PVE firewalling is disabled and Rotom has no UFW installation. Jared accepted th
 
 Nginx Proxy Manager is host-networked and owns the guest's HTTP/HTTPS reverse-proxy listeners. Current important routes are:
 
+### Public-by-default wildcard route policy
+
+Jared's standing policy is that every configured `*.rotom.casa` reverse-proxy route is reachable from the public internet over HTTPS by default, including future routes, unless Jared explicitly identifies that hostname as private. This policy authorizes the public exposure of those configured routes without a separate exposure approval each time. It does not make an unconfigured hostname serve an application, remove application authentication, or create a listener or route by itself. Record and implement an explicitly private exception on that hostname.
+
+The `caddy.rotom.casa` CaddyUI login page is intended to be publicly reachable under this policy. CaddyUI must require sign-in; its Caddy administration API must remain private and unavailable from the public internet. Public reachability of the login page does not mean anonymous administrative access.
+
 | Name | Upstream | Notes |
 |---|---|---|
 | `rotom.casa` | Homepage on `192.168.1.69:3001` | Homepage requires `Host: rotom.casa`; a bare loopback request returning `400` is expected |
 | `support.rotom.casa` | `127.0.0.1:8082` | Public Rotom Support portal; NPM host `27`, wildcard certificate `24`, forced TLS, and no NPM access list. Its upstream remains loopback-only. |
 | `arcane.rotom.casa` | `127.0.0.1:3552` | Arcane's canonical URL; local-SNI HTTPS returned `200` after its configuration update. The former `arcane.smart-hub.xyz` application URL is retired. |
 | `command-center.rotom.casa` | `127.0.0.1:8790` | Public Command Center route; NPM host `28`, wildcard certificate `24`, forced HTTPS, and no NPM access list. The application uses its password-file login; an unauthenticated session check returned `authenticated: false`. `/api/events` disables response buffering for SSE. |
-| `interview.rotom.casa` | `127.0.0.1:8791` | Public Master Interview route; NPM host `32`, wildcard certificate `24`, forced HTTPS, and no access list or IP allowlist. The app, API, résumé, and PDFs are unauthenticated by Jared's 2026-12-04 decision. A host-specific exact-root rule normalizes `Sec-Fetch-Site` for GET/HEAD browser landings; other paths retain the app's cross-site check. Local-SNI HTTPS and redirect passed; Jared confirmed the app loads on cellular with Wi-Fi disabled. |
 | `cloud.rotom.casa` | `127.0.0.1:8800` | Seafile CE; NPM host `29`, certificate `24`, forced HTTPS and WebSockets. Public and local-SNI checks return the expected sign-in redirect. |
 | `files.rotom.casa` | `127.0.0.1:8010` | Sambee authenticated SMB-drive service; NPM host `30`, wildcard certificate `24`, forced HTTPS, and WebSockets. Application authentication protects personal connections; direct and local-SNI checks returned `200`. |
 | `seerr.rotom.casa` | `127.0.0.1:5055` | Seerr media-request service; NPM host `31`, wildcard certificate `24`, and forced HTTPS. It has no NPM access list, matching the Jellyfin/Sonarr policy; Seerr application authentication protects access. Direct and local-SNI HTTPS checks returned `200`. The route is configured for the existing external wildcard/DNS path, but no independent external-vantage probe was captured. |
@@ -105,15 +110,31 @@ Nginx Proxy Manager is host-networked and owns the guest's HTTP/HTTPS reverse-pr
 
 Application routes for Paperless, Prowlarr, RomM, Home Assistant, Homebridge, Jellyfin, Radarr, Sonarr, and the other supported services must be diagnosed through the access-path runbook above and their current NPM records. Do not infer route state from a dated database table.
 
-On 2026-12-07, external US HTTPS `HEAD` probes reached all 18 active `*.rotom.casa` proxy routes and the apex with trusted TLS. Command Center returned `403` before its access-list removal and `200` afterward; Support returned `200`. Some applications returned `401`, `405`, or `501` to `HEAD` as their application-level response. Local HTTPS `GET` checks returned expected pages or redirects for all 19 active names after the change. These checks establish route reachability, not authenticated browser workflows.
+Before Master Interview retirement on 2026-12-07, external US HTTPS `HEAD` probes reached all 18 then-active `*.rotom.casa` proxy routes and the apex with trusted TLS. Command Center returned `403` before its access-list removal and `200` afterward; Support returned `200`. Some applications returned `401`, `405`, or `501` to `HEAD` as their application-level response. Local HTTPS `GET` checks returned expected pages or redirects for all 19 active names after the change. These checks establish route reachability, not authenticated browser workflows.
 
 `docs.rotom.casa` is retired by Jared's 2026-12-07 decision. NPM host `22` is deleted, has no generated proxy file, and an external HTTPS probe failed before serving a page. Wildcard DNS still resolves the name. The shared NPM default host redirects plain HTTP for `docs.rotom.casa` to `https://rotom.casa`, exactly as it does for any other unknown wildcard name; this is not a Docs-specific route.
 
+`interview.rotom.casa` was retired on 2026-12-07. NPM host `32` is marked deleted and its generated and disabled host files and dedicated logs are absent. Its loopback listener and Homepage entry are gone. Local-SNI HTTPS fails before serving a page; the shared wildcard DNS and certificate remain for other names. Do not recreate this route from historical NPM or RC records.
+
 `jaredwines.com` remains supported through NPM proxy host `8` and its loopback-only publication, but its upstream container was observed stopped as recorded in documents 01 and 02. Glances no longer has a host listener; Homepage reaches it through private Docker service DNS.
+
+### Proposed NPM-to-Caddy migration
+
+**Status: Proposed; not implemented.** Move all active NPM `*.rotom.casa` routes and the `rotom.casa` apex route to Caddy and manage them through CaddyUI at `caddy.rotom.casa`. Preserve the public-by-default policy above for current and future configured wildcard routes. Keep the CaddyUI sign-in page publicly reachable, require authenticated access, and keep Caddy's admin API private.
+
+1. Inventory the live NPM configuration, including routes, redirects, custom locations, access rules, headers, WebSocket/streaming behavior, and certificate assignments. Distinguish active records from disabled or stale entries.
+2. Include `alohamillworks.com` and `jaredwines.com` in the port handoff by migrating their NPM routes or deciding to retire them; Caddy cannot take ports 80/443 while NPM continues serving them.
+3. Add Caddy and CaddyUI through reviewed Rotom Compose changes, with persistent data and a private Caddy admin API. Stage Caddy on temporary ports while NPM remains active.
+4. Preserve and use the current SSL certificate material in protected Caddy storage. Verify its hostname coverage, trust, and expiry. Transfer certificate renewal to a verified process and confirm Caddy loads renewed certificates before removing NPM; copying certificate files alone does not transfer renewal.
+5. Recreate inventoried routes and special behavior in CaddyUI. Test every route on the temporary listener, including HTTPS, redirects, application authentication, WebSockets, streaming/uploads, and PVE. Confirm the public-by-default behavior and any explicitly private exceptions.
+6. During a maintenance window, stop NPM and start Caddy on ports 80/443. Verify local, LAN, and external HTTPS for intended routes. Roll back to the preserved NPM configuration and certificates if acceptance checks fail.
+7. Keep NPM configuration, database, and certificate backups through the rollback window. Remove the NPM service and live data only after Caddy passes verification and rollback is no longer needed. Update this document and Rotom Compose from the verified result.
+
+The exact certificate renewal mechanism and full live NPM route/settings inventory must be verified before cutover. The proposal does not state that Caddy has been deployed or that NPM has been removed.
 
 ## 3. Current Listener and Docker-Network Model
 
-Supported host or loopback publications include Homepage `3001`, Arcane `3552`, Command Center `127.0.0.1:8790`, Master Interview `127.0.0.1:8791`, Seafile `127.0.0.1:8800`, Sambee `127.0.0.1:8010`, Seerr `127.0.0.1:5055`, Audiobookshelf `127.0.0.1:13378`, Rotom Support `127.0.0.1:8082`, qBittorrent `127.0.0.1:8080` plus trusted-LAN `192.168.1.69:8080`, Jared Wines `127.0.0.1:7777`, Aloha `7778`, Jellyfin `8096`, Home Assistant `8123`, Radarr `7878`, Sonarr `8989`, Prowlarr `9696`, NPM `80/81/443`, and the read-only Rotom backup-status API `8787`.
+Supported host or loopback publications include Homepage `3001`, Arcane `3552`, Command Center `127.0.0.1:8790`, Seafile `127.0.0.1:8800`, Sambee `127.0.0.1:8010`, Seerr `127.0.0.1:5055`, Audiobookshelf `127.0.0.1:13378`, Rotom Support `127.0.0.1:8082`, qBittorrent `127.0.0.1:8080` plus trusted-LAN `192.168.1.69:8080`, Jared Wines `127.0.0.1:7777`, Aloha `7778`, Jellyfin `8096`, Home Assistant `8123`, Radarr `7878`, Sonarr `8989`, Prowlarr `9696`, NPM `80/81/443`, and the read-only Rotom backup-status API `8787`.
 
 Command Center's upstream has no non-loopback host publication. Its public NPM route has no IP access list. Former NPM access lists `1` (Rotom Docs trusted LAN) and `2` (Command Center trusted access) were retired on 2026-12-07 after confirming no active host or custom-location references. Homepage resolves the hostname to `192.168.1.69` through `extra_hosts`. The application password file remains mounted read-only. Verify its login before relying on the route for privileged actions.
 
@@ -143,7 +164,7 @@ Cloudflare API and DNS checks on 2026-10-17 verified an unproxied apex A record 
 
 Local and public DNS can legitimately differ. Diagnose the local resolver result, public authoritative result, NPM route, certificate, access list, and upstream independently. A wildcard DNS answer does not prove that an application or proxy route exists.
 
-Assigning a Docker application to a Rotom service domain or adding its Homepage entry is not a network decision. It does not authorize a listener, `*.rotom.casa` hostname, NPM proxy host, DNS record, certificate, access-list change, or public access. Review and authorize each required access-path layer separately before making it current.
+Assigning a Docker application to a Rotom service domain or adding its Homepage entry does not itself create a listener or proxy route. Once configured, every `*.rotom.casa` route is public by default under Jared's standing policy unless he explicitly identifies that hostname as private. Implement the listener, route, and any private exception under this document. New DNS records, certificate changes, firewall changes, and other exposure outside this wildcard-route policy still require separate review and authorization.
 
 Home Assistant and Homebridge explicitly use router DNS `192.168.1.1` in their Compose definitions. On 2026-10-16 their previous container resolver files had no nameserver even though the host resolver worked. For outbound DNS failures, compare the host and affected container resolver files and resolution results before changing shared DNS. After the PVE reboot, both containers retained the configured DNS and Home Assistant resolved the Sensibo hostname; the integration's full operation was not independently verified.
 

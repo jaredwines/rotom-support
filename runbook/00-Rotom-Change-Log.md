@@ -92,6 +92,22 @@ Keep future entries brief: the change log should point to the detailed documents
 
 ## Change History
 
+## 2026-12-07 — Retire Master Interview
+
+- **Files changed:** `runbook/00-Rotom-Change-Log.md`, `runbook/01-Rotom-Server-Inventory.md`, `runbook/02-Docker-Services.md`, `runbook/03-Network-and-Domains.md`, `runbook/05-Backup-and-Restore.md`, `runbook/08-Rotom-Directory-Tree.txt`, `internals/tooling/test-rr-runbooks`.
+- **Status:** Implemented / verified locally.
+- **Changes:** Retired the Master Interview Compose project, NPM host `32`, Homepage card and monitor, container, image, Docker network, loopback listener, appdata, private release archive, résumé copy, and dedicated NPM config and logs. RC commit `0797c68` was pushed. The shared wildcard certificate and DNS, Restic snapshots, VM backups, and their normal retention were unchanged. NPM retains its deleted-record and audit history.
+- **Evidence:** The RC working tree is clean; NPM host `32` is marked deleted and its generated host file is absent; Nginx configuration passed and Command Center still returned `200`; Homepage's live services response has no Interview card. No Interview container, image, network, `8791` listener, dedicated directories, or host-32 files remain. Local-SNI HTTPS for `interview.rotom.casa` fails TLS before serving a page.
+- **Outstanding:** Available Sources replacement remains manual by Jared.
+
+## 2026-12-07 — Set public-by-default Rotom subdomain policy and propose Caddy migration
+
+- **Files changed:** `runbook/00-Rotom-Change-Log.md`, `runbook/01-Rotom-Server-Inventory.md`, `runbook/02-Docker-Services.md`, `runbook/03-Network-and-Domains.md`
+- **Status:** Proposed / Documentation only
+- **Changes:** Recorded Jared's standing policy that every configured `*.rotom.casa` proxy route is public over HTTPS by default, now and in the future, unless he explicitly names it as private. Clarified that the planned `caddy.rotom.casa` CaddyUI login is publicly reachable but requires sign-in while Caddy's admin API stays private. Added the proposed NPM-to-Caddy migration to document 03, including use and renewal of the current SSL certificates, inventory and tests, cutover, rollback, and NPM removal after acceptance. Updated the Docker application registration guidance and task router to point to the policy owner.
+- **Evidence:** Jared's explicit instruction in the 2026-12-07 conversation. This entry records a policy and migration proposal, not an implemented Caddy deployment, certificate transfer, route change, or NPM removal.
+- **Outstanding:** Verify the complete live NPM configuration and certificate renewal mechanism before migration. Available Sources replacement remains manual by Jared.
+
 ## 2026-12-07 — Rename Audiobookshelf root login
 
 - **Files changed:** `00-Rotom-Change-Log.md`, `02-Docker-Services.md`, `07-Users-and-Permissions.md`, `internals/tooling/test-rr-runbooks`.
