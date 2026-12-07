@@ -4,7 +4,7 @@
 **Document role:** Canonical history of documentation/server changes, adopted decisions, corrections, status, outstanding checks, and the sole RS maintenance contract
 **Scope:** Rotom system history across bare metal, Proxmox host, and portable VM  
 **Baseline verified:** Historical record; evidence dates are entry-specific  
-**Documentation updated:** 2026-12-07 — Deploy Audiobookshelf with NAS uploads
+**Documentation updated:** 2026-12-07 — Rename Audiobookshelf root login
 **Related canonical sources:** `01-Rotom-Server-Inventory.md` through `08-Rotom-Directory-Tree.txt`
 
 
@@ -91,6 +91,14 @@ Keep future entries brief: the change log should point to the detailed documents
 ```
 
 ## Change History
+
+## 2026-12-07 — Rename Audiobookshelf root login
+
+- **Files changed:** `00-Rotom-Change-Log.md`, `02-Docker-Services.md`, `07-Users-and-Permissions.md`, `internals/tooling/test-rr-runbooks`.
+- **Status:** Implemented / Verified.
+- **Changes:** Renamed the existing Audiobookshelf root account from `jared` to `jwines760@gmail.com` without changing its password or permissions. Updated the service procedure and ownership reference to the current username and password-file purpose.
+- **Evidence:** Authenticated the existing root account with the updated local password, changed its username through the deployed Audiobookshelf user API, and verified a fresh login and `/api/me` identity using the same account ID. Audiobookshelf rotates credentials and invalidates existing sessions on username changes; clients may need to sign in again. No password value was recorded.
+- **Outstanding:** None for the rename.
 
 ## 2026-12-07 — Deploy public Audiobookshelf with NAS uploads
 

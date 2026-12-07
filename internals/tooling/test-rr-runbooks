@@ -143,6 +143,7 @@ require_text 02-Docker-Services.md "The 2026-11-10 observed runtime had 29 conta
 require_text 02-Docker-Services.md '| Master Interview | Supported active service |'
 require_text 02-Docker-Services.md '## Audiobookshelf Upload and Playback'
 require_text 02-Docker-Services.md '| Audiobookshelf | Supported active service |'
+require_text 02-Docker-Services.md 'The root account username is `jwines760@gmail.com`'
 require_text 03-Network-and-Domains.md '| `audiobookshelf.rotom.casa` | `127.0.0.1:13378` |'
 require_text 04-NAS-and-Storage.md '`audiobooks/` for authoritative Audiobookshelf media'
 require_text 05-Backup-and-Restore.md 'audiobookshelf-absdatabase.sqlite'
