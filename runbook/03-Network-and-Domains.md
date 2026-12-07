@@ -4,7 +4,7 @@
 **Document role:** Canonical source for Rotom LAN, DNS, Docker networking, ports, Cloudflare, NPM, and domain routing
 **Hosts:** PVE hypervisor `pve` plus Debian VM `rotom`  
 **Baseline verified:** Mixed evidence dates; see section-level evidence notes  
-**Documentation updated:** 2026-11-13 — Publish Rotom Support and PVE routes
+**Documentation updated:** 2026-12-07 — Verify public routes, publish Command Center, and retire the Docs name
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `02-Docker-Services.md`, `04-NAS-and-Storage.md`  
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
 **Change history and update rules:** [00-Rotom-Change-Log.md](00-Rotom-Change-Log.md)
@@ -92,9 +92,8 @@ Nginx Proxy Manager is host-networked and owns the guest's HTTP/HTTPS reverse-pr
 |---|---|---|
 | `rotom.casa` | Homepage on `192.168.1.69:3001` | Homepage requires `Host: rotom.casa`; a bare loopback request returning `400` is expected |
 | `support.rotom.casa` | `127.0.0.1:8082` | Public Rotom Support portal; NPM host `27`, wildcard certificate `24`, forced TLS, and no NPM access list. Its upstream remains loopback-only. |
-| `docs.rotom.casa` | `127.0.0.1:8082` | Legacy private hostname; NPM host `22` permanently redirects paths and query strings to `https://support.rotom.casa/runbook/` |
 | `arcane.rotom.casa` | `127.0.0.1:3552` | Arcane's canonical URL; local-SNI HTTPS returned `200` after its configuration update. The former `arcane.smart-hub.xyz` application URL is retired. |
-| `command-center.rotom.casa` | `127.0.0.1:8790` | Private Command Center route; NPM host `28`, wildcard certificate `24`, forced HTTPS, and dedicated access list `2`. `/api/events` disables response buffering for SSE. |
+| `command-center.rotom.casa` | `127.0.0.1:8790` | Public Command Center route; NPM host `28`, wildcard certificate `24`, forced HTTPS, and no NPM access list. The application uses its password-file login; an unauthenticated session check returned `authenticated: false`. `/api/events` disables response buffering for SSE. |
 | `interview.rotom.casa` | `127.0.0.1:8791` | Public Master Interview route; NPM host `32`, wildcard certificate `24`, forced HTTPS, and no access list or IP allowlist. The app, API, résumé, and PDFs are unauthenticated by Jared's 2026-12-04 decision. A host-specific exact-root rule normalizes `Sec-Fetch-Site` for GET/HEAD browser landings; other paths retain the app's cross-site check. Local-SNI HTTPS and redirect passed; Jared confirmed the app loads on cellular with Wi-Fi disabled. |
 | `cloud.rotom.casa` | `127.0.0.1:8800` | Seafile CE; NPM host `29`, certificate `24`, forced HTTPS and WebSockets. Public and local-SNI checks return the expected sign-in redirect. |
 | `files.rotom.casa` | `127.0.0.1:8010` | Sambee authenticated SMB-drive service; NPM host `30`, wildcard certificate `24`, forced HTTPS, and WebSockets. Application authentication protects personal connections; direct and local-SNI checks returned `200`. |
@@ -105,13 +104,17 @@ Nginx Proxy Manager is host-networked and owns the guest's HTTP/HTTPS reverse-pr
 
 Application routes for Paperless, Prowlarr, RomM, Home Assistant, Homebridge, Jellyfin, Radarr, Sonarr, and the other supported services must be diagnosed through the access-path runbook above and their current NPM records. Do not infer route state from a dated database table.
 
+On 2026-12-07, external US HTTPS `HEAD` probes reached all 18 active `*.rotom.casa` proxy routes and the apex with trusted TLS. Command Center returned `403` before its access-list removal and `200` afterward; Support returned `200`. Some applications returned `401`, `405`, or `501` to `HEAD` as their application-level response. Local HTTPS `GET` checks returned expected pages or redirects for all 19 active names after the change. These checks establish route reachability, not authenticated browser workflows.
+
+`docs.rotom.casa` is retired by Jared's 2026-12-07 decision. NPM host `22` is deleted, has no generated proxy file, and an external HTTPS probe failed before serving a page. Wildcard DNS still resolves the name. The shared NPM default host redirects plain HTTP for `docs.rotom.casa` to `https://rotom.casa`, exactly as it does for any other unknown wildcard name; this is not a Docs-specific route.
+
 `jaredwines.com` remains supported through NPM proxy host `8` and its loopback-only publication, but its upstream container was observed stopped as recorded in documents 01 and 02. Glances no longer has a host listener; Homepage reaches it through private Docker service DNS.
 
 ## 3. Current Listener and Docker-Network Model
 
 Supported host or loopback publications include Homepage `3001`, Arcane `3552`, Command Center `127.0.0.1:8790`, Master Interview `127.0.0.1:8791`, Seafile `127.0.0.1:8800`, Sambee `127.0.0.1:8010`, Seerr `127.0.0.1:5055`, Rotom Support `127.0.0.1:8082`, qBittorrent `127.0.0.1:8080` plus trusted-LAN `192.168.1.69:8080`, Jared Wines `127.0.0.1:7777`, Aloha `7778`, Jellyfin `8096`, Home Assistant `8123`, Radarr `7878`, Sonarr `8989`, Prowlarr `9696`, NPM `80/81/443`, and the read-only Rotom backup-status API `8787`.
 
-Command Center's upstream has no non-loopback host publication. NPM access list `2` permits loopback, trusted LAN `192.168.1.0/24`, and only Homepage's observed private monitor address `172.18.0.2`; it does not broaden the shared access list or permit the entire Docker subnet. Homepage resolves the hostname to `192.168.1.69` through `extra_hosts`. Revalidate the exact monitor identity after a Homepage network recreation; a stale exception should fail closed and show an unhealthy card rather than be widened automatically.
+Command Center's upstream has no non-loopback host publication. Its public NPM route has no IP access list; the formerly assigned access list `2` remains defined but is not assigned to an active route. Homepage resolves the hostname to `192.168.1.69` through `extra_hosts`. The application password file remains mounted read-only. Verify its login before relying on the route for privileged actions.
 
 Container ports and current process listeners are time-sensitive; verify them read-only before diagnosis or change.
 
@@ -135,7 +138,7 @@ Cloudflare DDNS remains an outbound-only Platform service. Its protected token v
 
 Cloudflare API and DNS checks on 2026-10-17 verified an unproxied apex A record for `rotom.casa` pointing to the current public address and an unproxied wildcard CNAME `*.rotom.casa` pointing to the apex. The LAN resolver overrides only the apex to `192.168.1.69`; wildcard names follow the public CNAME unless another local record exists. Jared confirmed the router WAN/VLAN path works and waived further authenticated inspection; exact control-plane settings were not exported into this review.
 
-`command-center.rotom.casa` relies on that existing wildcard DNS path and did not add a dedicated Cloudflare record. The currently served wildcard certificate covered the hostname and passed local-SNI verification. Trusted and Homepage-monitor requests returned `200`; a simulated public source propagated through NPM's trusted real-IP path returned `403`.
+`command-center.rotom.casa` relies on the existing wildcard DNS path and has no dedicated Cloudflare record. Its wildcard certificate passed local and external TLS verification on 2026-12-07. An external US `HEAD` probe returned `200` after its NPM access list was removed. The NPM row and regenerated host file have no IP restriction; the application still reported `authenticated: false` for an unauthenticated session.
 
 Local and public DNS can legitimately differ. Diagnose the local resolver result, public authoritative result, NPM route, certificate, access list, and upstream independently. A wildcard DNS answer does not prove that an application or proxy route exists.
 
@@ -157,7 +160,7 @@ These status services have no backup-control endpoint.
 
 ## 7. Retired Network Contracts
 
-Uptime Kuma route/listener `3002`, Syncthing GUI `8384`, Gamarr `6767`, and browser upload `8090` are retired and had no listeners during the 2026-10-15 audit. Historical NPM rows or wildcard DNS must not be treated as active routes.
+Uptime Kuma route/listener `3002`, Syncthing GUI `8384`, Gamarr `6767`, and browser upload `8090` are retired and had no listeners during the 2026-10-15 audit. `docs.rotom.casa` was retired on 2026-12-07; its deleted NPM host `22` must not be restored as a redirect. Historical NPM rows or wildcard DNS must not be treated as active routes.
 
 The guest mount paths and network dependencies associated with retired Media, Downloader, Documents, Filesync, singular Library, Web, Gameserver, Smarthome, Customapps, Apps, Auth, and Shared Drive contracts are not current.
 
@@ -167,9 +170,9 @@ The pre-virtualization bare-metal interface, routing, UFW, Docker bridge-address
 
 - Preserve Rotom reservation `192.168.1.69`, PVE `192.168.1.68`, NAS `192.168.1.70`, and the currently documented MAC/VM identity contracts.
 - Preserve NPM state, certificates, access lists, and host-networking role.
-- Preserve loopback-only upstream exposure for Jared Wines and Rotom Support. The canonical `support.rotom.casa` and `pve.rotom.casa` NPM routes are public with no access list; preserve the trusted-LAN restriction on the legacy `docs.rotom.casa` redirect. Preserve qBittorrent's dual listener: loopback `127.0.0.1:8080` for NPM and trusted-LAN `192.168.1.69:8080` for Sonarr/Radarr.
+- Preserve loopback-only upstream exposure for Jared Wines and Rotom Support. The canonical `support.rotom.casa` and `pve.rotom.casa` NPM routes are public with no access list; keep the retired `docs.rotom.casa` route absent. Preserve qBittorrent's dual listener: loopback `127.0.0.1:8080` for NPM and trusted-LAN `192.168.1.69:8080` for Sonarr/Radarr.
 - Preserve the five exact guest NFS sources from document 04.
-- Preserve Command Center's loopback-only listener, NPM host `28`, wildcard certificate `24`, dedicated access list `2`, and unbuffered `/api/events` location. Revalidate rather than broaden the exact Homepage monitor exception.
+- Preserve Command Center's loopback-only listener, public NPM host `28`, wildcard certificate `24`, application login, and unbuffered `/api/events` location. Its saved advanced configuration must contain real line breaks so NPM can regenerate a valid host file; literal `\n` sequences caused a failed regeneration on 2026-12-07.
 - Preserve Sambee's loopback-only listener, NPM host `30`, wildcard certificate `24`, forced HTTPS, and WebSocket support. Its personal-drive isolation is enforced by Sambee authentication and connection ownership, not a host SMB mount.
 - Keep secret values out of diagnostic output and documentation.
 - Reconcile public DNS, LAN DNS, TLS, proxy configuration, listeners, and application state before changing any layer.
@@ -178,6 +181,7 @@ The pre-virtualization bare-metal interface, routing, UFW, Docker bridge-address
 
 - Residual Docker network objects require privileged Docker inspection before any object cleanup.
 - Retained historical NPM database rows require owner intent plus generated-config and route checks before removal.
+- External `HEAD` and local `GET` checks do not prove interactive login or full application function from a cellular browser; those flows remain unverified.
 - Continue normal PVE NIC/iGPU monitoring; existing evidence does not prove a single cause for historical resets.
 
 ## 10. Related Documentation

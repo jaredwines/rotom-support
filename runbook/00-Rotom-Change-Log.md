@@ -92,6 +92,14 @@ Keep future entries brief: the change log should point to the detailed documents
 
 ## Change History
 
+## 2026-12-07 — Open Command Center route and retire Docs name
+
+- **Files changed:** `00-Rotom-Change-Log.md`, `03-Network-and-Domains.md`, `architecture/Rotom-Architecture-System.md`, `guide/Editing-Docker-Compose.md`.
+- **Status:** Implemented / Verified for proxy reachability; interactive sign-in remains unverified.
+- **Changes:** Removed Command Center's NPM access list from host `28` while preserving its loopback-only upstream, password-file login, wildcard certificate, and unbuffered events location. Corrected literal `\n` sequences in its saved advanced proxy configuration so NPM can regenerate a valid host file. Adopted `support.rotom.casa` as the sole documentation address and retired the already-deleted `docs.rotom.casa` proxy route; reconciled current references without changing historical entries.
+- **Evidence:** A failed first regeneration was restored from the exact host-file backup. The corrected NPM regeneration passed `nginx -t`; its database row has access list `0` and online status, and an unauthenticated Command Center session returned `authenticated: false`. External US HTTPS `HEAD` probes reached all 18 active subdomains and the apex with trusted TLS; Command Center changed from `403` to `200`, Support remained `200`, and Docs failed TLS with no active route. Local HTTPS `GET` checks returned expected pages or redirects for all 19 active names after the change. External HTTP `HEAD` probes showed that the shared default host redirects both Docs and an unused name to `rotom.casa`.
+- **Outstanding:** Authenticated browser functions from outside the LAN were not tested. Available Sources replacement remains manual by Jared.
+
 ## 2026-12-04 — Deploy public Master Interview
 
 - **Files changed:** `00-Rotom-Change-Log.md`, `01-Rotom-Server-Inventory.md`, `02-Docker-Services.md`, `03-Network-and-Domains.md`, `05-Backup-and-Restore.md`, `08-Rotom-Directory-Tree.txt`, `internals/tooling/test-rr-runbooks`.

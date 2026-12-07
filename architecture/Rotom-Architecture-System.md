@@ -121,7 +121,6 @@ The following table combines current RS routes with the live NPM database, gener
 | `romm.rotom.casa` | RomM game-library UI | NPM -> loopback-only port `8081`. | **Verified live**, `200` |
 | `sonarr.rotom.casa` | Sonarr TV management | NPM -> `127.0.0.1:8989`; direct LAN port `8989` also exists. | **Verified live**, `302` |
 | `support.rotom.casa` | Public Rotom Support portal | NPM host `27` -> loopback-only `127.0.0.1:8082`; forced TLS with no NPM access list. | **Verified live** 2026-11-13, HTTPS `200` |
-| `docs.rotom.casa` | Legacy private documentation name | NPM host `22` uses the same trusted-LAN boundary and returns a permanent redirect to `https://support.rotom.casa/runbook/`, preserving the requested path/query in its generated rule. | **Verified live**, `301` |
 | `pve.rotom.casa` | Public Proxmox web interface | Public or LAN request -> NPM on Rotom -> HTTPS `192.168.1.68:8006`; forced TLS and WebSockets with no NPM access list. The upstream is an external host, not a Rotom container. | **Verified live** 2026-11-13, HTTPS `200` |
 | `jaredwines.com` | Jared Wines website | Public or LAN request -> NPM -> loopback-only `127.0.0.1:7777` -> website container. RS records intentional public access. | **Verified live**, `200` |
 | `alohamillworks.com` | Aloha Millworks website | Public or LAN request -> NPM -> `127.0.0.1:7778` -> website container. | **Verified live**, local and external HTTPS `200`; canonical RS corrected to match the live route |
@@ -133,6 +132,7 @@ These names remain visible either as deleted NPM database rows or in preserved R
 
 | Name | Former or uncertain purpose | Observed/documented state |
 |---|---|---|
+| `docs.rotom.casa` | Former documentation redirect | **Retired** on 2026-12-07; NPM host `22` is deleted and has no generated proxy file. Use `support.rotom.casa`. Wildcard DNS still resolves the name; the shared default host redirects plain HTTP to `rotom.casa` as it does for other unknown names. |
 | `gamarr.rotom.casa` | Former Gamarr service | **Retired**; NPM row is deleted and former port `6767` is not a current documented listener |
 | `syncthing.rotom.casa` | Former Syncthing service | **Retired**; NPM row is deleted |
 | `uptime.rotom.casa` | Former Uptime Kuma service | **Retired**; NPM row is deleted |

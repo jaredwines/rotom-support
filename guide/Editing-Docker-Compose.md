@@ -44,12 +44,13 @@ The former `platform/rotom-docs` rollback stack was removed on 2026-10-18; `plat
 |---|---|
 | `rotom.casa` | Homepage dashboard. |
 | `support.rotom.casa` | Public Rotom Support documentation. |
-| `docs.rotom.casa` | Legacy address that redirects to the Support runbook. |
 | `pve.rotom.casa` | Public Proxmox interface. |
 | `alohamillworks.com` | Aloha Millworks website. |
 | `jaredwines.com` | Jared Wines website. |
 
 Other application routes and access restrictions are maintained in [Network and Domains](../runbook/03-Network-and-Domains.md#2-current-access-paths); a DNS name alone does not prove a route is active.
+
+`docs.rotom.casa` is retired; use `support.rotom.casa` for documentation.
 
 ## Editing walkthrough
 
