@@ -4,7 +4,7 @@
 **Document role:** Canonical source for Linux accounts, UID/GID identities, groups, privileges, ACLs, and access policy
 **Hosts:** PVE hypervisor `pve` and Debian VM `rotom`  
 **Baseline verified:** Current state reconciled through 2026-10-15; SSH client and access evidence updated through 2026-10-24; Command Center exception verified 2026-10-24; Sambee ownership boundary verified 2026-11-09; see outstanding items for remaining verification
-**Documentation updated:** 2026-12-07 — Standardize Bitwarden application credentials
+**Documentation updated:** 2026-12-07 — Document Bitwarden credential lookup
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `02-Docker-Services.md`, `04-NAS-and-Storage.md`, `06-Maintenance-and-Automation.md`  
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
 **Change history and update rules:** [00-Rotom-Change-Log.md](00-Rotom-Change-Log.md)
@@ -170,6 +170,37 @@ Password: [password]
 ```
 
 Give the secret a concise, useful note identifying the service and Rotom login context without repeating credential values. For other secret types that have no username/password pair, use `ROTOM_<SERVICE>[_<ACCOUNT>]_<FIELD>`, such as `ROTOM_RESTIC_REPOSITORY_PASSWORD` or a service-specific `TOKEN`/`API_KEY`. Keep the Restic password as its own password-only secret; do not change or rotate it as routine work.
+
+#### Find and read a requested login
+
+Use the protected local token file to authenticate; never place the token in a command argument or print it. Find the organization ID with `bws project list --output json`, then use `client.secrets().list(organization_id)` from the Bitwarden SDK to match the exact key name and obtain its ID; this listing returns metadata only. Do not use `bws secret list` for this lookup: its output includes values for every accessible secret. Retrieve only the requested secret by ID. With `BWS_ACCESS_TOKEN` loaded from the protected local token file, capture the CLI response in memory and parse its `value` without printing it:
+
+**Credential-sensitive**
+
+```python
+import json, os, subprocess
+from pathlib import Path
+
+secret_id = "<ID from the names-only list>"
+env = os.environ.copy()
+env["BWS_ACCESS_TOKEN"] = Path("/srv/rotom/secrets/rotom-codex/bws-access-token").read_text().strip()
+result = subprocess.run(
+    ["bws", "secret", "get", secret_id, "--output", "json"],
+    env=env, capture_output=True, text=True, check=True,
+)
+value = json.loads(result.stdout)["value"]
+fields = {}
+for line in value.splitlines():
+    label, separator, content = line.partition(":")
+    if separator and label in {"User", "Password"}:
+        fields[label] = content[1:] if content.startswith(" ") else content
+if set(fields) != {"User", "Password"}:
+    raise ValueError("Expected User and Password fields; stop and check the key name.")
+user, password = fields["User"], fields["Password"]
+# Use these variables only for the requested task; never print or log them.
+```
+
+Do not display or log the value, include it in chat, or change the secret during lookup. If either field is missing, stop and report the key name only.
 
 The **Rotom Codex** machine account is intentionally assigned **Can read, write** access only to the **Rotom Credentials** project, per Jared's direction. Use it to retrieve a requested credential without a separate approval for each lookup. Create, edit, rename, or delete a credential only when Jared explicitly directs that change. Verify presence or changes by key name only. For a retrieval test, use a disposable, noncritical test secret, suppress its value from output, and remove it after testing; do not recreate a test entry Jared has removed.
 

@@ -4,7 +4,7 @@
 **Document role:** Canonical history of documentation/server changes, adopted decisions, corrections, status, outstanding checks, and the sole RS maintenance contract
 **Scope:** Rotom system history across bare metal, Proxmox host, and portable VM  
 **Baseline verified:** Historical record; evidence dates are entry-specific  
-**Documentation updated:** 2026-12-07 — Standardize Bitwarden application credentials
+**Documentation updated:** 2026-12-07 — Document Bitwarden credential lookup
 **Related canonical sources:** `01-Rotom-Server-Inventory.md` through `08-Rotom-Directory-Tree.txt`
 
 
@@ -91,6 +91,14 @@ Keep future entries brief: the change log should point to the detailed documents
 ```
 
 ## Change History
+
+## 2026-12-07 — Document Bitwarden credential lookup
+
+- **Files changed:** `00-Rotom-Change-Log.md`, `07-Users-and-Permissions.md`.
+- **Status:** Documentation only.
+- **Changes:** Added a safe lookup procedure for finding a requested secret by key name, retrieving it by ID, and parsing its `User:` and `Password:` value lines without displaying or logging credential contents. The procedure explicitly excludes changes during lookup.
+- **Evidence:** RS diff review and the requested format decision in chat. No Bitwarden secret or token was accessed or changed for this documentation update.
+- **Outstanding:** None. Available Sources replacement remains manual by Jared.
 
 ## 2026-12-07 — Combine Bitwarden application login secrets
 
