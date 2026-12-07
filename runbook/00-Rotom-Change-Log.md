@@ -92,6 +92,12 @@ Keep future entries brief: the change log should point to the detailed documents
 
 ## Change History
 
+## 2026-12-07 — Protect existing Restic and VM backups from AI changes
+
+- **Status:** Documentation policy only; no live backup jobs or repositories changed.
+- **Changes:** Added a rule prohibiting AI agents from altering existing Rotom/PVE Restic snapshots, repository data, or VM archives, including launching configured retention/prune jobs. Clarified that backup inspection is read-only for AI and that Jared must authorize live changes to backup behavior. Updated documents 05 and 06 to match.
+- **Outstanding:** Existing scheduled Rotom Restic, PVE Restic, and VM backup policies retain automatic cleanup behavior. Jared must authorize live policy changes if scheduled cleanup must also be prevented.
+
 ## 2026-12-07 — Remove the CaddyUI compatibility redirect
 
 - **Files changed:** `00-Rotom-Change-Log.md`, `03-Network-and-Domains.md`.

@@ -4,10 +4,16 @@
 **Document role:** Canonical source for Restic backup architecture, scope, retention, verification, restore evidence, and recovery boundaries
 **Recovery scope:** pre-migration Rotom plus current Proxmox/VM foundation  
 **Baseline verified:** Mixed evidence dates; see section-level evidence notes  
-**Documentation updated:** 2026-12-07 — Record successful backup-worker correction and run
+**Documentation updated:** 2026-12-07 — Protect existing backups from AI changes
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `04-NAS-and-Storage.md`, `06-Maintenance-and-Automation.md`, `07-Users-and-Permissions.md`
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
 **Change history and update rules:** [00-Rotom-Change-Log.md](00-Rotom-Change-Log.md)
+
+## Backup Preservation Rule
+
+AI agents must never delete, edit, overwrite, move, forget, prune, or otherwise alter any existing Restic snapshot, Restic repository data, or VM backup archive on Rotom or PVE. This includes changing backup retention settings or jobs, and running a backup procedure that automatically removes existing backups. Read-only inspection and isolated restores that leave the backup source unchanged are allowed. Any action that could change or remove an existing backup requires Jared's explicit authorization.
+
+The currently documented Rotom Restic worker runs `forget --prune`, the PVE Restic worker applies repository retention, and the Proxmox VM job has retention configured. Therefore AI agents must not launch these jobs or workers. Their current schedules and retention behavior are recorded as existing state; this documentation change does not alter live jobs. Jared must authorize any live change needed to prevent scheduled retention from removing backups.
 
 Record substantive changes to this document in the change log as part of the same task, following its maintenance guide.
 
@@ -37,7 +43,7 @@ Record substantive changes to this document in the change log as part of the sam
 
 ### 1. Outcome
 
-Create one Rotom Restic host-data snapshot through the installed worker, apply its established `7 daily / 4 weekly / 12 monthly` automatic-snapshot retention and prune policy, and verify that the run completed successfully and produced a current snapshot. Source data and repository internals must not be manually edited.
+Jared may run the installed Rotom Restic worker and verify that it completed successfully. AI agents may inspect the timer, service, and repository read-only, but must not launch the worker because it applies retention and prune. Source data, existing snapshots, and repository internals must not be edited.
 
 ### 2. Use this runbook when
 
@@ -57,7 +63,7 @@ Do **not** use this runbook for:
 
 ### 3. Impact and authorization
 
-The backup reads configured Rotom paths, refreshes restricted system-information files under `/var/backups/system-info`, creates transactionally consistent copies of the configured CaddyUI, Command Center, Sambee, Home Assistant, and Audiobookshelf SQLite databases, writes a tagged Restic snapshot, then runs `forget --prune` under the installed retention policy. It can use significant disk, CPU, NAS I/O, and time.
+The backup reads configured Rotom paths, refreshes restricted system-information files under `/var/backups/system-info`, creates transactionally consistent copies of the configured CaddyUI, Command Center, Sambee, Home Assistant, and Audiobookshelf SQLite databases, writes a tagged Restic snapshot, then runs `forget --prune` under the installed retention policy. This removes existing snapshots outside the configured retention set. AI agents must not launch it; Jared executes it. It can use significant disk, CPU, NAS I/O, and time.
 
 **Verified, 2026-12-07:** the installed worker's SQLite map no longer includes the retired proxy database. Jared supplied the worker contents showing the six remaining required SQLite sources and their checks unchanged. He then supplied output showing `bash -n` completed without error, Restic saved automatic snapshot `685317f7` at `2026-12-07 14:25:39` for host `rotom`, and the configured retention and prune phases completed with `done`. The next timer-triggered run remains unverified; timer activation alone is not proof of a completed scheduled backup.
 
@@ -181,7 +187,7 @@ Snapshot existence proves that Restic committed a snapshot; it does not by itsel
 
 ### 9. Rollback or recovery
 
-A completed backup is not rolled back. Restic retention governs automatic snapshot cleanup. Do not delete a new snapshot merely because the run was manually initiated.
+A completed backup is not rolled back. AI agents must not run retention or prune, or delete or alter any existing snapshot or repository data. Jared executes the worker, which currently applies retention and prune.
 
 If a run fails before committing a snapshot, source data should remain unchanged. Preserve the error and inspect the repository using supported Restic commands. Do not manually delete files from `data`, `index`, `keys`, `snapshots`, `locks`, or `config`.
 
@@ -504,6 +510,8 @@ The VM-local `/srv/rotom/backup-staging` path is absent. Historical references t
 
 ## 3. PVE Restic Backup
 
+PVE Restic work remains Jared-executed. AI agents may inspect the repository read-only, but must not launch the worker, which applies retention, or alter the repository, snapshots, credentials, retention, or job configuration.
+
 | Control | Current value |
 |---|---|
 | Repository | `/mnt/nas-pve-restic-backup/pve-restic-backup` |
@@ -521,6 +529,8 @@ On 2026-10-20, Jared explicitly cleared all 11 PVE Restic snapshots and complete
 PVE work remains Jared-executed where the RS labels it **PVE — Jared executes**.
 
 ## 4. Rotom VM Backup
+
+AI agents may inspect VM backup status and archives read-only, but must not launch the VM backup job or manual worker, delete or alter archives, or change job/retention settings. The configured retention can remove older archives automatically; Jared must authorize any live change to that behavior.
 
 Proxmox job `rotom-vm-daily` protects VMID `100` on storage `nas-rotom-vm-backup`:
 
