@@ -92,6 +92,14 @@ Keep future entries brief: the change log should point to the detailed documents
 
 ## Change History
 
+## 2026-12-07 — Remove NPM mounts and retire certificate renewal references
+
+- **Files changed:** `00-Rotom-Change-Log.md`, `01-Rotom-Server-Inventory.md`, `02-Docker-Services.md`, `03-Network-and-Domains.md`, `06-Maintenance-and-Automation.md`, `08-Rotom-Directory-Tree.txt`.
+- **Status:** Implemented / verified in part; NPM appdata deletion remains incomplete.
+- **Changes:** Removed all six read-only NPM certificate mounts from the reviewed Caddy Compose definition and recreated only Caddy. Updated current guidance to state that Caddy owns certificate renewal and NPM is retired. Removed the empty NPM stack directory. The remaining `/srv/rotom/appdata/platform/nginx-proxy-manager` directory contains the retired database, logs, and certificate material; a shell safety check rejected its permanent deletion, so it was left intact.
+- **Evidence:** RC commit `38c2d54` was pushed. Caddy is healthy with no NPM mounts. Trusted HTTPS checks after recreation passed for `rotom.casa`, `caddy.rotom.casa`, Home Assistant, Audiobookshelf, PVE, and Aloha Millworks. The Caddy-managed wildcard certificate `*.rotom.casa` is valid through 2027-03-07. No NPM container exists; its stack directory is empty and its Compose definition is absent.
+- **Outstanding:** Remove the NPM appdata directory after the deletion action is available through a permitted safe path. Available Sources replacement remains manual by Jared.
+
 ## 2026-12-07 — Complete NPM-to-Caddy migration
 
 - **Files changed:** `runbook/00-Rotom-Change-Log.md`, `runbook/01-Rotom-Server-Inventory.md`, `runbook/02-Docker-Services.md`, `runbook/03-Network-and-Domains.md`, `runbook/05-Backup-and-Restore.md`, `runbook/08-Rotom-Directory-Tree.txt`, `internals/tooling/test-rr-runbooks`.

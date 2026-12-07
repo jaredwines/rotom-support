@@ -120,7 +120,7 @@ Jared's standing policy is that every configured `*.rotom.casa` reverse-proxy ro
 
 The former disabled `jaredwines.com` NPM record was not migrated to an active Caddy route. Its upstream remains stopped and its NPM state is preserved in the retained NPM appdata. Glances continues to use private Docker service DNS.
 
-The active Caddy wildcard certificate is Let's Encrypt `*.rotom.casa`, issued through Cloudflare DNS-01 and observed valid through 2027-03-07. The apex and `alohamillworks.com` use separate direct Caddy certificates. Caddy manages renewal. The route probes ran from Rotom using the public hostnames and public DNS answer; they were not an independent off-network probe. The former NPM certificate files remain under `/srv/rotom/appdata/platform/nginx-proxy-manager/letsencrypt` and are mounted read-only by Caddy for preservation/rollback; they are not the active renewal mechanism.
+The active Caddy wildcard certificate is Let's Encrypt `*.rotom.casa`, issued through Cloudflare DNS-01 and observed valid through 2027-03-07. The apex and `alohamillworks.com` use separate direct Caddy certificates. Caddy manages renewal. The route probes ran from Rotom using the public hostnames and public DNS answer; they were not an independent off-network probe. The former NPM certificate files remain in NPM appdata on disk but are no longer mounted by Caddy or used for renewal.
 
 After cutover, trusted HTTPS checks passed for all 21 routes. Expected GET statuses included `200` for application pages, `302/303/307` for application or CaddyUI redirects, and `308` for `nginx.rotom.casa`; all 21 HTTP probes returned `308`. These probes establish TLS, routing, and expected unauthenticated response behavior, not authenticated browser workflows, WebSocket sessions, uploads, or application workflows.
 
@@ -136,9 +136,9 @@ Before Master Interview retirement on 2026-12-07, external US HTTPS `HEAD` probe
 
 **Status: Implemented and verified on 2026-12-07.** The reviewed Caddy stack and CaddyUI configuration are in Rotom Compose commit `0590e55`; NPM Compose retirement is in commit `d1cc691`. Twenty active NPM routes (18 wildcard subdomains, the apex, and Aloha Millworks) were recreated in CaddyUI, and the CaddyUI route was added. The disabled `jaredwines.com` record was not activated.
 
-Caddy and CaddyUI now own ports 80/443. All 21 routes returned trusted HTTPS responses and all 21 HTTP requests redirected with `308`. Special behavior for SSE, streaming uploads, RomM file delivery, PVE upstream TLS, and the Nginx-to-Caddy compatibility redirect was retained and live configuration checks passed. The wildcard certificate is Caddy-managed through Cloudflare DNS-01; the former NPM certificate files and appdata remain intact for rollback. The NPM container and Compose definition are removed; its appdata is intentionally retained.
+Caddy and CaddyUI now own ports 80/443. All 21 routes returned trusted HTTPS responses and all 21 HTTP requests redirected with `308`. Special behavior for SSE, streaming uploads, RomM file delivery, PVE upstream TLS, and the Nginx-to-Caddy compatibility redirect was retained and live configuration checks passed. The wildcard certificate is Caddy-managed through Cloudflare DNS-01. The NPM container, Compose definition, and Caddy mounts to NPM certificate files are removed; NPM appdata remains on disk pending authorized cleanup.
 
-Rollback requires freeing ports 80/443 by stopping Caddy, restoring the NPM Compose definition from RC commit `0590e55`, then starting the preserved NPM service and verifying its database/certificate paths and routes. Do not delete retained NPM appdata or certificate files while the rollback window remains open. Revalidate the Caddy route set, certificate renewal, CaddyUI TOTP enrollment, and Restic database staging during maintenance.
+Rollback requires freeing ports 80/443 by stopping Caddy, restoring the NPM Compose definition from RC commit `0590e55`, then restoring NPM appdata from pre-cutover Restic snapshot `2f3ade86`, and verifying its database/certificate paths and routes. Revalidate the Caddy route set, certificate renewal, CaddyUI TOTP enrollment, and Restic database staging during maintenance.
 
 ## 3. Current Listener and Docker-Network Model
 
@@ -176,7 +176,7 @@ Assigning a Docker application to a Rotom service domain or adding its Homepage 
 
 Home Assistant and Homebridge explicitly use router DNS `192.168.1.1` in their Compose definitions. On 2026-10-16 their previous container resolver files had no nameserver even though the host resolver worked. For outbound DNS failures, compare the host and affected container resolver files and resolution results before changing shared DNS. After the PVE reboot, both containers retained the configured DNS and Home Assistant resolved the Sensibo hostname; the integration's full operation was not independently verified.
 
-Caddy currently serves the trusted Let's Encrypt wildcard certificate for `*.rotom.casa` through 2027-03-07, acquired using the protected Cloudflare DNS-01 profile. Caddy manages renewal. The old NPM certificate files remain preserved but are not renewed by NPM.
+Caddy currently serves the trusted Let's Encrypt wildcard certificate for `*.rotom.casa` through 2027-03-07, acquired using the protected Cloudflare DNS-01 profile. Caddy manages renewal. The old NPM certificate files remain in unused appdata pending cleanup; they are not renewed by NPM or mounted by Caddy.
 
 ## 6. Administrative and Monitoring Access
 
