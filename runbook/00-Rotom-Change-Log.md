@@ -92,6 +92,14 @@ Keep future entries brief: the change log should point to the detailed documents
 
 ## Change History
 
+## 2026-12-07 — Remove obsolete SQLite backup input and verify backup
+
+- **Files changed:** `00-Rotom-Change-Log.md`, `05-Backup-and-Restore.md`.
+- **Status:** Implemented / Verified from Jared-supplied output.
+- **Changes:** Recorded removal of the obsolete required SQLite input from the installed Restic worker. The six remaining database inputs and checks, backup scope, and retention settings were preserved. Updated the current backup status and evidence.
+- **Evidence:** Jared supplied the worker contents with the obsolete input absent; `sudo bash -n` returned without a syntax error; the manual launcher saved automatic snapshot `685317f7` on 2026-12-07 at 14:25:39, then completed retention and prune (`done`).
+- **Outstanding:** The next scheduled timer-triggered backup has not yet been verified. Available Sources replacement remains manual by Jared.
+
 ## 2026-12-07 — Document Bitwarden credential workflow
 
 - **Files changed:** `00-Rotom-Change-Log.md`, `01-Rotom-Server-Inventory.md`, `07-Users-and-Permissions.md`.

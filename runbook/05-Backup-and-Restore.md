@@ -4,7 +4,7 @@
 **Document role:** Canonical source for Restic backup architecture, scope, retention, verification, restore evidence, and recovery boundaries
 **Recovery scope:** pre-migration Rotom plus current Proxmox/VM foundation  
 **Baseline verified:** Mixed evidence dates; see section-level evidence notes  
-**Documentation updated:** 2026-12-07 — Add CaddyUI database backup coverage
+**Documentation updated:** 2026-12-07 — Record successful backup-worker correction and run
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `04-NAS-and-Storage.md`, `06-Maintenance-and-Automation.md`, `07-Users-and-Permissions.md`
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
 **Change history and update rules:** [00-Rotom-Change-Log.md](00-Rotom-Change-Log.md)
@@ -59,7 +59,7 @@ Do **not** use this runbook for:
 
 The backup reads configured Rotom paths, refreshes restricted system-information files under `/var/backups/system-info`, creates transactionally consistent copies of the configured CaddyUI, Command Center, Sambee, Home Assistant, and Audiobookshelf SQLite databases, writes a tagged Restic snapshot, then runs `forget --prune` under the installed retention policy. It can use significant disk, CPU, NAS I/O, and time.
 
-**Verified live-state issue, 2026-12-07:** the installed worker still requires one SQLite source under the removed proxy appdata directory. That file is absent. When the worker reaches its SQLite preflight, it exits with a missing-required-database error before Restic starts. The timer is enabled; its next successful snapshot has not been verified. Do not treat timer activation alone as proof of a completed backup. Updating the live worker and verifying a successful snapshot are separate required maintenance work; this RS update does not change the worker.
+**Verified, 2026-12-07:** the installed worker's SQLite map no longer includes the retired proxy database. Jared supplied the worker contents showing the six remaining required SQLite sources and their checks unchanged. He then supplied output showing `bash -n` completed without error, Restic saved automatic snapshot `685317f7` at `2026-12-07 14:25:39` for host `rotom`, and the configured retention and prune phases completed with `done`. The next timer-triggered run remains unverified; timer activation alone is not proof of a completed scheduled backup.
 
 The repository password file is `/etc/restic/restic-repository-password`. Do not change or rotate this password as part of routine backup work; changing it can make the existing repository inaccessible. Its value may be copied to an approved protected credential store such as the dedicated Rotom Bitwarden Secrets Manager project when Jared authorizes the copy. Keep the local file root-only, and never print the value, place it in chat, logs, or documentation, or expose snapshot contents in routine evidence.
 
