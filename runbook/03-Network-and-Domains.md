@@ -4,7 +4,7 @@
 **Document role:** Canonical source for Rotom LAN, DNS, Docker networking, ports, Cloudflare, NPM, and domain routing
 **Hosts:** PVE hypervisor `pve` plus Debian VM `rotom`  
 **Baseline verified:** Mixed evidence dates; see section-level evidence notes  
-**Documentation updated:** 2026-12-07 — Verify public routes, publish Command Center, and retire the Docs name
+**Documentation updated:** 2026-12-07 — Retire unused NPM access lists after publishing public routes
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `02-Docker-Services.md`, `04-NAS-and-Storage.md`  
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
 **Change history and update rules:** [00-Rotom-Change-Log.md](00-Rotom-Change-Log.md)
@@ -114,7 +114,7 @@ On 2026-12-07, external US HTTPS `HEAD` probes reached all 18 active `*.rotom.ca
 
 Supported host or loopback publications include Homepage `3001`, Arcane `3552`, Command Center `127.0.0.1:8790`, Master Interview `127.0.0.1:8791`, Seafile `127.0.0.1:8800`, Sambee `127.0.0.1:8010`, Seerr `127.0.0.1:5055`, Rotom Support `127.0.0.1:8082`, qBittorrent `127.0.0.1:8080` plus trusted-LAN `192.168.1.69:8080`, Jared Wines `127.0.0.1:7777`, Aloha `7778`, Jellyfin `8096`, Home Assistant `8123`, Radarr `7878`, Sonarr `8989`, Prowlarr `9696`, NPM `80/81/443`, and the read-only Rotom backup-status API `8787`.
 
-Command Center's upstream has no non-loopback host publication. Its public NPM route has no IP access list; the formerly assigned access list `2` remains defined but is not assigned to an active route. Homepage resolves the hostname to `192.168.1.69` through `extra_hosts`. The application password file remains mounted read-only. Verify its login before relying on the route for privileged actions.
+Command Center's upstream has no non-loopback host publication. Its public NPM route has no IP access list. Former NPM access lists `1` (Rotom Docs trusted LAN) and `2` (Command Center trusted access) were retired on 2026-12-07 after confirming no active host or custom-location references. Homepage resolves the hostname to `192.168.1.69` through `extra_hosts`. The application password file remains mounted read-only. Verify its login before relying on the route for privileged actions.
 
 Container ports and current process listeners are time-sensitive; verify them read-only before diagnosis or change.
 

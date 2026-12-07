@@ -72,7 +72,6 @@ flowchart LR
     WEB["Web applications<br/>and hosted websites"]
     SUPPORT["Public Rotom Support<br/>loopback upstream"]
     PVE["Public PVE UI<br/>HTTPS upstream"]
-    PRIVATE["Legacy docs redirect<br/>trusted-LAN proxy route"]
     DIRECT["Selected direct LAN listeners<br/>and Palworld UDP ports"]
     DDNS["Cloudflare DDNS<br/>on Rotom"]
     PUBLIC -. "DNS lookup" .-> DNS
@@ -85,10 +84,9 @@ flowchart LR
     NPM -->|"hostname routes"| WEB
     NPM -->|"public route"| SUPPORT
     NPM -->|"public route"| PVE
-    NPM -->|"trusted-LAN access list"| PRIVATE
 ```
 
-In plain language: a named HTTPS request normally reaches NPM first. NPM chooses an upstream from the hostname and forwards the request. The canonical Support portal and PVE route have no NPM access list; the legacy Support redirect retains a trusted-LAN boundary. A route with no NPM access list can be publicly reachable when DNS and router forwarding permit it. Some applications also listen directly on the trusted LAN, and Palworld uses direct UDP ports rather than an HTTP hostname.
+In plain language: a named HTTPS request normally reaches NPM first. NPM chooses an upstream from the hostname and forwards the request. The canonical Support portal and PVE route have no NPM access list. The former Docs redirect is retired, and NPM's two unused access lists were deleted on 2026-12-07. A route with no NPM access list can be publicly reachable when DNS and router forwarding permit it. Some applications also listen directly on the trusted LAN, and Palworld uses direct UDP ports rather than an HTTP hostname.
 
 ### Terms used here
 

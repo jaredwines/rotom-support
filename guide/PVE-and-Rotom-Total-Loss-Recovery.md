@@ -952,7 +952,7 @@ flowchart TD
 | 5 | Storage-dependent apps | NAS sentinel/binds and app health pass |
 | 6 | VM-local apps/sites | Local state and device dependencies pass |
 | 7 | NPM | Upstreams work directly before proxy checks |
-| 8 | DNS/TLS/external paths | Intended routes only; private access lists preserved |
+| 8 | DNS/TLS/external paths | Intended routes only; retired Docs route and access lists remain absent |
 | 9 | Monitoring/automation | Read-only endpoints and timers reflect accepted state |
 
 | Control | Requirement |

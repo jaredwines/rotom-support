@@ -92,6 +92,14 @@ Keep future entries brief: the change log should point to the detailed documents
 
 ## Change History
 
+## 2026-12-07 — Remove unused NPM access lists
+
+- **Files changed:** `00-Rotom-Change-Log.md`, `03-Network-and-Domains.md`, `architecture/Rotom-Architecture-System.md`, `architecture/Rotom-Architecture-Diagram.md`, `guide/PVE-and-Rotom-Total-Loss-Recovery.md`.
+- **Status:** Implemented / Verified.
+- **Changes:** Soft-deleted NPM access lists `1` (Rotom Docs trusted LAN) and `2` (Command Center trusted access) after confirming neither was assigned to an active proxy host or custom location. Removed obsolete current-state references to the retired Docs proxy rule.
+- **Evidence:** A private SQLite backup passed `quick_check` before the change. Afterward, NPM reported zero visible access lists and zero active references; the live database passed `quick_check`, `nginx -t` passed, and local HTTPS checks for Support and Command Center each returned `200`.
+- **Outstanding:** Available Sources replacement remains manual by Jared.
+
 ## 2026-12-07 — Open Command Center route and retire Docs name
 
 - **Files changed:** `00-Rotom-Change-Log.md`, `03-Network-and-Domains.md`, `architecture/Rotom-Architecture-System.md`, `guide/Editing-Docker-Compose.md`.

@@ -36,7 +36,6 @@ flowchart LR
     WEB["Web applications<br/>and hosted websites"]
     SUPPORT["Public Rotom Support<br/>loopback upstream"]
     PVE["Public PVE UI<br/>HTTPS upstream"]
-    PRIVATE["Legacy docs redirect<br/>trusted-LAN proxy route"]
     DIRECT["Selected direct LAN listeners<br/>and Palworld UDP ports"]
     DDNS["Cloudflare DDNS<br/>on Rotom"]
     PUBLIC -. "DNS lookup" .-> DNS
@@ -49,7 +48,6 @@ flowchart LR
     NPM -->|"hostname routes"| WEB
     NPM -->|"public route"| SUPPORT
     NPM -->|"public route"| PVE
-    NPM -->|"trusted-LAN access list"| PRIVATE
 ```
 
 A DNS answer or proxy route alone does not establish public access: gateway forwarding, NPM rules, and application controls also matter. Some LAN services have direct listeners; Palworld uses UDP rather than NPM. See [network and domains](../runbook/03-Network-and-Domains.md) for exact routes and boundaries.
