@@ -4,7 +4,7 @@
 **Document role:** Canonical source for Rotom LAN, DNS, Docker networking, ports, Cloudflare, Caddy, and domain routing
 **Hosts:** PVE hypervisor `pve` plus Debian VM `rotom`  
 **Baseline verified:** Mixed evidence dates; see section-level evidence notes  
-**Documentation updated:** 2026-12-07 — Add CaddyUI route procedure and remove retired proxy references
+**Documentation updated:** 2026-12-07 — Remove the CaddyUI compatibility redirect
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `02-Docker-Services.md`, `04-NAS-and-Storage.md`  
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
 **Change history and update rules:** [00-Rotom-Change-Log.md](00-Rotom-Change-Log.md)
@@ -135,7 +135,6 @@ If a check fails, compare the direct upstream, exact CaddyUI fields, CaddyUI dep
 | `arcane.rotom.casa` | `127.0.0.1:3552` | Arcane's canonical URL; HTTPS `200` verified |
 | `radarr.rotom.casa` | `127.0.0.1:7878` | Application sign-in redirect verified |
 | `sonarr.rotom.casa` | `127.0.0.1:8989` | Application sign-in redirect verified |
-| `nginx.rotom.casa` | Redirect to `https://caddy.rotom.casa` | Compatibility redirect retained; no proxy listener |
 | `cloud.rotom.casa` | `127.0.0.1:8800` | Seafile; WebSockets and long transfer timeouts retained |
 | `files.rotom.casa` | `127.0.0.1:8010` | Sambee; application authentication and WebSockets retained |
 | `seerr.rotom.casa` | `127.0.0.1:5055` | Application sign-in redirect verified |
@@ -148,7 +147,7 @@ The former disabled `jaredwines.com` record was not migrated to an active Caddy 
 
 The active Caddy wildcard certificate is Let's Encrypt `*.rotom.casa`, issued through Cloudflare DNS-01 and observed valid through 2027-03-07. The apex and `alohamillworks.com` use separate direct Caddy certificates. Caddy manages renewal. The route probes ran from Rotom using the public hostnames and public DNS answer; they were not an independent off-network probe. The retired proxy certificate files were removed from the live VM with retired proxy appdata; the pre-cutover Restic snapshot retains the documented recovery copy.
 
-After cutover, trusted HTTPS checks passed for all 21 routes. Expected GET statuses included `200` for application pages, `302/303/307` for application or CaddyUI redirects, and `308` for `nginx.rotom.casa`; all 21 HTTP probes returned `308`. These probes establish TLS, routing, and expected unauthenticated response behavior, not authenticated browser workflows, WebSocket sessions, uploads, or application workflows.
+At cutover, trusted HTTPS checks passed for all 21 configured hostnames, including a temporary CaddyUI compatibility redirect; all 21 HTTP probes returned `308`. These are historical cutover results. Current Caddy configuration has 20 configured hostnames; HTTPS to the removed compatibility hostname now returns the standard `404` fallback. These probes establish TLS, routing, and expected unauthenticated response behavior, not authenticated browser workflows, WebSocket sessions, uploads, or application workflows.
 
 Before Master Interview retirement on 2026-12-07, external US HTTPS `HEAD` probes reached all 18 then-active `*.rotom.casa` proxy routes and the apex with trusted TLS. This is historical pre-cutover evidence. Some applications returned `401`, `405`, or `501` to `HEAD` as their application-level response. These checks establish route reachability, not authenticated browser workflows.
 
@@ -160,7 +159,7 @@ Before Master Interview retirement on 2026-12-07, external US HTTPS `HEAD` probe
 
 ### Proxy cutover record
 
-**Implemented and verified on 2026-12-07:** Caddy and CaddyUI took ownership of ports 80/443. Twenty existing routes and the CaddyUI route were configured; all 21 returned trusted HTTPS responses and all 21 HTTP requests redirected with `308`. Special behavior for SSE, streaming uploads, RomM file delivery, PVE upstream TLS, and the `nginx.rotom.casa` compatibility redirect was checked. The wildcard certificate is Caddy-managed through Cloudflare DNS-01. The retired proxy container, deployment, live appdata, and certificate mounts were removed; the pre-cutover Restic snapshot remains the recovery point. See RC history and Restic records for recovery details.
+**Implemented and verified on 2026-12-07:** Caddy and CaddyUI took ownership of ports 80/443. Twenty existing routes and the CaddyUI route were configured; all 21 returned trusted HTTPS responses and all 21 HTTP requests redirected with `308`. Special behavior for SSE, streaming uploads, RomM file delivery, and PVE upstream TLS was checked. The temporary CaddyUI compatibility redirect was subsequently removed; `caddy.rotom.casa` is the only configured CaddyUI hostname. The wildcard certificate is Caddy-managed through Cloudflare DNS-01. The retired proxy container, deployment, live appdata, and certificate mounts were removed; the pre-cutover Restic snapshot remains the recovery point. See RC history and Restic records for recovery details.
 
 ## 3. Current Listener and Docker-Network Model
 

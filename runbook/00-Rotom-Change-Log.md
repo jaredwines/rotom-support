@@ -92,6 +92,14 @@ Keep future entries brief: the change log should point to the detailed documents
 
 ## Change History
 
+## 2026-12-07 — Remove the CaddyUI compatibility redirect
+
+- **Files changed:** `00-Rotom-Change-Log.md`, `03-Network-and-Domains.md`.
+- **Status:** Implemented / Verified.
+- **Changes:** Removed the obsolete CaddyUI compatibility route. `caddy.rotom.casa` is now the only configured CaddyUI hostname. Updated the current route inventory while retaining the cutover results as historical evidence.
+- **Evidence:** The exact Advanced Route row was removed from CaddyUI's SQLite database; its startup synchronization removed the matching route from Caddy's active configuration. The independent CaddyUI route remains in both. Local trusted HTTPS returned CaddyUI's expected `303` login redirect at `caddy.rotom.casa` and the standard `404` fallback at the removed hostname. The temporary root-only database backup passed `quick_check` and was removed after verification.
+- **Outstanding:** None for this route removal. Available Sources replacement remains manual by Jared.
+
 ## 2026-12-07 — Document Bitwarden credential lookup
 
 - **Files changed:** `00-Rotom-Change-Log.md`, `07-Users-and-Permissions.md`.
