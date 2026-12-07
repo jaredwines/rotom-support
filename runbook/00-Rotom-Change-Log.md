@@ -4,7 +4,7 @@
 **Document role:** Canonical history of documentation/server changes, adopted decisions, corrections, status, outstanding checks, and the sole RS maintenance contract
 **Scope:** Rotom system history across bare metal, Proxmox host, and portable VM  
 **Baseline verified:** Historical record; evidence dates are entry-specific  
-**Documentation updated:** 2026-12-07 — Document Bitwarden credential lookup
+**Documentation updated:** 2026-12-07 — Set tool-independent AI terminology and Bitwarden login guidance
 **Related canonical sources:** `01-Rotom-Server-Inventory.md` through `08-Rotom-Directory-Tree.txt`
 
 
@@ -12,7 +12,7 @@
 
 This file records meaningful changes to Rotom Support and the server changes or decisions those updates describe. The numbered files `01`–`08` remain the detailed state/reference sources for the latest recorded configuration and clearly labeled plans, while other tracked repository areas retain their narrower defined roles. Older entries here describe history, not instructions to restore an old configuration.
 
-**Terminology:** **Rotom Support** is the proper name for **all intentionally tracked content in the Rotom-Support repository**. Local untracked files, ignored files, temporary artifacts, generated output, and Git's internal metadata are not RS merely because they exist inside the checkout. The numbered files **00–08** are the **Core Numbered Reference Set** within RS, and `runbook/` is the primary authority for Rotom's documented current state and operations. Other tracked areas retain their narrower defined roles. Within the Rotom project, **RS** is the accepted acronym for **Rotom Support**. **RC** means **Rotom Compose**: the reviewed non-secret deployment configuration in `/srv/rotom/stacks` and its Git history. “Update RC” invokes the canonical **Update Rotom Compose Configuration** procedure in document 02; it does not independently authorize a container lifecycle change or an RS update. “Project docs,” “rotom project docs,” “project documentation,” “project documents,” and “project reference files” are informal aliases only when context does not imply a narrower scope. Available Sources is a separate, manually maintained publication or reference destination; it neither defines RS membership nor represents the complete repository. The definition and current source map are maintained in [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md).
+**Terminology:** **Rotom Support** is the proper name for **all intentionally tracked content in the Rotom-Support repository**. Local untracked files, ignored files, temporary artifacts, generated output, and Git's internal metadata are not RS merely because they exist inside the checkout. The numbered files **00–08** are the **Core Numbered Reference Set** within RS, and `runbook/` is the primary authority for Rotom's documented current state and operations. Other tracked areas retain their narrower defined roles. Within the Rotom project, **RS** is the accepted acronym for **Rotom Support**. **RC** means **Rotom Compose**: the reviewed non-secret deployment configuration in `/srv/rotom/stacks` and its Git history. “Update RC” invokes the canonical **Update Rotom Compose Configuration** procedure in document 02; it does not independently authorize a container lifecycle change or an RS update. In current general instructions, use **AI assistant** for whichever AI tool is doing the work; name a specific product only when a procedure depends on it, an exact resource/path uses that name, or historical evidence requires it. “Project docs,” “rotom project docs,” “project documentation,” “project documents,” and “project reference files” are informal aliases only when context does not imply a narrower scope. Available Sources is a separate, manually maintained publication or reference destination; it neither defines RS membership nor represents the complete repository. The definition and current source map are maintained in [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md).
 
 ### How to use this file safely
 
@@ -31,13 +31,13 @@ Every RS change must identify the canonical document owner for each changed fact
 
 Each supported state-changing procedure must preserve an observable outcome, precise entry conditions, explicit exclusions, authorization and impact, canonical current-state inputs, read-only preflight, stop conditions, the smallest targeted action, expected immediate result, observable verification, rollback or safe-stop recovery, troubleshooting branches, evidence to retain, and revalidation triggers. Command blocks must use the applicable approved label: **Read-only**, **Read-only; may activate an existing automount**, **Changes Rotom**, **Changes Rotom and protected storage/repository state**, **Credential-sensitive**, **PVE — Jared executes**, or **Destructive — explicit approval required**.
 
-Document `01` must be updated whenever a supported task, destination, filename, heading, or canonical owner changes, so a person or Codex can reach the canonical procedure within one or two links. It routes tasks and must not duplicate complete procedures. Do not maintain competing canonical procedures in multiple documents; supporting facts and cross-domain branches must link to the owning document.
+Document `01` must be updated whenever a supported task, destination, filename, heading, or canonical owner changes, so a person or AI assistant can reach the canonical procedure within one or two links. It routes tasks and must not duplicate complete procedures. Do not maintain competing canonical procedures in multiple documents; supporting facts and cross-domain branches must link to the owning document.
 
 Review the affected document's **Maintenance and Revalidation Triggers** whenever current state changes. Update automated tests whenever a supported task, procedure, ownership boundary, or required structure changes. Before publication, run `internals/tooling/test-rr-runbooks`, `internals/tooling/rs lint`, `git diff --check`, the required semantic ownership/duplication review, and `rs check` at clean Git checkpoints.
 
 > An RS update is incomplete if it changes how Rotom is operated, diagnosed, maintained, or recovered without also reviewing and updating the affected runbook procedure, task-router entry, revalidation triggers, and automated tests.
 
-Not every factual change requires a new procedure. Create or update a procedure when the change affects how a person or Codex safely operates, diagnoses, maintains, verifies, or recovers Rotom.
+Not every factual change requires a new procedure. Create or update a procedure when the change affects how a person or AI assistant safely operates, diagnoses, maintains, verifies, or recovers Rotom.
 
 Update this log as part of the same task whenever a substantive change is made to any Rotom Support file. This includes documented configuration changes, corrected findings, new verification results, adopted decisions, proposed architecture, methodology changes, and plans that are completed or withdrawn. A documentation-only update still belongs here; it does not mean the server was changed.
 
@@ -91,6 +91,14 @@ Keep future entries brief: the change log should point to the detailed documents
 ```
 
 ## Change History
+
+## 2026-12-07 — Generalize AI terminology and guide credential lookup
+
+- **Files changed:** `00-Rotom-Change-Log.md`, `07-Users-and-Permissions.md`.
+- **Status:** Documentation only.
+- **Changes:** Set **AI assistant** as the general term in current RS instructions, reserving product names for product-specific procedures, exact resource names, and historical evidence. Added guidance to use the matching Rotom Bitwarden login when a task reaches a login prompt or clear authentication failure, with stop conditions for unrelated errors or rejected/missing credentials.
+- **Evidence:** RS wording and diff review. No credentials were retrieved or changed.
+- **Outstanding:** None. Available Sources replacement remains manual by Jared.
 
 ## 2026-12-07 — Protect backups and schedules from AI changes
 

@@ -4,7 +4,7 @@
 **Document role:** Canonical source for Linux accounts, UID/GID identities, groups, privileges, ACLs, and access policy
 **Hosts:** PVE hypervisor `pve` and Debian VM `rotom`  
 **Baseline verified:** Current state reconciled through 2026-10-15; SSH client and access evidence updated through 2026-10-24; Command Center exception verified 2026-10-24; Sambee ownership boundary verified 2026-11-09; see outstanding items for remaining verification
-**Documentation updated:** 2026-12-07 — Document Bitwarden credential lookup
+**Documentation updated:** 2026-12-07 — Guide tool-independent Bitwarden login use
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `02-Docker-Services.md`, `04-NAS-and-Storage.md`, `06-Maintenance-and-Automation.md`  
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
 **Change history and update rules:** [00-Rotom-Change-Log.md](00-Rotom-Change-Log.md)
@@ -160,7 +160,9 @@ Use the owning service identity for ordinary service-specific administration. Ro
 
 ### Bitwarden Secrets Manager credential workflow
 
-Use the dedicated **Rotom Credentials** project only for Rotom credentials Jared selects for future Codex retrieval. Do not bulk-import personal vault items or discover and copy credentials automatically. Jared may add values in Bitwarden, or Codex may add/update them when Jared explicitly asks. Routine retrieval of a requested credential does not require separate approval. Keep values out of RS, chat, recorded terminal output, command arguments, and logs; capture them without echoing or logging. Existing service-runtime files and their owners, modes, and mounts remain unchanged unless separately authorized.
+Use the dedicated **Rotom Credentials** project only for Rotom credentials Jared selects for AI assistant use. Do not bulk-import personal vault items or discover and copy credentials automatically. Jared may add values in Bitwarden, or an AI assistant may add/update them when Jared explicitly asks. Routine retrieval of a requested credential does not require separate approval. Keep values out of RS, chat, recorded terminal output, command arguments, and logs; capture them without echoing or logging. Existing service-runtime files and their owners, modes, and mounts remain unchanged unless separately authorized.
+
+When a Rotom task reaches a login prompt or a clear authentication failure, check Bitwarden for the matching service credential and use the lookup procedure below. A connection, service availability, TLS, or certificate error alone is not a reason to retrieve credentials. If the matching secret is missing or incomplete, or the login is rejected, stop and report the service and secret name. Do not change or rotate credentials unless Jared explicitly directs it.
 
 Store each application login as one secret containing both username and password. Name it `ROTOM_<SERVICE>[_<ACCOUNT>]_CREDENTIALS` in uppercase with underscores; use a concise service name and include an account label when needed to distinguish logins. Examples are `ROTOM_HOME_ASSISTANT_CREDENTIALS` and `ROTOM_CADDYUI_ADMIN_CREDENTIALS`. Put the fields on separate lines in the value, labeled `User:` and `Password:`. For example:
 
@@ -202,7 +204,7 @@ user, password = fields["User"], fields["Password"]
 
 Do not display or log the value, include it in chat, or change the secret during lookup. If either field is missing, stop and report the key name only.
 
-The **Rotom Codex** machine account is intentionally assigned **Can read, write** access only to the **Rotom Credentials** project, per Jared's direction. Use it to retrieve a requested credential without a separate approval for each lookup. Create, edit, rename, or delete a credential only when Jared explicitly directs that change. Verify presence or changes by key name only. For a retrieval test, use a disposable, noncritical test secret, suppress its value from output, and remove it after testing; do not recreate a test entry Jared has removed.
+The **Rotom Codex** machine account is intentionally assigned **Can read, write** access only to the **Rotom Credentials** project, per Jared's direction. An AI assistant may use it to retrieve a matching credential without separate approval for each lookup. Create, edit, rename, or delete a credential only when Jared explicitly directs that change. Verify presence or changes by key name only. For a retrieval test, use a disposable, noncritical test secret, suppress its value from output, and remove it after testing; do not recreate a test entry Jared has removed.
 
 Restic repository passwords must not be changed or rotated as routine work. When Jared authorizes a copy, it may be stored in this project under the field-based naming rule above; preserve the root-only local credential file and never document the value. See [05 — Backup and Restore](05-Backup-and-Restore.md#run-and-verify-rotom-restic-backup) for its local handling boundary.
 
