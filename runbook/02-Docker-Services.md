@@ -34,38 +34,38 @@ Record substantive changes to this document in the change log as part of the sam
 
 ### 1. Outcome
 
-Identify whether a website failure is in the container, host listener, Nginx Proxy Manager path, or external path. Recover only a website whose desired running state is already established, then verify its direct and proxied responses without changing persistent content or unrelated routes.
+Identify whether a website failure is in the container, host listener, Caddy proxy path, or external path. Recover only a website whose desired running state is already established, then verify its direct and proxied responses without changing persistent content or unrelated routes.
 
 ### 2. Use this runbook when
 
 - a Docker-backed website is unavailable;
-- Nginx Proxy Manager returns `502` for a website;
+- Caddy returns `502` for a website;
 - a known active website container is stopped or absent;
 - the direct host listener works but the HTTPS route does not.
 
 Do **not** use this runbook to:
 
 - decide whether a site should be deployed;
-- edit website content, Compose, NPM, DNS, certificates, firewall, or router policy;
+- edit website content, Compose, proxy configuration, DNS, certificates, firewall, or router policy;
 - recover a database-backed application;
-- restart Docker or Nginx Proxy Manager as a blanket first step.
+- restart Docker or Caddy as a blanket first step.
 
 ### 3. Impact and authorization
 
 A read-only diagnosis has no intended outage. Starting an existing stopped container affects only that container. `docker compose up -d` can create or replace the selected project and must be used only after its desired state, Compose path, bind source, and image are confirmed.
 
-Nginx Proxy Manager is shared by all proxied services. Do not restart or recreate it merely because one site fails. Never print environment files, credentials, private keys, or certificate private material.
+Caddy is shared by all proxied services. Do not restart or recreate it merely because one site fails. Never print environment files, credentials, private keys, or certificate private material.
 
 ### 4. Canonical current-state inputs
 
 | Site | Desired-state status | Compose file | Container | Direct check | Proxied check |
 |---|---|---|---|---|---|
 | Aloha Millworks | Supported active site | `/srv/rotom/stacks/hosted-websites/alohamillworks.com/compose.yaml` | `alohamillworks.com` | `http://127.0.0.1:7778/` → `200` | `https://alohamillworks.com/` → `200` |
-| Jared Wines | Supported service; observed stopped | `/srv/rotom/stacks/hosted-websites/jaredwines.com/compose.yaml` | `jaredwines.com` | Upstream unavailable while stopped | NPM route retained; upstream unavailable while stopped |
+| Jared Wines | Supported service; observed stopped | `/srv/rotom/stacks/hosted-websites/jaredwines.com/compose.yaml` | `jaredwines.com` | Upstream unavailable while stopped | No active Caddy route; the former disabled NPM record remains in retained NPM appdata |
 
-The final 2026-10-15 recovery established `jaredwines.com` with loopback-only publication `127.0.0.1:7777:80`. The 2026-10-20 Docker reset recreated and started it, and it was then intentionally stopped later that day; it remained stopped at the 2026-10-24 observation. Changing its desired runtime state, content, listener, NPM route, or public exposure remains outside this task.
+The final 2026-10-15 recovery established `jaredwines.com` with loopback-only publication `127.0.0.1:7777:80`. The 2026-10-20 Docker reset recreated and started it, and it was then intentionally stopped later that day; it remained stopped at the 2026-10-24 observation. Changing its desired runtime state, content, listener, proxy route, or public exposure remains outside this task.
 
-NPM runs host-networked from `/srv/rotom/stacks/platform/nginx-proxy-manager/compose.yaml`. Current routes use host or loopback listeners rather than cross-project Docker DNS.
+Caddy and CaddyUI run host-networked from `/srv/rotom/stacks/platform/caddy/compose.yaml`; Caddy owns ports 80/443. The NPM container and tracked Compose definition are retired. NPM database and certificate files remain under `/srv/rotom/appdata/platform/nginx-proxy-manager` for rollback and certificate preservation. Current routes use host or loopback listeners rather than cross-project Docker DNS.
 
 ### 5. Read-only preflight
 
@@ -108,8 +108,8 @@ Stop before changing state if:
 - the bind source, image, ownership, or published port differs from the canonical reference;
 - Compose rendering fails;
 - the logs indicate missing or damaged persistent content rather than a container-start problem;
-- more than one unrelated route is failing, NPM itself is unhealthy, or ports `80`/`443` are unavailable;
-- recovery would require editing Compose, NPM, DNS, TLS, firewall, router, or application content.
+- more than one unrelated route is failing, Caddy itself is unhealthy, or ports `80`/`443` are unavailable;
+- recovery would require editing Compose, proxy configuration, DNS, TLS, firewall, router, or application content.
 
 ### 7. Procedure
 
@@ -151,7 +151,7 @@ sudo docker compose \
 
 #### Direct listener works but local-SNI fails
 
-Do not recreate the website. Inspect NPM state and recent logs first.
+Do not recreate the website. Inspect Caddy state and recent logs first.
 
 **Read-only**
 
@@ -162,7 +162,7 @@ sudo docker logs --tail 150 nginx-proxy-manager
 sudo ss -ltnp | rg ':(80|443)\b'
 ```
 
-If NPM is down or its logs show a broader proxy failure, stop and use a separately authorized NPM recovery procedure. Restarting shared NPM is outside this single-site pilot.
+If Caddy is down or its logs show a broader proxy failure, inspect the migration recovery guidance in document 03 before changing shared proxy state.
 
 ### 8. Verification
 
@@ -196,9 +196,9 @@ If `docker compose up -d` created or replaced a container and verification fails
 - **Container absent + desired state confirmed + Compose valid:** use the targeted Compose procedure.
 - **Container stopped + mount/start error:** follow the NAS runbook if the error names `/mnt/nas-*`; otherwise preserve the exact error and investigate the application/container cause.
 - **Container running + no direct listener:** compare rendered ports with document 03. Stop if they differ; do not invent a compatibility port.
-- **Direct `200` + local-SNI failure:** inspect NPM; do not recreate the site.
+- **Direct `200` + local-SNI failure:** inspect Caddy; do not recreate the site.
 - **Local-SNI works + public failure:** investigate public DNS, WAN routing, and certificate state under the network reference; the container is not the failing layer.
-- **Jared Wines direct or proxied failure:** its supported current result is `200` through loopback, local-SNI, and public HTTPS. Diagnose the container and route layers without changing the loopback-only publication or shared NPM configuration.
+- **Jared Wines direct or proxied failure:** the container remains stopped and there is no active Caddy route. Diagnose its direct container layer without changing the loopback-only publication or adding a proxy route.
 
 ### 11. Evidence to retain
 
@@ -212,7 +212,7 @@ Record the site, desired-state authority, Compose path, initial container state,
 
 ### 13. Maintenance notes
 
-Revalidate this runbook when a website's desired deployment state, Compose path, image, bind source, published port, NPM upstream, certificate, or network model changes. Add additional sites only after their direct and proxied expected responses are verified.
+Revalidate this runbook when a website's desired deployment state, Compose path, image, bind source, published port, Caddy upstream, certificate, or network model changes. Add additional sites only after their direct and proxied expected responses are verified.
 
 ## Update Rotom Compose Configuration
 
@@ -299,11 +299,11 @@ If upload fails, inspect the Libraries mount and the application's sanitized log
 
 **Evidence date:** 2026-11-10 for the baseline runtime count; Audiobookshelf addition and Master Interview retirement verified 2026-12-07.
 
-The reviewed deployment had 22 Compose definitions on 2026-11-10, 23 after the 2026-12-04 Master Interview addition, and 24 after the 2026-12-07 Audiobookshelf addition; Master Interview retirement later that day left 23. The 2026-11-10 observed runtime had 29 containers total, 26 running, 22 networks including Docker defaults, 14 volumes, and 22 unique image IDs. Seerr added one healthy Libraries container at that baseline; Audiobookshelf is the newer Libraries service. Palworld Jared, Palworld Fran, and Jared Wines were already stopped at 2026-10-20 18:01–18:02 PDT. The unused `arcane-backups` and `arcane-rustic-cache` volumes were created on 2026-10-21 and are not mounted by Arcane. The observed 14-volume inventory conflicts with the prior two-named-volume record and requires a separately authorized ownership/desired-state review; do not delete, recreate, or assign ownership to a volume merely to reconcile documentation.
+The reviewed deployment had 22 Compose definitions on 2026-11-10, 23 after the 2026-12-04 Master Interview addition, and 24 after the 2026-12-07 Audiobookshelf addition; Master Interview retirement later that day left 23. Replacing NPM with Caddy preserved the current total of 23. The 2026-11-10 observed runtime had 29 containers total, 26 running, 22 networks including Docker defaults, 14 volumes, and 22 unique image IDs. Seerr added one healthy Libraries container at that baseline; Audiobookshelf is the newer Libraries service. Palworld Jared, Palworld Fran, and Jared Wines were already stopped at 2026-10-20 18:01–18:02 PDT. The unused `arcane-backups` and `arcane-rustic-cache` volumes were created on 2026-10-21 and are not mounted by Arcane. The observed 14-volume inventory conflicts with the prior two-named-volume record and requires a separately authorized ownership/desired-state review; do not delete, recreate, or assign ownership to a volume merely to reconcile documentation.
 
 | Domain | Compose definitions | Supported services |
 |---|---:|---|
-| Platform | 8 | Nginx Proxy Manager, Homepage with Glances, Arcane, Command Center, Cloudflare DDNS, Rotom Support, Seafile, Sambee |
+| Platform | 8 | Caddy with CaddyUI, Homepage with Glances, Arcane, Command Center, Cloudflare DDNS, Rotom Support, Seafile, Sambee |
 | Libraries | 9 | Jellyfin, Radarr, Sonarr, Prowlarr, qBittorrentVPN, RomM, Paperless, Seerr, Audiobookshelf |
 | Hosted Websites | 2 | Aloha Millworks, Jared Wines |
 | Game Servers | 2 | Palworld Jared, Palworld Fran |
@@ -318,22 +318,22 @@ Master Interview was retired on 2026-12-07. Its RC definition, container, image,
 | Service | Status | Important contract |
 |---|---|---|
 | Homepage and Glances | Supported active pair | One Compose file at `/srv/rotom/stacks/platform/homepage/compose.yaml`; Glances has no host listener |
-| Nginx Proxy Manager | Supported active service | Host networking; authoritative state under Platform appdata; no Docker socket |
+| Caddy and CaddyUI | Supported active service | `/srv/rotom/stacks/platform/caddy/compose.yaml`; host networking; Caddy image `applegater/caddyui-caddy:v2.69.12` binds ports 80/443, CaddyUI image `applegater/caddyui:v2.71.0` listens on `127.0.0.1:19081` with ingest on `127.0.0.1:19019`, and the Caddy admin API is loopback-only at `127.0.0.1:2019`. Persistent data is under `/srv/rotom/appdata/platform/caddy` and `/srv/rotom/appdata/platform/caddyui`. CaddyUI requires sign-in and forced TOTP. Its managed wildcard certificate uses Cloudflare DNS-01; credentials remain protected outside RC/RS. Former NPM database and certificate files remain under NPM appdata for rollback. |
 | Arcane | Supported active service | Canonical URL `https://arcane.rotom.casa`; zero registered Projects. It has writable appdata and Docker socket, read-only Platform secrets, and no host Compose-directory bind or `PROJECTS_DIRECTORY`; this removes Projects UI access to Compose files but Docker-socket control remains root-equivalent. |
 | Command Center | Supported active service | Compose path `/srv/rotom/stacks/platform/command-center/compose.yaml`; immutable linux/amd64 image digest `sha256:6f31d2117647d1db593ea1cbd9f5cb9cf2128c93014faf23c77a746fb3d3df01`; container UID `10001`; loopback-only `127.0.0.1:8790:8787`; writable appdata and exact read-only password-file bind only; no Docker socket, NAS, Platform-wide secret, or optional AI-provider access. |
 | Cloudflare DDNS | Supported active service | Outbound-only DNS updater; explicit container DNS `192.168.1.1`; protected token remains under Platform secrets |
 | Seafile | Supported active service | `platform/seafile/compose.yaml`; Seafile, MariaDB, and Redis use VM-local state except `/mnt/nas-cloud/seafile-data`, which is a non-creating NAS bind. `rotom-seafile.service` first activates that existing automount with a read-only directory check, then runs an exact-source, sentinel, and writable-mount guard. Guard failure retries every 30 seconds for up to 15 minutes. |
 | Sambee | Supported active service | `platform/sambee/compose.yaml`; pinned image digest `sha256:6eba5da21ec64c4a0b9649645aaeae4f3f9d74d56787c2df5c67c019f8dac70e`; container UID:GID `1000:1000`; loopback-only `127.0.0.1:8010:8000`; writable local appdata only, with no NAS bind or Docker socket. Its SQLite database is staged consistently by Rotom Restic Backup. A read-only persisted asset override forces Sambee's built-in buffered browser-upload fallback; revalidate it before changing the image. |
 | Seerr | Supported active service | `libraries/seerr/compose.yaml`; pinned image `ghcr.io/seerr-team/seerr:v3.5.1@sha256:d8fab675b55ad293ded98fd71efcfd46054cbad9746534ae1cc4794a88c0b3be`; image identity UID:GID `1000:1000`; loopback-only `127.0.0.1:5055:5055`; writable VM-local configuration at `/srv/rotom/appdata/libraries/seerr/config`; no NAS bind, Docker socket, privileged mode, or host secret mount. It links to Jellyfin at `http://192.168.1.69:8096` and its public Jellyfin route is `https://jellyfin.rotom.casa`. Its existing Sonarr and Radarr entries are their respective default servers. The sole current Seerr account is an owner, so its requests auto-approve; a separate non-admin requester account is required for a manual-approval queue. |
-| Audiobookshelf | Supported active service | `libraries/audiobookshelf/compose.yaml`; pinned `ghcr.io/advplyr/audiobookshelf:2.38.0@sha256:60064c23f32fd9099fd39e82c5132c51701d1221135bbca04cd099b589e1edc3`; UID:GID `127:5000`; loopback-only `127.0.0.1:13378:80`; VM-local `/config` and `/metadata` under `/srv/rotom/appdata/libraries/audiobookshelf`; writable non-creating NAS bind `/mnt/nas-libraries/audiobooks` at `/audiobooks`. The Audiobooks library points to `/audiobooks`. Public HTTPS uses NPM host `33`; Homepage has one HTTPS site monitor. The root account username is `jwines760@gmail.com`; its current password is in a root-only host file under `/srv/rotom/secrets/libraries/audiobookshelf`; no secret is mounted in the container. |
+| Audiobookshelf | Supported active service | `libraries/audiobookshelf/compose.yaml`; pinned `ghcr.io/advplyr/audiobookshelf:2.38.0@sha256:60064c23f32fd9099fd39e82c5132c51701d1221135bbca04cd099b589e1edc3`; UID:GID `127:5000`; loopback-only `127.0.0.1:13378:80`; VM-local `/config` and `/metadata` under `/srv/rotom/appdata/libraries/audiobookshelf`; writable non-creating NAS bind `/mnt/nas-libraries/audiobooks` at `/audiobooks`. The Audiobooks library points to `/audiobooks`. Public HTTPS uses Caddy; Homepage has one HTTPS site monitor. The root account username is `jwines760@gmail.com`; its current password is in a root-only host file under `/srv/rotom/secrets/libraries/audiobookshelf`; no secret is mounted in the container. |
 | Rotom Support | Supported active service | Read-only generated site from `/srv/rotom/{stacks,appdata}/platform/mkdocs-rr`; `mkdocs-rr` retains the loopback listener `127.0.0.1:8082` |
 | Aloha Millworks | Supported active site | Host publication `7778:80` |
-| Jared Wines | Supported service; observed stopped | Loopback-only `127.0.0.1:7777:80`; NPM proxy host `8`; container exited cleanly before this task at 2026-10-20 18:01 PDT |
+| Jared Wines | Supported service; observed stopped | Loopback-only `127.0.0.1:7777:80`; no active proxy route; disabled legacy NPM record remains in retained NPM appdata; container exited cleanly before this task at 2026-10-20 18:01 PDT |
 | Libraries applications | Supported active services | Authoritative NAS payload under `/mnt/nas-libraries`; media sources are root-level `games/`, `movies/`, and `shows/`; non-creating binds protect every direct source |
 | RomM | Supported active service | Parent game-library bind is read-only; only the nested ROM tree is writable for browser uploads. Protected IGDB variables are present without recording values; IGDB and LaunchBox provider health are verified. |
 | Paperless | Supported active service | VM-local database/configuration plus `/mnt/nas-libraries/documents/paperless` media |
 | Prowlarr | Supported active service | Explicit container DNS `192.168.1.1` prevents the Docker boot-time resolver race; it supplies the configured Sonarr/Radarr indexers |
-| qBittorrentVPN | Supported active service | Libraries torrent/sentinel contract and WireGuard; completed torrents seed for 30 minutes before stopping, with ratio and inactivity stopping disabled; UI/control listener remains at `127.0.0.1:8080` for NPM and is additionally published at `192.168.1.69:8080` for Sonarr/Radarr |
+| qBittorrentVPN | Supported active service | Libraries torrent/sentinel contract and WireGuard; completed torrents seed for 30 minutes before stopping, with ratio and inactivity stopping disabled; UI/control listener remains at `127.0.0.1:8080` for Caddy and is additionally published at `192.168.1.69:8080` for Sonarr/Radarr |
 | Palworld Jared and Fran | Supported services; observed stopped | VM-local state and UDP publications unchanged; both containers exited with code `143` before this task at 2026-10-20 18:02 PDT; Compose restart policy remains `unless-stopped` |
 | Home Assistant and Homebridge | Supported active services | VM-local state under Smart Home appdata; host networking retained for discovery; each Compose file explicitly uses DNS `192.168.1.1` |
 
@@ -396,11 +396,11 @@ The protected RomM environment contains the IGDB client ID and client secret; ne
 
 Active workloads use private Compose-created networks, documented host networking, or host/loopback listeners. The former shared external bridges `rotom-proxy`, `rotom-arr`, and `rotom-monitoring` are not referenced by active Compose definitions.
 
-Homepage reaches Glances through service DNS on their private Compose network. NPM remains host-networked and reaches supported upstreams through documented host or loopback listeners. Prowlarr, Radarr, Sonarr, and qBittorrentVPN do not require a cross-project shared Docker bridge.
+Homepage reaches Glances through service DNS on their private Compose network. Caddy remains host-networked and reaches supported upstreams through documented host or loopback listeners. Prowlarr, Radarr, Sonarr, and qBittorrentVPN do not require a cross-project shared Docker bridge.
 
-Homepage resolves `command-center.rotom.casa` to local NPM through its Compose `extra_hosts` entry. Command Center has its own private default network and no cross-project Docker dependency. Its persisted `library.db` uses WAL mode under `/srv/rotom/appdata/platform/command-center`; the exact password file is mounted read-only from `/srv/rotom/secrets/platform/command-center/password`.
+Homepage resolves `command-center.rotom.casa` to local Caddy through its Compose `extra_hosts` entry. Command Center has its own private default network and no cross-project Docker dependency. Its persisted `library.db` uses WAL mode under `/srv/rotom/appdata/platform/command-center`; the exact password file is mounted read-only from `/srv/rotom/secrets/platform/command-center/password`.
 
-Homepage resolves `files.rotom.casa` to local NPM through its Compose `extra_hosts` entry. Sambee has its own private default network and persists its application database under `/srv/rotom/appdata/platform/sambee/data`; its remote SMB connections are application-managed rather than host mounts.
+Homepage resolves `files.rotom.casa` to local Caddy through its Compose `extra_hosts` entry. Sambee has its own private default network and persists its application database under `/srv/rotom/appdata/platform/sambee/data`; its remote SMB connections are application-managed rather than host mounts.
 
 Homepage's Libraries card for Seerr uses its Docker health only. Jared explicitly chose this service-specific exception to the usual endpoint-monitor preference; it deliberately has no `siteMonitor`, so it renders exactly one availability indicator.
 
@@ -429,7 +429,7 @@ The local `/srv/rotom/backup-staging` root is absent. Historical statements abou
 - Preserve numeric service identities and ownership contracts from document 07.
 - Preserve the exact current NFS sources and mountpoints from document 04.
 - Preserve non-creating NAS binds, qBittorrent sentinel checks, and current container restart policy.
-- Preserve NPM database/certificate state, Home Assistant/Homebridge state, both Palworld worlds, Paperless VM-local state, and authoritative NAS payload.
+- Preserve the retained legacy NPM database/certificate files, Caddy configuration, Home Assistant/Homebridge state, both Palworld worlds, Paperless VM-local state, and authoritative NAS payload.
 - Preserve Sambee's loopback-only listener, local appdata/secrets boundary, consistent SQLite staging, and read-only upload-compatibility override; revalidate the override against any new Sambee image before deployment.
 - Preserve Seerr's pinned image, loopback-only listener, rootless image identity, VM-local configuration boundary, and no-NAS/no-Docker-socket/no-secret-mount contract. Preserve its Sonarr/Radarr default-server selection. Its sole owner account auto-approves requests, so a separate non-admin requester account is required before claiming manual approval.
 - Do not place secret values in Compose files or the RS.
@@ -439,7 +439,7 @@ The local `/srv/rotom/backup-staging` root is absent. Historical statements abou
 
 - Arcane deliberately has zero registered Projects and no access to host Compose directories. Its Docker socket remains root-equivalent; exact post-reset schedules and healing thresholds need a current readback if they matter operationally.
 - Determine the desired state of the three containers already stopped since 2026-10-20 and the two unused Arcane-created volumes from 2026-10-21 before changing them.
-- Revalidate Command Center's NPM monitor exception if Homepage no longer uses `172.18.0.2`; do not broaden it to an entire Docker subnet merely to restore monitoring.
+- Revalidate Command Center's Caddy monitor exception if Homepage no longer uses `172.18.0.2`; do not broaden it to an entire Docker subnet merely to restore monitoring.
 - The Sambee browser-asset override is version-specific; validate the upstream browser uploader and either retain, update, or remove the override as part of every Sambee image update.
 - Seerr's owner-account auto-approval is verified. A separate non-admin requester account, manual-approval queue, destructive cancellation flow, and end-to-end request/import/Jellyfin delivery behavior remain unverified; do not infer them from the healthy container, route, or library match.
 

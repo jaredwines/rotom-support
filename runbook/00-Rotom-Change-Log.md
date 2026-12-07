@@ -92,6 +92,14 @@ Keep future entries brief: the change log should point to the detailed documents
 
 ## Change History
 
+## 2026-12-07 — Complete NPM-to-Caddy migration
+
+- **Files changed:** `runbook/00-Rotom-Change-Log.md`, `runbook/01-Rotom-Server-Inventory.md`, `runbook/02-Docker-Services.md`, `runbook/03-Network-and-Domains.md`, `runbook/05-Backup-and-Restore.md`, `runbook/08-Rotom-Directory-Tree.txt`, `internals/tooling/test-rr-runbooks`.
+- **Status:** Implemented / verified; CaddyUI TOTP enrollment remains for Jared's first admin login.
+- **Changes:** Replaced NPM with host-networked Caddy/CaddyUI. Caddy now serves the 20 active NPM routes (18 `*.rotom.casa` routes, apex, and Aloha Millworks) plus public `caddy.rotom.casa`; the disabled `jaredwines.com` record was not activated. Preserved the public-by-default wildcard policy, redirect/SSE/streaming/RomM/PVE route behavior, and NPM database/certificate files for rollback. Retired the NPM container and removed its tracked RC definition; RC commits `0590e55`, `d1cc691`, and `989b7d3` were pushed. The last adds the Audiobookshelf hostname to Homepage local proxy resolution so its monitor and the CaddyUI monitor reach Caddy from the Homepage container. Added consistent SQLite staging for `caddyui.db`.
+- **Evidence:** All 21 HTTPS route probes returned trusted TLS and expected application responses; all 21 HTTP probes returned `308`. The served wildcard certificate is Let's Encrypt `*.rotom.casa`, observed valid through 2027-03-07; Caddy obtained it through Cloudflare DNS-01. Caddy admin API listens only on loopback. CaddyUI forced TOTP is enabled and the first-login path requires authenticator enrollment. Pre-cutover Restic snapshot `2f3ade86` contains staged CaddyUI and NPM databases and retained NPM certificate files; SQLite quick checks passed. The live NPM container is absent, Caddy is healthy, Homepage was recreated from the reviewed configuration and is healthy, both new route host mappings are present, RC contains 23 Compose definitions, and RC is clean after push.
+- **Outstanding:** Jared must complete CaddyUI authenticator enrollment on first admin login. The rollback window remains open; retain NPM appdata and certificate files. Available Sources replacement remains manual by Jared.
+
 ## 2026-12-07 — Retire Master Interview
 
 - **Files changed:** `runbook/00-Rotom-Change-Log.md`, `runbook/01-Rotom-Server-Inventory.md`, `runbook/02-Docker-Services.md`, `runbook/03-Network-and-Domains.md`, `runbook/05-Backup-and-Restore.md`, `runbook/08-Rotom-Directory-Tree.txt`, `internals/tooling/test-rr-runbooks`.

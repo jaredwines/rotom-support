@@ -4,7 +4,7 @@
 **Document role:** Canonical source for Restic backup architecture, scope, retention, verification, restore evidence, and recovery boundaries
 **Recovery scope:** pre-migration Rotom plus current Proxmox/VM foundation  
 **Baseline verified:** Mixed evidence dates; see section-level evidence notes  
-**Documentation updated:** 2026-12-07 — Add Audiobookshelf backup coverage
+**Documentation updated:** 2026-12-07 — Add CaddyUI database backup coverage
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `04-NAS-and-Storage.md`, `06-Maintenance-and-Automation.md`, `07-Users-and-Permissions.md`
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
 **Change history and update rules:** [00-Rotom-Change-Log.md](00-Rotom-Change-Log.md)
@@ -57,7 +57,7 @@ Do **not** use this runbook for:
 
 ### 3. Impact and authorization
 
-The backup reads configured Rotom paths, refreshes restricted system-information files under `/var/backups/system-info`, creates transactionally consistent copies of the NPM, Command Center, Sambee, Home Assistant, and Audiobookshelf SQLite databases, writes a tagged Restic snapshot, then runs `forget --prune` under the installed retention policy. It can use significant disk, CPU, NAS I/O, and time.
+The backup reads configured Rotom paths, refreshes restricted system-information files under `/var/backups/system-info`, creates transactionally consistent copies of the retained NPM, CaddyUI, Command Center, Sambee, Home Assistant, and Audiobookshelf SQLite databases, writes a tagged Restic snapshot, then runs `forget --prune` under the installed retention policy. It can use significant disk, CPU, NAS I/O, and time.
 
 The repository password file is `/etc/restic/restic-repository-password`. Never print, copy, paste, hash, or record its contents. Backups may contain credentials, certificates, application data, and personal information; do not expose snapshot contents in routine evidence.
 
@@ -232,7 +232,7 @@ Current database inputs are:
 - MariaDB data at `/srv/rotom/appdata/libraries/romm/database`, image from `romm-db`, and restored `mariadb.env`, whose values must never be printed;
 - transactionally consistent SQLite copies under restored `/var/backups/system-info/sqlite`.
 
-The SQLite staging set includes `command-center-library.db` from `/srv/rotom/appdata/platform/command-center/library.db`, `sambee.db` from `/srv/rotom/appdata/platform/sambee/data/sambee.db`, and `audiobookshelf-absdatabase.sqlite` from `/srv/rotom/appdata/libraries/audiobookshelf/config/absdatabase.sqlite`. The worker uses SQLite's online-backup API and verifies `PRAGMA quick_check` before atomic replacement. Use the staged copies for application recovery; raw WAL-mode files under restored appdata are additional crash-consistency evidence, not the preferred database sources. On 2026-12-07, automatic snapshot `d25d01a8` completed with retention/prune success and contains the staged Audiobookshelf database; that staged copy passed `PRAGMA quick_check`. No isolated restore of that snapshot was performed.
+The SQLite staging set includes `command-center-library.db` from `/srv/rotom/appdata/platform/command-center/library.db`, `sambee.db` from `/srv/rotom/appdata/platform/sambee/data/sambee.db`, `audiobookshelf-absdatabase.sqlite` from `/srv/rotom/appdata/libraries/audiobookshelf/config/absdatabase.sqlite`, and `caddyui.db` from `/srv/rotom/appdata/platform/caddyui/data/caddyui.db`. The worker uses SQLite's online-backup API and verifies `PRAGMA quick_check` before atomic replacement. Use the staged copies for application recovery; raw WAL-mode files under restored appdata are additional crash-consistency evidence, not the preferred database sources. On 2026-12-07, automatic snapshot `d25d01a8` completed with retention/prune success and contains the staged Audiobookshelf database; that staged copy passed `PRAGMA quick_check`. The CaddyUI database is WAL-mode and passed a live `PRAGMA quick_check` before being added to the staging set; no isolated restore of its staged copy has yet been performed. Pre-cutover Restic snapshot `2f3ade86` from 2026-12-07 12:51 PDT contains the staged NPM and CaddyUI databases and retained NPM wildcard certificate files; both staged databases passed `PRAGMA quick_check`.
 
 ### 3. Read-only preflight and stop conditions
 

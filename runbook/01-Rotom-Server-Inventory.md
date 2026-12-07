@@ -4,7 +4,7 @@
 **Document role:** Task-first starting page, symptom router, architecture overview, and source map
 **Hosts:** PVE hypervisor `pve` and portable Debian VM `rotom`  
 **Baseline verified:** Mixed evidence dates; see section-level evidence notes  
-**Documentation updated:** 2026-12-07 — Add Audiobookshelf service and task routing
+**Documentation updated:** 2026-12-07 — Record Caddy cutover and NPM retirement
 **Related canonical sources:** `02-Docker-Services.md`, `03-Network-and-Domains.md`, `04-NAS-and-Storage.md`, `05-Backup-and-Restore.md`, `06-Maintenance-and-Automation.md`, `07-Users-and-Permissions.md`, `08-Rotom-Directory-Tree.txt`
 **Change history and update rules:** [00-Rotom-Change-Log.md](00-Rotom-Change-Log.md)
 
@@ -84,11 +84,11 @@ Within each subject document, use the current-state sections first. Use historic
 
 Rotom is Debian 13 VMID 100 on Proxmox VE host `pve`. The guest uses reserved address `192.168.1.69`; PVE uses `192.168.1.68`; the UniFi NAS uses `192.168.1.70`.
 
-On 2026-11-10, the reviewed deployment had 22 Compose definitions and the observed runtime had 29 containers total, 26 running, 22 networks including Docker defaults, 14 volumes, and 22 unique image IDs. Seerr was the newest Libraries container at that baseline; Audiobookshelf was added on 2026-12-07, and Master Interview was retired later that day, leaving 23 reviewed Compose definitions. Palworld Jared, Palworld Fran, and Jared Wines were already stopped at 2026-10-20 18:01–18:02 PDT; the two unused Arcane-created volumes date from 2026-10-21. The observed 14-volume inventory conflicts with the prior two-named-volume record and requires a separately authorized ownership/desired-state review; no volume was created, removed, or changed by the Seerr deployment. Those unrelated items remain unresolved rather than being restarted or removed by this task. The active definitions remain grouped under five local domains:
+On 2026-11-10, the reviewed deployment had 22 Compose definitions and the observed runtime had 29 containers total, 26 running, 22 networks including Docker defaults, 14 volumes, and 22 unique image IDs. Seerr was the newest Libraries container at that baseline; Audiobookshelf was added and Master Interview retired on 2026-12-07. The NPM definition was replaced by Caddy, leaving 23 reviewed Compose definitions. Palworld Jared, Palworld Fran, and Jared Wines were already stopped at 2026-10-20 18:01–18:02 PDT; the two unused Arcane-created volumes date from 2026-10-21. The observed 14-volume inventory conflicts with the prior two-named-volume record and requires a separately authorized ownership/desired-state review; no volume was created, removed, or changed by the Seerr deployment. Those unrelated items remain unresolved rather than being restarted or removed by this task. The active definitions remain grouped under five local domains:
 
 | Domain | Identity | Active roots | Current services |
 |---|---:|---|---|
-| Platform | `997:5002` | `/srv/rotom/{stacks,appdata,secrets}/platform` | Nginx Proxy Manager, Homepage with Glances, Arcane, Command Center, Cloudflare DDNS, Rotom Support, Seafile, Sambee |
+| Platform | `997:5002` | `/srv/rotom/{stacks,appdata,secrets}/platform` | Caddy with CaddyUI, Homepage with Glances, Arcane, Command Center, Cloudflare DDNS, Rotom Support, Seafile, Sambee |
 | Libraries | `127:5000` | `/srv/rotom/{stacks,appdata,secrets}/libraries` | Jellyfin, Radarr, Sonarr, Prowlarr, qBittorrentVPN, RomM, Paperless, Seerr, Audiobookshelf |
 | Hosted Websites | `902:5004` | `/srv/rotom/{stacks,appdata}/hosted-websites` | Aloha Millworks, Jared Wines |
 | Game Servers | `995:5001` | `/srv/rotom/{stacks,appdata,secrets}/game-servers` | Palworld Jared, Palworld Fran |
@@ -97,6 +97,8 @@ On 2026-11-10, the reviewed deployment had 22 Compose definitions and the observ
 The five service accounts are locked. Their NSS home fields still name absent `/home/<service>` paths; those paths are not deployment or recovery roots. Human administrators are Jared and Fran. Fran is a full administrator and the sole human member of Docker group GID `989`; Docker membership is root-equivalent.
 
 The current non-secret Compose definitions and necessary MkDocs support files are version-controlled in the nested `/srv/rotom/stacks` Git working tree and published at `https://github.com/jaredwines/rotom-compose`. The public repository is a reviewed configuration-history and off-site-copy layer only; secrets, `.env` files, appdata, Docker state, NAS data, historical copies, and generated output remain outside it. Follow the supported update workflow in document 02; do not treat this repository as a backup or a source for recreating retired services.
+
+Caddy/CaddyUI replaced NPM on 2026-12-07. Caddy owns ports 80/443; CaddyUI and the Caddy admin API are loopback-only, with public authenticated administration at `caddy.rotom.casa` and forced TOTP. Twenty-one HTTPS routes passed trusted-certificate checks and all corresponding HTTP requests redirected to HTTPS. The Caddy-managed `*.rotom.casa` certificate uses Cloudflare DNS-01; previous NPM database and certificate files remain under Platform appdata for rollback. See document 03 for the current route table and migration recovery path.
 
 Homepage and Glances share `/srv/rotom/stacks/platform/homepage/compose.yaml` and the private `homepage_default` network. Glances has no host listener. Command Center uses `/srv/rotom/stacks/platform/command-center/compose.yaml`, immutable linux/amd64 image digest `sha256:6f31d2117647d1db593ea1cbd9f5cb9cf2128c93014faf23c77a746fb3d3df01`, and loopback-only `127.0.0.1:8790`. Master Interview was retired on 2026-12-07; its Compose definition, container, local image and network, loopback listener, proxy route, Homepage entry, and dedicated local files are absent. `jaredwines.com` remains a supported loopback-only service but was observed stopped as described above. Aloha publishes `7778:80`.
 
