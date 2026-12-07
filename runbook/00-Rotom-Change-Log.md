@@ -92,6 +92,12 @@ Keep future entries brief: the change log should point to the detailed documents
 
 ## Change History
 
+## 2026-12-07 — Clarify when a Caddy route is needed
+
+- **Files changed:** `02-Docker-Services.md`, `03-Network-and-Domains.md`
+- **Status:** Documentation only
+- **Changes:** Clarified that CaddyUI routes are for operator-facing web UIs reached by a `*.rotom.casa` hostname; background-only applications and internal companion containers do not need routes. Preserved the existing public-by-default policy.
+
 ## 2026-12-07 — Generalize AI terminology and guide credential lookup
 
 - **Files changed:** `00-Rotom-Change-Log.md`, `07-Users-and-Permissions.md`.

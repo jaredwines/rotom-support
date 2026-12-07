@@ -4,7 +4,7 @@
 **Document role:** Canonical source for Docker/Compose service inventory and deployment details
 **Scope:** Rotom workload layer; section 1 records the current supported deployment and observed runtime discrepancy
 **Baseline verified:** Mixed evidence dates; see section-level evidence notes  
-**Documentation updated:** 2026-12-07 — Record Audiobookshelf root username change
+**Documentation updated:** 2026-12-07 — Clarify when a Caddy route is needed
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `03-Network-and-Domains.md`, `04-NAS-and-Storage.md`, `05-Backup-and-Restore.md`, `06-Maintenance-and-Automation.md`, `07-Users-and-Permissions.md`
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
 **Change history and update rules:** [00-Rotom-Change-Log.md](00-Rotom-Change-Log.md)
@@ -273,7 +273,7 @@ Stop if no one domain clearly owns the application; the proposal would create a 
 2. Treat databases, caches, exporters, and sidecars that serve one application as companion containers. Represent them through the parent application's single Homepage entry unless they are separately operated applications with their own ownership, lifecycle, and operator purpose.
 3. Add one entry for each independently operated application to the matching existing Homepage section. Include an accurate name, description, and appropriate icon. Include a direct link only when an operator-facing URL exists.
 4. Configure exactly one availability indicator for every application entry. When an application has an authorized, supported operator-facing HTTP(S) endpoint, use only `siteMonitor`, which verifies the end-to-end application path. For a background-only application or one without that endpoint, use only Docker status. `siteMonitor` and Docker status are mutually exclusive on one entry; never configure both, and never fabricate a URL or monitor merely to satisfy this rule.
-5. A service-domain assignment or Homepage entry does not create an access path. After the app is healthy, add and verify its CaddyUI route using the [step-by-step procedure in document 03](03-Network-and-Domains.md#add-and-verify-a-web-ui-route-in-caddyui). Every configured `*.rotom.casa` route is public by default under Jared's standing policy unless he explicitly identifies that hostname as private. DNS and certificate changes, firewall changes, and private-route controls still require review under document 03.
+5. A service-domain assignment or Homepage entry does not create an access path. Add and verify a CaddyUI route only when the application has an operator-facing web UI that should be reached by a `*.rotom.casa` hostname. Background-only applications and internal companion containers do not need a route. After the web UI is healthy at its direct endpoint, follow the [step-by-step procedure in document 03](03-Network-and-Domains.md#add-and-verify-a-web-ui-route-in-caddyui). Every configured `*.rotom.casa` route is public by default under Jared's standing policy unless he explicitly identifies that hostname as private. DNS and certificate changes, firewall changes, and private-route controls still require review under document 03.
 
 ### Verification, recovery, and evidence
 

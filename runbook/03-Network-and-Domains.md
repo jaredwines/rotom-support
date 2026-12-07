@@ -4,7 +4,7 @@
 **Document role:** Canonical source for Rotom LAN, DNS, Docker networking, ports, Cloudflare, Caddy, and domain routing
 **Hosts:** PVE hypervisor `pve` plus Debian VM `rotom`  
 **Baseline verified:** Mixed evidence dates; see section-level evidence notes  
-**Documentation updated:** 2026-12-07 — Remove the CaddyUI compatibility redirect
+**Documentation updated:** 2026-12-07 — Clarify when a Caddy route is needed
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `02-Docker-Services.md`, `04-NAS-and-Storage.md`  
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
 **Change history and update rules:** [00-Rotom-Change-Log.md](00-Rotom-Change-Log.md)
@@ -96,7 +96,7 @@ Jared's standing policy is that every configured `*.rotom.casa` reverse-proxy ro
 
 ### Add and verify a web UI route in CaddyUI
 
-Use this procedure after the application is deployed and its direct endpoint is healthy. A configured `*.rotom.casa` route is publicly reachable by default under Jared's standing policy unless that exact hostname is explicitly marked private. The route does not replace the application's own login. Follow [document 02](02-Docker-Services.md#update-rotom-compose-configuration) for the reviewed Rotom Compose (RC) change before deployment. This procedure changes one CaddyUI route only; it does not authorize a new app deployment, DNS record, firewall rule, or router change.
+Use this procedure only for an operator-facing web UI that should be reached through a `*.rotom.casa` hostname, after the application is deployed and its direct endpoint is healthy. Background-only applications and internal companion containers do not need a Caddy route. A configured `*.rotom.casa` route is publicly reachable by default under Jared's standing policy unless that exact hostname is explicitly marked private. The route does not replace the application's own login. Follow [document 02](02-Docker-Services.md#update-rotom-compose-configuration) for the reviewed Rotom Compose (RC) change before deployment. This procedure changes one CaddyUI route only; it does not authorize a new app deployment, DNS record, firewall rule, or router change.
 
 **Before opening CaddyUI:** confirm the chosen hostname, public/private decision, direct upstream scheme, host and port, and any required path, WebSocket, streaming, or application-specific behavior from the service's current definition. Prefer a loopback-published upstream because Caddy and CaddyUI run on the host network. Confirm the upstream responds directly from Rotom. Stop if the service is unhealthy, the upstream or exposure policy is uncertain, or the change would alter another route.
 
