@@ -4,7 +4,7 @@
 **Document role:** Task-first starting page, symptom router, architecture overview, and source map
 **Hosts:** PVE hypervisor `pve` and portable Debian VM `rotom`  
 **Baseline verified:** Mixed evidence dates; see section-level evidence notes  
-**Documentation updated:** 2026-11-10 — Correct Seerr approval and cancellation behavior
+**Documentation updated:** 2026-12-07 — Add Audiobookshelf service and task routing
 **Related canonical sources:** `02-Docker-Services.md`, `03-Network-and-Domains.md`, `04-NAS-and-Storage.md`, `05-Backup-and-Restore.md`, `06-Maintenance-and-Automation.md`, `07-Users-and-Permissions.md`, `08-Rotom-Directory-Tree.txt`
 **Change history and update rules:** [00-Rotom-Change-Log.md](00-Rotom-Change-Log.md)
 
@@ -24,6 +24,7 @@ Choose the row that best matches the work. In the destination, read the current-
 |---|---|
 | Website, container, or application unavailable | [02 — container and Docker-backed website diagnosis and recovery](02-Docker-Services.md#diagnose-and-recover-a-container-or-docker-backed-website) |
 | Add a new Docker application or its Homepage entry | [02 — Docker application placement and Homepage registration](02-Docker-Services.md#register-a-new-docker-application-and-homepage-entry) |
+| Upload or play an audiobook | [02 — Audiobookshelf upload and playback](02-Docker-Services.md#audiobookshelf-upload-and-playback) |
 | Completed movie or show missing from Jellyfin | [02 — completed media import contract](02-Docker-Services.md#completed-media-import-contract) |
 | Cancel a Seerr request or its active delivery | [02 — cancel an active Seerr delivery](02-Docker-Services.md#cancel-an-active-seerr-delivery) |
 | Proxy, listener, DNS, TLS, domain, routing, or external-access problem | [03 — end-to-end access-path diagnosis](03-Network-and-Domains.md#diagnose-a-proxy-listener-dns-tls-routing-or-external-access-failure) |
@@ -82,12 +83,12 @@ Within each subject document, use the current-state sections first. Use historic
 
 Rotom is Debian 13 VMID 100 on Proxmox VE host `pve`. The guest uses reserved address `192.168.1.69`; PVE uses `192.168.1.68`; the UniFi NAS uses `192.168.1.70`.
 
-On 2026-11-10, the reviewed deployment had 22 Compose definitions and the observed runtime had 29 containers total, 26 running, 22 networks including Docker defaults, 14 volumes, and 22 unique image IDs. Seerr is the newest Libraries container. Palworld Jared, Palworld Fran, and Jared Wines were already stopped at 2026-10-20 18:01–18:02 PDT; the two unused Arcane-created volumes date from 2026-10-21. The observed 14-volume inventory conflicts with the prior two-named-volume record and requires a separately authorized ownership/desired-state review; no volume was created, removed, or changed by the Seerr deployment. Those unrelated items remain unresolved rather than being restarted or removed by this task. The active definitions remain grouped under five local domains:
+On 2026-11-10, the reviewed deployment had 22 Compose definitions and the observed runtime had 29 containers total, 26 running, 22 networks including Docker defaults, 14 volumes, and 22 unique image IDs. Seerr was the newest Libraries container at that baseline; Audiobookshelf is the newer Libraries service, bringing the reviewed Compose count to 24 on 2026-12-07. Palworld Jared, Palworld Fran, and Jared Wines were already stopped at 2026-10-20 18:01–18:02 PDT; the two unused Arcane-created volumes date from 2026-10-21. The observed 14-volume inventory conflicts with the prior two-named-volume record and requires a separately authorized ownership/desired-state review; no volume was created, removed, or changed by the Seerr deployment. Those unrelated items remain unresolved rather than being restarted or removed by this task. The active definitions remain grouped under five local domains:
 
 | Domain | Identity | Active roots | Current services |
 |---|---:|---|---|
 | Platform | `997:5002` | `/srv/rotom/{stacks,appdata,secrets}/platform` | Nginx Proxy Manager, Homepage with Glances, Arcane, Command Center, Master Interview, Cloudflare DDNS, Rotom Support, Seafile, Sambee |
-| Libraries | `127:5000` | `/srv/rotom/{stacks,appdata,secrets}/libraries` | Jellyfin, Radarr, Sonarr, Prowlarr, qBittorrentVPN, RomM, Paperless, Seerr |
+| Libraries | `127:5000` | `/srv/rotom/{stacks,appdata,secrets}/libraries` | Jellyfin, Radarr, Sonarr, Prowlarr, qBittorrentVPN, RomM, Paperless, Seerr, Audiobookshelf |
 | Hosted Websites | `902:5004` | `/srv/rotom/{stacks,appdata}/hosted-websites` | Aloha Millworks, Jared Wines |
 | Game Servers | `995:5001` | `/srv/rotom/{stacks,appdata,secrets}/game-servers` | Palworld Jared, Palworld Fran |
 | Smart Home | `126:5003` | `/srv/rotom/{stacks,appdata}/smart-home` | Home Assistant, Homebridge |
@@ -108,7 +109,7 @@ Rotom has three current guest NFSv3 systemd-automount contracts:
 
 | NAS export | Guest path | Purpose |
 |---|---|---|
-| `Libraries/.data` | `/mnt/nas-libraries` | Root-level `games/`, `movies/`, `shows/`, `torrents/`, and `documents/paperless/` payload plus the qBittorrent sentinel |
+| `Libraries/.data` | `/mnt/nas-libraries` | Root-level `games/`, `movies/`, `shows/`, `torrents/`, `audiobooks/`, and `documents/paperless/` payload plus the qBittorrent sentinel |
 | `Rotom_Restic_Backup/.data` | `/mnt/nas-rotom-restic-backup` | Rotom Restic repository |
 | `Cloud/.data` | `/mnt/nas-cloud` | Seafile library data and readiness sentinel |
 
@@ -120,6 +121,7 @@ Historical guest paths such as `/mnt/nas-media`, `/mnt/nas-library`, `/mnt/nas-d
 
 - **Rotom Restic Backup:** repository `/mnt/nas-rotom-restic-backup/rotom-restic-backup`; worker `/usr/local/sbin/rotom-restic-backup`; timer around `03:00`; retention `7 daily / 4 weekly / 12 monthly`; protected local credential path `/etc/restic/restic-repository-password`. The worker's consistent SQLite staging includes Command Center and Sambee; snapshot `3c5ea6b7` verified Command Center on 2026-10-24, and snapshot `5c11d86d` verified Sambee on 2026-11-09. Seerr's VM-local configuration is included through the existing `/srv` scope; snapshot `eeb209e6` verified that its configuration paths are present, but no isolated Seerr restore was performed. Master Interview's VM-local appdata, release archive, and résumé are also under `/srv`; snapshot `dec72abb` on 2026-12-04 passed a scoped verified restore of the current Interview files.
 - **PVE Restic Backup:** repository `/mnt/nas-pve-restic-backup/pve-restic-backup`; daily `04:00`; current credential path `/etc/restic/restic-repository-password` on PVE.
+- **Audiobookshelf protection:** its VM-local `/config` and `/metadata` fall under Rotom Restic's `/srv` scope; automatic snapshot `d25d01a8` on 2026-12-07 includes the worker's consistent Audiobookshelf SQLite staging, which passed `quick_check`. No isolated restore was performed. Audiobook files under `/mnt/nas-libraries/audiobooks` require NAS-side snapshots; the exact coverage and a recovery point for that new directory remain unverified.
 - **Rotom VM Backup:** Proxmox job `rotom-vm-daily`; VMID `100`; daily `05:00`; snapshot mode with zstd; retention `7 daily / 4 weekly / 6 monthly`.
 - **NAS-resident application data:** outside Rotom Restic because `/mnt` is excluded. Confirm the applicable NAS snapshot and isolated-restore path before relying on it.
 

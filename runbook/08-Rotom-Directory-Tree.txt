@@ -4,13 +4,13 @@
 # Configuration semantics remain canonical in documents 02 through 07.
 # Index: 01-Rotom-Server-Inventory.md
 # Maintenance contract and protected history: 00-Rotom-Change-Log.md
-# Evidence date: mixed; Seerr deployment and backup evidence verified 2026-11-10
+# Evidence date: mixed; Audiobookshelf deployment verified 2026-12-07
 #
 # CURRENT TOPOLOGY
 #
-# The reviewed deployment now has 22 Compose definitions. The observed runtime has
+# The reviewed deployment has 24 Compose definitions as of 2026-12-07. The 2026-11-10 observed runtime had
 # 29 containers total, 26 running, 22 networks including Docker defaults, 14
-# volumes, and 22 unique image IDs. Seerr is a healthy Libraries container. Palworld
+# volumes, and 22 unique image IDs. Audiobookshelf is the newer Libraries service. Palworld
 # Jared, Palworld Fran, and Jared Wines were already stopped before this task; two
 # unused Arcane-created volumes also predate it. The 14-volume inventory conflicts
 # with the earlier two-named-volume record and needs separate ownership review.
@@ -33,6 +33,7 @@
 #       mkdocs-rr/compose.yaml              Rotom Support active stack
 #       sambee/compose.yaml                  loopback-only authenticated SMB-drive service
 #     libraries/
+#       audiobookshelf/compose.yaml        loopback-only 13378; writable non-creating NAS audiobook bind
 #       jellyfin/compose.yaml
 #       paperless/compose.yaml
 #       prowlarr/compose.yaml
@@ -69,6 +70,7 @@
 #       sonarr/
 #       jellyfin/
 #       seerr/config/                      protected Seerr settings and SQLite state; numeric owner 1000:1000
+#       audiobookshelf/{config,metadata}/  VM-local Audiobookshelf state; owner 127:5000
 #     hosted-websites/
 #     game-servers/
 #     smart-home/
@@ -77,11 +79,13 @@
 #     platform/master-interview/           private release archive and exact read-only résumé input
 #     platform/seafile/seafile.env         Seafile runtime secrets; contents never document
 #     platform/sambee/                     protected Sambee credentials; contents never document
+#     libraries/audiobookshelf/            root-only initial admin credential; value never document
 #   scripts/                              root-owned declarative helpers
 #   backup-staging/                       ABSENT at the evidence date
 #
 # /mnt/
 #   nas-libraries/                        Libraries/.data
+#     audiobooks/                         authoritative Audiobookshelf media; owner 127:5000
 #     documents/
 #       paperless/                        authoritative Paperless media
 #     games/                              authoritative game library; RomM reads this tree

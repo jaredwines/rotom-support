@@ -94,6 +94,7 @@ require_text 01-Rotom-Server-Inventory.md "SSH alias, target account, authentica
 require_text 01-Rotom-Server-Inventory.md "Completed movie or show missing from Jellyfin"
 require_text 01-Rotom-Server-Inventory.md "Cancel a Seerr request or its active delivery"
 require_text 01-Rotom-Server-Inventory.md "Add a new Docker application or its Homepage entry"
+require_text 01-Rotom-Server-Inventory.md "Upload or play an audiobook"
 
 for file in 02-Docker-Services.md 03-Network-and-Domains.md 04-NAS-and-Storage.md \
             05-Backup-and-Restore.md 06-Maintenance-and-Automation.md 07-Users-and-Permissions.md
@@ -140,6 +141,12 @@ require_text 01-Rotom-Server-Inventory.md "Rotom Support"
 require_text 02-Docker-Services.md '| Jared Wines | Supported service; observed stopped |'
 require_text 02-Docker-Services.md "The 2026-11-10 observed runtime had 29 containers total, 26 running, 22 networks including Docker defaults, 14 volumes, and 22 unique image IDs"
 require_text 02-Docker-Services.md '| Master Interview | Supported active service |'
+require_text 02-Docker-Services.md '## Audiobookshelf Upload and Playback'
+require_text 02-Docker-Services.md '| Audiobookshelf | Supported active service |'
+require_text 03-Network-and-Domains.md '| `audiobookshelf.rotom.casa` | `127.0.0.1:13378` |'
+require_text 04-NAS-and-Storage.md '`audiobooks/` for authoritative Audiobookshelf media'
+require_text 05-Backup-and-Restore.md 'audiobookshelf-absdatabase.sqlite'
+require_text 07-Users-and-Permissions.md 'Audiobookshelf runs as Libraries UID:GID `127:5000`'
 require_text 03-Network-and-Domains.md '| `interview.rotom.casa` | `127.0.0.1:8791` |'
 require_text 05-Backup-and-Restore.md 'Master Interview'
 require_text 02-Docker-Services.md '| Rotom Support | Supported active service |'

@@ -4,7 +4,7 @@
 **Document role:** Canonical source for Rotom LAN, DNS, Docker networking, ports, Cloudflare, NPM, and domain routing
 **Hosts:** PVE hypervisor `pve` plus Debian VM `rotom`  
 **Baseline verified:** Mixed evidence dates; see section-level evidence notes  
-**Documentation updated:** 2026-12-07 — Retire unused NPM access lists after publishing public routes
+**Documentation updated:** 2026-12-07 — Add Audiobookshelf public route
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `02-Docker-Services.md`, `04-NAS-and-Storage.md`  
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
 **Change history and update rules:** [00-Rotom-Change-Log.md](00-Rotom-Change-Log.md)
@@ -98,6 +98,7 @@ Nginx Proxy Manager is host-networked and owns the guest's HTTP/HTTPS reverse-pr
 | `cloud.rotom.casa` | `127.0.0.1:8800` | Seafile CE; NPM host `29`, certificate `24`, forced HTTPS and WebSockets. Public and local-SNI checks return the expected sign-in redirect. |
 | `files.rotom.casa` | `127.0.0.1:8010` | Sambee authenticated SMB-drive service; NPM host `30`, wildcard certificate `24`, forced HTTPS, and WebSockets. Application authentication protects personal connections; direct and local-SNI checks returned `200`. |
 | `seerr.rotom.casa` | `127.0.0.1:5055` | Seerr media-request service; NPM host `31`, wildcard certificate `24`, and forced HTTPS. It has no NPM access list, matching the Jellyfin/Sonarr policy; Seerr application authentication protects access. Direct and local-SNI HTTPS checks returned `200`. The route is configured for the existing external wildcard/DNS path, but no independent external-vantage probe was captured. |
+| `audiobookshelf.rotom.casa` | `127.0.0.1:13378` | Audiobookshelf upload and playback; NPM host `33`, wildcard certificate `24`, forced HTTPS, WebSockets, and streaming uploads. No NPM access list; Audiobookshelf login protects access. Direct, local-SNI HTTPS, and hostname-resolved HTTPS checks, authenticated upload, and ranged audio playback passed on 2026-12-07. No independent external-vantage probe was captured. |
 | `pve.rotom.casa` | HTTPS `192.168.1.68:8006` | Public PVE web UI route with forced TLS, WebSockets, wildcard certificate `24`, and no NPM access list |
 | `jaredwines.com` | `127.0.0.1:7777` | Supported by NPM proxy host `8`; publication remains loopback-only, but the upstream container was observed stopped on 2026-10-24 |
 | `alohamillworks.com` | `127.0.0.1:7778` | Active website; local-SNI and external public probes returned `200` |
@@ -112,7 +113,7 @@ On 2026-12-07, external US HTTPS `HEAD` probes reached all 18 active `*.rotom.ca
 
 ## 3. Current Listener and Docker-Network Model
 
-Supported host or loopback publications include Homepage `3001`, Arcane `3552`, Command Center `127.0.0.1:8790`, Master Interview `127.0.0.1:8791`, Seafile `127.0.0.1:8800`, Sambee `127.0.0.1:8010`, Seerr `127.0.0.1:5055`, Rotom Support `127.0.0.1:8082`, qBittorrent `127.0.0.1:8080` plus trusted-LAN `192.168.1.69:8080`, Jared Wines `127.0.0.1:7777`, Aloha `7778`, Jellyfin `8096`, Home Assistant `8123`, Radarr `7878`, Sonarr `8989`, Prowlarr `9696`, NPM `80/81/443`, and the read-only Rotom backup-status API `8787`.
+Supported host or loopback publications include Homepage `3001`, Arcane `3552`, Command Center `127.0.0.1:8790`, Master Interview `127.0.0.1:8791`, Seafile `127.0.0.1:8800`, Sambee `127.0.0.1:8010`, Seerr `127.0.0.1:5055`, Audiobookshelf `127.0.0.1:13378`, Rotom Support `127.0.0.1:8082`, qBittorrent `127.0.0.1:8080` plus trusted-LAN `192.168.1.69:8080`, Jared Wines `127.0.0.1:7777`, Aloha `7778`, Jellyfin `8096`, Home Assistant `8123`, Radarr `7878`, Sonarr `8989`, Prowlarr `9696`, NPM `80/81/443`, and the read-only Rotom backup-status API `8787`.
 
 Command Center's upstream has no non-loopback host publication. Its public NPM route has no IP access list. Former NPM access lists `1` (Rotom Docs trusted LAN) and `2` (Command Center trusted access) were retired on 2026-12-07 after confirming no active host or custom-location references. Homepage resolves the hostname to `192.168.1.69` through `extra_hosts`. The application password file remains mounted read-only. Verify its login before relying on the route for privileged actions.
 

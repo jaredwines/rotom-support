@@ -4,7 +4,7 @@
 **Document role:** Canonical source for Restic backup architecture, scope, retention, verification, restore evidence, and recovery boundaries
 **Recovery scope:** pre-migration Rotom plus current Proxmox/VM foundation  
 **Baseline verified:** Mixed evidence dates; see section-level evidence notes  
-**Documentation updated:** 2026-11-10 — Record Seerr backup evidence
+**Documentation updated:** 2026-12-07 — Add Audiobookshelf backup coverage
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `04-NAS-and-Storage.md`, `06-Maintenance-and-Automation.md`, `07-Users-and-Permissions.md`
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
 **Change history and update rules:** [00-Rotom-Change-Log.md](00-Rotom-Change-Log.md)
@@ -57,7 +57,7 @@ Do **not** use this runbook for:
 
 ### 3. Impact and authorization
 
-The backup reads configured Rotom paths, refreshes restricted system-information files under `/var/backups/system-info`, creates transactionally consistent copies of the NPM, Command Center, Sambee, and Home Assistant SQLite databases, writes a tagged Restic snapshot, then runs `forget --prune` under the installed retention policy. It can use significant disk, CPU, NAS I/O, and time.
+The backup reads configured Rotom paths, refreshes restricted system-information files under `/var/backups/system-info`, creates transactionally consistent copies of the NPM, Command Center, Sambee, Home Assistant, and Audiobookshelf SQLite databases, writes a tagged Restic snapshot, then runs `forget --prune` under the installed retention policy. It can use significant disk, CPU, NAS I/O, and time.
 
 The repository password file is `/etc/restic/restic-repository-password`. Never print, copy, paste, hash, or record its contents. Backups may contain credentials, certificates, application data, and personal information; do not expose snapshot contents in routine evidence.
 
@@ -232,7 +232,7 @@ Current database inputs are:
 - MariaDB data at `/srv/rotom/appdata/libraries/romm/database`, image from `romm-db`, and restored `mariadb.env`, whose values must never be printed;
 - transactionally consistent SQLite copies under restored `/var/backups/system-info/sqlite`.
 
-The SQLite staging set includes `command-center-library.db`, produced from `/srv/rotom/appdata/platform/command-center/library.db`, and `sambee.db`, produced from `/srv/rotom/appdata/platform/sambee/data/sambee.db`, with SQLite's online-backup API and verified with `PRAGMA quick_check` before atomic replacement. Use the staged copies for application recovery; raw WAL-mode files under restored appdata are additional crash-consistency evidence, not the preferred database sources.
+The SQLite staging set includes `command-center-library.db` from `/srv/rotom/appdata/platform/command-center/library.db`, `sambee.db` from `/srv/rotom/appdata/platform/sambee/data/sambee.db`, and `audiobookshelf-absdatabase.sqlite` from `/srv/rotom/appdata/libraries/audiobookshelf/config/absdatabase.sqlite`. The worker uses SQLite's online-backup API and verifies `PRAGMA quick_check` before atomic replacement. Use the staged copies for application recovery; raw WAL-mode files under restored appdata are additional crash-consistency evidence, not the preferred database sources. On 2026-12-07, automatic snapshot `d25d01a8` completed with retention/prune success and contains the staged Audiobookshelf database; that staged copy passed `PRAGMA quick_check`. No isolated restore of that snapshot was performed.
 
 ### 3. Read-only preflight and stop conditions
 
@@ -542,6 +542,7 @@ Later on 2026-10-20, Jared explicitly removed those three retained VMID 100 arch
 ## 5. NAS-Resident Application Data
 
 Rotom Restic excludes `/mnt`. Authoritative Libraries data, including Paperless media, therefore depends on NAS-side protection.
+Audiobookshelf media in `/mnt/nas-libraries/audiobooks` follows that NAS-side protection boundary. Its VM-local `/config` and `/metadata` are within the existing `/srv` Restic scope, and the worker stages its SQLite database consistently. The exact NAS snapshot coverage and recovery point for the new audiobook directory were not independently verified on 2026-12-07.
 
 Paperless VM-local database, broker, configuration, search data, consume/export paths, and protected inputs are under `/srv/rotom/{appdata,secrets}/libraries/paperless`. Authoritative media is `/mnt/nas-libraries/documents/paperless`. The earlier restored five-file media set matched its retained manifest before the 2026-10-20 layout migration. Two checksum-matched repair files and two controlled-import outputs then intentionally increased the live media set to nine files; this is current application evidence, not a replacement restore manifest. Jared confirmed Libraries snapshot retention and an isolated restore outcome, but waived a fresh migration-specific snapshot; exact policy values and a current selected recovery-point identifier were not supplied.
 

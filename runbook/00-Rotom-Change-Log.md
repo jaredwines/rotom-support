@@ -4,7 +4,7 @@
 **Document role:** Canonical history of documentation/server changes, adopted decisions, corrections, status, outstanding checks, and the sole RS maintenance contract
 **Scope:** Rotom system history across bare metal, Proxmox host, and portable VM  
 **Baseline verified:** Historical record; evidence dates are entry-specific  
-**Documentation updated:** 2026-11-10 — Correct Seerr approval and cancellation behavior
+**Documentation updated:** 2026-12-07 — Deploy Audiobookshelf with NAS uploads
 **Related canonical sources:** `01-Rotom-Server-Inventory.md` through `08-Rotom-Directory-Tree.txt`
 
 
@@ -91,6 +91,14 @@ Keep future entries brief: the change log should point to the detailed documents
 ```
 
 ## Change History
+
+## 2026-12-07 — Deploy public Audiobookshelf with NAS uploads
+
+- **Files changed:** `00-Rotom-Change-Log.md`, `01-Rotom-Server-Inventory.md`, `02-Docker-Services.md`, `03-Network-and-Domains.md`, `04-NAS-and-Storage.md`, `05-Backup-and-Restore.md`, `06-Maintenance-and-Automation.md`, `07-Users-and-Permissions.md`, `08-Rotom-Directory-Tree.txt`, `internals/tooling/test-rr-runbooks`.
+- **Status:** Implemented / Verified for service, NAS upload, playback, proxy route, and Homepage; backup and external-vantage limits below.
+- **Changes:** Added Audiobookshelf to Libraries with a pinned image, UID:GID `127:5000`, loopback upstream, VM-local configuration/metadata, and a non-creating writable NAS bind at `/mnt/nas-libraries/audiobooks`. Created its Audiobooks library and protected initial root account. Added NPM host `33` at `audiobookshelf.rotom.casa`, forced HTTPS and WebSockets with streaming upload settings, plus a Homepage Libraries card. Extended NAS boot recovery checks/eligibility and Restic's consistent SQLite staging. Added the operational procedure, task routing, ownership, storage, network, and backup references. RC commits `0a7c803`, `59a8353`, and `4919c86` record the reviewed Compose state.
+- **Evidence:** Exact Libraries NFS source and read/write state, numeric ownership and write access, Compose validation, running container, trusted local-SNI and hostname-resolved HTTPS, Nginx configuration test, public-hostname authenticated upload to the NAS, indexed library item, HTTP `206` audio playback, and Homepage site monitor `200` passed. Synthetic test media and its library record were removed. Restic automatic snapshot `d25d01a8` completed with prune success, contains Audiobookshelf's consistent staged SQLite database, and that copy passed `quick_check`.
+- **Outstanding:** No independent external-network browser probe, isolated Restic restore, boot-time recovery exercise, or exact NAS snapshot coverage/recovery point for the new audiobook directory was verified. Available Sources replacement remains manual by Jared.
 
 ## 2026-12-07 — Remove unused NPM access lists
 

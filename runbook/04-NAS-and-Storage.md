@@ -4,7 +4,7 @@
 **Document role:** Canonical source for NAS exports, NFS mounts, storage layout, automount behavior, and storage contracts
 **Hosts:** PVE hypervisor `pve`, Debian VM `rotom`, and UniFi UNAS 2  
 **Baseline verified:** Mixed evidence dates; see section-level evidence notes  
-**Documentation updated:** 2026-11-08 — Verify resilient Seafile startup after Cloud automount failure
+**Documentation updated:** 2026-12-07 — Add Audiobookshelf NAS path and recovery guard
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `02-Docker-Services.md`, `05-Backup-and-Restore.md`, `07-Users-and-Permissions.md`, `08-Rotom-Directory-Tree.txt`  
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
 **Change history and update rules:** [00-Rotom-Change-Log.md](00-Rotom-Change-Log.md)
@@ -52,7 +52,7 @@ Do **not** use this runbook to:
 
 Read-only commands do not intentionally change configuration. Accessing an automounted path or starting its `.mount` unit activates the existing NFS connection and is a live-state change, although it does not alter the mount contract.
 
-The installed `rotom-nas-docker-recovery.service` validates the exact configured `/mnt/nas-libraries` NFS source plus `games/`, `movies/`, `shows/`, `torrents/`, `documents/paperless/`, and `.rotom-qbt-media-ready/`. It then considers only `qbittorrentvpn`, `radarr`, `sonarr`, `jellyfin`, `romm`, `paperless`, and `nginx-proxy-manager`. It starts a stopped container only when its restart policy is `unless-stopped` or `always` and its recorded error matches a NAS/mount startup failure. It leaves running, intentionally stopped, absent, and unrelated containers unchanged.
+The installed `rotom-nas-docker-recovery.service` validates the exact configured `/mnt/nas-libraries` NFS source plus `games/`, `movies/`, `shows/`, `torrents/`, `documents/paperless/`, `audiobooks/`, and `.rotom-qbt-media-ready/`. It then considers only `qbittorrentvpn`, `radarr`, `sonarr`, `jellyfin`, `romm`, `paperless`, `audiobookshelf`, and `nginx-proxy-manager`. It starts a stopped container only when its restart policy is `unless-stopped` or `always` and its recorded error matches a NAS/mount startup failure. It leaves running, intentionally stopped, absent, and unrelated containers unchanged.
 
 ### 4. Canonical current-state inputs
 
@@ -179,6 +179,7 @@ sudo test -d /mnt/nas-libraries/movies
 sudo test -d /mnt/nas-libraries/shows
 sudo test -d /mnt/nas-libraries/torrents
 sudo test -d /mnt/nas-libraries/documents/paperless
+sudo test -d /mnt/nas-libraries/audiobooks
 sudo test -d /mnt/nas-libraries/.rotom-qbt-media-ready
 sudo stat -c '%u:%g %a %n' \
   /mnt/nas-libraries \
@@ -187,6 +188,7 @@ sudo stat -c '%u:%g %a %n' \
   /mnt/nas-libraries/shows \
   /mnt/nas-libraries/torrents \
   /mnt/nas-libraries/documents/paperless \
+  /mnt/nas-libraries/audiobooks \
   /mnt/nas-libraries/.rotom-qbt-media-ready
 ```
 
@@ -304,10 +306,11 @@ On 2026-10-20, the unused Game Servers, Smart Home, and Hosted Websites contract
 - `games/`, `movies/`, and `shows/` as root-level authoritative content.
 - `torrents/` plus the qBittorrent readiness sentinel.
 - `documents/paperless/` for authoritative Paperless media.
+- `audiobooks/` for authoritative Audiobookshelf media, owned by `127:5000`, mode `2770`.
 
-Jellyfin receives separate non-creating read-only binds for the three media roots while retaining `/data/library/{games,movies,shows}` internally. RomM receives `games/` read-only at `/romm/library` plus its only writable exception: the nested non-creating `games/roms` bind at `/romm/library/roms` for browser uploads. NPM receives `games/` through its preserved internal path. Radarr and Sonarr retain the broad `/media` bind and use `/media/movies` and `/media/shows` as their application roots. Paperless retains `/usr/src/paperless/media` internally.
+Jellyfin receives separate non-creating read-only binds for the three media roots while retaining `/data/library/{games,movies,shows}` internally. RomM receives `games/` read-only at `/romm/library` plus its only writable exception: the nested non-creating `games/roms` bind at `/romm/library/roms` for browser uploads. NPM receives `games/` through its preserved internal path. Radarr and Sonarr retain the broad `/media` bind and use `/media/movies` and `/media/shows` as their application roots. Paperless retains `/usr/src/paperless/media` internally. Audiobookshelf receives the non-creating writable `audiobooks/` bind at `/audiobooks`; its database and metadata remain VM-local under `/srv/rotom/appdata/libraries/audiobookshelf`.
 
-Compose uses non-creating binds where a missing source would risk local shadow directories. The recovery helper must fail closed when the exact NFS filesystem, automount state, required directories, ownership, or sentinel is wrong.
+Compose uses non-creating binds where a missing source would risk local shadow directories. The recovery helper fails closed when the exact NFS filesystem, automount state, required directories, or sentinel is wrong. Verify numeric ownership and write access separately before an application write; the helper does not check those properties.
 
 At boot, Docker may request Libraries before the NAS is reachable. The enabled recovery helper resets failed generated units, arms `mnt-nas\x2dlibraries.automount`, mounts the exact export, verifies it, and conditionally recovers eligible containers. The prior verified path required the helper's configured retry approximately thirty seconds later. After the Libraries-layout reboot on 2026-10-20, the exact export returned read/write, both generated unit layers were active, and the helper completed with `Result=success` and exit zero against the new layout.
 

@@ -4,7 +4,7 @@
 **Document role:** Canonical source for Docker/Compose service inventory and deployment details
 **Scope:** Rotom workload layer; section 1 records the current supported deployment and observed runtime discrepancy
 **Baseline verified:** Mixed evidence dates; see section-level evidence notes  
-**Documentation updated:** 2026-11-10 — Correct Seerr approval and cancellation behavior
+**Documentation updated:** 2026-12-07 — Deploy Audiobookshelf with NAS uploads
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `03-Network-and-Domains.md`, `04-NAS-and-Storage.md`, `05-Backup-and-Restore.md`, `06-Maintenance-and-Automation.md`, `07-Users-and-Permissions.md`
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
 **Change history and update rules:** [00-Rotom-Change-Log.md](00-Rotom-Change-Log.md)
@@ -25,6 +25,7 @@ Record substantive changes to this document in the change log as part of the sam
 - Before deploying a new Docker application or adding its Homepage entry, use [Register a New Docker Application and Homepage Entry](#register-a-new-docker-application-and-homepage-entry).
 - For a completed movie or show missing from Jellyfin, follow [Completed Media Import Contract](#completed-media-import-contract) from the payload through Radarr or Sonarr import to Jellyfin detection.
 - To cancel a Seerr request that has already reached Sonarr, Radarr, or qBittorrent, use [Cancel an Active Seerr Delivery](#cancel-an-active-seerr-delivery). Do not assume deleting a Seerr request cancels downstream work.
+- To upload and play books through Audiobookshelf, use [Audiobookshelf Upload and Playback](#audiobookshelf-upload-and-playback).
 - **Update RC** means update the reviewed non-secret **Rotom Compose** configuration. Use [Update Rotom Compose Configuration](#update-rotom-compose-configuration) before applying the separately authorized service change.
 - If the direct listener works but proxy, TLS, DNS, routing, or public access fails, continue in [document 03](03-Network-and-Domains.md#diagnose-a-proxy-listener-dns-tls-routing-or-external-access-failure).
 - If a bind source is an unavailable NFS path, use [document 04](04-NAS-and-Storage.md#diagnose-and-recover-a-configured-nas-mount) before changing Docker state.
@@ -219,7 +220,7 @@ Revalidate this runbook when a website's desired deployment state, Compose path,
 
 Use this procedure when Jared says **Update RC** or when recording a reviewed change to a tracked file in the nested Git working tree `/srv/rotom/stacks`, whose `origin` is `git@github.com:jaredwines/rotom-compose.git`. **RC** means **Rotom Compose**. The public remote holds only current non-secret configuration history and an off-site copy; it is not a secret store, a replacement for Restic/PVE/NAS recovery, or authority to recreate retired services.
 
-The reviewed allowlist is the 23 current `compose.yaml` definitions across `platform`, `libraries`, `hosted-websites`, `game-servers`, and `smart-home`, plus `platform/mkdocs-rr/mkdocs.yml`, `platform/mkdocs-rr/scripts/publish-source`, `README.md`, and `.gitignore`. Never add `/srv/rotom/secrets`, `/srv/rotom/appdata`, Docker volumes or `/var/lib/docker`, NAS data, databases, logs, certificates, credentials, `.env` files, generated output, `.git`, or historical `*.before-*`/`*.pre-*` files.
+The reviewed allowlist is the 24 current `compose.yaml` definitions across `platform`, `libraries`, `hosted-websites`, `game-servers`, and `smart-home`, plus `platform/mkdocs-rr/mkdocs.yml`, `platform/mkdocs-rr/scripts/publish-source`, `README.md`, and `.gitignore`. Never add `/srv/rotom/secrets`, `/srv/rotom/appdata`, Docker volumes or `/var/lib/docker`, NAS data, databases, logs, certificates, credentials, `.env` files, generated output, `.git`, or historical `*.before-*`/`*.pre-*` files.
 
 ### Read-only preflight and stop conditions
 
@@ -280,16 +281,30 @@ Validate the reviewed target Compose definition and the Homepage Compose definit
 
 If validation or verification fails, preserve the changed configuration and diagnostic evidence, do not remove data or invent an endpoint, and stop before broadening scope. Recover only through the owning application's separately authorized procedure or a verified recovery point. Retain the domain decision, exact RC and Homepage paths, parent/companion decision, expected card behavior, deployment authorization, and sanitized verification result.
 
+## Audiobookshelf Upload and Playback
+
+### Outcome, scope, and preflight
+
+At `https://audiobookshelf.rotom.casa`, authenticated uploads to the **Audiobooks** library write the audio files to `/mnt/nas-libraries/audiobooks`; Audiobookshelf serves those files for playback. This procedure covers one intended book, not bulk deletion, media migration, NAS permission changes, or a new exposure policy. The built-in client uses `/audiobookshelf` internally, while visiting the hostname root loads the application.
+
+Before a write, verify the exact active Libraries NFS source against `findmnt --fstab`, confirm that it is read/write, and check that `/mnt/nas-libraries/audiobooks` is owned by `127:5000`, mode `2770`, and writable as `libraries`. Verify the Audiobookshelf Compose bind has `create_host_path: false`, the container is running as `127:5000`, and the HTTPS route reaches its login page. Do not print passwords or tokens. Stop if the mount, source, ownership, or bind differs; use document 04 before proceeding. A missing bind source must never be replaced with a local directory.
+
+### Upload, verify, and recover
+
+Sign in, select **Audiobooks**, and use Audiobookshelf's **Upload** action. Upload the whole folder for a book with multiple tracks so the files remain one book. Audiobookshelf writes under `/audiobooks/<author>/<book>` inside the container, backed by the NAS directory. Confirm the book appears in the library, its files exist on the exact NAS mount, playback streams, and listening progress saves. Indexing may take a short time after upload. The root account `jared` was initialized before public exposure; retrieve its initial password only through private local administration and change it in Audiobookshelf after first sign-in.
+
+If upload fails, inspect the Libraries mount and the application's sanitized logs before retrying. If a boot-time mount failure stopped the container, document 04 owns the guarded recovery helper; it recovers Audiobookshelf only after validating the exact mount and required paths, and only for a recorded mount-startup failure. If a book does not appear, inspect the exact uploaded path and use the application's targeted library scan; do not broaden NAS permissions or recreate the container to force discovery. For data recovery, document 05 owns the separate VM-local SQLite/metadata and NAS-media protection paths. Retain the title, expected and actual NAS path, mount/source state, upload and playback result, and any sanitized error. Revalidate after changes to the image, library root, NAS ownership or mount, startup helper, backup staging, or public route.
+
 ## 1. Current Docker Runtime and Deployment State
 
-**Evidence date:** 2026-11-10 for the baseline runtime count; Master Interview addition verified 2026-12-04.
+**Evidence date:** 2026-11-10 for the baseline runtime count; Master Interview addition verified 2026-12-04; Audiobookshelf verified 2026-12-07.
 
-The reviewed deployment had 22 Compose definitions on 2026-11-10 and has 23 after the 2026-12-04 Master Interview addition. The 2026-11-10 observed runtime had 29 containers total, 26 running, 22 networks including Docker defaults, 14 volumes, and 22 unique image IDs. Seerr added one healthy Libraries container; no unrelated container was intentionally started, stopped, recreated, or changed by this deployment. Palworld Jared, Palworld Fran, and Jared Wines were already stopped at 2026-10-20 18:01–18:02 PDT. The unused `arcane-backups` and `arcane-rustic-cache` volumes were created on 2026-10-21 and are not mounted by Arcane. The observed 14-volume inventory conflicts with the prior two-named-volume record and requires a separately authorized ownership/desired-state review; do not delete, recreate, or assign ownership to a volume merely to reconcile documentation.
+The reviewed deployment had 22 Compose definitions on 2026-11-10, 23 after the 2026-12-04 Master Interview addition, and 24 after the 2026-12-07 Audiobookshelf addition. The 2026-11-10 observed runtime had 29 containers total, 26 running, 22 networks including Docker defaults, 14 volumes, and 22 unique image IDs. Seerr added one healthy Libraries container at that baseline; Audiobookshelf is the newer Libraries service. Palworld Jared, Palworld Fran, and Jared Wines were already stopped at 2026-10-20 18:01–18:02 PDT. The unused `arcane-backups` and `arcane-rustic-cache` volumes were created on 2026-10-21 and are not mounted by Arcane. The observed 14-volume inventory conflicts with the prior two-named-volume record and requires a separately authorized ownership/desired-state review; do not delete, recreate, or assign ownership to a volume merely to reconcile documentation.
 
 | Domain | Compose definitions | Supported services |
 |---|---:|---|
 | Platform | 9 | Nginx Proxy Manager, Homepage with Glances, Arcane, Command Center, Master Interview, Cloudflare DDNS, Rotom Support, Seafile, Sambee |
-| Libraries | 8 | Jellyfin, Radarr, Sonarr, Prowlarr, qBittorrentVPN, RomM, Paperless, Seerr |
+| Libraries | 9 | Jellyfin, Radarr, Sonarr, Prowlarr, qBittorrentVPN, RomM, Paperless, Seerr, Audiobookshelf |
 | Hosted Websites | 2 | Aloha Millworks, Jared Wines |
 | Game Servers | 2 | Palworld Jared, Palworld Fran |
 | Smart Home | 2 | Home Assistant, Homebridge |
@@ -309,6 +324,7 @@ The runtime uses local Docker root `/var/lib/docker`. Supported mutable state is
 | Seafile | Supported active service | `platform/seafile/compose.yaml`; Seafile, MariaDB, and Redis use VM-local state except `/mnt/nas-cloud/seafile-data`, which is a non-creating NAS bind. `rotom-seafile.service` first activates that existing automount with a read-only directory check, then runs an exact-source, sentinel, and writable-mount guard. Guard failure retries every 30 seconds for up to 15 minutes. |
 | Sambee | Supported active service | `platform/sambee/compose.yaml`; pinned image digest `sha256:6eba5da21ec64c4a0b9649645aaeae4f3f9d74d56787c2df5c67c019f8dac70e`; container UID:GID `1000:1000`; loopback-only `127.0.0.1:8010:8000`; writable local appdata only, with no NAS bind or Docker socket. Its SQLite database is staged consistently by Rotom Restic Backup. A read-only persisted asset override forces Sambee's built-in buffered browser-upload fallback; revalidate it before changing the image. |
 | Seerr | Supported active service | `libraries/seerr/compose.yaml`; pinned image `ghcr.io/seerr-team/seerr:v3.5.1@sha256:d8fab675b55ad293ded98fd71efcfd46054cbad9746534ae1cc4794a88c0b3be`; image identity UID:GID `1000:1000`; loopback-only `127.0.0.1:5055:5055`; writable VM-local configuration at `/srv/rotom/appdata/libraries/seerr/config`; no NAS bind, Docker socket, privileged mode, or host secret mount. It links to Jellyfin at `http://192.168.1.69:8096` and its public Jellyfin route is `https://jellyfin.rotom.casa`. Its existing Sonarr and Radarr entries are their respective default servers. The sole current Seerr account is an owner, so its requests auto-approve; a separate non-admin requester account is required for a manual-approval queue. |
+| Audiobookshelf | Supported active service | `libraries/audiobookshelf/compose.yaml`; pinned `ghcr.io/advplyr/audiobookshelf:2.38.0@sha256:60064c23f32fd9099fd39e82c5132c51701d1221135bbca04cd099b589e1edc3`; UID:GID `127:5000`; loopback-only `127.0.0.1:13378:80`; VM-local `/config` and `/metadata` under `/srv/rotom/appdata/libraries/audiobookshelf`; writable non-creating NAS bind `/mnt/nas-libraries/audiobooks` at `/audiobooks`. The Audiobooks library points to `/audiobooks`. Public HTTPS uses NPM host `33`; Homepage has one HTTPS site monitor. The initial root account is `jared`, with its generated initial password in a root-only host file under `/srv/rotom/secrets/libraries/audiobookshelf`; no secret is mounted in the container. |
 | Rotom Support | Supported active service | Read-only generated site from `/srv/rotom/{stacks,appdata}/platform/mkdocs-rr`; `mkdocs-rr` retains the loopback listener `127.0.0.1:8082` |
 | Aloha Millworks | Supported active site | Host publication `7778:80` |
 | Jared Wines | Supported service; observed stopped | Loopback-only `127.0.0.1:7777:80`; NPM proxy host `8`; container exited cleanly before this task at 2026-10-20 18:01 PDT |
