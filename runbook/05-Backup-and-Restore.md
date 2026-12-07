@@ -4,16 +4,16 @@
 **Document role:** Canonical source for Restic backup architecture, scope, retention, verification, restore evidence, and recovery boundaries
 **Recovery scope:** pre-migration Rotom plus current Proxmox/VM foundation  
 **Baseline verified:** Mixed evidence dates; see section-level evidence notes  
-**Documentation updated:** 2026-12-07 — Protect existing backups from AI changes
+**Documentation updated:** 2026-12-07 — Protect backups and jobs from AI changes
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `04-NAS-and-Storage.md`, `06-Maintenance-and-Automation.md`, `07-Users-and-Permissions.md`
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
 **Change history and update rules:** [00-Rotom-Change-Log.md](00-Rotom-Change-Log.md)
 
 ## Backup Preservation Rule
 
-AI agents must never delete, edit, overwrite, move, forget, prune, or otherwise alter any existing Restic snapshot, Restic repository data, or VM backup archive on Rotom or PVE. This includes changing backup retention settings or jobs, and running a backup procedure that automatically removes existing backups. Read-only inspection and isolated restores that leave the backup source unchanged are allowed. Any action that could change or remove an existing backup requires Jared's explicit authorization.
+AI agents must leave all Rotom and PVE Restic and VM backups and their settings alone. Never delete, edit, overwrite, move, forget, prune, or otherwise alter backups; change backup settings, retention, or schedules; or enable, disable, start, or stop backup jobs. This rule has no AI authorization exception. Read-only inspection and isolated restores that leave the backup source unchanged are allowed.
 
-The currently documented Rotom Restic worker runs `forget --prune`, the PVE Restic worker applies repository retention, and the Proxmox VM job has retention configured. Therefore AI agents must not launch these jobs or workers. Their current schedules and retention behavior are recorded as existing state; this documentation change does not alter live jobs. Jared must authorize any live change needed to prevent scheduled retention from removing backups.
+Existing scheduled jobs must keep running as configured to provide current backups. Their retention settings can automatically prune older backups: Rotom Restic runs `forget --prune`, PVE Restic applies repository retention, and the Proxmox VM job has retention configured. AI agents must not manually launch, stop, or change these jobs. Report schedule or retention concerns to Jared; do not change the backup system.
 
 Record substantive changes to this document in the change log as part of the same task, following its maintenance guide.
 
@@ -43,7 +43,7 @@ Record substantive changes to this document in the change log as part of the sam
 
 ### 1. Outcome
 
-Jared may run the installed Rotom Restic worker and verify that it completed successfully. AI agents may inspect the timer, service, and repository read-only, but must not launch the worker because it applies retention and prune. Source data, existing snapshots, and repository internals must not be edited.
+The existing scheduled Rotom Restic job continues to run under its configured policy. AI agents may inspect the timer, service, and repository read-only, but must not launch or stop the worker because it applies retention and prune. Source data, existing snapshots, and repository internals must not be edited.
 
 ### 2. Use this runbook when
 
@@ -63,7 +63,7 @@ Do **not** use this runbook for:
 
 ### 3. Impact and authorization
 
-The backup reads configured Rotom paths, refreshes restricted system-information files under `/var/backups/system-info`, creates transactionally consistent copies of the configured CaddyUI, Command Center, Sambee, Home Assistant, and Audiobookshelf SQLite databases, writes a tagged Restic snapshot, then runs `forget --prune` under the installed retention policy. This removes existing snapshots outside the configured retention set. AI agents must not launch it; Jared executes it. It can use significant disk, CPU, NAS I/O, and time.
+The backup reads configured Rotom paths, refreshes restricted system-information files under `/var/backups/system-info`, creates transactionally consistent copies of the configured CaddyUI, Command Center, Sambee, Home Assistant, and Audiobookshelf SQLite databases, writes a tagged Restic snapshot, then runs `forget --prune` under the installed retention policy. This removes existing snapshots outside the configured retention set. AI agents must leave this worker and its settings alone. It can use significant disk, CPU, NAS I/O, and time.
 
 **Verified, 2026-12-07:** the installed worker's SQLite map no longer includes the retired proxy database. Jared supplied the worker contents showing the six remaining required SQLite sources and their checks unchanged. He then supplied output showing `bash -n` completed without error, Restic saved automatic snapshot `685317f7` at `2026-12-07 14:25:39` for host `rotom`, and the configured retention and prune phases completed with `done`. The next timer-triggered run remains unverified; timer activation alone is not proof of a completed scheduled backup.
 
@@ -187,7 +187,7 @@ Snapshot existence proves that Restic committed a snapshot; it does not by itsel
 
 ### 9. Rollback or recovery
 
-A completed backup is not rolled back. AI agents must not run retention or prune, or delete or alter any existing snapshot or repository data. Jared executes the worker, which currently applies retention and prune.
+A completed backup is not rolled back. AI agents must not delete or alter any snapshot or repository data, or run the worker, retention, or prune commands. The existing schedule applies retention and prune automatically.
 
 If a run fails before committing a snapshot, source data should remain unchanged. Preserve the error and inspect the repository using supported Restic commands. Do not manually delete files from `data`, `index`, `keys`, `snapshots`, `locks`, or `config`.
 
@@ -510,7 +510,7 @@ The VM-local `/srv/rotom/backup-staging` path is absent. Historical references t
 
 ## 3. PVE Restic Backup
 
-PVE Restic work remains Jared-executed. AI agents may inspect the repository read-only, but must not launch the worker, which applies retention, or alter the repository, snapshots, credentials, retention, or job configuration.
+AI agents may inspect the PVE Restic repository read-only, but must not alter the repository, snapshots, credentials, retention, schedule, or job state, or manually launch or stop the worker. The existing schedule applies retention automatically and must keep running as configured.
 
 | Control | Current value |
 |---|---|
@@ -530,7 +530,7 @@ PVE work remains Jared-executed where the RS labels it **PVE — Jared executes*
 
 ## 4. Rotom VM Backup
 
-AI agents may inspect VM backup status and archives read-only, but must not launch the VM backup job or manual worker, delete or alter archives, or change job/retention settings. The configured retention can remove older archives automatically; Jared must authorize any live change to that behavior.
+AI agents may inspect VM backup status and archives read-only, but must not delete or alter archives, or change, start, or stop the job, schedule, or retention settings. The existing schedule must keep running as configured; its retention can remove older archives automatically.
 
 Proxmox job `rotom-vm-daily` protects VMID `100` on storage `nas-rotom-vm-backup`:
 

@@ -4,7 +4,7 @@
 **Document role:** Canonical source for scheduled/routine maintenance, automation, monitoring behavior, and operational administration workflow
 **Hosts:** PVE hypervisor `pve` and Debian VM `rotom`  
 **Baseline verified:** Current state reconciled through 2026-10-17; Fran's PVE SSH access verified 2026-10-24; see outstanding items for remaining verification
-**Documentation updated:** 2026-12-07 — Protect existing backups from AI changes
+**Documentation updated:** 2026-12-07 — Protect backups and jobs from AI changes
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `02-Docker-Services.md`, `04-NAS-and-Storage.md`, `05-Backup-and-Restore.md`, `07-Users-and-Permissions.md`
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
 **Change history and update rules:** [00-Rotom-Change-Log.md](00-Rotom-Change-Log.md)
@@ -22,11 +22,11 @@ Record substantive changes to this document in the change log as part of the sam
 
 ### Outcome, entry conditions, exclusions
 
-Identify whether a supported timer/worker failed because of schedule, dependency, storage, application, or policy state. Backup jobs are read-only to AI agents: do not start or retry a backup worker or job because the configured retention may remove existing backups. AI agents must not edit, delete, move, forget, or prune Restic or VM backups, or change backup jobs or retention. Jared executes PVE backup actions and authorizes any live change to backup behavior. Exclude new automation, schedule changes, package-policy changes, retention/prune, and destructive cleanup.
+Identify whether a supported timer/worker failed because of schedule, dependency, storage, application, or policy state. AI agents must leave all Restic and VM backups and their settings alone: do not alter backups, change settings or schedules, enable/disable, or manually start/stop backup jobs. Existing scheduled jobs must keep running as configured; their retention may prune older backups automatically. Inspect read-only and report concerns to Jared. Exclude new automation, schedule changes, package-policy changes, retention/prune, and destructive cleanup.
 
 ### Risk, preflight, and Stop conditions
 
-Inspection is read-only. Before any permitted retry, identify the exact timer/service pair, last/next trigger, current process state, dependencies, and documented owner. Stop if another run is active, the unit invokes an unreviewed script, required storage or credentials are unavailable, the desired outcome is unclear, or logs show protected-data/repository damage. Backup workers are not eligible for AI retry; see document 05.
+Inspection is read-only. Before any permitted retry, identify the exact timer/service pair, last/next trigger, current process state, dependencies, and documented owner. Stop if another run is active, the unit invokes an unreviewed script, required storage or credentials are unavailable, the desired outcome is unclear, or logs show protected-data/repository damage. Backup jobs and workers are not eligible for AI start, stop, or retry; see document 05. Do not disable a scheduled backup when investigating a failure.
 
 **Read-only**
 
@@ -50,7 +50,7 @@ Correct the owning dependency first: document 04 for NFS, document 05 for Restic
 sudo systemctl start UNIT.service
 ```
 
-For `rotom-restic-backup.service`, this label is instead **Changes Rotom and protected storage/repository state** and the complete document 05 procedure is mandatory. For any PVE unit, the action is **PVE — Jared executes**.
+For backup units, AI must not take this action. Existing backup schedules remain enabled and running under their configured policy.
 
 ### Verification, safe stop, branches, and evidence
 

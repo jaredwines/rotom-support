@@ -92,6 +92,13 @@ Keep future entries brief: the change log should point to the detailed documents
 
 ## Change History
 
+## 2026-12-07 — Protect backups and schedules from AI changes
+
+- **Status:** Documentation policy only; no live backup jobs or repositories changed.
+- **Changes:** Clarified that AI agents must leave all Rotom and PVE Restic/VM backups and their settings alone, including schedules and job enablement. Existing scheduled jobs must keep running; their configured retention may prune older backups. AI should inspect read-only and report concerns to Jared.
+- **Supersedes:** The preceding backup preservation entry's wording that allowed an explicit-authorization exception or implied AI could leave live schedule changes for later authorization.
+- **Outstanding:** Existing schedules retain their current automatic pruning behavior. No live settings or schedules were changed.
+
 ## 2026-12-07 — Protect existing Restic and VM backups from AI changes
 
 - **Status:** Documentation policy only; no live backup jobs or repositories changed.
