@@ -92,6 +92,14 @@ Keep future entries brief: the change log should point to the detailed documents
 
 ## Change History
 
+## 2026-12-07 — Remove retained NPM appdata
+
+- **Files changed:** `00-Rotom-Change-Log.md`, `01-Rotom-Server-Inventory.md`, `02-Docker-Services.md`, `03-Network-and-Domains.md`, `06-Maintenance-and-Automation.md`, `08-Rotom-Directory-Tree.txt`.
+- **Status:** Implemented / verified.
+- **Changes:** Jared removed `/srv/rotom/appdata/platform/nginx-proxy-manager` after the direct deletion was blocked in the prior execution. Reconciled current references; preserved earlier entries as evidence of the state at that time. The pre-cutover Restic snapshot remains the NPM recovery copy.
+- **Evidence:** Jared reported the exact removal command completed and its `test ! -e` check printed `NPM appdata removed`. A follow-up check confirmed the NPM appdata and empty stack directories are absent. No NPM container exists.
+- **Outstanding:** None for NPM appdata removal. Available Sources replacement remains manual by Jared.
+
 ## 2026-12-07 — Clarify Restic password handling
 
 - **Files changed:** `00-Rotom-Change-Log.md`, `05-Backup-and-Restore.md`, `07-Users-and-Permissions.md`.

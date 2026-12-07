@@ -18,7 +18,7 @@
 # and no host Compose-directory bind; only its own appdata is writable alongside its
 # Docker socket, while Platform secrets remain read-only.
 # The retired rotom-docs rollback stack and network were removed on 2026-10-18.
-# Master Interview's stack, appdata, and private files were removed on 2026-12-07. NPM container and stack were retired on 2026-12-07. Its Caddy certificate mounts were removed; NPM appdata remains on disk pending cleanup.
+# Master Interview's stack, appdata, and private files were removed on 2026-12-07. NPM container, stack, appdata, and Caddy certificate mounts were removed on 2026-12-07.
 #
 # /srv/rotom/
 #   stacks/
@@ -60,7 +60,6 @@
 #       homepage/glances/glances.conf
 #       caddy/{data,config}/                  active Caddy certificates, state, and config
 #       caddyui/data/caddyui.db              WAL-mode UI database; included in SQLite staging
-#       nginx-proxy-manager/{data,letsencrypt}/ retained NPM appdata; pending cleanup
 #       mkdocs-rr/{repository,source,site,site.previous}/  active guarded publisher state
 #     libraries/
 #       paperless/
