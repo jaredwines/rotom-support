@@ -4,7 +4,7 @@
 **Document role:** Canonical source for Restic backup architecture, scope, retention, verification, restore evidence, and recovery boundaries
 **Recovery scope:** pre-migration Rotom plus current Proxmox/VM foundation  
 **Baseline verified:** Mixed evidence dates; see section-level evidence notes  
-**Documentation updated:** 2026-12-07 — Protect backups and jobs from AI changes
+**Documentation updated:** 2026-12-07 — Update the Seafile local sync path
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `04-NAS-and-Storage.md`, `06-Maintenance-and-Automation.md`, `07-Users-and-Permissions.md`
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
 **Change history and update rules:** [00-Rotom-Change-Log.md](00-Rotom-Change-Log.md)
@@ -486,7 +486,7 @@ The current source scope includes `/etc`, `/home`, `/root`, `/opt`, `/srv`, `/us
 
 Seafile creates a root/platform-protected, gzip-compressed application-only dump of `ccnet_db`, `seafile_db`, and `seahub_db` under `/srv/rotom/appdata/platform/seafile/backups` through `rotom-seafile-mariadb-dump.timer`, daily around 02:30. That VM-local path is covered by the existing Restic source scope. On 2026-11-08, a manual dump and subsequent Restic run succeeded; a disposable MariaDB 10.11 container with no network restored and checked all three databases successfully. The Seafile library payload remains on `/mnt/nas-cloud` and depends on the separate NAS snapshot policy.
 
-The user-scoped Seafile client synchronizes only `shared-folder` to `/home/jared/Seafile/shared-folder`; its private state is `/home/jared/.ccnet`. Both paths are within the existing `/home` Restic source scope. They are a local synchronized copy and client-recovery state, not the authoritative Seafile library payload or a substitute for the NAS snapshot layer.
+The Seafile CLI client synchronizes only `shared-folder` to `/home/jared/seafile/shared-folder`; its private state is `/home/jared/.ccnet`. Both paths are within the existing `/home` Restic source scope. They are a local synchronized copy and client-recovery state, not the authoritative Seafile library payload or a substitute for the NAS snapshot layer.
 
 Command Center's appdata and exact password file fall under `/srv`, while the worker also creates `/var/backups/system-info/sqlite/command-center-library.db` as the preferred transactionally consistent database copy. On 2026-10-24, the application-generated backup passed `quick_check` and booted healthy in an isolated temporary container with the harmless recovery record present. Updated worker run `3c5ea6b7` completed snapshot, retention, and prune successfully; an exact `restic restore --verify` of its staged Command Center database verified one file, passed `quick_check`, and contained both harmless acceptance records. This proves the tested application and Restic-staged SQLite paths, not recovery of a future optional Codex login or any external AI credential.
 

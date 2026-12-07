@@ -4,7 +4,7 @@
 **Document role:** Canonical history of documentation/server changes, adopted decisions, corrections, status, outstanding checks, and the sole RS maintenance contract
 **Scope:** Rotom system history across bare metal, Proxmox host, and portable VM  
 **Baseline verified:** Historical record; evidence dates are entry-specific  
-**Documentation updated:** 2026-12-07 — Set tool-independent AI terminology and Bitwarden login guidance
+**Documentation updated:** 2026-12-07 — Seafile sync path and client configuration
 **Related canonical sources:** `01-Rotom-Server-Inventory.md` through `08-Rotom-Directory-Tree.txt`
 
 
@@ -91,6 +91,14 @@ Keep future entries brief: the change log should point to the detailed documents
 ```
 
 ## Change History
+
+## 2026-12-07 — Rename Seafile sync folder and enable API-token access
+
+- **Files changed:** `00-Rotom-Change-Log.md`, `01-Rotom-Server-Inventory.md`, `05-Backup-and-Restore.md`, `06-Maintenance-and-Automation.md`, and `08-Rotom-Directory-Tree.txt`.
+- **Status:** Implemented / Verified.
+- **Changes:** Updated the Seafile CLI sync location to `/home/jared/seafile/shared-folder` and documented the system-level `seafile-client-jared.service` unit, which runs as `jared`. Enabled `ENABLE_GET_AUTH_TOKEN_BY_SESSION` in persistent Seahub configuration.
+- **Evidence:** The setting was checked, the Seafile container restarted and remained healthy, direct HTTP and local-SNI HTTPS returned redirects, and `seaf-cli status` reported the library synchronized at the lowercase path. The NAS guard passed before restart. The authenticated profile page was not independently checked.
+- No credentials or token values are recorded here.
 
 ## 2026-12-07 — Clarify when a Caddy route is needed
 

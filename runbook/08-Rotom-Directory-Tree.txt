@@ -134,7 +134,7 @@
 # /home/
 #   jared/                                human administrator; canonical RS checkout below
 #     .ccnet/                             private Seafile CLI state
-#     Seafile/shared-folder/              local synchronized Seafile library; owned by jared
+#     seafile/shared-folder/              local synchronized Seafile library; owned by jared
 #     rotom-support/                       canonical RS checkout
 #   fran/                                 human administrator
 #
