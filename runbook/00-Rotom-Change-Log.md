@@ -124,6 +124,14 @@ Keep future entries brief: the change log should point to the detailed documents
 
 ## Change History
 
+## 2026-12-07 — Record Bitwarden machine-account removal
+
+- **Files changed:** `runbook/00-Rotom-Change-Log.md`, `01-Rotom-Server-Inventory.md`, `07-Users-and-Permissions.md`.
+- **Status:** User-confirmed cloud change; documentation only in this task.
+- **Changes:** Jared reports removing the former **Rotom Codex** machine account from the Bitwarden website. Current RS no longer lists machine-account removal as pending; the older retirement entry remains dated evidence of the state before Jared's confirmation.
+- **Evidence:** Jared's confirmation in chat. Rotom has no local Bitwarden token, CLI, or CLI cache; this task had no independent authenticated cloud access to verify the account deletion.
+- **Outstanding:** Permanent deletion of the 17 retired secrets from Bitwarden Trash was not confirmed. Older encrypted Restic snapshots may retain local-file copies until normal retention expires. Infisical recovery, off-network reachability, and authenticated browser-login checks remain unverified.
+
 ## 2026-12-07 — Retire Rotom's Bitwarden source and local access
 
 - **Files changed:** `runbook/00-Rotom-Change-Log.md`, `01-Rotom-Server-Inventory.md`, `05-Backup-and-Restore.md`, `07-Users-and-Permissions.md`.
