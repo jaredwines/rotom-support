@@ -124,6 +124,14 @@ Keep future entries brief: the change log should point to the detailed documents
 
 ## Change History
 
+## 2026-12-07 — Set Jared's sudo authentication timeout to 120 minutes
+
+- **Files changed:** `runbook/00-Rotom-Change-Log.md`, `runbook/07-Users-and-Permissions.md`.
+- **Status:** Implemented / Verified; RS documentation only.
+- **Changes:** Recorded Jared's current Rotom sudo authentication timestamp timeout of 120 minutes and global timestamp type in the identity/access reference.
+- **Evidence:** On Rotom, `visudo -c` parsed the complete sudoers configuration successfully, and `sudo -l` reported `timestamp_type=global, timestamp_timeout=120` for Jared. The sudoers rule was changed before this RS update; no additional live configuration was changed during documentation work.
+- **Outstanding:** None.
+
 ## 2026-12-07 — Use the RS checkout as the sole working source
 
 - **Status:** Documentation only; decision recorded from Jared.

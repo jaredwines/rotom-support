@@ -131,7 +131,7 @@ Restic repository passwords must not be changed or rotated as routine work. When
 
 | Host | Account | Current access |
 |---|---|---|
-| Rotom | `jared` | Primary administrator; sudo and GitHub/RS owner workflow |
+| Rotom | `jared` | Primary administrator; sudo and GitHub/RS owner workflow. Sudo authentication timestamp timeout: 120 minutes (`timestamp_timeout=120`); timestamp type is global |
 | Rotom | `fran` (`1002:1002`) | Full sudo; groups include `users` and Docker GID `989` |
 | PVE | `jared` | Primary administrator |
 | PVE | `fran` (`1001:1001`) | Sudo, `users`, `systemd-journal`, and propagated PVE Administrator role |
