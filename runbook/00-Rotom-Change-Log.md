@@ -100,6 +100,14 @@ Keep future entries brief: the change log should point to the detailed documents
 
 ## Change History
 
+## 2026-12-07 — Move Homepage card standard to monitoring guidance
+
+- **Files changed:** `00-Rotom-Change-Log.md`, `01-Rotom-Server-Inventory.md`, `02-Docker-Services.md`, `06-Maintenance-and-Automation.md`, `internals/tooling/test-rr-runbooks`.
+- **Status:** Documentation only.
+- **Changes:** Moved the all-card standard to document 06, whose scope owns Homepage and monitoring guidance. Added an inventory task-router entry, linked Docker application registration to the general standard, and retained Docker-specific availability and deployment guidance in document 02. This makes explicit that card wording and ordering rules apply regardless of the underlying service type.
+- **Evidence:** Canonical-owner review of runbook roles and current Homepage configuration. The current Homepage card changes and their verification are recorded in the prior entry below.
+- **Outstanding:** Available Sources replacement remains manual by Jared.
+
 ## 2026-12-07 — Add bloat and evidence-date review criteria
 
 - **Files changed:** `00-Rotom-Change-Log.md`, `internals/tooling/test-rr-runbooks`.

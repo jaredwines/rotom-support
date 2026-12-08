@@ -4,7 +4,7 @@
 **Document role:** Canonical source for scheduled/routine maintenance, automation, monitoring behavior, and operational administration workflow
 **Hosts:** PVE hypervisor `pve` and Debian VM `rotom`  
 **Baseline verified:** Current state reconciled through 2026-10-17; Fran's PVE SSH access verified 2026-10-24; see outstanding items for remaining verification
-**Documentation updated:** 2026-12-07 — Update the Seafile CLI service details
+**Documentation updated:** 2026-12-07 — Own the Homepage card standard
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `02-Docker-Services.md`, `04-NAS-and-Storage.md`, `05-Backup-and-Restore.md`, `07-Users-and-Permissions.md`
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
 **Change history and update rules:** [00-Rotom-Change-Log.md](00-Rotom-Change-Log.md)
@@ -14,6 +14,7 @@ Record substantive changes to this document in the change log as part of the sam
 ## Start by Task or Symptom
 
 - Failed timer, missed run, failed oneshot service, or automation drift: use [Investigate a Failed Timer or Automation](#investigate-a-failed-timer-or-automation).
+- Review, arrange, or update any Homepage card: use the [Homepage Card Standard](#homepage-card-standard).
 - Rotom Restic execution or repository behavior: use [document 05](05-Backup-and-Restore.md#start-by-task-or-symptom).
 - NAS recovery-helper behavior: establish storage state in [document 04](04-NAS-and-Storage.md#diagnose-and-recover-a-configured-nas-mount), then use this document for service/timer scheduling.
 - Container lifecycle or health: use [document 02](02-Docker-Services.md#start-by-task-or-symptom).
@@ -120,6 +121,19 @@ Cloudflare DDNS checks the external address every minute. Its Compose definition
 
 ## 4. Monitoring and Retired Alerting
 
+### Homepage Card Standard
+
+This standard covers every Homepage card, including application links and monitoring, backup, and storage widgets. Review all existing cards during a requested one-time audit, and apply the standard to every new or revised card.
+
+The live card configuration is `/srv/rotom/appdata/platform/homepage/config/services.yaml`, bind-mounted into Homepage as `/app/config/services.yaml`. This file is appdata and is outside the tracked Rotom Compose allowlist. Preserve unrelated entries and widget behavior when making a targeted card change.
+
+1. **Place the card.** Put application cards in the existing section that best matches their purpose: Platform, Smart Home, Libraries, Game Servers, or Hosted Websites. Keep related services together and show companion containers through their parent application's card. Keep monitoring, backup, and storage widgets in the existing section for that function.
+2. **Order the cards.** Group related cards and order them by workflow when that makes the section easier to scan. Put frequently used cards first when it improves navigation. Keep distinct services separate when grouping would blur their roles. Preserve existing order unless a clear improvement justifies a change; do not create a section for one card.
+3. **Write the title.** Use the familiar service name for applications and a clear metric or purpose name for widgets. Keep titles short and capitalization consistent. Add a person's name only when it distinguishes separate application instances, such as **Palworld Server – Jared** and **Palworld Server – Fran**.
+4. **Write the description.** Use a concise, specific noun phrase, not a sentence. State the service's purpose or the information the card displays. Include a useful detail when it clarifies the function. Avoid vague or repeated wording and unsupported claims.
+5. **Add card details.** Choose an appropriate icon. Add a link only when an operator-facing page exists. Each independently operated application card must have exactly one availability indicator: use `siteMonitor` for an authorized, supported operator-facing HTTP(S) endpoint, otherwise use Docker status. Never configure both or invent an endpoint. Purpose-built monitoring widgets retain their widget behavior.
+6. **Review the result.** For a one-time audit, check every card against the placement, ordering, title, description, icon, link, and applicable availability rules. For a new or revised card, verify those details in the rendered Homepage and confirm unrelated cards and sections remain unchanged. A Homepage card change does not itself authorize a service deployment, lifecycle action, listener, route, DNS, certificate, or firewall change.
+
 Homepage, Glances, the Rotom/PVE backup-status APIs, and the PVE CPU-temperature API are current read-only monitoring surfaces. Homepage’s **NAS Storage** card uses Glances filesystem capacity for `/mnt/host-root/mnt/nas-libraries`; the NFS mounts report capacity for the shared underlying NAS volume, not the Libraries folder alone. Homepage no longer has a separate UNAS Reachability ping card.
 
 Uptime Kuma and the Rotom/PVE alert-delivery layer are retired. No worker, service, timer, script, Homepage mapping, or delivery input remains. An empty root-only `/var/lib/rotom-alerting` directory persists; it is not active state and is not authorized for deletion by documentation cleanup.
@@ -195,4 +209,4 @@ The tracked `internals/tooling/rs` owns offline lint. The legacy test filename `
 
 ## Maintenance and Revalidation Triggers
 
-Follow the canonical [Runbook-First Maintenance Standard](00-Rotom-Change-Log.md#runbook-first-maintenance-standard). Revalidate after a service, timer, schedule, worker, update policy, monitoring endpoint, maintenance procedure, RS tool, checkout path, RS membership/publisher source selection, automation dependency, Bluetooth adapter, firmware, or PVE passthrough changes. Revalidate the supplementary total-loss guide when a recovery dependency changes.
+Follow the canonical [Runbook-First Maintenance Standard](00-Rotom-Change-Log.md#runbook-first-maintenance-standard). Revalidate after a service, timer, schedule, worker, update policy, monitoring endpoint, Homepage card configuration path or section structure, maintenance procedure, RS tool, checkout path, RS membership/publisher source selection, automation dependency, Bluetooth adapter, firmware, or PVE passthrough changes. Revalidate the supplementary total-loss guide when a recovery dependency changes.
