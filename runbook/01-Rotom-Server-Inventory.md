@@ -162,9 +162,9 @@ Other tracked areas are RS components with narrower purposes: `architecture/` ex
 
 The RS checkout is `/home/jared/rotom-support` on Rotom and `/Users/jared/Documents/ChatGPT/rotom-support` on the Mac. On Rotom, `rs path` resolves the checkout using the existing `~/.config/rr/repository` compatibility fallback; append `runbook/` to locate the numbered files. The Mac resolver configuration points to its checkout; `/usr/local/bin/rs` was independently installed and verified there. Its `/usr/local/bin/rr` is a verified compatibility wrapper for `rs`.
 
-Available Sources is a separate, manually maintained publication or reference destination. It does not define RS membership and must not be treated as the complete repository; replacement remains manual by Jared.
+The checkout resolved by `rs path` is the working source for RS changes.
 
-The public **Rotom Support** portal mirrors tracked files on GitHub `main` except Git-related paths, source code, scripts, and systemd unit files, including repository internals and supplementary guides, with the repository README as its home page. Original bytes of published files are available under `/raw/`; publication does not alter repository membership, the distinct purpose and authority of each area, or the contents of Available Sources. The publisher checks for changes every five minutes and retains a previous site before each replacement. See [06 — Documentation and Synchronization Workflow](06-Maintenance-and-Automation.md#6-documentation-and-synchronization-workflow).
+The public **Rotom Support** portal mirrors tracked files on GitHub `main` except Git-related paths, source code, scripts, and systemd unit files, including repository internals and supplementary guides, with the repository README as its home page. Original bytes of published files are available under `/raw/`; publication does not alter repository membership or the distinct purpose and authority of each area. The publisher checks for changes every five minutes and retains a previous site before each replacement. See [06 — Documentation and Synchronization Workflow](06-Maintenance-and-Automation.md#6-documentation-and-synchronization-workflow).
 
 ## 8. Current Source Map
 

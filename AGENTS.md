@@ -25,7 +25,7 @@ Other tracked repository areas are RS components with narrower roles:
 
 Do not infer authority from RS membership alone. If another RS component conflicts with the applicable current runbook about Rotom's operation or documented current state, preserve and report the discrepancy, investigate it, and resolve the current guidance in favor of the runbook authority rather than silently rewriting either source.
 
-Available Sources is a separate, manually maintained publication or reference destination. It does not define RS membership and must not be treated as the complete repository. Jared remains responsible for manually replacing its contents.
+Use the checkout resolved by `rs path` as the working source for Rotom Support. Commit and push RS changes through `rs`; no separate Available Sources copy is maintained or required.
 
 ## Linear tickets
 

@@ -13,4 +13,4 @@ Architecture material is optimized for both AI assistants and humans. Preserve i
 
 The current high-level authoritative system map remains owned by the [Server Inventory](../runbook/01-Rotom-Server-Inventory.md).
 
-If architecture material changes a runbook-owned fact or procedure, update its canonical numbered owner under the [RS maintenance contract](../runbook/00-Rotom-Change-Log.md#current-documentation-maintenance-rules). Repository navigation changes alone must remain honest about authority, intended use, and the separate manually maintained Available Sources destination.
+If architecture material changes a runbook-owned fact or procedure, update its canonical numbered owner under the [RS maintenance contract](../runbook/00-Rotom-Change-Log.md#current-documentation-maintenance-rules). Repository navigation changes alone must remain honest about authority, intended use, and the RS checkout resolved by `rs path` as the working source.

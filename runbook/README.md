@@ -18,4 +18,4 @@ The runbook is optimized for AI assistants to retrieve and follow current facts 
 
 Maintain these sources under the [Runbook-First Maintenance Standard](00-Rotom-Change-Log.md#runbook-first-maintenance-standard). Use [Content Placement and Document Layout](00-Rotom-Change-Log.md#content-placement-and-document-layout) for new material and [Required RS Validation](00-Rotom-Change-Log.md#required-rs-validation) for checks. Detailed procedures and configuration facts belong in their numbered owners, not in this index.
 
-This tracked README is an RS navigation file. It is **not** a numbered runbook, part of the Core Numbered Reference Set, or a canonical operational fact owner. Available Sources is a separate manually maintained destination and does not define this file's RS membership.
+This tracked README is an RS navigation file. It is **not** a numbered runbook, part of the Core Numbered Reference Set, or a canonical operational fact owner. The checkout resolved by `rs path` is the working source for all RS content; a separate reference copy is not maintained.

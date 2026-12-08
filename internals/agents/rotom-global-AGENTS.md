@@ -72,7 +72,7 @@ For an authorized RS update:
 - do not bypass an `rs` safety failure with reset, clean, merge, rebase, force-push, or ad-hoc Git operations;
 - do not commit unrelated changes, temporary files, or secrets.
 
-Available Sources replacement remains manual by Jared.
+Use the checkout resolved by `rs path` as the working source for RS changes. No separate Available Sources copy is maintained or required.
 
 ## GitHub
 

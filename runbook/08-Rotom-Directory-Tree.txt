@@ -223,7 +223,7 @@
 # /srv/rotom/stacks/                                        nested public Git working tree for reviewed non-secret Compose configuration
 # https://github.com/jaredwines/rotom-compose               public off-site configuration-history copy; not a recovery or secret store
 # Intentionally tracked repository content is RS; untracked/ignored/generated/Git-internal content is excluded.
-# Available Sources is a separate destination, is not the RS membership boundary, and replacement is manual.
+# Use the checkout resolved by rs path as the working source for all RS content.
 # Router/WAN, PVE, NAS control-plane, and NAS snapshot operation were owner-confirmed working on 2026-10-17;
 # exact authenticated control-plane exports were intentionally not captured in this review.
 #

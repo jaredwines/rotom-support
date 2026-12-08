@@ -49,7 +49,7 @@ Every tracked file under `guide/` is an RS component but remains outside the Cor
 
 The [Rotom Architecture System](architecture/Rotom-Architecture-System.md) is an explanatory RS component. It helps readers understand the system but does not override current runbook facts or procedures.
 
-Available Sources is a separate, manually maintained publication or reference destination. It is not the RS membership boundary or a complete copy of the repository; Jared manually replaces its contents.
+Use the checkout resolved by `rs path` as the working source for Rotom Support. Commit and push RS changes through `rs`; no separate Available Sources copy is maintained or required.
 
 ## Using this repository
 

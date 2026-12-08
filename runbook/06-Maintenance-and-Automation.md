@@ -222,7 +222,7 @@ The `rotom-support-sync.timer` starts the updater at boot and checks again five 
 
 The previous site is retained as `site.before-mirror.*`; the previous publisher is retained as `publish-source.before-repository-mirror-20261017`. Use [Verify or Recover Repository Publication](#verify-or-recover-repository-publication) for supported diagnosis and recovery.
 
-Available Sources is a separate, manually maintained publication or reference destination, not the RS membership boundary or a complete repository copy. Replacement remains manual by Jared.
+Use the checkout resolved by `rs path` as the working source for Rotom Support. Push through `rs`; the public portal follows the GitHub `main` revision automatically.
 
 <a id="7-rs-validation"></a>
 
