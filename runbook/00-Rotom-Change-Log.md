@@ -6,7 +6,7 @@
 **Document role:** Canonical history of documentation/server changes, adopted decisions, corrections, status, outstanding checks, and the sole RS maintenance contract
 **Scope:** Rotom system history across bare metal, Proxmox host, and portable VM  
 **Baseline verified:** Historical record; evidence dates are entry-specific  
-**Documentation updated:** 2026-12-07 — Approved RS accuracy audit plan saved
+**Documentation updated:** 2026-12-07 — Add RS onboarding and upkeep guidance
 **Related canonical sources:** `01-Rotom-Server-Inventory.md` through `08-Rotom-Directory-Tree.txt`
 
 
@@ -54,6 +54,10 @@ Each supported state-changing procedure must preserve an observable outcome, pre
 Document `01` must be updated whenever a supported task, destination, filename, heading, or canonical owner changes, so an AI assistant can reach the canonical procedure within one or two links. It routes tasks and must not duplicate complete procedures. Do not maintain competing canonical procedures in multiple documents; supporting facts and cross-domain branches must link to the owning document.
 
 Review the affected document's **Maintenance and Revalidation Triggers** whenever current state changes. For every RS change, review audience fit and content quality under the [RS Audience and Quality Standard](#rs-audience-and-quality-standard); include new areas and document types in the shared AI-assistant-and-human policy unless they are part of `runbook/`. Update automated tests whenever a supported task, procedure, ownership boundary, or required structure changes. Before publication, complete the [Required RS Validation](#required-rs-validation) below.
+
+#### Onboarding maintenance
+
+The root README's **New to RS? Start here** section is the shared onboarding path for people and AI assistants. Review it when repository structure, navigation, authority boundaries, audience policy, or required workflows change. Keep its links and steps aligned with the canonical documents, and keep detailed policy in its existing owner. When onboarding changes, check that a person can route a sample task to its procedure and that an AI assistant reaches the same canonical owner while distinguishing current runbook guidance from supplementary and historical material.
 
 > An RS update is incomplete if it changes how Rotom is operated, diagnosed, maintained, or recovered without also reviewing and updating the affected runbook procedure, task-router entry, revalidation triggers, and automated tests.
 
@@ -168,6 +172,13 @@ Deliver the coverage record and findings to Jared, separating confirmed errors, 
 Make no corrections during the audit. Wait for Jared's explicit approval before correcting RS. After approval, use the existing [maintenance contract](#current-documentation-maintenance-rules) and [required RS validation](#required-rs-validation) for the approved corrections; do not treat approval to correct RS as authorization to change Rotom. Recheck affected evidence if the checkout or live state changes before correction.
 
 ## Change History
+
+## 2026-12-07 — Add RS onboarding and upkeep guidance
+
+- **Files changed:** `README.md`; `runbook/00-Rotom-Change-Log.md`.
+- **Changes:** Added a shared quick-start path for people and AI assistants, clarified the runbook's authority boundary, and added onboarding review triggers and two simple routing checks to the canonical maintenance contract.
+- **Status:** Documentation only. No Rotom live state was changed.
+- **Validation:** `test-rr-runbooks`, `test-rs-docs`, `rs lint`, and `git diff --check` passed; the onboarding links and routing checks were reviewed.
 
 ## 2026-12-07 — Save the approved RS accuracy audit plan
 

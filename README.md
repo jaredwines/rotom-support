@@ -4,16 +4,16 @@ This repository is the Git working copy for **Rotom Support** (**RS**). RS is al
 
 The RS describes supported state. It distinguishes **Current**, **Historical**, **Retired**, **Proposed**, and **Needs Verification** information so that plans and old evidence are not mistaken for live configuration.
 
-## Start here
+## New to RS? Start here
 
-Begin with [01 - Rotom Server Inventory](runbook/01-Rotom-Server-Inventory.md), the task and navigation index. For maintenance rules and the historical record, see [00 - RS Maintenance and Change History](runbook/00-Rotom-Change-Log.md).
+This path is for people and AI assistants. For an administration or recovery task:
 
-Use this reading order for administration or recovery:
+1. Open [01 - Rotom Server Inventory](runbook/01-Rotom-Server-Inventory.md) and choose the task or symptom.
+2. Follow its link to the canonical procedure in documents 02–07, or the path reference in 08.
+3. Check evidence dates and state labels. Read the procedure's current-state inputs, preflight, and stop conditions before acting.
+4. Treat architecture and guides as explanatory or task-supporting material; the numbered runbook owns current operational facts and procedures. Treat historical and retired material as evidence, not current instructions.
 
-1. Start with document 01 and choose the task or symptom.
-2. Follow its link to the canonical procedure in documents 02–07, or to the path reference in 08.
-3. Read the procedure's current-state inputs, preflight, and stop conditions before taking action.
-4. Treat reconstruction, retired, and historical sections as evidence, not current instructions.
+For an RS documentation change, follow [00 - RS Maintenance and Change History](runbook/00-Rotom-Change-Log.md#current-documentation-maintenance-rules), the canonical maintenance contract. It covers content ownership, evidence, validation, and delivery.
 
 ## Documentation map
 
