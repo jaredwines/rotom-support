@@ -124,6 +124,14 @@ Keep future entries brief: the change log should point to the detailed documents
 
 ## Change History
 
+## 2026-12-07 — Retire Rotom's Bitwarden source and local access
+
+- **Files changed:** `runbook/00-Rotom-Change-Log.md`, `01-Rotom-Server-Inventory.md`, `05-Backup-and-Restore.md`, `07-Users-and-Permissions.md`.
+- **Status:** Implemented / Verified, with cloud-account cleanup outstanding.
+- **Changes:** Removed the 17 Rotom source secrets and their Bitwarden project from the active cloud listing; removed the local machine token, `bws` binary, and Jared/root CLI caches. Infisical is the sole current Rotom credential lookup path. Historical entries below remain dated evidence.
+- **Evidence:** All 17 source values matched their Infisical counterparts in memory without printing them; direct Infisical retrieval succeeded. Bitwarden's active secret and project listings were empty after deletion. The local token, binary, and cache paths were absent afterward; the Infisical credential file retained `root:jared` mode `0640`.
+- **Outstanding:** Delete the **Rotom Codex** machine account in the Bitwarden web app to revoke its token, and permanently delete the 17 retired secrets from Trash if immediate cloud erasure is desired; neither action is available through the installed machine-account CLI. The token may remain valid in Bitwarden until revoked, though its project and active secrets are gone. Older encrypted Restic snapshots may retain local-file copies until normal retention expires. Isolated Infisical restore, off-network reachability, and authenticated browser login remain unverified.
+
 ## 2026-12-07 — Deploy Infisical and migrate Rotom credentials
 
 - **Files changed:** `runbook/00-Rotom-Change-Log.md`, `01-Rotom-Server-Inventory.md`, `02-Docker-Services.md`, `03-Network-and-Domains.md`, `05-Backup-and-Restore.md`, `06-Maintenance-and-Automation.md`, `07-Users-and-Permissions.md`, `08-Rotom-Directory-Tree.txt`.
