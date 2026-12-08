@@ -124,6 +124,14 @@ Keep future entries brief: the change log should point to the detailed documents
 
 ## Change History
 
+## 2026-12-07 — Clarify Infisical and local secret-file roles
+
+- **Files changed:** `runbook/00-Rotom-Change-Log.md`, `01-Rotom-Server-Inventory.md`, `02-Docker-Services.md`, `07-Users-and-Permissions.md`, `internals/tooling/test-rr-runbooks`.
+- **Status:** Documentation only; live boundaries verified.
+- **Changes:** Added one credential-source rule in 07: the AI assistant retrieves authorized task credentials from Infisical, while services and bootstrap tools retain the exact protected local files they consume. Added a decision route in 01, aligned the Audiobookshelf login example in 02 and 07, and added focused runbook checks. Documented how to handle deliberate copies and mismatches without treating the stores as automatic mirrors.
+- **Evidence:** Live Infisical, Command Center, and Audiobookshelf Compose and file metadata were inspected without reading values. Infisical and Command Center consume protected host files; Audiobookshelf retains a root-only unmounted recovery copy. No credential, owner, mount, or service was changed.
+- **Outstanding:** None for this documentation clarification; service-specific credential changes still require their own authorization and verification.
+
 ## 2026-12-07 — Confirm cloud cleanup and retire current Bitwarden references
 
 - **Files changed:** `runbook/00-Rotom-Change-Log.md`, `01-Rotom-Server-Inventory.md`, `07-Users-and-Permissions.md`.

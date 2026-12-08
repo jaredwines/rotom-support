@@ -161,6 +161,11 @@ require_text 05-Backup-and-Restore.md "Changes Rotom and protected storage/repos
 require_text 06-Maintenance-and-Automation.md "## Investigate a Failed Timer or Automation"
 require_text 06-Maintenance-and-Automation.md "## Verify or Recover Repository Publication"
 require_text 07-Users-and-Permissions.md "## Diagnose an Identity, Ownership, or Access Failure"
+require_text 01-Rotom-Server-Inventory.md "Choose Infisical or a local secret file"
+require_text 07-Users-and-Permissions.md "### Choose Infisical or a local secret file"
+require_text 07-Users-and-Permissions.md "Infisical does not currently inject these runtime inputs."
+require_text 07-Users-and-Permissions.md "Keep service-runtime files even when a matching Infisical copy exists."
+require_text 02-Docker-Services.md 'ROTOM_AUDIOBOOKSHELF_CREDENTIALS'
 require_text 07-Users-and-Permissions.md "### Rotom-side SSH client and access register"
 require_text 07-Users-and-Permissions.md '`id_ed25519_github`'
 require_text 07-Users-and-Permissions.md 'Never use `chmod 777`'
