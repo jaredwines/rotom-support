@@ -3,7 +3,7 @@
 **Artifact class:** Supplementary RS architecture document; not a canonical operational source
 **Document role:** Newcomer-friendly map of Rotom's services, access paths, storage, and data protection
 **Evidence baseline:** Rotom Support plus dated read-only live inspections through 2026-11-13
-**Documentation updated:** 2026-12-07 — Clarify dated service inventory
+**Documentation updated:** 2026-12-07 — Consolidate shared diagrams and distinguish current storage from dated observations
 **RS index:** [01 - Rotom Server Inventory](../runbook/01-Rotom-Server-Inventory.md)
 
 This guide is for newcomers, administrators, and recovery operators who need to understand how Rotom's infrastructure and services fit together. Use it to learn the system and identify the right source; use the numbered Rotom Support (RS) documents for authoritative configuration, troubleshooting, and recovery procedures.
@@ -12,9 +12,9 @@ This guide is for newcomers, administrators, and recovery operators who need to 
 
 ## Quick orientation
 
-Rotom is a Debian VM on the Proxmox host `pve`. It runs five groups of applications and stores their configuration and other state on the VM. A separate UniFi NAS holds Libraries data and backup destinations. Web requests reach applications through Caddy or selected direct LAN ports.
+Rotom is a Debian VM on the Proxmox host `pve`. It runs five groups of applications and stores their configuration and other state on the VM. A separate UniFi NAS holds Libraries data, Seafile Cloud data, and backup destinations. Web requests reach applications through Caddy or selected direct LAN ports.
 
-The protection layers have different jobs: Rotom Restic covers selected guest-local data, PVE backs up the VM disk and its own host configuration separately, and NAS snapshots protect Libraries data. External NFS content is not inside the VM backup. The main backup destinations share a physical site; no off-site layer is documented.
+The protection layers have different jobs: Rotom Restic covers selected guest-local data, PVE backs up the VM disk and its own host configuration separately, and NAS snapshots protect external application data under the coverage recorded in runbook 05. External NFS content is not inside the VM backup. The main backup destinations share a physical site; no off-site layer is documented.
 
 For a compact visual overview, see the [Rotom Architecture Diagram](Rotom-Architecture-Diagram.md). The sections below retain the dated inspection details and links needed to investigate each part of the system.
 
@@ -63,32 +63,7 @@ Important external dependencies are the UniFi router and LAN DNS/DHCP services, 
 
 DNS resolves hostnames; it does not carry application traffic. Configured `*.rotom.casa` routes are public by default unless a hostname is explicitly marked private. The route and application login policy are separate controls.
 
-```mermaid
-flowchart LR
-    LAN["LAN users and devices"]
-    PUBLIC["Internet users"]
-    DNS["Cloudflare DNS"]
-    LOCALDNS["LAN DNS"]
-    GATEWAY["UniFi gateway"]
-    CADDY["Caddy HTTPS proxy\non Rotom"]
-    UI["CaddyUI\nloopback administration"]
-    WEB["Web applications\nand hosted websites"]
-    SUPPORT["Rotom Support portal"]
-    PVE["PVE web interface"]
-    DIRECT["Selected direct LAN listeners\nand Palworld UDP ports"]
-    DDNS["Cloudflare DDNS\non Rotom"]
-    PUBLIC -. "DNS lookup" .-> DNS
-    LAN -. "DNS lookup" .-> LOCALDNS
-    DDNS -. "updates DNS" .-> DNS
-    PUBLIC -->|"where forwarding allows"| GATEWAY
-    GATEWAY -->|"web requests"| CADDY
-    LAN -->|"web requests"| CADDY
-    LAN -->|"direct access"| DIRECT
-    CADDY -->|"hostname routes"| WEB
-    CADDY -->|"public route"| SUPPORT
-    CADDY -->|"public route"| PVE
-    UI -. "manages routes" .-> CADDY
-```
+The shared [architecture diagram](Rotom-Architecture-Diagram.md#2-how-requests-reach-services) shows these relationships.
 
 Caddy owns ports 80/443 and uses the Caddy-managed Let's Encrypt wildcard certificate through Cloudflare DNS-01. CaddyUI's public login hostname is `caddy.rotom.casa`; its application listener and Caddy's admin API remain loopback-only. See document 03 for the current route inventory, private exceptions, verification evidence, and failure procedures. Some applications also listen directly on the trusted LAN; Palworld uses UDP ports rather than an HTTP route.
 
@@ -109,7 +84,7 @@ Caddy's current route table and access-policy evidence are maintained canonicall
 
 The table below is a compact architecture view, not a full service contract. “Verified live” labels refer to their dated observations; later services are identified as documented in the current RS. Check the linked runbooks for current state before an operational decision.
 
-The 2026-10-17 live inspection found 23 running containers across 18 active Compose definitions; its one intentionally stopped rollback container was removed on 2026-10-18. The 2026-10-20 pre-JAR-99 running set contained 21 containers because both supported Palworld containers were absent and need separate investigation. Each project normally has a private Docker network; Caddy, Home Assistant, and Homebridge intentionally use host networking. Glances is reachable only by Homepage on their shared private network.
+The 2026-10-17 live inspection found 23 running containers across 18 active Compose definitions; its one intentionally stopped rollback container was removed on 2026-10-18. The 2026-10-20 pre-JAR-99 running set contained 21 containers because both supported Palworld containers were absent from the running set. Later runbook evidence records both as supported but stopped; that does not authorize restarting them. Each project normally has a private Docker network; Caddy, Home Assistant, and Homebridge intentionally use host networking. Glances is reachable only by Homepage on their shared private network.
 
 The main path convention is:
 
@@ -154,22 +129,22 @@ The main path convention is:
 
 | Container | What it does | Important connections and storage | Status |
 |---|---|---|---|
-| `alohamillworks.com` | Serves the Aloha Millworks PHP/Apache site | Website content is VM-local and mounted read-only into the container; host port `7778`; no dependency on the empty Hosted Websites NAS boundary | **Verified live** |
-| `jaredwines.com` | Serves the Jared Wines static Nginx site | Website content is VM-local and mounted read-only; loopback-only port `7777`; no dependency on the empty Hosted Websites NAS boundary | **Verified live** |
+| `alohamillworks.com` | Serves the Aloha Millworks PHP/Apache site | Website content is VM-local and mounted read-only into the container; host port `7778`; no dependency on the retired Hosted Websites NAS boundary | **Verified live** |
+| `jaredwines.com` | Serves the Jared Wines static Nginx site | Website content is VM-local and mounted read-only; loopback-only port `7777`; no dependency on the retired Hosted Websites NAS boundary | **Historical live observation**; current runbook records supported but stopped, with no active Caddy route |
 
 ### Game Servers
 
 | Container | What it does | Important connections and storage | Status |
 |---|---|---|---|
-| `palworld-server-jared` | Jared's Palworld server | VM-local world/server state under `/srv/rotom/appdata/game-servers/palworld-jared`; UDP `8211` and `27015`; does not use the empty Game Servers NAS boundary | **Needs verification**; absent from the 2026-10-20 observed running set |
-| `palworld-server-fran` | Fran's Palworld server | VM-local world/server state under `/srv/rotom/appdata/game-servers/palworld-fran`; UDP `8212` and `27016`; does not use the empty Game Servers NAS boundary | **Needs verification**; absent from the 2026-10-20 observed running set |
+| `palworld-server-jared` | Jared's Palworld server | VM-local world/server state under `/srv/rotom/appdata/game-servers/palworld-jared`; UDP `8211` and `27015`; does not use the retired Game Servers NAS boundary | **Documented current: supported but observed stopped**; historical 2026-10-20 running set omitted it |
+| `palworld-server-fran` | Fran's Palworld server | VM-local world/server state under `/srv/rotom/appdata/game-servers/palworld-fran`; UDP `8212` and `27016`; does not use the retired Game Servers NAS boundary | **Documented current: supported but observed stopped**; historical 2026-10-20 running set omitted it |
 
 ### Smart Home
 
 | Container | What it does | Important connections and storage | Status |
 |---|---|---|---|
-| `home-assistant` | Home automation platform | Host network for discovery; VM-local `/config`; host D-Bus and ConBee II passthrough; explicit router DNS; no dependency on the empty Smart Home NAS boundary | **Verified live** |
-| `homebridge` | HomeKit bridge | Host network for discovery; VM-local `/homebridge`; explicit router DNS; no dependency on the empty Smart Home NAS boundary | **Verified live** |
+| `home-assistant` | Home automation platform | Host network for discovery; VM-local `/config`; host D-Bus and ConBee II passthrough; explicit router DNS; no dependency on the retired Smart Home NAS boundary | **Verified live** |
+| `homebridge` | HomeKit bridge | Host network for discovery; VM-local `/homebridge`; explicit router DNS; no dependency on the retired Smart Home NAS boundary | **Verified live** |
 
 The prior Arcane named volumes were intentionally removed during the 2026-10-20 Docker reset. New Arcane internal volumes were recreated with the service; inspect their current attachment and contents before any cleanup.
 
@@ -185,6 +160,8 @@ Services documented as retired, including Uptime Kuma, Syncthing, Gamarr, JDownl
 | `/mnt/nas-libraries/{games,movies,shows}` | Root-level authoritative game, movie, and TV libraries | Jellyfin reads all three; RomM reads games except for its nested writable `games/roms` browser-upload destination; Radarr/Sonarr manage movies/shows through the broader Libraries mount | Same NAS snapshot protection as the Libraries export | **Verified live** after JAR-99; RomM upload exception verified 2026-10-20 |
 | `/mnt/nas-libraries/torrents` | Download and seeding area | qBittorrentVPN writes; Radarr and Sonarr receive read-only binds in the observed container metadata | Same NAS snapshot protection as the Libraries export | **Verified live** |
 | `/mnt/nas-libraries/documents/paperless` | Authoritative Paperless media | Paperless application | NAS-side protection is required; Paperless database/config remain VM-local and must be restored consistently with media | **Verified live** after JAR-99 |
+| `/mnt/nas-cloud` | NFSv3 Cloud export; Seafile library payload in `seafile-data` | Seafile guarded startup | NAS snapshots protect library data; VM-local MariaDB, Redis, configuration, and secrets require the separate backup path in runbook 05 | **Documented current** since 2026-11-08; first scheduled Cloud snapshot observation remains pending |
+| `/mnt/nas-libraries/audiobooks` | Authoritative audiobook payload | Audiobookshelf | Outside guest Restic; exact NAS snapshot coverage and recovery point remain unverified | **Documented current** since 2026-12-07; see runbook 05 |
 | `/mnt/nas-rotom-restic-backup` | NFSv3 export `Rotom_Restic_Backup/.data` | Rotom Restic worker | Contains the repository that protects selected VM-local data; the repository is not itself backed up by that same job | **Verified live**, mounted read/write; automount active |
 | `/mnt/nas-rotom-restic-backup/rotom-restic-backup` | Rotom's current Restic repository | `rotom-restic-backup.service` and restore workflows | Retention is 7 daily, 4 weekly, and 12 monthly for automatic snapshots | **Documented current**; parent mount and timer **verified live**, repository contents not enumerated in this review |
 | `/mnt/nas-pve-restic-backup` | PVE-side NFS location for `PVE_Restic_Backup/.data` and repository `pve-restic-backup` | PVE Restic worker | Protects selected PVE host configuration/recovery material | **Owner-confirmed** working; current job result verified through status API; exact PVE mount not observed |
@@ -217,27 +194,11 @@ These guest paths are documented as absent and retired. Their absence on Rotom d
 
 This view separates the protection paths. For application groups and their storage dependencies, see the [system diagram](Rotom-Architecture-Diagram.md#1-systems-and-services) and the storage table above.
 
-```mermaid
-flowchart LR
-    LOCAL["Rotom VM-local data<br/>including /srv/rotom"]
-    LIB["NAS Libraries data<br/>including Paperless media"]
-    PVEHOST["PVE host configuration<br/>and recovery material"]
-    RESTIC["Rotom Restic Backup<br/>selected guest-local data"]
-    VM["Rotom VM Backup<br/>PVE VZDump · VM 100"]
-    PVER["PVE Restic Backup"]
-    SNAP["NAS snapshots"]
-    RREPO["NAS: Rotom Restic repository"]
-    VREPO["NAS: VM backup archives"]
-    PREPO["NAS: PVE Restic repository"]
-    LOCAL --> RESTIC --> RREPO
-    LOCAL -->|"VM disk"| VM --> VREPO
-    PVEHOST --> PVER --> PREPO
-    LIB --> SNAP
-```
+The shared [architecture diagram](Rotom-Architecture-Diagram.md#3-data-and-protection) shows these relationships.
 
 In plain language: most application databases and configuration live on the VM under `/srv/rotom`, while large or authoritative Libraries payload lives on the NAS. Rotom Restic protects selected VM-local paths but deliberately excludes `/mnt`. Whole-VM backup protects the VM disk, not external NAS data. NAS snapshots are therefore essential for Libraries and Paperless media, and their recovery points must be paired thoughtfully with the corresponding VM-local databases and configuration.
 
-The empty service-boundary shares are not current data dependencies for Palworld, Smart Home, or hosted websites. A VM archive does not contain externally mounted NAS payload.
+The former empty service-boundary mounts were retired on 2026-10-20 and are not current data dependencies for Palworld, Smart Home, or hosted websites. A VM archive does not contain externally mounted NAS payload.
 
 ## Data protection
 
@@ -246,7 +207,7 @@ Rotom uses complementary protection layers rather than one universal backup:
 1. **Rotom Restic Backup** protects selected guest-local data from `/etc`, `/home`, `/root`, `/opt`, `/srv`, `/usr/local`, Docker named-volume data, and staged system information, subject to the installed include/exclude rules. It writes to the NAS repository under `/mnt/nas-rotom-restic-backup`. `/mnt` itself is excluded.
 2. **Rotom VM Backup** is a Proxmox VZDump archive of VMID `100`. It protects the VM as a whole at the disk level, but not authoritative data mounted from the NAS.
 3. **PVE Restic Backup** protects selected Proxmox host configuration and recovery material. It is not a full PVE disk image and does not replace the VM archive.
-4. **NAS snapshots and isolated restore** protect Libraries content, torrents, game-library content, and Paperless media that guest Restic and VM Backup do not contain.
+4. **NAS snapshots and isolated restore** protect Libraries content, torrents, game-library content, Paperless media, and Seafile Cloud payload that guest Restic and VM Backup do not contain. Exact audiobook snapshot coverage and the first scheduled Cloud observation remain unverified; runbook 05 owns those limits.
 5. **Historical recovery artifacts**, including the raw pre-virtualization NVMe image, provide dated evidence and last-resort extraction options. They are not the preferred current recovery path.
 
 The live Rotom timers for Restic backup, qBittorrent NAS guarding, and weekly maintenance were enabled and active on 2026-10-17. The Rotom Restic service ran from 03:05 to 03:06 PDT that morning and reported `Result=success` with exit status `0`, but this review did not enumerate repository snapshots or perform a restore. RS records owner-confirmed full-data-read and restore exercises without the detailed transcripts.
@@ -273,7 +234,7 @@ On 2026-10-20, JAR-99 verified the new Libraries layout and all affected service
 
 - **Arcane control boundary:** Arcane has zero Projects and cannot directly edit host Compose files through its Projects UI, but its Docker socket remains root-equivalent. Its current internal volumes and any unreferenced images still require separate exact-object review before deletion.
 - **Recovery detail:** current owner-confirmed Restic, VMA/disposable-restore, and NAS isolated-restore transcripts were not supplied to RS. An incident must verify a specific available recovery point.
-- **Palworld runtime:** both supported Palworld containers were absent from the observed 2026-10-20 running set; determine whether this is intentional before restoring or revising their supported state.
+- **Palworld runtime:** the 2026-10-20 running set omitted both containers; later runbook evidence records them as supported but stopped. Confirm current desired state before any lifecycle action.
 
 Router/WAN, PVE, NAS control-plane, and NAS snapshot operation are not active discrepancies: Jared confirmed they work and asked that no further authenticated inspection be performed. Their exact control-plane exports remain intentionally outside this review.
 
@@ -283,7 +244,7 @@ No active-but-undocumented container, legacy proxy hostname, or Rotom `nas-*` fs
 
 - [Server Inventory: task router and current system summary](../runbook/01-Rotom-Server-Inventory.md)
 - [Docker Services: container inventory, Compose contracts, and service recovery](../runbook/02-Docker-Services.md)
-- [Network and Domains: addresses, listeners, DNS, TLS, legacy proxy routes, and access diagnosis](../runbook/03-Network-and-Domains.md)
+- [Network and Domains: addresses, listeners, DNS, TLS, Caddy routes, and access diagnosis](../runbook/03-Network-and-Domains.md)
 - [NAS and Storage: NFS contracts, automount behavior, dependencies, and mount recovery](../runbook/04-NAS-and-Storage.md)
 - [Backup and Restore: backup scope, retention, assurance, limitations, and ordinary restores](../runbook/05-Backup-and-Restore.md)
 - [Maintenance and Automation: timers, helpers, status services, and routine operations](../runbook/06-Maintenance-and-Automation.md)

@@ -1,10 +1,12 @@
-# 00 - Rotom Change Log
+# 00 - RS Maintenance and Change History
+
+<a id="00---rotom-change-log"></a>
 
 **Documentation set:** Rotom Support
 **Document role:** Canonical history of documentation/server changes, adopted decisions, corrections, status, outstanding checks, and the sole RS maintenance contract
 **Scope:** Rotom system history across bare metal, Proxmox host, and portable VM  
 **Baseline verified:** Historical record; evidence dates are entry-specific  
-**Documentation updated:** 2026-12-07 — RS audit and quality review
+**Documentation updated:** 2026-12-07 — RS organization, preservation, and validation standard
 **Related canonical sources:** `01-Rotom-Server-Inventory.md` through `08-Rotom-Directory-Tree.txt`
 
 
@@ -33,6 +35,16 @@ Optimize every other RS component—including `architecture/`, `guide/`, `intern
 
 For all RS content, optimization must preserve accuracy, completeness, safety requirements, evidence and its provenance, useful context, and clear authority boundaries. Do not simplify, restructure, or shorten content in a way that weakens understanding or safe use. During every RS change, assess the affected material against this standard and make focused improvements where they help the intended audience without reducing content quality. Also flag repeated content or bloat that makes retrieval harder; consolidate only when unique evidence, context, and safeguards remain. Keep evidence dates beside live-status claims so historical observations are not mistaken for current state.
 
+### Content Placement and Document Layout
+
+Place new or revised content by its purpose and reader task. Use the existing subject owner before creating another file: governance and required checks in 00; task routing and the source map in 01; deployment, RC, and application operations in 02; network access in 03; NAS and mount contracts in 04; backup scope, retention, assurance, and restore in 05; schedules, automation, Homepage, monitoring, and publication operations in 06; identity and access in 07; filesystem topology in 08. The source map in [01](01-Rotom-Server-Inventory.md#9-canonical-fact-ownership) routes these responsibilities.
+
+Use one authoritative home for each current fact, procedure, and standard. Architecture explains relationships, guides orchestrate tasks, and internals contain supporting implementation. Preserve essential inputs and immediate safeguards beside an action even when the detailed contract is linked elsewhere. A disaster-recovery guide must retain enough context to work with its offline recovery kit when online references are unavailable.
+
+For operational documents 02–07, use this order where applicable: purpose/authority and critical safety rules; task or symptom navigation; procedures; current configuration/reference; outstanding verification; historical evidence. Document 00 retains governance and protected history, 01 remains the router and overview, and 08 remains the topology reference. Prefer descriptive headings over new files when a distinct section is sufficient. A new file needs a clear purpose, authority, navigation route, and validation coverage.
+
+For a reorganization, record the starting commit and working-tree state, preserve unrelated work, and review small groups of changes. Track moved sections from source to destination and compare their unique rules, prerequisites, dependencies, exceptions, warnings, and dated evidence before removing repetitions. Keep factual or procedural corrections explicit and supported by evidence; unresolved contradictions remain labeled **Needs Verification**. Preserve useful public heading anchors and update affected links, task routes, and structural assertions. Existing dated change-history entries remain protected evidence.
+
 ### Runbook-First Maintenance Standard
 
 Every RS change must identify the canonical document owner for each changed fact or procedure and assess whether the change affects how Rotom is operated, diagnosed, maintained, recovered, or verified. When it does, review and update the affected operational procedure and current-state reference together. Keep operational procedures before detailed reference and historical evidence.
@@ -41,7 +53,7 @@ Each supported state-changing procedure must preserve an observable outcome, pre
 
 Document `01` must be updated whenever a supported task, destination, filename, heading, or canonical owner changes, so an AI assistant can reach the canonical procedure within one or two links. It routes tasks and must not duplicate complete procedures. Do not maintain competing canonical procedures in multiple documents; supporting facts and cross-domain branches must link to the owning document.
 
-Review the affected document's **Maintenance and Revalidation Triggers** whenever current state changes. For every RS change, review audience fit and content quality under the [RS Audience and Quality Standard](#rs-audience-and-quality-standard); include new areas and document types in the shared AI-assistant-and-human policy unless they are part of `runbook/`. Update automated tests whenever a supported task, procedure, ownership boundary, or required structure changes. Before publication, run `internals/tooling/test-rr-runbooks`, `internals/tooling/rs lint`, `git diff --check`, the required semantic ownership/duplication review, and `rs check` at clean Git checkpoints.
+Review the affected document's **Maintenance and Revalidation Triggers** whenever current state changes. For every RS change, review audience fit and content quality under the [RS Audience and Quality Standard](#rs-audience-and-quality-standard); include new areas and document types in the shared AI-assistant-and-human policy unless they are part of `runbook/`. Update automated tests whenever a supported task, procedure, ownership boundary, or required structure changes. Before publication, complete the [Required RS Validation](#required-rs-validation) below.
 
 > An RS update is incomplete if it changes how Rotom is operated, diagnosed, maintained, or recovered without also reviewing and updating the affected runbook procedure, task-router entry, revalidation triggers, and automated tests.
 
@@ -68,6 +80,18 @@ For each `Update the RS` task:
    - **Codex on Rotom:** resolve the active local RS checkout with `rs path` and work directly in that checkout. When the active sandbox restricts the checkout's `.git` directory or GitHub network access, request the necessary execution access before running `rs check` or other affected `rs` Git operations; retain all helper safety checks. After the final RS files are complete, run `rs commit "<relevant concise commit message>"`, then `rs check`, then `rs push`, and verify the commit and push succeeded. A separate replacement-file/ZIP package is not required unless Jared explicitly requests one.
    - **All environments:** Available Sources is a separate destination and replacement remains manual by Jared. Do not treat it as a complete repository or membership inventory, open or control a browser for synchronization, claim a manual destination is updated before Jared confirms it, commit unrelated changes or temporary files, or commit secrets. If an `rs` check, commit, or push fails, stop and report the problem rather than bypassing the guardrails. Preserve existing RS filenames whenever possible and do not add checksum manifests, packaging metadata, generated README files, or other untracked extras unless explicitly requested. Generated packages and separate artifacts belong under `Downloads/`; the local `sources/` mirror remains read-only.
 9. For Rotom work tied to an active Linear ticket, keep that ticket current as meaningful work is verified: record material design or scope decisions, verified implementation milestones, blockers, rollbacks, and intentional deferrals as they occur. Do not use Linear as a raw command transcript or duplicate routine diagnostic output. When ChatGPT is actively assisting with the ticket and Linear access is available, these meaningful updates should be made during the work without requiring Jared to separately request each one. The current runbook remains the canonical verified as-built source of truth within RS; update it from the final verified state at ticket closeout.
+
+### Required RS Validation
+
+This is the sole required-check policy; other RS pages link here instead of maintaining a second checklist.
+
+- For every RS change, run `bash internals/tooling/test-rr-runbooks`, `python3 internals/tooling/test-rs-docs`, `internals/tooling/rs lint`, and `git diff --check`, then perform a semantic ownership and content-preservation review. Use `rs check` at clean Git checkpoints under the completion workflow above.
+- When a guide or one of its dependencies changes, also run `bash internals/tooling/test-guides`. When the helper or CLI behavior changes, run `bash internals/tooling/test-rs-cli`; its fixture is isolated from the real repository.
+- When publication inputs, document navigation, or publisher behavior change, run `python3 internals/publisher/test-publisher.py` and build an isolated preview with the tracked publisher and pinned build environment. Check affected page links and compatibility anchors. The existing publisher is installed separately; a repository edit does not install a new helper or publisher.
+- For the document checker itself, run `python3 internals/tooling/test-rs-docs --self-test`. Before committing a deliberately added link target, use its explicit `--include PATH` option for that candidate; after commit, rerun without the option so Git tracking is authoritative.
+- Compare against baseline results, review every changed file, and distinguish existing limitations from regressions. Passing structural tests does not prove operational correctness. Walk representative tasks and check prerequisites, authority, safety, expected outcomes, and evidence before publication.
+
+A final approved push may be published automatically by the existing RS timer. Available Sources remains manual. If recovery from a documentation change is needed, use the recorded baseline to prepare reviewed corrective file changes, validate them, and complete the same `rs` commit/check/push workflow. Stop on a helper safety failure rather than bypassing it or rewriting Git history.
 
 ### Linear Ticket Activation Contract
 
@@ -99,6 +123,29 @@ Keep future entries brief: the change log should point to the detailed documents
 ```
 
 ## Change History
+
+## 2026-12-07 — Reorganize RS by task and authoritative owner
+
+- **Status:** Documentation and repository-validation implementation only. Starting point: clean, synchronized `main` at `858afd0`; no pre-existing uncommitted work. No live Rotom configuration, backup, service, or installed helper/publisher was changed by this task. The normal RS push remains eligible for automatic website publication.
+- **Files changed:** root `README.md`; `runbook/README.md` and all numbered `runbook/00-Rotom-Change-Log.md`, `01-Rotom-Server-Inventory.md`, `02-Docker-Services.md`, `03-Network-and-Domains.md`, `04-NAS-and-Storage.md`, `05-Backup-and-Restore.md`, `06-Maintenance-and-Automation.md`, `07-Users-and-Permissions.md`, `08-Rotom-Directory-Tree.txt`; `architecture/README.md`, `Rotom-Architecture-Diagram.md`, `Rotom-Architecture-System.md`; `guide/README.md`, `Editing-Docker-Compose.md`, `PVE-and-Rotom-Total-Loss-Recovery.md`; `internals/tooling/README.md`, `test-rr-runbooks`, `test-guides`. Added `internals/tooling/test-rs-docs`; removed only the empty `architecture/.gitkeep`.
+- **Coverage:** All 39 previously tracked files reviewed. Twenty existing files edited, one empty placeholder removed, one checker added; eighteen files unchanged: `.gitignore`, repository `AGENTS.md`, `internals/README.md`, both `internals/agents/` files, all nine `internals/publisher/` files, and tooling `rs`, `rr`, `test-rs-cli`, `test-rr-cli`. The nine numbered owners and all document paths remain. Governance authority, agent instructions, installed tooling, publication configuration, and protected prior history are preserved.
+- **Organization:** Added future-content placement and one required-validation policy in 00. Made the shared operational order explicit: authority/safety, task routing, procedures, current reference, uncertainty, historical evidence. Updated display titles for 00, 02, and 06, task routes, and descriptive section titles while retaining legacy anchors. Homepage remains in 06 for every card type, with its approved documented exception when a non-Docker service has no supported HTTP monitor; Docker registration remains in 02.
+
+| Original location | Current home and preservation |
+|---|---|
+| 01 detailed Seafile server, client, and backup paragraphs | 02 server/Seahub contract; 05 protection and restore evidence; 06 client state and synchronization evidence; 01 now routes to them |
+| 02 application workflows mixed with reference; persistence inside networking | Procedures grouped before reference; persistence and protected-mount facts in service contracts; monitoring policy and the Seerr exception in 06 |
+| 03 CaddyUI procedure, route table, and cutover observations together | Route procedure before current tables; retired/cutover evidence after current uncertainty; current and historical route counts distinguished |
+| 04/05/06 duplicated identity, schedule, protection, and validation detail | Identities in 07; schedules in 06; protection/retention/evidence in 05; required RS validation in 00, with action-critical inputs retained |
+| 05 and 08 repeated recovery proofs and snapshot counts | Dated proof retained in 05; 08 retains topology and recovery-artifact paths plus owner pointers |
+| 06 buried Homepage/publication procedures and DDNS under Arcane; 07 buried credentials | Prominent procedures and routers; separate DDNS/client/native-service references; credential procedure before reference |
+| Architecture System request/protection diagrams duplicated in Architecture Diagram | Shared diagrams in Architecture Diagram, including the unique CaddyUI relationship; System retains explanatory tables and dated evidence |
+| Total-loss guide Phase 1 PVE commands | Unchanged commands after replacement-PVE storage setup in Phase 6; all 21 phase identifiers and offline recovery inputs retained |
+
+- **Corrections and evidence:** Reconciled the backup procedure and recovery prompt with 05's existing no-exception AI preservation rule; manual backup-system actions remain Jared-executed. Split production-candidate activation from final acceptance to remove a circular prerequisite. Matched three guest/two PVE NFS contracts, seven Libraries consumers, Cloud/Seafile/Audiobookshelf dependencies, retired NAS boundaries, public portal wording, Mac helper status, and stopped-service descriptions to their existing runbook evidence. Corrected the Compose guide's `caddy` folder and required RC review/commit/push gate. Separated RomM writable storage from file-delivery routing without inventing Caddy directives. Brought the already-recorded PVE root-key uncertainty into 07's outstanding list.
+- **Verified:** Runbook and guide checks, the new tracked-document checker and its success/failure fixtures, offline RS lint/whitespace checks, publisher source-selection tests, and an isolated build using the pinned MkDocs image passed. Rendered local page/fragment links and published raw-file/source selection passed. Compared moved operational rules and command blocks; original dated change history remains byte-for-byte unchanged. Walked Homepage registration, RC editing, website/access diagnosis, seven-consumer NAS recovery, backup boundaries, credentials, publication, and total-loss phase gates. These are documentation walkthroughs, not new live recovery rehearsals.
+- **Outstanding:** Existing operational uncertainties remain labeled in their owners, including the missing bounded repository-integrity-check procedure, exact RomM Caddy delivery configuration, and specific backup/NAS/application acceptance evidence. This reorganization does not resolve them by assumption. Available Sources replacement remains manual by Jared.
+- **Recovery:** Use baseline `858afd0` and the section map above to prepare reviewed corrective file changes, validate them, then complete `rs commit`, `rs check`, and `rs push`. Do not reset history, force-push, bypass a safety failure, or overwrite unrelated work. Website recovery remains owned by 06.
 
 ## 2026-12-07 — Move Homepage card standard to monitoring guidance
 

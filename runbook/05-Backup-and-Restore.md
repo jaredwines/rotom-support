@@ -2,9 +2,9 @@
 
 **Documentation set:** Rotom Support
 **Document role:** Canonical source for Restic backup architecture, scope, retention, verification, restore evidence, and recovery boundaries
-**Recovery scope:** pre-migration Rotom plus current Proxmox/VM foundation  
+**Recovery scope:** current Rotom guest, PVE host, whole-VM backups, and NAS protection boundaries; dated pre-migration evidence
 **Baseline verified:** Mixed evidence dates; see section-level evidence notes  
-**Documentation updated:** 2026-12-07 — Update the Seafile local sync path
+**Documentation updated:** 2026-12-07 — Separate backup authority, current contracts, and recovery evidence
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `04-NAS-and-Storage.md`, `06-Maintenance-and-Automation.md`, `07-Users-and-Permissions.md`
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
 **Change history and update rules:** [00-Rotom-Change-Log.md](00-Rotom-Change-Log.md)
@@ -19,10 +19,10 @@ Record substantive changes to this document in the change log as part of the sam
 
 ## Navigation and Authority
 
-- Start with **1. Current Recovery Architecture**, **2. Rotom Restic Backup**, and **3. PVE Restic Backup**.
-- Use **7. Restore Procedure** for recovery planning, while verifying the selected recovery point and current target paths before action.
-- Treat **6. Recovery-Critical Historical Evidence** as evidence; it does not prove that a snapshot, local artifact, mount, or credential path still exists.
-- Review **8. Recovery Limitations and Outstanding Work** before relying on a protection domain.
+- Start with the task router and applicable procedure below. Check its current-state inputs and the preservation rule before acting.
+- Use **Restore Procedure** for recovery planning, while verifying the selected recovery point and current target paths before action.
+- Treat **Recovery-Critical Historical Evidence** as evidence; it does not prove that a snapshot, local artifact, mount, or credential path still exists.
+- Review **Recovery Limitations and Outstanding Work** before relying on a protection domain.
 - For complete loss of the PVE computer, use the supplementary RS [PVE and Rotom Total-Loss Recovery guide](../guide/PVE-and-Rotom-Total-Loss-Recovery.md#emergency-recovery-path). When AI assistance is available, its [AI-Assisted Recovery Bootstrap](../guide/PVE-and-Rotom-Total-Loss-Recovery.md#ai-assisted-recovery-bootstrap) provides a copy-ready coordination prompt with the same authority and stop boundaries. The guide orchestrates recovery but is not a canonical operational fact owner; this document retains ownership of backup architecture and ordinary restores.
 - This file owns backup and restore claims; storage locations, automation schedules, and privilege boundaries remain canonical in documents 04, 06, and 07.
 
@@ -30,10 +30,10 @@ Record substantive changes to this document in the change log as part of the sam
 
 | Task | Procedure |
 |---|---|
-| Run or verify Rotom Restic Backup | [Run and Verify Rotom Restic Backup](#run-and-verify-rotom-restic-backup) |
+| Inspect Rotom Restic status or prepare a manual run for Jared | [Run and Verify Rotom Restic Backup](#run-and-verify-rotom-restic-backup); AI inspection only, manual execution by Jared |
 | Prove a complete Rotom Restic snapshot can be restored and its databases opened | [Rehearse a Complete Rotom Restic Restore in Isolation](#rehearse-a-complete-rotom-restic-restore-in-isolation) |
 | Investigate a failed scheduled backup | Perform the runbook preflight, then inspect the owning timer/service in [document 06](06-Maintenance-and-Automation.md#investigate-a-failed-timer-or-automation) |
-| Verify repository structure or full pack readability | Use the assurance-level guidance in this document; do not confuse snapshot creation with `restic check` or `restic check --read-data` |
+| Verify repository structure or full pack readability | [Repository Assurance Procedure Status](#repository-assurance-procedure-status); the current bounded procedure remains **Needs Verification** |
 | Restore data | Select a known recovery point and restore to an isolated restricted staging location before planning live replacement |
 | PVE Restic or Rotom VM VZDump work | Use the PVE sections in this document; all PVE actions are **PVE — Jared executes** |
 | Rebuild from blank replacement hardware | Use the supplementary [PVE and Rotom Total-Loss Recovery guide](../guide/PVE-and-Rotom-Total-Loss-Recovery.md#emergency-recovery-path) |
@@ -47,7 +47,7 @@ The existing scheduled Rotom Restic job continues to run under its configured po
 
 ### 2. Use this runbook when
 
-- an authorized manual Rotom host backup is needed;
+- Jared needs the documented manual Rotom host backup instructions; AI must not execute them;
 - the scheduled Rotom Restic Backup must be verified;
 - the backup timer or service reports failure;
 - a backup must be checked before maintenance.
@@ -65,7 +65,7 @@ Do **not** use this runbook for:
 
 The backup reads configured Rotom paths, refreshes restricted system-information files under `/var/backups/system-info`, creates transactionally consistent copies of the configured CaddyUI, Command Center, Sambee, Home Assistant, and Audiobookshelf SQLite databases, writes a tagged Restic snapshot, then runs `forget --prune` under the installed retention policy. This removes existing snapshots outside the configured retention set. AI agents must leave this worker and its settings alone. It can use significant disk, CPU, NAS I/O, and time.
 
-**Verified, 2026-12-07:** the installed worker's SQLite map no longer includes the retired proxy database. Jared supplied the worker contents showing the six remaining required SQLite sources and their checks unchanged. He then supplied output showing `bash -n` completed without error, Restic saved automatic snapshot `685317f7` at `2026-12-07 14:25:39` for host `rotom`, and the configured retention and prune phases completed with `done`. The next timer-triggered run remains unverified; timer activation alone is not proof of a completed scheduled backup.
+The latest documented worker correction and successful manual run are retained in [Recovery-Critical Historical Evidence](#6-recovery-critical-historical-evidence). The next scheduled timer-triggered run after that correction remains unverified; an active timer alone does not prove completion.
 
 The repository password file is `/etc/restic/restic-repository-password`. Do not change or rotate this password as part of routine backup work; changing it can make the existing repository inaccessible. Its value may be copied to an approved protected credential store such as the dedicated Rotom Bitwarden Secrets Manager project when Jared authorizes the copy. Keep the local file root-only, and never print the value, place it in chat, logs, or documentation, or expose snapshot contents in routine evidence.
 
@@ -75,7 +75,7 @@ The repository password file is `/etc/restic/restic-repository-password`. Do not
 |---|---|
 | Manual launcher | `/usr/local/bin/backup-restic-to-nas` |
 | systemd service | `rotom-restic-backup.service` |
-| timer | `rotom-restic-backup.timer`, daily around `03:00` with up to 10 minutes randomized delay |
+| timer | `rotom-restic-backup.timer`; [schedule and activation owner: document 06](06-Maintenance-and-Automation.md#1-current-maintenance-and-automation) |
 | worker | `/usr/local/sbin/rotom-restic-backup` |
 | mount | `/mnt/nas-rotom-restic-backup` |
 | repository | `/mnt/nas-rotom-restic-backup/rotom-restic-backup` |
@@ -123,7 +123,7 @@ Expected result is an enabled/active timer, inactive oneshot service between run
 
 ### 6. Stop conditions
 
-Stop before starting a backup if:
+Jared must stop before a manual backup if any condition below applies. AI uses these checks only for inspection and must not start a backup even when they pass:
 
 - another Restic process or `rotom-restic-backup.service` is active;
 - the mount is absent, read-only, or from an unexpected source;
@@ -138,7 +138,7 @@ Do not use `restic unlock`, `repair`, `forget`, `prune`, or repository-file dele
 
 ### 7. Procedure
 
-The canonical interactive launcher executes the protected worker through `sudo`.
+**Jared executes this entire subsection. AI agents may explain it and inspect the result, but must not run either launch method, even with operator approval.** The canonical interactive launcher executes the protected worker through `sudo`.
 
 **Changes Rotom and protected storage/repository state**
 
@@ -183,7 +183,7 @@ Success requires:
 - the repository remains reachable through the exact NFS mount;
 - no new failed systemd unit or application failure appears.
 
-Snapshot existence proves that Restic committed a snapshot; it does not by itself prove full-pack readability or end-to-end restoration. Use the separately scoped repository-check and isolated-restore procedures in document 05 for those assurance levels.
+Snapshot existence proves that Restic committed a snapshot; it does not by itself prove full-pack readability or end-to-end restoration. Use the isolated-restore procedure below for restore proof. A current bounded repository-check procedure is not yet documented; follow [Repository Assurance Procedure Status](#repository-assurance-procedure-status).
 
 ### 9. Rollback or recovery
 
@@ -191,17 +191,17 @@ A completed backup is not rolled back. AI agents must not delete or alter any sn
 
 If a run fails before committing a snapshot, source data should remain unchanged. Preserve the error and inspect the repository using supported Restic commands. Do not manually delete files from `data`, `index`, `keys`, `snapshots`, `locks`, or `config`.
 
-If Restic reports a stale lock, first prove that no Restic process and no backup service is active. `restic unlock` changes repository metadata and requires a separately reviewed, explicitly authorized recovery step. Never remove a lock file manually.
+If Restic reports a stale lock, first prove that no Restic process and no backup service is active. `restic unlock` changes repository metadata. AI must stop after read-only diagnosis and report the condition to Jared; operator approval does not permit AI to unlock or repair the repository. Any Jared-executed recovery requires a separately reviewed exact-target procedure. Never remove a lock file manually.
 
 ### 10. Troubleshooting branches
 
 - **Backup mount absent:** follow the NAS mount runbook for `/mnt/nas-rotom-restic-backup`; do not run the Libraries container helper.
 - **Service already active:** monitor it; do not start a second run.
 - **Required SQLite database missing or invalid:** stop and repair the application/state discrepancy before backup.
-- **Repository locked:** identify the holder. If none exists, prepare a reviewed supported unlock; do not delete lock files.
+- **Repository locked:** identify the holder read-only. If none exists, report the unexplained lock to Jared; AI must not unlock, repair, or delete lock files.
 - **Snapshot succeeds but prune fails:** treat the run as incomplete, preserve logs, and inspect repository health/capacity before any retry.
 - **No new snapshot:** confirm the exact exit status and full error. Do not infer success from an inactive oneshot service.
-- **Repository check requested:** use document 05; `restic check --read-data` is a long, NAS-intensive operation and is not routine post-run verification.
+- **Repository check requested:** follow [Repository Assurance Procedure Status](#repository-assurance-procedure-status). Full-data reads are long, NAS-intensive operations; the historical successful checks below are evidence, not an executable current procedure.
 - **Restore requested:** select and inspect a recovery point, restore into an isolated restricted staging location, verify it, and only then plan any live replacement.
 
 ### 11. Evidence to retain
@@ -219,6 +219,13 @@ Record the run time in `America/Los_Angeles`, launch method, mount source, servi
 
 Revalidate this runbook whenever the service/timer, launcher, worker, repository, mount, password-file path, include/exclude policy, SQLite staging set, retention, or backup scope changes.
 
+## Repository Assurance Procedure Status
+
+**Needs Verification:** RS records successful repository-structure checks, full-data reads, and isolated restores, but does not yet contain a current bounded execution procedure for repository-structure or full-pack checks. Do not reconstruct one from the historical results below or treat the task-router entry as permission to run it.
+
+These assurance levels answer different questions: snapshot creation records a completed backup; a repository-structure check assesses repository consistency; a full-data read checks stored pack readability; an isolated restore verifies the selected recovered files and tested application/database behavior. None proves every other layer or current availability of a previously tested recovery point.
+
+Until a separately reviewed procedure establishes exact repository/source identity, writer and lock handling, source-preservation behavior, resource/time limits, expected results, and evidence, AI should inspect existing status and logs read-only and report the missing procedure. Never add repair, unlock, retention, or backup-job actions as an implied prerequisite. The isolated restore procedure below remains separately supported within its stated scope.
 
 ## Rehearse a Complete Rotom Restic Restore in Isolation
 
@@ -240,7 +247,7 @@ Current database inputs are:
 - MariaDB data at `/srv/rotom/appdata/libraries/romm/database`, image from `romm-db`, and restored `mariadb.env`, whose values must never be printed;
 - transactionally consistent SQLite copies under restored `/var/backups/system-info/sqlite`.
 
-The currently available SQLite sources are `command-center-library.db` from `/srv/rotom/appdata/platform/command-center/library.db`, `sambee.db` from `/srv/rotom/appdata/platform/sambee/data/sambee.db`, `audiobookshelf-absdatabase.sqlite` from `/srv/rotom/appdata/libraries/audiobookshelf/config/absdatabase.sqlite`, `caddyui.db` from `/srv/rotom/appdata/platform/caddyui/data/caddyui.db`, `home-assistant_v2.db` from `/srv/rotom/appdata/smart-home/home-assistant/home-assistant_v2.db`, and `zigbee.db` from `/srv/rotom/appdata/smart-home/home-assistant/zigbee.db`. The worker uses SQLite's online-backup API and verifies `PRAGMA quick_check` before atomic replacement. Use staged copies for application recovery; raw WAL-mode files under restored appdata are additional crash-consistency evidence, not the preferred database sources. On 2026-12-07, automatic snapshot `d25d01a8` completed with retention/prune success and contains the staged Audiobookshelf database; that staged copy passed `PRAGMA quick_check`. The CaddyUI database is WAL-mode and passed a live `PRAGMA quick_check` before being added to the staging set; no isolated restore of its staged copy has yet been performed. Pre-cutover Restic snapshot `2f3ade86` from 2026-12-07 12:51 PDT contains staged proxy and CaddyUI databases and retained wildcard certificate files; both staged databases passed `PRAGMA quick_check`.
+The currently available SQLite sources are `command-center-library.db` from `/srv/rotom/appdata/platform/command-center/library.db`, `sambee.db` from `/srv/rotom/appdata/platform/sambee/data/sambee.db`, `audiobookshelf-absdatabase.sqlite` from `/srv/rotom/appdata/libraries/audiobookshelf/config/absdatabase.sqlite`, `caddyui.db` from `/srv/rotom/appdata/platform/caddyui/data/caddyui.db`, `home-assistant_v2.db` from `/srv/rotom/appdata/smart-home/home-assistant/home-assistant_v2.db`, and `zigbee.db` from `/srv/rotom/appdata/smart-home/home-assistant/zigbee.db`. The worker uses SQLite's online-backup API and verifies `PRAGMA quick_check` before atomic replacement. Use staged copies for application recovery; raw WAL-mode files under restored appdata are additional crash-consistency evidence, not the preferred database sources.
 
 ### 3. Read-only preflight and stop conditions
 
@@ -455,8 +462,24 @@ Retain snapshot ID/time/size, repository identity, restore and verify counts/dur
 
 Rehearse again after Restic, PostgreSQL, MariaDB, Paperless, RomM, persistence paths, roles, images, backup scope, or repository behavior changes. A database-layer pass does not close NAS-media consistency, authenticated application, PVE, VZDump, credential-retrieval, off-site, or blank-hardware gates.
 
+<a id="7-restore-procedure"></a>
 
-## 1. Current Recovery Architecture
+## Restore Procedure
+
+1. Identify the failure domain and the authoritative source before changing anything.
+2. Stop writers only when the selected application or restore method requires it.
+3. Verify the selected Restic snapshot, VZDump archive, NAS snapshot, or raw image exists and matches the intended system and date.
+4. Restore into an isolated target whenever practical. Never overwrite current production data merely to test recoverability.
+5. Preserve numeric ownership, modes, ACLs, service identity, Compose paths, and non-creating NAS-bind protections.
+6. Validate files and databases before promotion. Use application-native integrity checks where available.
+7. Promote only the reviewed target, then verify the application, storage, network, proxy, and backup state.
+8. Retain the command results, selected recovery identifier, checksums, and validation evidence.
+
+Stop if the repository is locked by active work, credentials are unavailable, the target contains current data, the expected source is not the documented filesystem, or the requested action would require AI to change a backup setting, run or stop a backup job, alter repository state, or delete a recovery point. Those actions have no AI authorization exception. Any live application-data promotion requires its separately reviewed exact-target authorization and rollback plan.
+
+<a id="1-current-recovery-architecture"></a>
+
+## Current Recovery Architecture
 
 Rotom recovery is layered. No single layer replaces another:
 
@@ -469,7 +492,9 @@ Rotom recovery is layered. No single layer replaces another:
 
 Select and verify an incident-appropriate recovery point before use. A successful scheduled job, repository check, archive decompression, or file listing is not by itself a complete restore rehearsal.
 
-## 2. Rotom Restic Backup
+<a id="2-rotom-restic-backup"></a>
+
+## Rotom Restic Backup
 
 | Control | Current value |
 |---|---|
@@ -478,37 +503,27 @@ Select and verify an incident-appropriate recovery point before use. A successfu
 | Manual launcher | `/usr/local/bin/backup-restic-to-nas` |
 | Worker | `/usr/local/sbin/rotom-restic-backup` |
 | Service / timer | `rotom-restic-backup.service` / `rotom-restic-backup.timer` |
-| Schedule | Around `03:00`, persistent, randomized delay up to ten minutes |
+| Schedule / activation | [Document 06 — Current Maintenance and Automation](06-Maintenance-and-Automation.md#1-current-maintenance-and-automation) |
 | Retention | 7 daily / 4 weekly / 12 monthly |
 | Credential path | `/etc/restic/restic-repository-password`; contents never document |
 
 The current source scope includes `/etc`, `/home`, `/root`, `/opt`, `/srv`, `/usr/local`, `/var/lib/docker/volumes`, and `/var/backups/system-info`, subject to the installed include/exclude files. `/mnt` remains excluded.
 
-Seafile creates a root/platform-protected, gzip-compressed application-only dump of `ccnet_db`, `seafile_db`, and `seahub_db` under `/srv/rotom/appdata/platform/seafile/backups` through `rotom-seafile-mariadb-dump.timer`, daily around 02:30. That VM-local path is covered by the existing Restic source scope. On 2026-11-08, a manual dump and subsequent Restic run succeeded; a disposable MariaDB 10.11 container with no network restored and checked all three databases successfully. The Seafile library payload remains on `/mnt/nas-cloud` and depends on the separate NAS snapshot policy.
+Seafile creates a root/platform-protected, gzip-compressed application-only dump of `ccnet_db`, `seafile_db`, and `seahub_db` under `/srv/rotom/appdata/platform/seafile/backups` through `rotom-seafile-mariadb-dump.timer`; [document 06](06-Maintenance-and-Automation.md#1-current-maintenance-and-automation) owns its schedule. That VM-local path is covered by the existing Restic source scope. The Seafile library payload remains on `/mnt/nas-cloud` and depends on the separate NAS snapshot policy in [NAS-Resident Application Data](#nas-resident-application-data). MariaDB, Redis, configuration, logs, and secrets remain VM-local.
 
 The Seafile CLI client synchronizes only `shared-folder` to `/home/jared/seafile/shared-folder`; its private state is `/home/jared/.ccnet`. Both paths are within the existing `/home` Restic source scope. They are a local synchronized copy and client-recovery state, not the authoritative Seafile library payload or a substitute for the NAS snapshot layer.
 
-Command Center's appdata and exact password file fall under `/srv`, while the worker also creates `/var/backups/system-info/sqlite/command-center-library.db` as the preferred transactionally consistent database copy. On 2026-10-24, the application-generated backup passed `quick_check` and booted healthy in an isolated temporary container with the harmless recovery record present. Updated worker run `3c5ea6b7` completed snapshot, retention, and prune successfully; an exact `restic restore --verify` of its staged Command Center database verified one file, passed `quick_check`, and contained both harmless acceptance records. This proves the tested application and Restic-staged SQLite paths, not recovery of a future optional Codex login or any external AI credential.
+Command Center's appdata and exact password file fall under `/srv`, while the worker also creates `/var/backups/system-info/sqlite/command-center-library.db` as the preferred transactionally consistent database copy.
 
-Sambee's appdata and protected credential files fall under `/srv`; the worker creates `/var/backups/system-info/sqlite/sambee.db` as the preferred transactionally consistent database copy. On 2026-11-09, Sambee's live database passed `quick_check`; manual Restic snapshot `5c11d86d` completed successfully; and an exact verified restore of the staged database passed `quick_check`. This verifies the VM-local Sambee application state and its Restic-staged SQLite recovery path, not recovery of the UniFi NAS data or SMB appliance credentials.
+Sambee's appdata and protected credential files fall under `/srv`; the worker creates `/var/backups/system-info/sqlite/sambee.db` as the preferred transactionally consistent database copy. This scope excludes the UniFi NAS payload and SMB appliance recovery.
 
-Before Master Interview was retired on 2026-12-07, its VM-local appdata, release archive, and read-only résumé input fell under the existing `/srv` source. On 2026-12-04, automatic snapshot `dec72abb` completed with retention/prune success. A root-only, Interview-scoped `restic restore --verify` recovered the current Compose, archive, résumé, and appdata lock; the first three matched the live files byte-for-byte. The temporary restore was removed. This proves the selected historical snapshot and those former files, not later interview records or a complete repository read. An isolated app test separately retained a saved story, walkthrough, and both PDF editions across app-only recreation; it did not modify the production workspace. Retirement removed the local Interview files; existing Restic snapshots and VM backups remain under their normal retention policies.
-
-Seerr's protected local application configuration, including its settings and SQLite database, is under `/srv/rotom/appdata/libraries/seerr/config` and is therefore included by the existing `/srv` source scope. Manual snapshot `eeb209e6` completed on 2026-11-10 at 19:53 PST after retention and prune; a sanitized file listing confirmed the Seerr configuration paths were captured. This proves snapshot presence only: no Seerr-consistent staging or isolated Seerr restore was performed, and it does not verify the intentionally deferred user-facing request flow.
-
-The latest documented automatic observation is snapshot `aad4a52e` from 2026-10-17 at 03:05 PDT, approximately 18.600 GiB. The service exited successfully after retention and prune. A same-day read-only preflight found the timer enabled and active, the exact NAS export mounted read/write, no concurrent Restic process, protected control-file permissions, readable snapshot metadata, and no failed systemd units. A standard `restic check` completed across all 22 snapshots with no errors. A separate `restic check --read-data` then read all 1,077 packs in 4 minutes 15 seconds and found no errors.
-
-During the 2026-10-20 Docker/Arcane reset, `/mnt/nas-rotom-restic-backup` was active but read-only. Jared explicitly authorized the reset to proceed without a fresh snapshot. Later same-day Restic operations completed successfully during the authorized backup reset, but every snapshot was then intentionally removed; verify current writable repository access and select a newly created snapshot before any backup, restore, retention, or repository operation.
-
-A complete isolated restore of `aad4a52e` recovered 39,398 files/directories totaling 18.600 GiB in two minutes, and Restic `--verify` then verified all 27,581 restored files without error. Full SQLite integrity checks passed all 17 discovered restored databases, including the transactionally consistent legacy proxy, Home Assistant, and Zigbee copies. The restored Paperless PostgreSQL 18 cluster completed crash recovery with no network or published ports; logical dumps of `paperless` and `postgres` succeeded, and `pg_amcheck` passed all relations and indexes. The restored RomM MariaDB 11.8.9 cluster completed InnoDB crash recovery with no network or published ports; extended native checks and a complete logical dump succeeded. Both disposable containers and the root-only 19 GiB rehearsal tree were removed after evidence retention.
-
-Manual post-credential-path snapshot `333c87b3` also completed successfully. The current database-layer rehearsal does not prove NAS-resident media consistency or authenticated application behavior; those remain separate acceptance gates.
-
-On 2026-10-20, Jared explicitly cleared all 22 snapshots in this repository and completed Restic prune, removing 16.462 GiB. The final `restic snapshots` check returned no snapshots. Jared then ran the retained backup launcher and verified two new automatic snapshots: `7998f4f6` at 18:52:11 PDT (14.167 GiB) and `f6cae3c8` at 18:59:58 PDT (14.165 GiB). The repository, worker, credential path, and timer remain configured; the reset did not retire the Rotom backup service. The preceding snapshot and restore results remain historical evidence only and must not be treated as a currently available recovery point.
+Seerr's protected local application configuration, including its settings and SQLite database, is under `/srv/rotom/appdata/libraries/seerr/config` and is therefore included by the existing `/srv` source scope. No Seerr-consistent staging or isolated Seerr restore is documented; the user-facing request flow remains intentionally deferred.
 
 The VM-local `/srv/rotom/backup-staging` path is absent. Historical references to local fast-rollback archives below that root do not establish current availability.
 
-## 3. PVE Restic Backup
+<a id="3-pve-restic-backup"></a>
+
+## PVE Restic Backup
 
 AI agents may inspect the PVE Restic repository read-only, but must not alter the repository, snapshots, credentials, retention, schedule, or job state, or manually launch or stop the worker. The existing schedule applies retention automatically and must keep running as configured.
 
@@ -518,40 +533,32 @@ AI agents may inspect the PVE Restic repository read-only, but must not alter th
 | NAS export | `PVE_Restic_Backup/.data` |
 | Worker | `/usr/local/sbin/pve-restic-backup` |
 | Service / timer | `pve-restic-backup.service` / `pve-restic-backup.timer` |
-| Schedule | Daily `04:00` |
+| Schedule / activation | [Document 06 — Current Maintenance and Automation](06-Maintenance-and-Automation.md#1-current-maintenance-and-automation) |
 | Staging | `/var/backups/pve-restic-recovery` |
 | Credential path | `/etc/restic/restic-repository-password` on PVE |
 
-On 2026-10-17 the timer was enabled and active, the exact repository mount was read/write, and no failed systemd units were present. Snapshot `19ed0226` from 04:00:21 PDT was selected from ten retained snapshots. A full-data-read check read both repository packs without error. A root-only `0700` staging restore recovered 307 files/directories totaling 231.557 KiB, and Restic `--verify` verified all 116 restored files. The reviewed inventory contained the expected boot, network, package, public PVE configuration, VM configuration, service, worker, and reconstruction evidence; its private-material path scan was empty. Public `/root/.ssh/authorized_keys` data is reconstruction evidence, not a private key. Exact-target cleanup removed the 920 KiB staging tree; PVE root retained 56 GiB free, the timer remained enabled and active, the service was correctly inactive between runs, and zero failed units were present.
-
-On 2026-10-20, Jared explicitly cleared all 11 PVE Restic snapshots and completed prune, removing 572.228 KiB. The final `restic snapshots` check returned no snapshots. Jared then ran the retained PVE backup launcher and verified two new automatic snapshots: `75c4b19a` at 18:57:48 PDT (232.046 KiB) and `00600860` at 19:00:15 PDT (232.049 KiB). The PVE repository, worker, credential path, and timer remain configured; earlier PVE verification and restore results remain historical evidence, not current recovery points. The normal worker's local `/var/backups/pve-restic-recovery` staging tree was present at the same day's 04:00 run, with a `files/` recovery tree, inventory files, and `RESTORE-NOTES.txt`; it is local recovery material, not an additional Restic snapshot.
-
 PVE work remains Jared-executed where the RS labels it **PVE — Jared executes**.
 
-## 4. Rotom VM Backup
+<a id="4-rotom-vm-backup"></a>
+
+## Rotom VM Backup
 
 AI agents may inspect VM backup status and archives read-only, but must not delete or alter archives, or change, start, or stop the job, schedule, or retention settings. The existing schedule must keep running as configured; its retention can remove older archives automatically.
 
 Proxmox job `rotom-vm-daily` protects VMID `100` on storage `nas-rotom-vm-backup`:
 
-- Daily at `05:00`.
+- Schedule and activation are owned by [document 06](06-Maintenance-and-Automation.md#1-current-maintenance-and-automation).
 - Snapshot mode with zstd compression.
 - `repeat-missed=0`.
 - Retention: 7 daily / 4 weekly / 6 monthly.
 
 Manual execution uses `/usr/local/bin/backup-rotom-vm-to-nas`, `rotom-vm-vzdump-manual.service`, worker `/usr/local/sbin/rotom-vm-vzdump-manual`, and lock `/run/lock/rotom-vm-vzdump-manual.lock`. Systemd owns the long-running job so it survives SSH disconnect.
 
-On 2026-10-17 eight retained VMID 100 archives were present. The newest archive, `vzdump-qemu-100-2026_10_17-05_00_07.vma.zst` (40,777,108,083 bytes), passed a complete zstd stream test producing 75,669,850,112 decompressed bytes. Full streamed VMA verification reached 100 percent with pipeline status zero, found the expected VM configuration, 540,672-byte EFI disk, and 107,374,182,400-byte `scsi0`, and reported 107,374,772,224 total bytes with 29.5 percent sparse data.
+<a id="5-nas-resident-application-data"></a>
 
-The same archive then completed a current disposable restore into VMID `101` on temporary directory storage backed by the exact VM-backup NFS export, avoiding local thin-pool overcommit. Before boot, the test VM was set to `onboot=0`, reduced to 1 GiB and two cores, and stripped of its NIC, iGPU, ConBee, and Bluetooth attachments. It booted without network or host-device access; the guest agent responded on the fifth three-second poll and reported hostname `rotom`, Debian 13, and kernel `6.12.107+deb13-amd64`. PVE remained healthy with zero failed units and at least 1.6 GiB memory available during the test. Graceful shutdown timed out, so the disposable guest was stopped; this does not prove graceful application shutdown. Exact-target cleanup removed VMID `101`, its two NFS-backed disks, the temporary storage definition, and the test path. Production VMID `100` remained running and guest-agent responsive, the archive remained present, the PVE Restic timer remained enabled/active, and NFS available-space accounting returned to the pre-test `3,794,723,328 KiB`. This proves current archive restoration and isolated OS boot, not authenticated application behavior or a full production-size boot under replacement-hardware conditions. Archive availability changes under normal retention.
+## NAS-Resident Application Data
 
-An earlier 2026-09-29 disposable restore remains useful historical portability evidence; the current 2026-10-17 exercise supersedes it for archive-specific restore and isolated-boot readiness.
-
-Jared's 2026-10-20 read-only PVE check confirmed that `rotom-vm-daily` remains enabled with the recorded VMID 100, snapshot, zstd, `05:00`, and `7 daily / 4 weekly / 6 monthly` policy. The storage listed three VMID 100 archives from October 18, 19, and 20; PVE reported zero failed units. This confirms current scheduled-archive availability, while the separate 2026-10-17 VMA verification and isolated restore remain the applicable restoration evidence.
-
-Later on 2026-10-20, Jared explicitly removed those three retained VMID 100 archives. A final `pvesm list nas-rotom-vm-backup --content backup --vmid 100` listing was empty. Jared then ran the retained manual VZDump worker successfully: `vzdump-qemu-100-2026_10_20-19_01_20.vma.zst` is the single listed archive, 34,853,099,624 bytes (32.46 GiB), after a 100 GiB guest stream completed at 19:09:16 PDT. `rotom-vm-daily` remains enabled; earlier VMA verification and restore results remain historical evidence only.
-
-## 5. NAS-Resident Application Data
+Seafile library payload is NAS-resident under `/mnt/nas-cloud/seafile-data`; MariaDB, Redis, configuration, logs, and secrets remain VM-local. The VM-local application-only MariaDB dump falls under Restic protection and its isolated restore passed on 2026-11-08. Jared supplied a Cloud snapshot policy with retention limit 128 on that date; [document 06](06-Maintenance-and-Automation.md#current-maintenance-and-automation) owns the schedule. The first scheduled Cloud snapshot observation and an isolated NAS-file restore remain unverified.
 
 Rotom Restic excludes `/mnt`. Authoritative Libraries data, including Paperless media, therefore depends on NAS-side protection.
 Audiobookshelf media in `/mnt/nas-libraries/audiobooks` follows that NAS-side protection boundary. Its VM-local `/config` and `/metadata` are within the existing `/srv` Restic scope, and the worker stages its SQLite database consistently. The exact NAS snapshot coverage and recovery point for the new audiobook directory were not independently verified on 2026-12-07.
@@ -562,7 +569,69 @@ On 2026-10-17 Jared declined a repeat NAS snapshot rehearsal because the existin
 
 The former Game Servers, Smart Home, and Hosted Websites NAS shares were retired on 2026-10-20 after Jared reported deleting those NAS drives. Their application state remains VM-local and depends on Rotom Restic and, at a broader layer, whole-VM backup.
 
-## 6. Recovery-Critical Historical Evidence
+<a id="8-recovery-limitations-and-outstanding-work"></a>
+
+## Recovery Limitations and Outstanding Work
+
+- The current bounded repository-structure/full-pack check procedure remains [Needs Verification](#repository-assurance-procedure-status).
+- The next timer-triggered Rotom Restic run after the 2026-12-07 worker correction remains unverified.
+- No isolated restore of the staged CaddyUI database or Seerr state has been recorded; preserve the narrower SQLite/snapshot evidence below.
+- No off-site backup layer is documented; Rotom Restic, PVE Restic, VM Backup, and NAS snapshots share the local site and substantial hardware failure domains.
+- The raw NVMe image has not been restored to bare metal.
+- Current detailed transcripts for the owner-confirmed Restic, VMA/disposable-restore, and Libraries NAS restore exercises were not supplied.
+- NAS snapshot schedules and exact retention must be revalidated before incident reliance.
+- Root-only historical rollback artifacts require exact-path inspection before any retention decision.
+- AI must not alter Restic/VM backup credentials, repositories, settings, schedules, retention, or job state. Any necessary backup-system intervention is for Jared; a separate authorization does not waive the AI prohibition. NAS snapshot administration and live application-data promotion retain their own reviewed operator boundaries.
+
+<a id="6-recovery-critical-historical-evidence"></a>
+
+## Recovery-Critical Historical Evidence
+
+These records preserve what was demonstrated on their stated dates. They do not establish that a tested snapshot, archive, file, or policy still exists. The 2026-10-20 resets explicitly removed the earlier Rotom/PVE Restic snapshots and retained VM archives; those earlier checks remain evidence of the exercised methods, not usable recovery points. Select and inspect an incident-appropriate source every time.
+
+### Rotom Restic and application recovery
+
+**Verified, 2026-12-07:** the installed worker's SQLite map no longer includes the retired proxy database. Jared supplied the worker contents showing the six remaining required SQLite sources and their checks unchanged. He then supplied output showing `bash -n` completed without error, Restic saved automatic snapshot `685317f7` at `2026-12-07 14:25:39` for host `rotom`, and the configured retention and prune phases completed with `done`. The next timer-triggered run remains unverified; timer activation alone is not proof of a completed scheduled backup.
+
+On 2026-12-07, automatic snapshot `d25d01a8` completed with retention/prune success and contains the staged Audiobookshelf database; that staged copy passed `PRAGMA quick_check`. The CaddyUI database is WAL-mode and passed a live `PRAGMA quick_check` before being added to the staging set; no isolated restore of its staged copy has yet been performed. Pre-cutover Restic snapshot `2f3ade86` from 2026-12-07 12:51 PDT contains staged proxy and CaddyUI databases and retained wildcard certificate files; both staged databases passed `PRAGMA quick_check`.
+
+On 2026-11-08, a manual dump and subsequent Restic run succeeded; a disposable MariaDB 10.11 container with no network restored and checked all three databases successfully.
+
+On 2026-10-24, the application-generated backup passed `quick_check` and booted healthy in an isolated temporary container with the harmless recovery record present. Updated worker run `3c5ea6b7` completed snapshot, retention, and prune successfully; an exact `restic restore --verify` of its staged Command Center database verified one file, passed `quick_check`, and contained both harmless acceptance records. This proves the tested application and Restic-staged SQLite paths, not recovery of a future optional Codex login or any external AI credential.
+
+On 2026-11-09, Sambee's live database passed `quick_check`; manual Restic snapshot `5c11d86d` completed successfully; and an exact verified restore of the staged database passed `quick_check`. This verifies the VM-local Sambee application state and its Restic-staged SQLite recovery path, not recovery of the UniFi NAS data or SMB appliance credentials.
+
+Before Master Interview was retired on 2026-12-07, its VM-local appdata, release archive, and read-only résumé input fell under the existing `/srv` source. On 2026-12-04, automatic snapshot `dec72abb` completed with retention/prune success. A root-only, Interview-scoped `restic restore --verify` recovered the current Compose, archive, résumé, and appdata lock; the first three matched the live files byte-for-byte. The temporary restore was removed. This proves the selected historical snapshot and those former files, not later interview records or a complete repository read. An isolated app test separately retained a saved story, walkthrough, and both PDF editions across app-only recreation; it did not modify the production workspace. Retirement removed the local Interview files; existing Restic snapshots and VM backups remain under their normal retention policies.
+
+Manual snapshot `eeb209e6` completed on 2026-11-10 at 19:53 PST after retention and prune; a sanitized file listing confirmed the Seerr configuration paths were captured. This proves snapshot presence only: no Seerr-consistent staging or isolated Seerr restore was performed, and it does not verify the intentionally deferred user-facing request flow.
+
+The automatic observation on 2026-10-17 was snapshot `aad4a52e` at 03:05 PDT, approximately 18.600 GiB. The service exited successfully after retention and prune. A same-day read-only preflight found the timer enabled and active, the exact NAS export mounted read/write, no concurrent Restic process, protected control-file permissions, readable snapshot metadata, and no failed systemd units. A standard `restic check` completed across all 22 snapshots with no errors. A separate `restic check --read-data` then read all 1,077 packs in 4 minutes 15 seconds and found no errors.
+
+During the 2026-10-20 Docker/Arcane reset, `/mnt/nas-rotom-restic-backup` was active but read-only. Jared explicitly authorized the reset to proceed without a fresh snapshot. Later same-day Restic operations completed successfully during the authorized backup reset, but every snapshot was then intentionally removed; verify current writable repository access and select a newly created snapshot before any backup, restore, retention, or repository operation.
+
+A complete isolated restore of `aad4a52e` recovered 39,398 files/directories totaling 18.600 GiB in two minutes, and Restic `--verify` then verified all 27,581 restored files without error. Full SQLite integrity checks passed all 17 discovered restored databases, including the transactionally consistent legacy proxy, Home Assistant, and Zigbee copies. The restored Paperless PostgreSQL 18 cluster completed crash recovery with no network or published ports; logical dumps of `paperless` and `postgres` succeeded, and `pg_amcheck` passed all relations and indexes. The restored RomM MariaDB 11.8.9 cluster completed InnoDB crash recovery with no network or published ports; extended native checks and a complete logical dump succeeded. Both disposable containers and the root-only 19 GiB rehearsal tree were removed after evidence retention.
+
+Manual post-credential-path snapshot `333c87b3` also completed successfully. The current database-layer rehearsal does not prove NAS-resident media consistency or authenticated application behavior; those remain separate acceptance gates.
+
+On 2026-10-20, Jared explicitly cleared all 22 snapshots in this repository and completed Restic prune, removing 16.462 GiB. The final `restic snapshots` check returned no snapshots. Jared then ran the retained backup launcher and verified two new automatic snapshots: `7998f4f6` at 18:52:11 PDT (14.167 GiB) and `f6cae3c8` at 18:59:58 PDT (14.165 GiB). The repository, worker, credential path, and timer remain configured; the reset did not retire the Rotom backup service. The preceding snapshot and restore results remain historical evidence only and must not be treated as a currently available recovery point.
+
+### PVE Restic recovery
+
+On 2026-10-17 the timer was enabled and active, the exact repository mount was read/write, and no failed systemd units were present. Snapshot `19ed0226` from 04:00:21 PDT was selected from ten retained snapshots. A full-data-read check read both repository packs without error. A root-only `0700` staging restore recovered 307 files/directories totaling 231.557 KiB, and Restic `--verify` verified all 116 restored files. The reviewed inventory contained the expected boot, network, package, public PVE configuration, VM configuration, service, worker, and reconstruction evidence; its private-material path scan was empty. Public `/root/.ssh/authorized_keys` data is reconstruction evidence, not a private key. Exact-target cleanup removed the 920 KiB staging tree; PVE root retained 56 GiB free, the timer remained enabled and active, the service was correctly inactive between runs, and zero failed units were present.
+
+On 2026-10-20, Jared explicitly cleared all 11 PVE Restic snapshots and completed prune, removing 572.228 KiB. The final `restic snapshots` check returned no snapshots. Jared then ran the retained PVE backup launcher and verified two new automatic snapshots: `75c4b19a` at 18:57:48 PDT (232.046 KiB) and `00600860` at 19:00:15 PDT (232.049 KiB). The PVE repository, worker, credential path, and timer remain configured; earlier PVE verification and restore results remain historical evidence, not current recovery points. The normal worker's local `/var/backups/pve-restic-recovery` staging tree was present at the same day's 04:00 run, with a `files/` recovery tree, inventory files, and `RESTORE-NOTES.txt`; it is local recovery material, not an additional Restic snapshot.
+
+### Whole-VM recovery
+
+On 2026-10-17 eight retained VMID 100 archives were present. The newest archive, `vzdump-qemu-100-2026_10_17-05_00_07.vma.zst` (40,777,108,083 bytes), passed a complete zstd stream test producing 75,669,850,112 decompressed bytes. Full streamed VMA verification reached 100 percent with pipeline status zero, found the expected VM configuration, 540,672-byte EFI disk, and 107,374,182,400-byte `scsi0`, and reported 107,374,772,224 total bytes with 29.5 percent sparse data.
+
+The same archive then completed a disposable restore on 2026-10-17 into VMID `101` on temporary directory storage backed by the exact VM-backup NFS export, avoiding local thin-pool overcommit. Before boot, the test VM was set to `onboot=0`, reduced to 1 GiB and two cores, and stripped of its NIC, iGPU, ConBee, and Bluetooth attachments. It booted without network or host-device access; the guest agent responded on the fifth three-second poll and reported hostname `rotom`, Debian 13, and kernel `6.12.107+deb13-amd64`. PVE remained healthy with zero failed units and at least 1.6 GiB memory available during the test. Graceful shutdown timed out, so the disposable guest was stopped; this does not prove graceful application shutdown. Exact-target cleanup removed VMID `101`, its two NFS-backed disks, the temporary storage definition, and the test path. Production VMID `100` remained running and guest-agent responsive, the archive remained present, the PVE Restic timer remained enabled/active, and NFS available-space accounting returned to the pre-test `3,794,723,328 KiB`. This proved restoration of that archive and isolated OS boot on 2026-10-17, not authenticated application behavior or a full production-size boot under replacement-hardware conditions. Archive availability changes under normal retention.
+
+An earlier 2026-09-29 disposable restore remains useful historical portability evidence; the later 2026-10-17 exercise superseded it for archive-specific restore and isolated-boot readiness.
+
+Jared's 2026-10-20 read-only PVE check confirmed that `rotom-vm-daily` remains enabled with the recorded VMID 100, snapshot, zstd, `05:00`, and `7 daily / 4 weekly / 6 monthly` policy. The storage listed three VMID 100 archives from October 18, 19, and 20; PVE reported zero failed units. This confirmed scheduled-archive availability at that inspection, while the separate 2026-10-17 VMA verification and isolated restore remain the applicable restoration evidence.
+
+Later on 2026-10-20, Jared explicitly removed those three retained VMID 100 archives. A final `pvesm list nas-rotom-vm-backup --content backup --vmid 100` listing was empty. Jared then ran the retained manual VZDump worker successfully: `vzdump-qemu-100-2026_10_20-19_01_20.vma.zst` is the single listed archive, 34,853,099,624 bytes (32.46 GiB), after a 100 GiB guest stream completed at 19:09:16 PDT. `rotom-vm-daily` remains enabled; earlier VMA verification and restore results remain historical evidence only.
 
 ### Final pre-virtualization Restic baseline
 
@@ -590,29 +659,9 @@ The acquisition-stream and complete stored-image reread hashes matched, and part
 
 The guest Shared Drive mount is retired. Accessing, retaining, or restoring this NAS-resident image requires a separately authorized NAS path and exact target verification. The image and Restic repository are on different shares of the same physical UNAS appliance and therefore share that failure domain.
 
-## 7. Restore Procedure
+<a id="9-related-documentation"></a>
 
-1. Identify the failure domain and the authoritative source before changing anything.
-2. Stop writers only when the selected application or restore method requires it.
-3. Verify the selected Restic snapshot, VZDump archive, NAS snapshot, or raw image exists and matches the intended system and date.
-4. Restore into an isolated target whenever practical. Never overwrite current production data merely to test recoverability.
-5. Preserve numeric ownership, modes, ACLs, service identity, Compose paths, and non-creating NAS-bind protections.
-6. Validate files and databases before promotion. Use application-native integrity checks where available.
-7. Promote only the reviewed target, then verify the application, storage, network, proxy, and backup state.
-8. Retain the command results, selected recovery identifier, checksums, and validation evidence.
-
-Stop if the repository is locked by active work, credentials are unavailable, the target contains current data, the expected source is not the documented filesystem, or the requested action would change retention, prune data, delete a recovery point, or overwrite protected state without explicit authorization.
-
-## 8. Recovery Limitations and Outstanding Work
-
-- No off-site layer is documented; Rotom Restic, PVE Restic, VM Backup, and NAS snapshots share the local site and substantial hardware failure domains.
-- The raw NVMe image has not been restored to bare metal.
-- Current detailed transcripts for the owner-confirmed Restic, VMA/disposable-restore, and Libraries NAS restore exercises were not supplied.
-- NAS snapshot schedules and exact retention must be revalidated before incident reliance.
-- Root-only historical rollback artifacts require exact-path inspection before any retention decision.
-- Credentials, repository internals, NAS snapshot policy, and retention/prune behavior require separate authorization to change.
-
-## 9. Related Documentation
+## Related Documentation
 
 - [02 — Docker Services](02-Docker-Services.md)
 - [04 — NAS and Storage](04-NAS-and-Storage.md)

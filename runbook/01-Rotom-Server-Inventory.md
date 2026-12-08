@@ -4,7 +4,7 @@
 **Document role:** Task-first starting page, symptom router, architecture overview, and source map
 **Hosts:** PVE hypervisor `pve` and portable Debian VM `rotom`  
 **Baseline verified:** Mixed evidence dates; see section-level evidence notes  
-**Documentation updated:** 2026-12-07 — Route Homepage card reviews
+**Documentation updated:** 2026-12-07 — Align task routing and authoritative content ownership
 **Related canonical sources:** `02-Docker-Services.md`, `03-Network-and-Domains.md`, `04-NAS-and-Storage.md`, `05-Backup-and-Restore.md`, `06-Maintenance-and-Automation.md`, `07-Users-and-Permissions.md`, `08-Rotom-Directory-Tree.txt`
 **Change history and update rules:** [00-Rotom-Change-Log.md](00-Rotom-Change-Log.md)
 
@@ -22,7 +22,8 @@ Choose the row that best matches the work. In the destination, read the current-
 
 | Task or symptom | Canonical destination |
 |---|---|
-| Website, container, or application unavailable | [02 — container and Docker-backed website diagnosis and recovery](02-Docker-Services.md#diagnose-and-recover-a-container-or-docker-backed-website) |
+| Docker-backed website unavailable | [02 — scoped website diagnosis and recovery](02-Docker-Services.md#diagnose-and-recover-a-docker-backed-website) |
+| Another container or application unavailable | [02 — application task router and service contracts](02-Docker-Services.md#start-by-task-or-symptom) |
 | Add a new Docker application or its Homepage entry | [02 — Docker application placement and Homepage registration](02-Docker-Services.md#register-a-new-docker-application-and-homepage-entry) |
 | Review, arrange, or update Homepage cards of any type | [06 — Homepage Card Standard](06-Maintenance-and-Automation.md#homepage-card-standard) |
 | Upload or play an audiobook | [02 — Audiobookshelf upload and playback](02-Docker-Services.md#audiobookshelf-upload-and-playback) |
@@ -32,13 +33,13 @@ Choose the row that best matches the work. In the destination, read the current-
 | Add and verify a CaddyUI web UI route, or review its public/private policy | [03 — step-by-step CaddyUI route procedure](03-Network-and-Domains.md#add-and-verify-a-web-ui-route-in-caddyui) |
 | NAS path, NFS mount, or storage dependency unavailable | [04 — configured NAS-mount diagnosis and recovery](04-NAS-and-Storage.md#diagnose-and-recover-a-configured-nas-mount) |
 | RomM browser upload, ROM-library write boundary, or metadata-provider health | [02 — RomM upload and metadata-provider contract](02-Docker-Services.md#romm-upload-and-metadata-provider-contract) |
-| Backup execution, failure, repository verification, or restore | [05 — backup and restore task router](05-Backup-and-Restore.md#start-by-task-or-symptom) |
+| Inspect backup failure, select recovery evidence, or plan Jared-executed backup work | [05 — backup and restore task router](05-Backup-and-Restore.md#start-by-task-or-symptom) |
 | Timer, scheduled automation, update, or maintenance problem | [06 — automation and maintenance task router](06-Maintenance-and-Automation.md#start-by-task-or-symptom) |
 | Permission, ownership, user, group, identity, or access problem | [07 — identity and access task router](07-Users-and-Permissions.md#start-by-task-or-symptom) |
 | Add or retrieve a Rotom credential through Bitwarden Secrets Manager | [07 — Bitwarden Secrets Manager credential workflow](07-Users-and-Permissions.md#bitwarden-secrets-manager-credential-workflow) |
 | SSH alias, target account, authentication method, or access-policy lookup | [07 — current SSH client and access register](07-Users-and-Permissions.md#rotom-side-ssh-client-and-access-register) |
 | Filesystem-path lookup | [08 — current and historical filesystem topology](08-Rotom-Directory-Tree.txt) |
-| Website repository synchronization or publication | [06 — documentation and synchronization workflow](06-Maintenance-and-Automation.md#6-documentation-and-synchronization-workflow) |
+| RS website synchronization or publication failure | [06 — verify or recover repository publication](06-Maintenance-and-Automation.md#verify-or-recover-repository-publication) |
 | Review or update tracked RC (Rotom Compose) configuration | [02 — Update Rotom Compose Configuration](02-Docker-Services.md#update-rotom-compose-configuration) |
 | Start or resume work from a Linear ticket | [00 — Linear Ticket Activation Contract](00-Rotom-Change-Log.md#linear-ticket-activation-contract) |
 | RS maintenance or publication | [00 — documentation maintenance rules and change history](00-Rotom-Change-Log.md#current-documentation-maintenance-rules) |
@@ -70,15 +71,15 @@ Start here, then follow the canonical subject document instead of relying on dup
 | Need | Canonical source |
 |---|---|
 | Documentation governance and dated history | [00 — maintenance contract and protected change history](00-Rotom-Change-Log.md) |
-| Containers, Compose, images, and runtime deployment | [02 — Docker service operations and current contracts](02-Docker-Services.md) |
+| Containers, Compose, images, deployment, and application workflows | [02 — Docker service operations and current contracts](02-Docker-Services.md) |
 | Addresses, DNS, ports, proxying, TLS, and exposure | [03 — network, domain, and access-path operations](03-Network-and-Domains.md) |
 | NAS exports, NFS mounts, storage ownership, and automounts | [04 — NAS storage contracts and mount recovery](04-NAS-and-Storage.md) |
 | Backup scope, repositories, verification, and restore | [05 — backup architecture, assurance, and restore procedures](05-Backup-and-Restore.md) |
-| Timers, maintenance, monitoring, and administration workflow | [06 — maintenance, automation, and RS tooling](06-Maintenance-and-Automation.md) |
+| Timers, maintenance, monitoring, and administration workflow | [06 — maintenance, Homepage monitoring, automation, and publication](06-Maintenance-and-Automation.md) |
 | Accounts, UID/GID contracts, ACLs, sudo, and access policy | [07 — identities, permissions, and administrative access](07-Users-and-Permissions.md) |
 | Filesystem topology and important paths | [08 — current topology and retained historical paths](08-Rotom-Directory-Tree.txt) |
 
-Within each subject document, use the current-state sections first. Use historical or pre-migration evidence only for provenance, reconstruction, or recovery; do not replay it as current instruction without reconciling it against live read-only state.
+Within each subject document, choose the applicable procedure and read its current-state inputs first. Use historical or pre-migration evidence only for provenance, reconstruction, or recovery; do not replay it as current instruction without reconciling it against live read-only state.
 
 ## 2. Current Rotom Summary
 
@@ -100,7 +101,7 @@ The five service accounts are locked. Their NSS home fields still name absent `/
 
 The current non-secret Compose definitions and necessary MkDocs support files are version-controlled in the nested `/srv/rotom/stacks` Git working tree and published at `https://github.com/jaredwines/rotom-compose`. The public repository is a reviewed configuration-history and off-site-copy layer only; secrets, `.env` files, appdata, Docker state, NAS data, historical copies, and generated output remain outside it. Follow the supported update workflow in document 02; do not treat this repository as a backup or a source for recreating retired services.
 
-Caddy/CaddyUI replaced legacy proxy on 2026-12-07. Caddy owns ports 80/443; CaddyUI and the Caddy admin API are loopback-only, with public password-authenticated administration at `caddy.rotom.casa`; forced TOTP is off and optional per-user TOTP remains available. Twenty-one HTTPS routes passed trusted-certificate checks and all corresponding HTTP requests redirected to HTTPS. The Caddy-managed `*.rotom.casa` certificate uses Cloudflare DNS-01. The legacy proxy container, Compose definition, stack and appdata directories, and Caddy mounts to legacy proxy certificate files are removed. The pre-cutover Restic snapshot remains the legacy proxy recovery copy; see document 03.
+Caddy/CaddyUI replaced legacy proxy on 2026-12-07. Caddy owns ports 80/443; CaddyUI and the Caddy admin API are loopback-only, with public password-authenticated administration at `caddy.rotom.casa`; forced TOTP is off and optional per-user TOTP remains available. At cutover, twenty-one HTTPS routes passed trusted-certificate checks and all corresponding HTTP requests redirected to HTTPS; this is dated evidence. The current route table in document 03 has twenty hostnames after removal of a temporary compatibility route. The Caddy-managed `*.rotom.casa` certificate uses Cloudflare DNS-01. The legacy proxy container, Compose definition, stack and appdata directories, and Caddy mounts to legacy proxy certificate files are removed. The pre-cutover Restic snapshot remains the legacy proxy recovery copy; see document 03.
 
 Homepage and Glances share `/srv/rotom/stacks/platform/homepage/compose.yaml` and the private `homepage_default` network. Glances has no host listener. Command Center uses `/srv/rotom/stacks/platform/command-center/compose.yaml`, immutable linux/amd64 image digest `sha256:6f31d2117647d1db593ea1cbd9f5cb9cf2128c93014faf23c77a746fb3d3df01`, and loopback-only `127.0.0.1:8790`. Master Interview was retired on 2026-12-07; its Compose definition, container, local image and network, loopback listener, proxy route, Homepage entry, and dedicated local files are absent. `jaredwines.com` remains a supported loopback-only service but was observed stopped as described above. Aloha publishes `7778:80`.
 
@@ -130,9 +131,7 @@ Historical guest paths such as `/mnt/nas-media`, `/mnt/nas-library`, `/mnt/nas-d
 - **Rotom VM Backup:** Proxmox job `rotom-vm-daily`; VMID `100`; daily `05:00`; snapshot mode with zstd; retention `7 daily / 4 weekly / 6 monthly`.
 - **NAS-resident application data:** outside Rotom Restic because `/mnt` is excluded. Confirm the applicable NAS snapshot and isolated-restore path before relying on it.
 
-On 2026-11-08, Seafile CE was commissioned in Platform at `https://cloud.rotom.casa`. Its guarded systemd stack first accesses the existing `/mnt/nas-cloud/seafile-data` directory to activate the Cloud automount, then refuses startup unless the exact NFS source, readiness sentinel, library-data directory, and a disposable write check are present. A boot-time guard failure retries every 30 seconds for up to 15 minutes; it never starts containers against a missing, incorrect, or read-only export. A post-change reboot verified the exact Cloud NFSv3 export mounted read/write and Seafile, MariaDB, Redis, direct HTTP, and local-SNI proxy responses were healthy. Seafile library data is NAS-resident; MariaDB, Redis, configuration, logs, and secrets are VM-local. A daily application-only MariaDB dump is created around 02:30 and falls under `/srv` Restic protection; its isolated MariaDB restore passed. The Cloud NAS snapshot policy is daily at midnight with limit 128; first scheduled observation remains pending.
-
-The Seafile CLI client runs through the enabled system-level `seafile-client-jared.service` unit as `jared` and synchronizes only the `shared-folder` library to `/home/jared/seafile/shared-folder`. Its state is under `/home/jared/.ccnet`; it does not use `/mnt/nas-cloud`. On 2026-12-07, the client was linked to the library at the lowercase path and `seaf-cli status` reported it synchronized. The persistent Seahub configuration enables `ENABLE_GET_AUTH_TOKEN_BY_SESSION`; the setting was checked and the Seafile container restarted healthy. The authenticated profile page was not independently checked. Treat client version `9.0.13` as a separately reviewable maintenance item, not a current failure.
+**Seafile:** server deployment and the fail-closed Cloud startup guard belong to [02 — service contracts](02-Docker-Services.md#2-current-service-contracts); the Cloud export belongs to [04 — storage policy](04-NAS-and-Storage.md#1-current-storage-and-recovery-policy). [05 — NAS-resident application protection](05-Backup-and-Restore.md#5-nas-resident-application-data) owns the separate VM-local MariaDB/Restic and NAS library-data recovery boundaries and their evidence. [06 — Seafile client for Jared](06-Maintenance-and-Automation.md#seafile-client-for-jared) owns local client synchronization and its verification limits.
 
 On 2026-10-20, Jared intentionally cleared the Rotom Restic repository, PVE Restic repository, and every retained VMID 100 VMA archive. Final checks then showed two new Rotom Restic snapshots (latest `f6cae3c8`, 14.165 GiB), two new PVE Restic snapshots (latest `00600860`, 232.049 KiB), and one VMID 100 VMA archive, `vzdump-qemu-100-2026_10_20-19_01_20.vma.zst` (34,853,099,624 bytes). The existing timers and `rotom-vm-daily` job were retained throughout; select and verify an appropriate current recovery point before relying on protection.
 
@@ -195,6 +194,8 @@ If another RS component conflicts with the applicable current runbook about Roto
 
 ## 9. Canonical Fact Ownership
 
-Document 01 routes tasks and summarizes current state; it does not replace the detailed owning documents. Application facts belong to document 02, transport to 03, storage and NAS contracts to 04, backup/recovery facts and ordinary restores to 05, automation to 06, identities to 07, topology to 08, and governance/history to 00. The repository's supplementary total-loss guide orchestrates these subjects without becoming an RS fact owner.
+Document 01 routes tasks and summarizes current state; it does not replace the detailed owning documents. Application facts belong to document 02, transport to 03, storage and NAS contracts to 04, backup scope, retention, recovery evidence, and ordinary restores to 05, schedules, monitoring, Homepage card standards, and automation to 06, identities to 07, topology to 08, and governance/history to 00. The repository's supplementary total-loss guide orchestrates these subjects without becoming an RS fact owner.
 
 When a current fact changes, update its owner, affected runbook procedure, task-router destination if needed, revalidation triggers, structural tests, and the protected change log in the same authorized task.
+
+Place future material using [Content Placement and Document Layout](00-Rotom-Change-Log.md#content-placement-and-document-layout). Preserve essential offline recovery inputs in the guide while linking to their canonical owners.

@@ -14,8 +14,8 @@ flowchart TB
     PVE -->|"hosts"| ROTOM
     ROTOM -->|"NFS storage"| NAS
     PVE -->|"backup destinations"| NAS
-    ROTOM --> PLATFORM["Platform<br/>Proxy, Homepage, Glances,<br/>Arcane, DDNS, Rotom Support"]
-    ROTOM --> LIBRARIES["Libraries<br/>Jellyfin, Radarr, Sonarr, Prowlarr,<br/>qBittorrentVPN, RomM, Paperless"]
+    ROTOM --> PLATFORM["Platform<br/>Proxy, Homepage, Glances,<br/>Arcane, DDNS, Rotom Support,<br/>Command Center, Seafile, Sambee"]
+    ROTOM --> LIBRARIES["Libraries<br/>Jellyfin, Radarr, Sonarr, Prowlarr,<br/>qBittorrentVPN, RomM, Paperless,<br/>Seerr, Audiobookshelf"]
     ROTOM --> WEBSITES["Hosted Websites<br/>Aloha Millworks, Jared Wines"]
     ROTOM --> GAMES["Game Servers<br/>Palworld · Jared and Fran"]
     ROTOM --> SMART["Smart Home<br/>Home Assistant, Homebridge"]
@@ -33,6 +33,7 @@ flowchart LR
     LOCALDNS["LAN DNS"]
     GATEWAY["UniFi gateway"]
     CADDY["Caddy HTTPS proxy<br/>on Rotom"]
+    UI["CaddyUI<br/>loopback administration"]
     WEB["Web applications<br/>and hosted websites"]
     SUPPORT["Public Rotom Support<br/>loopback upstream"]
     PVE["Public PVE UI<br/>HTTPS upstream"]
@@ -45,6 +46,7 @@ flowchart LR
     GATEWAY -->|"web requests"| CADDY
     LAN -->|"web requests"| CADDY
     LAN -->|"direct access"| DIRECT
+    UI -. "manages routes" .-> CADDY
     CADDY -->|"hostname routes"| WEB
     CADDY -->|"public route"| SUPPORT
     CADDY -->|"public route"| PVE
@@ -59,7 +61,8 @@ Each arrow describes a different protection path. The NAS holds both application
 ```mermaid
 flowchart LR
     LOCAL["Rotom VM-local data<br/>including /srv/rotom"]
-    LIB["NAS Libraries data<br/>including Paperless media"]
+    LIB["NAS Libraries data<br/>including Paperless and audiobooks"]
+    CLOUD["NAS Cloud data<br/>Seafile library payload"]
     PVEHOST["PVE host configuration<br/>and recovery material"]
     RESTIC["Rotom Restic Backup<br/>selected guest-local data"]
     VM["Rotom VM Backup<br/>PVE VZDump · VM 100"]
@@ -72,11 +75,12 @@ flowchart LR
     LOCAL -->|"VM disk"| VM --> VREPO
     PVEHOST --> PVER --> PREPO
     LIB --> SNAP
+    CLOUD --> SNAP
 ```
 
-- **Rotom Restic** protects selected guest-local paths; it excludes `/mnt` and does not back up the external Libraries data.
+- **Rotom Restic** protects selected guest-local paths; it excludes `/mnt` and does not back up the external Libraries or Cloud data.
 - **Rotom VM Backup** protects the VM disk, not the contents of external NFS mounts.
-- **NAS snapshots** protect NAS-resident Libraries data. Paperless media and its VM-local database need compatible recovery points.
+- **NAS snapshots** protect NAS-resident Libraries and Cloud data. Paperless and Seafile payloads need recovery points compatible with their VM-local databases; confirm specific NAS coverage before relying on it.
 - **PVE Restic** protects selected PVE host configuration and recovery material separately from the Rotom VM.
 
-Game Servers, Smart Home, and Hosted Websites also have empty NAS service-boundary mounts; their current application state remains VM-local. NAS snapshot protection was owner-confirmed, while exact NAS control-plane settings were not exported during the documented review. See [backup and restore](../runbook/05-Backup-and-Restore.md), [NAS and storage](../runbook/04-NAS-and-Storage.md), and the detailed [architecture system overview](Rotom-Architecture-System.md).
+The former empty Game Servers, Smart Home, and Hosted Websites NAS service-boundary mounts were retired on 2026-10-20; their application state remains VM-local. NAS snapshot protection was owner-confirmed, while exact NAS control-plane settings were not exported during the documented review. See [backup and restore](../runbook/05-Backup-and-Restore.md), [NAS and storage](../runbook/04-NAS-and-Storage.md), and the detailed [architecture system overview](Rotom-Architecture-System.md).

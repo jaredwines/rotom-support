@@ -135,19 +135,19 @@ require_text 08-Rotom-Directory-Tree.txt "# PRE-MIGRATION RESTORATION TARGET"
 require_text 08-Rotom-Directory-Tree.txt "# RETIRED PATH WARNINGS"
 require_text 08-Rotom-Directory-Tree.txt "# RECOVERY RULES"
 
-require_text 02-Docker-Services.md "## Diagnose and Recover a Container or Docker-Backed Website"
+require_text 02-Docker-Services.md "### Diagnose and Recover a Docker-Backed Website"
 require_text 02-Docker-Services.md "## Register a New Docker Application and Homepage Entry"
 require_text 02-Docker-Services.md "Every new Docker-based application or workload deployed on Rotom has exactly one current service-domain assignment and one Homepage entry"
 require_text 02-Docker-Services.md "Each independently operated application's Homepage entry renders exactly one availability indicator."
 require_text 02-Docker-Services.md "Apply the all-card content, placement, and ordering rules in the [Homepage Card Standard](06-Maintenance-and-Automation.md#homepage-card-standard)."
 require_text 02-Docker-Services.md "Give each independently operated application entry exactly one availability indicator according to the Homepage Card Standard."
-require_text 06-Maintenance-and-Automation.md "### Homepage Card Standard"
+require_text 06-Maintenance-and-Automation.md "## Homepage Card Standard"
 require_text 06-Maintenance-and-Automation.md "This standard covers every Homepage card"
 require_text 06-Maintenance-and-Automation.md '`/srv/rotom/appdata/platform/homepage/config/services.yaml`'
 require_text 06-Maintenance-and-Automation.md "Write the description."
 require_text 06-Maintenance-and-Automation.md "order them by workflow when that makes the section easier to scan"
 require_text 06-Maintenance-and-Automation.md 'use `siteMonitor` for an authorized, supported operator-facing HTTP(S) endpoint, otherwise use Docker status'
-require_text 06-Maintenance-and-Automation.md "Never configure both or invent an endpoint."
+require_text 06-Maintenance-and-Automation.md "Never configure both indicators or invent an endpoint."
 require_text 06-Maintenance-and-Automation.md "Review, arrange, or update any Homepage card"
 require_text 01-Rotom-Server-Inventory.md "Review, arrange, or update Homepage cards of any type"
 require_text 04-NAS-and-Storage.md "## Diagnose and Recover a Configured NAS Mount"
@@ -158,7 +158,7 @@ require_text 05-Backup-and-Restore.md "## Rehearse a Complete Rotom Restic Resto
 require_text 05-Backup-and-Restore.md "rotom-restic-backup.service"
 require_text 05-Backup-and-Restore.md "Changes Rotom and protected storage/repository state"
 require_text 06-Maintenance-and-Automation.md "## Investigate a Failed Timer or Automation"
-require_text 06-Maintenance-and-Automation.md "### Verify or recover repository publication"
+require_text 06-Maintenance-and-Automation.md "## Verify or Recover Repository Publication"
 require_text 07-Users-and-Permissions.md "## Diagnose an Identity, Ownership, or Access Failure"
 require_text 07-Users-and-Permissions.md "### Rotom-side SSH client and access register"
 require_text 07-Users-and-Permissions.md '`id_ed25519_github`'
@@ -173,7 +173,7 @@ require_text 02-Docker-Services.md '## Audiobookshelf Upload and Playback'
 require_text 02-Docker-Services.md '| Audiobookshelf | Supported active service |'
 require_text 02-Docker-Services.md 'The root account username is `jwines760@gmail.com`'
 require_text 03-Network-and-Domains.md '| `audiobookshelf.rotom.casa` | `127.0.0.1:13378` |'
-require_text 03-Network-and-Domains.md '### Add and verify a web UI route in CaddyUI'
+require_text 03-Network-and-Domains.md '## Add and verify a web UI route in CaddyUI'
 require_text 03-Network-and-Domains.md "**Auto SSL (Let's Encrypt)**"
 require_text 03-Network-and-Domains.md '**IP Allowlist / Blocklist**'
 require_text 03-Network-and-Domains.md 'all 21 HTTP requests redirected with `308`'
@@ -207,7 +207,7 @@ require_text 06-Maintenance-and-Automation.md 'Docker-socket access remains root
 require_text 06-Maintenance-and-Automation.md '/srv/rotom/appdata/platform/mkdocs-rr/repository'
 require_text 07-Users-and-Permissions.md 'Aloha'\''s and Jared Wines'\'' site content is owned within Hosted Websites roots'
 require_text 07-Users-and-Permissions.md 'Seerr runs as image identity UID:GID `1000:1000`'
-require_text 08-Rotom-Directory-Tree.txt '29 containers total, 26 running, 22 networks including Docker defaults, 14'
+require_text 08-Rotom-Directory-Tree.txt 'seafile/compose.yaml'
 require_text 08-Rotom-Directory-Tree.txt 'seerr/compose.yaml'
 require_text 08-Rotom-Directory-Tree.txt 'mkdocs-rr/compose.yaml'
 
@@ -245,9 +245,9 @@ else
 fi
 
 for pair in \
-    '02-Docker-Services.md:Diagnose and Recover a Container or Docker-Backed Website' \
+    '02-Docker-Services.md:Diagnose and Recover a Docker-Backed Website' \
     '02-Docker-Services.md:Register a New Docker Application and Homepage Entry' \
-    '06-Maintenance-and-Automation.md:4. Monitoring and Retired Alerting' \
+    '06-Maintenance-and-Automation.md:Current Monitoring' \
     '03-Network-and-Domains.md:Diagnose a Proxy, Listener, DNS, TLS, Routing, or External-Access Failure' \
     '04-NAS-and-Storage.md:Diagnose and Recover a Configured NAS Mount' \
     '05-Backup-and-Restore.md:Start by Task or Symptom' \
@@ -255,7 +255,7 @@ for pair in \
     '07-Users-and-Permissions.md:Start by Task or Symptom'
 do
     file=${pair%%:*}; heading=${pair#*:}
-    grep -Fq -- "## $heading" "$REPO_ROOT/runbook/$file" && pass "router destination: $file#$heading" || fail "missing router destination: $file#$heading"
+    grep -Eq -- "^#{2,3} $heading$" "$REPO_ROOT/runbook/$file" && pass "router destination: $file#$heading" || fail "missing router destination: $file#$heading"
 done
 
 if find "$REPO_ROOT" -maxdepth 2 -type f -path '*/runbooks/*' | grep -q .; then
@@ -295,6 +295,7 @@ while IFS= read -r record; do
     fi
 
     matched=0
+    grep -Fq -- "id=\"$fragment\"" "$destination" && matched=1
     while IFS= read -r heading; do
         slug=$(printf '%s\n' "$heading" |
             tr '[:upper:]' '[:lower:]' |
@@ -317,11 +318,60 @@ for file in "$REPO_ROOT/runbook"/*.md "$REPO_ROOT"/*.md; do
     (( fences % 2 == 0 )) && pass "balanced fences: ${file#$REPO_ROOT/}" || fail "unbalanced fences: ${file#$REPO_ROOT/}"
 done
 
-if grep -R -n -E -- '-----BEGIN (OPENSSH|RSA|EC|DSA) PRIVATE KEY-----|(^|[[:space:]])(token|password|secret)[[:space:]]*=[[:space:]]*[^<[:space:]]' \
-    "$REPO_ROOT/runbook"/0[0-8]-* "$REPO_ROOT/README.md" "$REPO_ROOT/support" >/dev/null 2>&1; then
-    fail "possible secret or private-key material found"
+# Check tracked documentation; never print a suspected secret's value.
+if python3 - "$REPO_ROOT" <<'PY_SECRET'
+from pathlib import Path
+import re, subprocess, sys
+root = Path(sys.argv[1])
+paths = subprocess.check_output(['git', '-C', str(root), 'ls-files', '-z']).decode().split('\0')
+pattern = re.compile(r'-----BEGIN (?:OPENSSH|RSA|EC|DSA) PRIVATE KEY-----|(?:^|\s)(?:token|password|secret)\s*=\s*[^<\s]+')
+issues = []
+for name in paths:
+    if not name.endswith(('.md', '.txt')):
+        continue
+    for number, line in enumerate((root / name).read_text().splitlines(), 1):
+        # This documented extraction assigns parsed fields, never a credential literal.
+        if line == 'user, password = fields["User"], fields["Password"]':
+            continue
+        if pattern.search(line):
+            issues.append(f'{name}:{number}: possible secret/private-key material')
+if issues:
+    print('\n'.join(issues), file=sys.stderr)
+    sys.exit(1)
+PY_SECRET
+then
+    pass "tracked documentation secret-pattern scan"
 else
-    pass "no secret/private-key material pattern found"
+    fail "secret-pattern scan or tracked-document read failed"
+fi
+
+require_text 00-Rotom-Change-Log.md '### Content Placement and Document Layout'
+require_text 00-Rotom-Change-Log.md '### Required RS Validation'
+require_file internals/tooling/test-rs-docs
+require_text 06-Maintenance-and-Automation.md 'For a non-Docker application without a supported HTTP(S) endpoint, document the exception'
+require_text 06-Maintenance-and-Automation.md "Seerr's Docker-only check below"
+require_text 05-Backup-and-Restore.md '## Repository Assurance Procedure Status'
+require_text 03-Network-and-Domains.md 'three exact guest NFS sources and the two separate PVE'
+require_text guide/Editing-Docker-Compose.md 'Complete the canonical RC validation, reviewed commit, and push'
+
+if python3 - "$REPO_ROOT" <<'PY_CHECK'
+from pathlib import Path
+import re, sys
+root = Path(sys.argv[1])
+for path in sorted((root / 'runbook').glob('0[2-7]-*.md')):
+    text = path.read_text()
+    procedure = re.search(r'^#{2,3} (?:Diagnose|Investigate|Run and Verify)', text, re.M)
+    reference = re.search(r'^#{2,3} Current (?:Reference|Network|Storage|Recovery|Maintenance|Identity)', text, re.M)
+    outstanding = re.search(r'^## (?:Outstanding|Known Gaps|Recovery Limitations)', text, re.M)
+    history = re.search(r'^## (?:Historical|Retired|Recovery-Critical Historical)', text, re.M)
+    assert procedure and reference and procedure.start() < reference.start(), path
+    assert outstanding and history and outstanding.start() < history.start(), path
+print('PASS  procedure/reference/uncertainty/history order in documents 02–07')
+PY_CHECK
+then
+    pass "shared operational layout"
+else
+    fail "shared operational layout"
 fi
 
 if (( FAILURES > 0 )); then

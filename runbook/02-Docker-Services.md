@@ -1,10 +1,14 @@
-# 02 - Rotom Docker Services Inventory
+# 02 - Docker Deployment and Application Operations
+
+<a id="7-outstanding--needs-verification"></a>
+
+<a id="02---rotom-docker-services-inventory"></a>
 
 **Documentation set:** Rotom Support
-**Document role:** Canonical source for Docker/Compose service inventory and deployment details
-**Scope:** Rotom workload layer; section 1 records the current supported deployment and observed runtime discrepancy
+**Document role:** Canonical source for Docker/Compose deployment, service contracts, and application operations
+**Scope:** Rotom workload layer; the runtime reference records the current supported deployment and observed runtime discrepancy
 **Baseline verified:** Mixed evidence dates; see section-level evidence notes  
-**Documentation updated:** 2026-12-07 — Clarify Docker-specific Homepage registration
+**Documentation updated:** 2026-12-07 — Organize deployment, application procedures, current reference, and retired material
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `03-Network-and-Domains.md`, `04-NAS-and-Storage.md`, `05-Backup-and-Restore.md`, `06-Maintenance-and-Automation.md`, `07-Users-and-Permissions.md`
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
 **Change history and update rules:** [00-Rotom-Change-Log.md](00-Rotom-Change-Log.md)
@@ -13,30 +17,38 @@ Record substantive changes to this document in the change log as part of the sam
 
 ## Navigation and Authority
 
-- Start with **1. Current Docker Runtime and Deployment State** and **2. Current Service Contracts** for the supported runtime baseline.
-- Use **6. Reconstruction-Critical Information** only after reconciling it with section 1 and current live Compose/container evidence.
+- Start with **Current Docker Runtime and Deployment State** and **Current Service Contracts** for the supported runtime baseline.
+- Use **Reconstruction-Critical Information** only after reconciling it with the runtime reference and current live Compose/container evidence.
 - Treat the superseded `infra`, `media`, `gameserver`, `smarthome`, and `web` domain names as retired unless a current section explicitly identifies a surviving artifact.
 - Use **Outstanding / Needs Verification** before relying on an unverified behavior, and **Related Documentation** for storage, network, identity, backup, and automation ownership.
-- This file owns Docker/Compose deployment facts; it does not replace the canonical storage, network, backup, or permission contracts in documents 03–07.
+- This file owns Docker/Compose deployment facts and application operations; it does not replace the canonical storage, network, backup, or permission contracts in documents 03–07.
+
+**Critical safety:** Preserve existing identities, persistent data, non-creating NAS binds, and documented desired state. A Homepage entry, RC update, or healthy container does not authorize a lifecycle action or prove application behavior. Read the applicable procedure before changing state; NAS failures go to document 04 and recovery-point selection to document 05.
 
 ## Start by Task or Symptom
 
-- For a stopped or missing supported container, failed health check, direct application failure, or Docker-backed website outage, use the procedure immediately below.
+- For an outage of a supported Docker-backed website, use [Diagnose and Recover a Docker-Backed Website](#diagnose-and-recover-a-docker-backed-website). That procedure excludes database-backed applications.
+- For another application failure, establish its [current service contract](#2-current-service-contracts), exact Compose path, desired state, and applicable procedure below. If no recovery procedure covers the failure, retain read-only evidence and obtain a service-specific recovery plan before changing state.
 - Before deploying a new Docker application or adding its Homepage entry, use [Register a New Docker Application and Homepage Entry](#register-a-new-docker-application-and-homepage-entry).
 - For a completed movie or show missing from Jellyfin, follow [Completed Media Import Contract](#completed-media-import-contract) from the payload through Radarr or Sonarr import to Jellyfin detection.
 - To cancel a Seerr request that has already reached Sonarr, Radarr, or qBittorrent, use [Cancel an Active Seerr Delivery](#cancel-an-active-seerr-delivery). Do not assume deleting a Seerr request cancels downstream work.
 - To upload and play books through Audiobookshelf, use [Audiobookshelf Upload and Playback](#audiobookshelf-upload-and-playback).
+- For RomM browser uploads or metadata-provider work, use [RomM Upload and Metadata-Provider Contract](#romm-upload-and-metadata-provider-contract).
 - **Update RC** means update the reviewed non-secret **Rotom Compose** configuration. Use [Update Rotom Compose Configuration](#update-rotom-compose-configuration) before applying the separately authorized service change.
 - If the direct listener works but proxy, TLS, DNS, routing, or public access fails, continue in [document 03](03-Network-and-Domains.md#diagnose-a-proxy-listener-dns-tls-routing-or-external-access-failure).
 - If a bind source is an unavailable NFS path, use [document 04](04-NAS-and-Storage.md#diagnose-and-recover-a-configured-nas-mount) before changing Docker state.
 
-## Diagnose and Recover a Container or Docker-Backed Website
+## Procedures
 
-### 1. Outcome
+<a id="diagnose-and-recover-a-container-or-docker-backed-website"></a>
+
+### Diagnose and Recover a Docker-Backed Website
+
+#### 1. Outcome
 
 Identify whether a website failure is in the container, host listener, Caddy proxy path, or external path. Recover only a website whose desired running state is already established, then verify its direct and proxied responses without changing persistent content or unrelated routes.
 
-### 2. Use this runbook when
+#### 2. Use this runbook when
 
 - a Docker-backed website is unavailable;
 - Caddy returns `502` for a website;
@@ -50,13 +62,13 @@ Do **not** use this runbook to:
 - recover a database-backed application;
 - restart Docker or Caddy as a blanket first step.
 
-### 3. Impact and authorization
+#### 3. Impact and authorization
 
 A read-only diagnosis has no intended outage. Starting an existing stopped container affects only that container. `docker compose up -d` can create or replace the selected project and must be used only after its desired state, Compose path, bind source, and image are confirmed.
 
 Caddy is shared by all proxied services. Do not restart or recreate it merely because one site fails. Never print environment files, credentials, private keys, or certificate private material.
 
-### 4. Canonical current-state inputs
+#### 4. Canonical current-state inputs
 
 | Site | Desired-state status | Compose file | Container | Direct check | Proxied check |
 |---|---|---|---|---|---|
@@ -67,7 +79,7 @@ The final 2026-10-15 recovery established `jaredwines.com` with loopback-only pu
 
 Caddy and CaddyUI run host-networked from `/srv/rotom/stacks/platform/caddy/compose.yaml`; Caddy owns ports 80/443. The legacy proxy container, tracked Compose definition, and legacy proxy appdata are retired and removed. Caddy's own `/srv/rotom/appdata/platform/caddy/data` holds its active certificates and renewal state. The pre-cutover Restic snapshot is the retained legacy proxy recovery copy. Current routes use host or loopback listeners rather than cross-project Docker DNS.
 
-### 5. Read-only preflight
+#### 5. Read-only preflight
 
 Set the exact known-active target. The example commands below are deliberately scoped to Aloha Millworks.
 
@@ -99,7 +111,7 @@ Expected result for Aloha is a valid Compose definition, a running container, a 
 
 If the target is not Aloha, first obtain its exact current container, Compose path, listener, expected response, persistent-data boundary, and desired deployment state from documents 02/03 and live read-only evidence. Do not substitute a guessed port or project name.
 
-### 6. Stop conditions
+#### 6. Stop conditions
 
 Stop before changing state if:
 
@@ -111,9 +123,9 @@ Stop before changing state if:
 - more than one unrelated route is failing, Caddy itself is unhealthy, or ports `80`/`443` are unavailable;
 - recovery would require editing Compose, proxy configuration, DNS, TLS, firewall, router, or application content.
 
-### 7. Procedure
+#### 7. Procedure
 
-#### Existing supported container is stopped
+##### Existing supported container is stopped
 
 Start only the exact existing container. This is smaller than recreating the project.
 
@@ -125,7 +137,7 @@ sudo docker start alohamillworks.com
 
 Wait a few seconds, then perform all verification in section 8.
 
-#### Supported container is absent but Compose and bind source match
+##### Supported container is absent but Compose and bind source match
 
 Confirm the content root exists and remains read-only in the rendered Compose model.
 
@@ -149,7 +161,7 @@ sudo docker compose \
   up -d
 ```
 
-#### Direct listener works but local-SNI fails
+##### Direct listener works but local-SNI fails
 
 Do not recreate the website. Inspect Caddy state and recent logs first.
 
@@ -164,7 +176,7 @@ sudo ss -ltnp | rg ':(80|443)\b'
 
 If Caddy is down or its logs show a broader proxy failure, inspect the Caddy recovery guidance in document 03 before changing shared proxy state.
 
-### 8. Verification
+#### 8. Verification
 
 **Read-only**
 
@@ -185,13 +197,13 @@ sudo docker logs --tail 50 alohamillworks.com
 
 Success requires the Aloha container to remain running, restart count not to increase unexpectedly, the `7778` listener to remain present, and all three probes to return `200`. The website bind must remain the existing read-only source, and no unrelated container should be recreated.
 
-### 9. Rollback or recovery
+#### 9. Rollback or recovery
 
 Starting an existing supported container has no separate rollback; if it immediately fails, leave it stopped, retain its inspection and logs, and investigate the cause.
 
 If `docker compose up -d` created or replaced a container and verification fails, do not run `compose down`, remove images, or delete application data as an automatic rollback. Preserve the current object and logs. Restore a prior image or configuration only from a separately verified applicable recovery point and with explicit scope.
 
-### 10. Troubleshooting branches
+#### 10. Troubleshooting branches
 
 - **Container absent + desired state confirmed + Compose valid:** use the targeted Compose procedure.
 - **Container stopped + mount/start error:** follow the NAS runbook if the error names `/mnt/nas-*`; otherwise preserve the exact error and investigate the application/container cause.
@@ -200,29 +212,29 @@ If `docker compose up -d` created or replaced a container and verification fails
 - **Local-SNI works + public failure:** investigate public DNS, WAN routing, and certificate state under the network reference; the container is not the failing layer.
 - **Jared Wines direct or proxied failure:** the container remains stopped and there is no active Caddy route. Diagnose its direct container layer without changing the loopback-only publication or adding a proxy route.
 
-### 11. Evidence to retain
+#### 11. Evidence to retain
 
 Record the site, desired-state authority, Compose path, initial container state, direct/local-SNI/public response codes, action taken, final state, and any discrepancy. Do not retain cookies, authentication headers, environment values, or certificate private material.
 
-### 12. Related documentation
+#### 12. Related documentation
 
-- [02-Rotom Docker Services Inventory](02-Docker-Services.md)
+- [02 — Docker Deployment and Application Operations](02-Docker-Services.md)
 - [03-Network and Domains](03-Network-and-Domains.md)
 - [NAS mount recovery](04-NAS-and-Storage.md#diagnose-and-recover-a-configured-nas-mount)
 
-### 13. Maintenance notes
+#### 13. Maintenance notes
 
 Revalidate this runbook when a website's desired deployment state, Compose path, image, bind source, published port, Caddy upstream, certificate, or network model changes. Add additional sites only after their direct and proxied expected responses are verified.
 
-## Update Rotom Compose Configuration
+### Update Rotom Compose Configuration
 
-### Outcome, scope, and current inputs
+#### Outcome, scope, and current inputs
 
 Use this procedure when Jared says **Update RC** or when recording a reviewed change to a tracked file in the nested Git working tree `/srv/rotom/stacks`, whose `origin` is `git@github.com:jaredwines/rotom-compose.git`. **RC** means **Rotom Compose**. The public remote holds only current non-secret configuration history and an off-site copy; it is not a secret store, a replacement for Restic/PVE/NAS recovery, or authority to recreate retired services.
 
 The reviewed allowlist is the 23 current `compose.yaml` definitions across `platform`, `libraries`, `hosted-websites`, `game-servers`, and `smart-home`, plus `platform/mkdocs-rr/mkdocs.yml`, `platform/mkdocs-rr/scripts/publish-source`, `README.md`, and `.gitignore`. Never add `/srv/rotom/secrets`, `/srv/rotom/appdata`, Docker volumes or `/var/lib/docker`, NAS data, databases, logs, certificates, credentials, `.env` files, generated output, `.git`, or historical `*.before-*`/`*.pre-*` files.
 
-### Read-only preflight and stop conditions
+#### Read-only preflight and stop conditions
 
 **Read-only**
 
@@ -235,7 +247,7 @@ sudo docker compose -f /srv/rotom/stacks/EXACT-DOMAIN/EXACT-STACK/compose.yaml c
 
 Confirm the exact target is tracked and inspect its diff. Stop if the worktree has an unrelated change, the remote differs, the path is untracked or historical, the rendered definition fails, a literal credential is present, or the change would alter a secret, appdata, Docker/NAS persistent data, ownership boundary, or an unreviewed service contract. Do not add broad paths merely because they appear under the working tree.
 
-### Smallest action, verification, and recovery
+#### Smallest action, verification, and recovery
 
 Edit only the reviewed tracked target, validate the affected Compose project, then inspect and stage the exact path. Commit and push only the reviewed diff:
 
@@ -251,15 +263,15 @@ sudo -iu jared -- git -C /srv/rotom/stacks push
 
 Verify a clean worktree, the expected remote branch, and `docker compose ... config -q`. Git alone does not start, stop, recreate, or update a container. Apply only the separately intended targeted service action, then perform its owning service verification. If Git validation or push fails, preserve the working tree and error; do not reset, clean, force-push, or make a service change to compensate.
 
-## Register a New Docker Application and Homepage Entry
+### Register a New Docker Application and Homepage Entry
 
-### Outcome, scope, and authorization
+#### Outcome, scope, and authorization
 
 Every new Docker-based application or workload deployed on Rotom has exactly one current service-domain assignment and one Homepage entry in that domain's existing Homepage section. Each independently operated application's Homepage entry renders exactly one availability indicator. Apply the all-card content, placement, and ordering rules in the [Homepage Card Standard](06-Maintenance-and-Automation.md#homepage-card-standard). This procedure adds Docker applications only; it does not silently reclassify existing workloads.
 
 It does not authorize deployment, a container lifecycle action, persistent-data creation or migration, DNS or certificate changes, firewall changes, or a new service identity. Rotom's standing policy makes every configured `*.rotom.casa` reverse-proxy route public by default unless Jared explicitly specifies that hostname as private; no separate public-exposure approval is needed for those routes. A hostname assignment or Homepage entry still does not itself create a listener or proxy route. Follow [Update Rotom Compose Configuration](#update-rotom-compose-configuration) for reviewed RC changes and document 03 for the exact access path and any private exception.
 
-### Canonical inputs and read-only preflight
+#### Canonical inputs and read-only preflight
 
 Select exactly one of the five current service domains: **Platform**, **Libraries**, **Hosted Websites**, **Game Servers**, or **Smart Home**. Confirm the service's purpose, required persistent data, identity/ownership boundary, Compose path, and whether it needs protected inputs before choosing the domain. Use the current domain table in section 1, the relevant subject documents, and the rendered target and Homepage Compose definitions; do not infer a domain from a historical path or an intended hostname.
 
@@ -267,7 +279,7 @@ Before a change, inspect the exact proposed RC target and Homepage Compose defin
 
 Stop if no one domain clearly owns the application; the proposal would create a sixth domain; its persistence, service identity, or exposure policy is unresolved; its Homepage placement is unclear; or the RC or Homepage configuration already has an unrelated change. Resolve the decision before editing or deploying.
 
-### Required placement and Homepage registration
+#### Required placement and Homepage registration
 
 1. Assign the application to one domain and use only that domain's approved Compose, appdata, and, where necessary, secrets roots. Do not create alternate top-level service trees.
 2. Treat databases, caches, exporters, and sidecars that serve one application as companion containers. Represent them through the parent application's single Homepage entry unless they are separately operated applications with their own ownership, lifecycle, and operator purpose.
@@ -275,27 +287,80 @@ Stop if no one domain clearly owns the application; the proposal would create a 
 4. Give each independently operated application entry exactly one availability indicator according to the Homepage Card Standard. Do not combine `siteMonitor` and Docker status or invent an endpoint.
 5. A service-domain assignment or Homepage entry does not create an access path. Add and verify a CaddyUI route only when the application has an operator-facing web UI that should be reached by a `*.rotom.casa` hostname. Background-only applications and internal companion containers do not need a route. After the web UI is healthy at its direct endpoint, follow the [step-by-step procedure in document 03](03-Network-and-Domains.md#add-and-verify-a-web-ui-route-in-caddyui). Every configured `*.rotom.casa` route is public by default under Jared's standing policy unless he explicitly identifies that hostname as private. DNS and certificate changes, firewall changes, and private-route controls still require review under document 03.
 
-### Verification, recovery, and evidence
+#### Verification, recovery, and evidence
 
 Validate the reviewed target Compose definition and the Homepage Compose definition before deployment. After the separately authorized deployment, verify the intended application state, its required persistent-data boundary, and the rendered Homepage entry in the matching section. Verify its application-specific availability indicator and confirm no unrelated card, section, route, or container changed.
 
 If validation or verification fails, preserve the changed configuration and diagnostic evidence, do not remove data or invent an endpoint, and stop before broadening scope. Recover only through the owning application's separately authorized procedure or a verified recovery point. Retain the domain decision, exact RC and Homepage paths, parent/companion decision, expected card behavior, deployment authorization, and sanitized verification result.
 
-## Audiobookshelf Upload and Playback
+### Audiobookshelf Upload and Playback
 
-### Outcome, scope, and preflight
+#### Outcome, scope, and preflight
 
 At `https://audiobookshelf.rotom.casa`, sign in as `jwines760@gmail.com`; authenticated uploads to the **Audiobooks** library write the audio files to `/mnt/nas-libraries/audiobooks`; Audiobookshelf serves those files for playback. This procedure covers one intended book, not bulk deletion, media migration, NAS permission changes, or a new exposure policy. The built-in client uses `/audiobookshelf` internally, while visiting the hostname root loads the application.
 
 Before a write, verify the exact active Libraries NFS source against `findmnt --fstab`, confirm that it is read/write, and check that `/mnt/nas-libraries/audiobooks` is owned by `127:5000`, mode `2770`, and writable as `libraries`. Verify the Audiobookshelf Compose bind has `create_host_path: false`, the container is running as `127:5000`, and the HTTPS route reaches its login page. Do not print passwords or tokens. Stop if the mount, source, ownership, or bind differs; use document 04 before proceeding. A missing bind source must never be replaced with a local directory.
 
-### Upload, verify, and recover
+#### Upload, verify, and recover
 
 Sign in, select **Audiobooks**, and use Audiobookshelf's **Upload** action. Upload the whole folder for a book with multiple tracks so the files remain one book. Audiobookshelf writes under `/audiobooks/<author>/<book>` inside the container, backed by the NAS directory. Confirm the book appears in the library, its files exist on the exact NAS mount, playback streams, and listening progress saves. Indexing may take a short time after upload. The root account username is `jwines760@gmail.com`. Its current password is kept in a root-only host file at `/srv/rotom/secrets/libraries/audiobookshelf/initial-admin-password`; retrieve it only through private local administration and never record its value.
 
 If upload fails, inspect the Libraries mount and the application's sanitized logs before retrying. If a boot-time mount failure stopped the container, document 04 owns the guarded recovery helper; it recovers Audiobookshelf only after validating the exact mount and required paths, and only for a recorded mount-startup failure. If a book does not appear, inspect the exact uploaded path and use the application's targeted library scan; do not broaden NAS permissions or recreate the container to force discovery. For data recovery, document 05 owns the separate VM-local SQLite/metadata and NAS-media protection paths. Retain the title, expected and actual NAS path, mount/source state, upload and playback result, and any sanitized error. Revalidate after changes to the image, library root, NAS ownership or mount, startup helper, backup staging, or public route.
 
-## 1. Current Docker Runtime and Deployment State
+### Cancel an Active Seerr Delivery
+
+#### Outcome, scope, and exclusions
+
+Cancel one exact Seerr-requested delivery without touching unrelated requests or downloads. A Seerr request record, the Sonarr/Radarr media record, an active qBittorrent torrent, and its partial payload are distinct resources. Deleting a request in Seerr does not remove a media record or torrent. Seerr has no current custom integration that cascades cancellation into qBittorrent.
+
+This procedure does not authorize a bulk queue cleanup, deletion by category, removal of a completed seeding torrent, or a new Seerr/qBittorrent automation. Deleting an active torrent and its data is destructive and requires explicit per-target authorization.
+
+#### Canonical inputs and read-only preflight
+
+Identify the exact title, whether it is a movie or series, the associated Seerr request, and the intended outcome: remove only the Seerr record, cancel the active download, remove the *arr media record, or delete the torrent payload. In Sonarr or Radarr, inspect **Activity → Queue** and confirm the matching item is active and belongs to that exact title. In qBittorrent, confirm the matching torrent and payload before removal. Do not select based solely on category, an approximate title, or a shared tracker name.
+
+If Seerr shows **Remove from Sonarr** or **Remove from Radarr**, treat that as an *arr media-record action only; it is not verified as a qBittorrent cancellation path. The existing *arr entries are now configured as default servers, but no destructive post-correction removal test has been run.
+
+#### Stop conditions
+
+Stop if the request, *arr media record, queue item, and qBittorrent torrent cannot be matched unambiguously; if the torrent is shared with another wanted item; if the intended file-deletion outcome is unclear; or if cancelling could violate a desired seed/share policy. Do not delete an approximate match or broaden the action to a queue/category.
+
+#### Manual cancellation
+
+1. In Seerr, delete the exact request only after confirming that removing the Seerr record is intended. This does not stop a downstream torrent.
+2. For an active torrent, in the matching Sonarr or Radarr **Activity → Queue** item, use the client-removal action. Choose the application's explicit option that removes the item from the download client; use its blocklist/no-redownload behavior when the same release must not be selected again.
+3. If the explicit user-authorized outcome includes deleting the torrent payload, confirm the matching qBittorrent removal dialog specifies deletion of the torrent **and files** before confirming. If the *arr action leaves the torrent or its data behind, perform that one exact qBittorrent removal manually; do not use a bulk cleanup.
+4. Remove the Sonarr/Radarr media record only when it is no longer wanted. Verify the affected queue item and torrent are gone, then confirm unrelated queue items, torrents, and library files remain.
+
+Retain the exact title, request type, matching evidence, approved destructive scope, final Seerr/*arr/qBittorrent state, and any re-grab/blocklist result. Never retain API keys, cookies, or torrent contents.
+
+#### Revalidation triggers
+
+Revalidate this procedure after Seerr, Sonarr, Radarr, qBittorrent, download-client policy, categories, seed/share policy, or any future cancellation automation changes. A custom one-click Seerr-to-qBittorrent cancellation path requires separate design, security review, implementation authorization, and verification.
+
+### Completed Media Import Contract
+
+qBittorrentVPN downloads the `Movies` and `Shows` categories beneath `/media/torrents`. Radarr and Sonarr receive the authoritative Libraries tree read/write at `/media`, but the nested torrent bind at `/media/torrents` is intentionally read-only. Jellyfin does not ingest the torrent tree; it watches the final read-only library views at `/data/library/movies` and `/data/library/shows` after Radarr or Sonarr imports content into `/media/movies` or `/media/shows`.
+
+The verified qBittorrent global share-limit policy is time-based: completed torrents seed for 30 minutes and then stop. Ratio-based and inactive-seeding stopping are disabled. This window is part of the import contract, not merely a sharing preference. While qBittorrent reports a completed item as seeding, Radarr or Sonarr selects a non-destructive import and can fall back from a hardlink to a copy through the protected mount layout. If qBittorrent stops the item before the application observes completion, the application may instead select a move, then fail when it cannot delete the read-only torrent source.
+
+When a completed torrent does not appear in Jellyfin, diagnose the chain in order: confirm the payload is a supported media file rather than an executable or other invalid content; inspect Radarr or Sonarr activity/history and import errors; verify the qBittorrent category, state, and global share limits; confirm the final file exists in the authoritative movie or show root; then inspect Jellyfin's folder watcher or library scan. Do not weaken the read-only torrent bind merely to make a failed move succeed, and never open or execute a suspicious payload. If a bad release is confirmed, remove it through qBittorrent, mark or blocklist it in the responsible application, and search for a replacement.
+
+Seerr is the Libraries request frontend for movies and shows; it does not receive NAS media binds, replace Prowlarr, or bypass the established Radarr/Sonarr and qBittorrent import contract. When a real approved request is explicitly authorized, use this contract for diagnosis and retain the request, approval, Radarr/Sonarr, import, and Jellyfin outcomes. No live request, download, import, or Jellyfin delivery test was initiated during its deployment.
+
+### RomM Upload and Metadata-Provider Contract
+
+RomM receives `/mnt/nas-libraries/games` at `/romm/library` through a non-creating read-only bind. Its only writable NAS exception is the non-creating nested bind `/mnt/nas-libraries/games/roms` at `/romm/library/roms`. Browser uploads therefore write to `/mnt/nas-libraries/games/roms/<platform>/`; they must not be used as a reason to grant RomM write access to the broader `games/` tree.
+
+RomM currently runs without a Compose user override. Files uploaded through its browser flow were observed as `root:5000`, mode `0644`; preserve that result unless a separately authorized ownership design is implemented and verified. Before changing either bind, confirm both exact NFS sources, `create_host_path: false`, and the parent/child mount modes with Compose and Docker inspection. Stop if the parent becomes writable, the child is not exactly `games/roms`, the NFS source is unavailable, or a broader access/ownership change is proposed.
+
+The protected RomM environment contains the IGDB client ID and client secret; never print or record their values. On 2026-10-20, both variables loaded after a targeted RomM recreation and a sanitized token request succeeded. LaunchBox was already enabled; its initial metadata-store update completed successfully, and both provider health endpoints returned `true`. Metadata scans and provider updates change RomM application state and may make outbound provider requests; use the RomM administration UI deliberately and retain task results. A quick scan does not rematch existing ROMs; use the most targeted metadata scan mode appropriate to the intended result.
+
+## Current Reference
+
+<a id="1-current-docker-runtime-and-deployment-state"></a>
+
+### Current Docker Runtime and Deployment State
 
 **Evidence date:** 2026-11-10 for the baseline runtime count; Audiobookshelf addition and Master Interview retirement verified 2026-12-07.
 
@@ -313,17 +378,19 @@ The runtime uses local Docker root `/var/lib/docker`. Supported mutable state is
 
 Master Interview was retired on 2026-12-07. Its RC definition, container, image, network, local appdata and secrets, Homepage entry, and loopback listener are absent. RC commit `0797c68` records the reviewed removal. Do not recreate it from older Git or backup history.
 
-## 2. Current Service Contracts
+<a id="2-current-service-contracts"></a>
+
+### Current Service Contracts
 
 | Service | Status | Important contract |
 |---|---|---|
 | Homepage and Glances | Supported active pair | One Compose file at `/srv/rotom/stacks/platform/homepage/compose.yaml`; Glances has no host listener |
 | Caddy and CaddyUI | Supported active service | `/srv/rotom/stacks/platform/caddy/compose.yaml`; host networking; Caddy image `applegater/caddyui-caddy:v2.69.12` binds ports 80/443, CaddyUI image `applegater/caddyui:v2.71.0` listens on `127.0.0.1:19081` with ingest on `127.0.0.1:19019`, and the Caddy admin API is loopback-only at `127.0.0.1:2019`. Persistent data is under `/srv/rotom/appdata/platform/caddy` and `/srv/rotom/appdata/platform/caddyui`. CaddyUI requires sign-in; global TOTP enforcement is off and per-user TOTP remains optional. Its managed wildcard certificate uses Cloudflare DNS-01; credentials remain protected outside RC/RS. Retired proxy appdata and Caddy mounts to it have been removed; the pre-cutover Restic snapshot is the recovery copy. |
 | Arcane | Supported active service | Canonical URL `https://arcane.rotom.casa`; zero registered Projects. It has writable appdata and Docker socket, read-only Platform secrets, and no host Compose-directory bind or `PROJECTS_DIRECTORY`; this removes Projects UI access to Compose files but Docker-socket control remains root-equivalent. |
-| Command Center | Supported active service | Compose path `/srv/rotom/stacks/platform/command-center/compose.yaml`; immutable linux/amd64 image digest `sha256:6f31d2117647d1db593ea1cbd9f5cb9cf2128c93014faf23c77a746fb3d3df01`; container UID `10001`; loopback-only `127.0.0.1:8790:8787`; writable appdata and exact read-only password-file bind only; no Docker socket, NAS, Platform-wide secret, or optional AI-provider access. |
+| Command Center | Supported active service | Compose path `/srv/rotom/stacks/platform/command-center/compose.yaml`; immutable linux/amd64 image digest `sha256:6f31d2117647d1db593ea1cbd9f5cb9cf2128c93014faf23c77a746fb3d3df01`; container UID `10001`; loopback-only `127.0.0.1:8790:8787`; writable appdata with `library.db` in WAL mode under `/srv/rotom/appdata/platform/command-center` and the exact read-only password-file bind `/srv/rotom/secrets/platform/command-center/password` only; no Docker socket, NAS, Platform-wide secret, or optional AI-provider access. |
 | Cloudflare DDNS | Supported active service | Outbound-only DNS updater; explicit container DNS `192.168.1.1`; protected token remains under Platform secrets |
-| Seafile | Supported active service | `platform/seafile/compose.yaml`; Seafile, MariaDB, and Redis use VM-local state except `/mnt/nas-cloud/seafile-data`, which is a non-creating NAS bind. `rotom-seafile.service` first activates that existing automount with a read-only directory check, then runs an exact-source, sentinel, and writable-mount guard. Guard failure retries every 30 seconds for up to 15 minutes. |
-| Sambee | Supported active service | `platform/sambee/compose.yaml`; pinned image digest `sha256:6eba5da21ec64c4a0b9649645aaeae4f3f9d74d56787c2df5c67c019f8dac70e`; container UID:GID `1000:1000`; loopback-only `127.0.0.1:8010:8000`; writable local appdata only, with no NAS bind or Docker socket. Its SQLite database is staged consistently by Rotom Restic Backup. A read-only persisted asset override forces Sambee's built-in buffered browser-upload fallback; revalidate it before changing the image. |
+| Seafile | Supported active service | `https://cloud.rotom.casa`; `platform/seafile/compose.yaml`; Seafile, MariaDB, and Redis use VM-local state except `/mnt/nas-cloud/seafile-data`, which is a non-creating NAS bind. `rotom-seafile.service` first activates that existing automount with a read-only directory check, then runs an exact-source, sentinel, and writable-mount guard. Guard failure retries every 30 seconds for up to 15 minutes. |
+| Sambee | Supported active service | `platform/sambee/compose.yaml`; pinned image digest `sha256:6eba5da21ec64c4a0b9649645aaeae4f3f9d74d56787c2df5c67c019f8dac70e`; container UID:GID `1000:1000`; loopback-only `127.0.0.1:8010:8000`; writable local appdata only, with its application database under `/srv/rotom/appdata/platform/sambee/data` and no NAS bind or Docker socket. Remote SMB connections are application-managed rather than host mounts. Its SQLite database is staged consistently by Rotom Restic Backup. A read-only persisted asset override forces Sambee's built-in buffered browser-upload fallback; revalidate it before changing the image. |
 | Seerr | Supported active service | `libraries/seerr/compose.yaml`; pinned image `ghcr.io/seerr-team/seerr:v3.5.1@sha256:d8fab675b55ad293ded98fd71efcfd46054cbad9746534ae1cc4794a88c0b3be`; image identity UID:GID `1000:1000`; loopback-only `127.0.0.1:5055:5055`; writable VM-local configuration at `/srv/rotom/appdata/libraries/seerr/config`; no NAS bind, Docker socket, privileged mode, or host secret mount. It links to Jellyfin at `http://192.168.1.69:8096` and its public Jellyfin route is `https://jellyfin.rotom.casa`. Its existing Sonarr and Radarr entries are their respective default servers. The sole current Seerr account is an owner, so its requests auto-approve; a separate non-admin requester account is required for a manual-approval queue. |
 | Audiobookshelf | Supported active service | `libraries/audiobookshelf/compose.yaml`; pinned `ghcr.io/advplyr/audiobookshelf:2.38.0@sha256:60064c23f32fd9099fd39e82c5132c51701d1221135bbca04cd099b589e1edc3`; UID:GID `127:5000`; loopback-only `127.0.0.1:13378:80`; VM-local `/config` and `/metadata` under `/srv/rotom/appdata/libraries/audiobookshelf`; writable non-creating NAS bind `/mnt/nas-libraries/audiobooks` at `/audiobooks`. The Audiobooks library points to `/audiobooks`. Public HTTPS uses Caddy; Homepage has one HTTPS site monitor. The root account username is `jwines760@gmail.com`; its current password is in a root-only host file under `/srv/rotom/secrets/libraries/audiobookshelf`; no secret is mounted in the container. |
 | Rotom Support | Supported active service | Read-only generated site from `/srv/rotom/{stacks,appdata}/platform/mkdocs-rr`; `mkdocs-rr` retains the loopback listener `127.0.0.1:8082` |
@@ -337,94 +404,41 @@ Master Interview was retired on 2026-12-07. Its RC definition, container, image,
 | Palworld Jared and Fran | Supported services; observed stopped | VM-local state and UDP publications unchanged; both containers exited with code `143` before this task at 2026-10-20 18:02 PDT; Compose restart policy remains `unless-stopped` |
 | Home Assistant and Homebridge | Supported active services | VM-local state under Smart Home appdata; host networking retained for discovery; each Compose file explicitly uses DNS `192.168.1.1` |
 
-Container state is time-sensitive. Diagnose current runtime state with the runbook above instead of relying on the evidence-date count alone.
+Container state is time-sensitive. Inspect the exact service and use its applicable task route above rather than relying on an evidence-date count. The website recovery procedure does not cover general application or database recovery.
+
+**Seafile application setting — evidence dated 2026-12-07:** The persistent Seahub configuration enables `ENABLE_GET_AUTH_TOKEN_BY_SESSION`; the setting was checked and the Seafile container restarted healthy. The authenticated profile page was not independently checked. The separate client/sync observations belong to [document 06](06-Maintenance-and-Automation.md).
 
 Home Assistant's ZHA integration is configured for a ConBee II at `/dev/ttyACM0`. PVE VM 100 has USB passthrough for vendor/product `1cf1:0030`, configured by Jared. After the 2026-10-16 PVE reboot, the device was visible on Rotom and in the Home Assistant container. The numbered device path can change, and individual Zigbee device operation was not verified. Historical ConBee disconnection during PVE stability testing did not establish the cause of earlier resets; monitor PVE stability after reconnection.
 
 For a ZHA missing-device error, check the device on Rotom and inside Home Assistant before changing configuration. If absent on Rotom, Jared must inspect the physical adapter and PVE passthrough. If present on Rotom but absent in the container, assess container startup timing and the existing Compose configuration before any targeted recovery. Preserve Zigbee state and avoid replacing the coordinator or resetting its network as a diagnostic step.
 
-## Cancel an Active Seerr Delivery
+<a id="3-docker-networking"></a>
 
-### Outcome, scope, and exclusions
-
-Cancel one exact Seerr-requested delivery without touching unrelated requests or downloads. A Seerr request record, the Sonarr/Radarr media record, an active qBittorrent torrent, and its partial payload are distinct resources. Deleting a request in Seerr does not remove a media record or torrent. Seerr has no current custom integration that cascades cancellation into qBittorrent.
-
-This procedure does not authorize a bulk queue cleanup, deletion by category, removal of a completed seeding torrent, or a new Seerr/qBittorrent automation. Deleting an active torrent and its data is destructive and requires explicit per-target authorization.
-
-### Canonical inputs and read-only preflight
-
-Identify the exact title, whether it is a movie or series, the associated Seerr request, and the intended outcome: remove only the Seerr record, cancel the active download, remove the *arr media record, or delete the torrent payload. In Sonarr or Radarr, inspect **Activity → Queue** and confirm the matching item is active and belongs to that exact title. In qBittorrent, confirm the matching torrent and payload before removal. Do not select based solely on category, an approximate title, or a shared tracker name.
-
-If Seerr shows **Remove from Sonarr** or **Remove from Radarr**, treat that as an *arr media-record action only; it is not verified as a qBittorrent cancellation path. The existing *arr entries are now configured as default servers, but no destructive post-correction removal test has been run.
-
-### Stop conditions
-
-Stop if the request, *arr media record, queue item, and qBittorrent torrent cannot be matched unambiguously; if the torrent is shared with another wanted item; if the intended file-deletion outcome is unclear; or if cancelling could violate a desired seed/share policy. Do not delete an approximate match or broaden the action to a queue/category.
-
-### Manual cancellation
-
-1. In Seerr, delete the exact request only after confirming that removing the Seerr record is intended. This does not stop a downstream torrent.
-2. For an active torrent, in the matching Sonarr or Radarr **Activity → Queue** item, use the client-removal action. Choose the application's explicit option that removes the item from the download client; use its blocklist/no-redownload behavior when the same release must not be selected again.
-3. If the explicit user-authorized outcome includes deleting the torrent payload, confirm the matching qBittorrent removal dialog specifies deletion of the torrent **and files** before confirming. If the *arr action leaves the torrent or its data behind, perform that one exact qBittorrent removal manually; do not use a bulk cleanup.
-4. Remove the Sonarr/Radarr media record only when it is no longer wanted. Verify the affected queue item and torrent are gone, then confirm unrelated queue items, torrents, and library files remain.
-
-Retain the exact title, request type, matching evidence, approved destructive scope, final Seerr/*arr/qBittorrent state, and any re-grab/blocklist result. Never retain API keys, cookies, or torrent contents.
-
-### Revalidation triggers
-
-Revalidate this procedure after Seerr, Sonarr, Radarr, qBittorrent, download-client policy, categories, seed/share policy, or any future cancellation automation changes. A custom one-click Seerr-to-qBittorrent cancellation path requires separate design, security review, implementation authorization, and verification.
-
-## Completed Media Import Contract
-
-qBittorrentVPN downloads the `Movies` and `Shows` categories beneath `/media/torrents`. Radarr and Sonarr receive the authoritative Libraries tree read/write at `/media`, but the nested torrent bind at `/media/torrents` is intentionally read-only. Jellyfin does not ingest the torrent tree; it watches the final read-only library views at `/data/library/movies` and `/data/library/shows` after Radarr or Sonarr imports content into `/media/movies` or `/media/shows`.
-
-The verified qBittorrent global share-limit policy is time-based: completed torrents seed for 30 minutes and then stop. Ratio-based and inactive-seeding stopping are disabled. This window is part of the import contract, not merely a sharing preference. While qBittorrent reports a completed item as seeding, Radarr or Sonarr selects a non-destructive import and can fall back from a hardlink to a copy through the protected mount layout. If qBittorrent stops the item before the application observes completion, the application may instead select a move, then fail when it cannot delete the read-only torrent source.
-
-When a completed torrent does not appear in Jellyfin, diagnose the chain in order: confirm the payload is a supported media file rather than an executable or other invalid content; inspect Radarr or Sonarr activity/history and import errors; verify the qBittorrent category, state, and global share limits; confirm the final file exists in the authoritative movie or show root; then inspect Jellyfin's folder watcher or library scan. Do not weaken the read-only torrent bind merely to make a failed move succeed, and never open or execute a suspicious payload. If a bad release is confirmed, remove it through qBittorrent, mark or blocklist it in the responsible application, and search for a replacement.
-
-Seerr is the Libraries request frontend for movies and shows; it does not receive NAS media binds, replace Prowlarr, or bypass the established Radarr/Sonarr and qBittorrent import contract. When a real approved request is explicitly authorized, use this contract for diagnosis and retain the request, approval, Radarr/Sonarr, import, and Jellyfin outcomes. No live request, download, import, or Jellyfin delivery test was initiated during its deployment.
-
-## RomM Upload and Metadata-Provider Contract
-
-RomM receives `/mnt/nas-libraries/games` at `/romm/library` through a non-creating read-only bind. Its only writable NAS exception is the non-creating nested bind `/mnt/nas-libraries/games/roms` at `/romm/library/roms`. Browser uploads therefore write to `/mnt/nas-libraries/games/roms/<platform>/`; they must not be used as a reason to grant RomM write access to the broader `games/` tree.
-
-RomM currently runs without a Compose user override. Files uploaded through its browser flow were observed as `root:5000`, mode `0644`; preserve that result unless a separately authorized ownership design is implemented and verified. Before changing either bind, confirm both exact NFS sources, `create_host_path: false`, and the parent/child mount modes with Compose and Docker inspection. Stop if the parent becomes writable, the child is not exactly `games/roms`, the NFS source is unavailable, or a broader access/ownership change is proposed.
-
-The protected RomM environment contains the IGDB client ID and client secret; never print or record their values. On 2026-10-20, both variables loaded after a targeted RomM recreation and a sanitized token request succeeded. LaunchBox was already enabled; its initial metadata-store update completed successfully, and both provider health endpoints returned `true`. Metadata scans and provider updates change RomM application state and may make outbound provider requests; use the RomM administration UI deliberately and retain task results. A quick scan does not rematch existing ROMs; use the most targeted metadata scan mode appropriate to the intended result.
-
-## 3. Docker Networking
+### Docker Networking
 
 Active workloads use private Compose-created networks, documented host networking, or host/loopback listeners. The former shared external bridges `rotom-proxy`, `rotom-arr`, and `rotom-monitoring` are not referenced by active Compose definitions.
 
 Homepage reaches Glances through service DNS on their private Compose network. Caddy remains host-networked and reaches supported upstreams through documented host or loopback listeners. Prowlarr, Radarr, Sonarr, and qBittorrentVPN do not require a cross-project shared Docker bridge.
 
-Homepage resolves `command-center.rotom.casa` to local Caddy through its Compose `extra_hosts` entry. Command Center has its own private default network and no cross-project Docker dependency. Its persisted `library.db` uses WAL mode under `/srv/rotom/appdata/platform/command-center`; the exact password file is mounted read-only from `/srv/rotom/secrets/platform/command-center/password`.
+Homepage resolves `command-center.rotom.casa` to local Caddy through its Compose `extra_hosts` entry. Command Center has its own private default network and no cross-project Docker dependency. Its persistence and secret-mount contract is recorded in the service table above.
 
-Homepage resolves `files.rotom.casa` to local Caddy through its Compose `extra_hosts` entry. Sambee has its own private default network and persists its application database under `/srv/rotom/appdata/platform/sambee/data`; its remote SMB connections are application-managed rather than host mounts.
+Homepage resolves `files.rotom.casa` to local Caddy through its Compose `extra_hosts` entry. Sambee has its own private default network; its application persistence and SMB contract is recorded in the service table above.
 
-Homepage's Libraries card for Seerr uses its Docker health only. Jared explicitly chose this service-specific exception to the usual endpoint-monitor preference; it deliberately has no `siteMonitor`, so it renders exactly one availability indicator.
+Homepage availability policy and the documented Seerr Docker-only choice belong to the [Homepage Card Standard and monitoring reference in document 06](06-Maintenance-and-Automation.md#homepage-card-standard).
 
-## 4. NAS-Backed Container Safety
+<a id="4-nas-backed-container-safety"></a>
 
-The scoped recovery helper validates the exact configured `/mnt/nas-libraries` NFS source plus `games/`, `movies/`, `shows/`, `torrents/`, `documents/paperless/`, and the qBittorrent readiness sentinel before considering container recovery. It may recover only supported NAS-dependent containers with an eligible restart policy and a recorded NAS/mount startup-failure signature. It leaves running and intentionally stopped containers unchanged.
+### NAS-Backed Container Safety
+
+The scoped recovery helper validates the exact configured `/mnt/nas-libraries` NFS source, all required library paths (including Audiobookshelf storage), and the qBittorrent readiness sentinel before considering container recovery. [Document 04](04-NAS-and-Storage.md#diagnose-and-recover-a-configured-nas-mount) owns the current exact path list and helper entry conditions. It may recover only supported NAS-dependent containers with an eligible restart policy and a recorded NAS/mount startup-failure signature. It leaves running and intentionally stopped containers unchanged.
 
 Seafile has an independent fail-closed boot contract. On 2026-11-08, the Cloud automount failed during boot before `RequiresMountsFor` allowed the service to run, so a retry policy on the service alone could not recover it. The corrected unit uses a read-only preflight of `/mnt/nas-cloud/seafile-data` to activate the existing automount before the guard; it then checks the exact source, readiness sentinel, data directory, and a disposable write probe. A guard failure retries every 30 seconds, bounded to 30 attempts over 15 minutes. The successful post-change reboot mounted the exact Cloud NFSv3 export read/write and started healthy Seafile, MariaDB, and Redis containers; direct and local-SNI checks returned `302`. Do not bypass the unit with `docker start` or `docker compose up`; inspect the Cloud mount through [04 — NAS and Storage](04-NAS-and-Storage.md#diagnose-and-recover-a-configured-nas-mount), then use `systemctl status rotom-seafile.service` and allow its bounded retry to operate. The guard proves safe startup refusal; it is not a runtime NAS-loss recovery mechanism.
 
 Do not recreate a missing bind source as a local directory. Stop if an expected path is not the documented NFS filesystem or if the source, ownership, mode, Compose definition, or recovery intent differs.
 
-## 5. Retired Services and Deployment Material
+<a id="6-reconstruction-critical-information"></a>
 
-Uptime Kuma, Syncthing, Gamarr, JDownloader, the qBittorrent Games importer, Igir automation, and the browser-upload bridge are retired. Their former Compose/appdata roots and dedicated listeners are absent. Do not redeploy them from repository history or dated change-log entries.
-
-Nextcloud AIO is retired as of 2026-11-08. Its tracked RC Compose project, AIO runtime and networks, loopback listeners, Homepage card, and two NFS automount contracts are absent. legacy proxy host `29` was reassigned to Seafile; do not redeploy Nextcloud or delete its retained NAS payload, Borg repository, or eight named volumes without separate destructive authorization.
-
-The former standalone Glances stack is retired, but Glances itself is current as the second service in Homepage's Compose file.
-
-The former Downloader, Documents, Filesync, singular Library, Infra, Media, Web, Gameserver, and Smarthome deployment roots are historical names. Current roots use the five domains in section 1.
-
-The local `/srv/rotom/backup-staging` root is absent. Historical statements about fast local rollback archives below that path do not establish current availability; use document 05 to select and verify a retained recovery point.
-
-## 6. Reconstruction-Critical Information
+### Reconstruction-Critical Information
 
 - Preserve numeric service identities and ownership contracts from document 07.
 - Preserve the exact current NFS sources and mountpoints from document 04.
@@ -435,15 +449,36 @@ The local `/srv/rotom/backup-staging` root is absent. Historical statements abou
 - Do not place secret values in Compose files or the RS.
 - Use a selected, verified backup or snapshot rather than reconstructing a retired service from historical prose.
 
-## 7. Outstanding / Needs Verification
+<a id="7-outstanding-needs-verification"></a>
+
+## Outstanding / Needs Verification
 
 - Arcane deliberately has zero registered Projects and no access to host Compose directories. Its Docker socket remains root-equivalent; exact post-reset schedules and healing thresholds need a current readback if they matter operationally.
 - Determine the desired state of the three containers already stopped since 2026-10-20 and the two unused Arcane-created volumes from 2026-10-21 before changing them.
-- Revalidate Command Center's Caddy monitor exception if Homepage no longer uses `172.18.0.2`; do not broaden it to an entire Docker subnet merely to restore monitoring.
 - The Sambee browser-asset override is version-specific; validate the upstream browser uploader and either retain, update, or remove the override as part of every Sambee image update.
 - Seerr's owner-account auto-approval is verified. A separate non-admin requester account, manual-approval queue, destructive cancellation flow, and end-to-end request/import/Jellyfin delivery behavior remain unverified; do not infer them from the healthy container, route, or library match.
 
-## 8. Related Documentation
+## Historical and Retired Material
+
+<a id="5-retired-services-and-deployment-material"></a>
+
+### Retired Services and Deployment Material
+
+Uptime Kuma, Syncthing, Gamarr, JDownloader, the qBittorrent Games importer, Igir automation, and the browser-upload bridge are retired. Their former Compose/appdata roots and dedicated listeners are absent. Do not redeploy them from repository history or dated change-log entries.
+
+Nextcloud AIO is retired as of 2026-11-08. Its tracked RC Compose project, AIO runtime and networks, loopback listeners, Homepage card, and two NFS automount contracts are absent. legacy proxy host `29` was reassigned to Seafile; do not redeploy Nextcloud or delete its retained NAS payload, Borg repository, or eight named volumes without separate destructive authorization.
+
+The former standalone Glances stack is retired, but Glances itself is current as the second service in Homepage's Compose file.
+
+The former Downloader, Documents, Filesync, singular Library, Infra, Media, Web, Gameserver, and Smarthome deployment roots are historical names. Current roots use the five domains in the runtime reference.
+
+The local `/srv/rotom/backup-staging` root is absent. Historical statements about fast local rollback archives below that path do not establish current availability; use document 05 to select and verify a retained recovery point.
+
+**Superseded Command Center monitoring restriction:** The former Homepage `172.18.0.2` IP exception belonged to the retired proxy access-list configuration. The 2026-12-07 Caddy change removed the Command Center IP restriction and unused access lists; current access and local hostname resolution are recorded in [document 03](03-Network-and-Domains.md#3-current-listener-and-docker-network-model). Do not recreate that historical exception as a current requirement.
+
+<a id="8-related-documentation"></a>
+
+## Related Documentation
 
 - [03 — Network and Domains](03-Network-and-Domains.md)
 - [04 — NAS and Storage](04-NAS-and-Storage.md)

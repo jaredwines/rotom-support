@@ -8,8 +8,8 @@ Architecture material is optimized for both AI assistants and humans. Preserve i
 
 ## Contents
 
-- [Rotom Architecture Diagram](Rotom-Architecture-Diagram.md) provides a compact Mermaid view of the system and its backup relationships.
-- [Rotom Architecture System](Rotom-Architecture-System.md) is a newcomer-friendly map of Rotom's services, access paths, storage, and data protection. It is also published in the private repository mirror.
+- [Rotom Architecture Diagram](Rotom-Architecture-Diagram.md) owns the shared explanatory diagrams for system, request, and protection relationships.
+- [Rotom Architecture System](Rotom-Architecture-System.md) provides explanatory tables and dated inspection context as a newcomer-friendly map of Rotom's services, access paths, storage, and data protection. It is also published in the public repository mirror.
 
 The current high-level authoritative system map remains owned by the [Server Inventory](../runbook/01-Rotom-Server-Inventory.md).
 

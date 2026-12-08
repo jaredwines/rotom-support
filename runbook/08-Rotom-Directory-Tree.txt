@@ -8,15 +8,10 @@
 #
 # CURRENT TOPOLOGY
 #
-# The reviewed deployment has 23 Compose definitions after replacing legacy proxy with Caddy on 2026-12-07. The 2026-11-10 observed runtime had
-# 29 containers total, 26 running, 22 networks including Docker defaults, 14
-# volumes, and 22 unique image IDs. Audiobookshelf is the newer Libraries service. Palworld
-# Jared, Palworld Fran, and Jared Wines were already stopped before this task; two
-# unused Arcane-created volumes also predate it. The 14-volume inventory conflicts
-# with the earlier two-named-volume record and needs separate ownership review.
-# Arcane's canonical URL is https://arcane.rotom.casa. It has zero registered Projects
-# and no host Compose-directory bind; only its own appdata is writable alongside its
-# Docker socket, while Platform secrets remain read-only.
+# The reviewed deployment has 23 Compose definitions after replacing legacy proxy
+# with Caddy on 2026-12-07. The paths below describe deployment locations, not a
+# fresh runtime inventory. Container counts, stopped services, Arcane permissions,
+# and unresolved Docker-object ownership remain in 02-Docker-Services.md.
 # The retired rotom-docs rollback stack and network were removed on 2026-10-18.
 # Master Interview's stack, appdata, and private files were removed on 2026-12-07. The legacy proxy container, stack, appdata, and Caddy certificate mounts were also removed on 2026-12-07.
 #
@@ -32,6 +27,7 @@
 #       caddy/compose.yaml                   host-networked reverse proxy; CaddyUI on loopback
 #       mkdocs-rr/compose.yaml              Rotom Support active stack
 #       sambee/compose.yaml                  loopback-only authenticated SMB-drive service
+#       seafile/compose.yaml                 guarded Seafile, MariaDB, and Redis stack
 #     libraries/
 #       audiobookshelf/compose.yaml        loopback-only 13378; writable non-creating NAS audiobook bind
 #       jellyfin/compose.yaml
@@ -94,7 +90,7 @@
 #     torrents/                           qBittorrent payload
 #     .rotom-qbt-media-ready/              qBittorrent NFS readiness sentinel
 #   nas-rotom-restic-backup/              Rotom_Restic_Backup/.data
-#     rotom-restic-backup/                current guest Restic repository; two verified post-reset snapshots
+#     rotom-restic-backup/                current guest Restic repository; select recovery points through document 05
 #   nas-cloud/                            Cloud/.data; Seafile library payload and readiness sentinel
 #
 # /etc/
@@ -149,8 +145,8 @@
 #
 # PVE BACKUP TOPOLOGY
 # /mnt/nas-pve-restic-backup/
-#   pve-restic-backup/                    PVE host-configuration Restic repository; two verified post-reset snapshots
-# /mnt/pve/nas-rotom-vm-backup/           PVE-managed Rotom_VM_Backup/.data storage; one verified post-reset VMID 100 archive
+#   pve-restic-backup/                    PVE host-configuration Restic repository; recovery evidence in document 05
+# /mnt/pve/nas-rotom-vm-backup/           PVE-managed Rotom_VM_Backup/.data storage for VMID 100 archives
 # /var/backups/pve-restic-recovery/       PVE recovery staging; current 2026-10-20 worker tree retained locally
 # /etc/restic/restic-repository-password  PVE-local root-only credential
 # /usr/local/sbin/pve-restic-backup
@@ -190,8 +186,8 @@
 #
 # Final pre-virtualization Restic snapshot:
 #   fbe1838e, 2026-09-25 18:14:22 PDT
-#   restic check and full restic check --read-data passed
-#   representative isolated restore and restored SQLite checks passed
+#   Validation, restore-test results, and current availability caveats are owned by
+#   05-Backup-and-Restore.md#final-pre-virtualization-restic-baseline.
 #
 # Preserved audit paths inside the historical guest source scope:
 # /home/jared/audits/jar-22-2026-09-22
@@ -200,8 +196,8 @@
 #
 # Historical raw NVMe image:
 # /mnt/nas-shared-drive/rotom-bare-metal/jar-25-2026-09-25/rotom-nvme-live-pre-proxmox-2026-09-25.img
-# logical size: 250059350016 bytes
-# SHA-256: b62b2c8210bb2a6446abc29c5767c7d8531f547dfd2ec3f0259dbee8d74c5e90
+# Recorded size, SHA-256, reread/partition evidence, and recovery limitations:
+# 05-Backup-and-Restore.md#raw-nvme-rollback-image.
 # best-effort live / crash-consistent; actual bare-metal restore not rehearsed
 # guest Shared Drive mount retired; separately authorized NAS access required
 #

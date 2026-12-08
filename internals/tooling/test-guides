@@ -97,6 +97,7 @@ while IFS= read -r record; do
         destination=$source
     fi
     matched=0
+    grep -Fq -- "id=\"$fragment\"" "$destination" && matched=1
     while IFS= read -r heading; do
         slug=$(printf '%s\n' "$heading" |
             tr '[:upper:]' '[:lower:]' |
@@ -149,6 +150,26 @@ if [[ -f "$REPO_ROOT/$RECOVERY_GUIDE" ]]; then
 
     mermaid_count=$(grep -c '^```mermaid$' "$REPO_ROOT/$RECOVERY_GUIDE" || true)
     [[ "$mermaid_count" -eq 4 ]] && pass "recovery guide: four Mermaid diagrams" || fail "recovery guide: expected four Mermaid diagrams; found $mermaid_count"
+fi
+
+if python3 - "$REPO_ROOT/$RECOVERY_GUIDE" <<'PY_CHECK'
+from pathlib import Path
+import re, sys
+text = Path(sys.argv[1]).read_text()
+def phase(n):
+    return re.search(rf'^## Phase {n} - .*?(?=^## |\Z)', text, re.M | re.S).group()
+assert not any('pvesm' in block for block in re.findall(r'```[^\n]*\n(.*?)```', phase(1), re.S)), 'Phase 1 must work before installing PVE'
+assert 'pvesm' in phase(6), 'PVE storage inventory belongs after setup'
+assert 'production-candidate' in text, 'Activation must precede final acceptance'
+for value in ('nas-cloud', 'seafile', 'audiobookshelf'):
+    assert value in text.lower(), f'missing recovery dependency: {value}'
+assert 'AI' in text and 'Backup Preservation Rule' in text, 'missing backup authority'
+print('PASS  recovery prerequisite order, activation gate, and dependency coverage')
+PY_CHECK
+then
+    pass "recovery sequencing and scope"
+else
+    fail "recovery sequencing and scope"
 fi
 
 if (( FAILURES > 0 )); then

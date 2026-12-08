@@ -1,10 +1,12 @@
 # 04 - Rotom NAS and Storage Architecture
 
+<a id="8-outstanding--needs-verification"></a>
+
 **Documentation set:** Rotom Support
 **Document role:** Canonical source for NAS exports, NFS mounts, storage layout, automount behavior, and storage contracts
 **Hosts:** PVE hypervisor `pve`, Debian VM `rotom`, and UniFi UNAS 2  
 **Baseline verified:** Mixed evidence dates; see section-level evidence notes  
-**Documentation updated:** 2026-12-07 — Add Audiobookshelf NAS path and recovery guard
+**Documentation updated:** 2026-12-07 — Clarify storage ownership, task navigation, and dated recovery evidence
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `02-Docker-Services.md`, `05-Backup-and-Restore.md`, `07-Users-and-Permissions.md`, `08-Rotom-Directory-Tree.txt`  
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
 **Change history and update rules:** [00-Rotom-Change-Log.md](00-Rotom-Change-Log.md)
@@ -13,9 +15,9 @@ Record substantive changes to this document in the change log as part of the sam
 
 ## Navigation and Authority
 
-- Start with **1. Current Storage and Recovery Policy**, **2. Libraries Storage Contract**, and **3. PVE Backup Storage**.
+- Use the task router and mount-recovery procedure below for an incident. Its current inputs link to the storage reference; review the applicable contract before action.
 - Treat recovery-critical historical artifacts as evidence, not as current mount or ownership instructions.
-- Use **7. Recovery-Critical Historical Artifacts** only after reconciling it with the current three-mount contract, current identity data in document 07, and read-only live evidence.
+- Use **Recovery-Critical Historical Artifacts** only after reconciling it with the current three-mount contract, current identity data in document 07, and read-only live evidence.
 - Review **Outstanding / Needs Verification** before changing NAS metadata, exports, automounts, or protection assumptions.
 - This file owns NAS/NFS and storage contracts; backup retention and restore proof are canonical in document 05, while account and ACL policy are canonical in document 07.
 
@@ -64,9 +66,7 @@ The installed `rotom-nas-docker-recovery.service` validates the exact configured
 
 All three are NFS systemd automount contracts from NAS `192.168.1.70`. Exact export paths and ownership remain canonical in document 04 and live `findmnt --fstab` output.
 
-**Current verified state (2026-10-22):** the Libraries contract was observed active from its configured NFSv3 source but unexpectedly read-only, despite the `fstab` contract requesting defaults. After the exact source and configured mount options were verified, `mount -o remount,rw /mnt/nas-libraries` restored read/write access without changing `fstab`, NAS export configuration, ownership, or service configuration. Both Libraries systemd unit layers were active afterward. Radarr then successfully imported the previously blocked completed movie. This observation does not replace the normal preflight: verify the exact active source and read/write semantics before every write-dependent action or after a NAS/mount incident.
-
-At the initial 2026-10-15 validation point, the Libraries NFS filesystem was active and healthy but `mnt-nas\x2dlibraries.automount` was inactive with boot result `mount-start-limit-hit`. A controlled repair restored both unit layers, confirmed the exact source, restarted the seven dependent containers, and verified their services. A same-day full reboot then proved the hardened recovery path: early Docker and first-helper attempts briefly failed before NAS reachability, while the helper's configured retry about 30 seconds later re-armed the automount, mounted the exact source, recovered eligible services, and completed successfully. Both generated Libraries units remained active and no systemd units were failed. An active mount with an inactive or failed automount is still degraded and requires targeted recovery.
+Dated mount-failure and reboot outcomes are retained under [Recovery-Critical Historical Artifacts](#7-recovery-critical-historical-artifacts). They establish prior recovery evidence, not the present mount state. Verify the exact active source, both unit layers, and read/write semantics before a write-dependent action.
 
 ### 5. Read-only preflight
 
@@ -100,6 +100,7 @@ sudo docker ps -a \
   --filter name='jellyfin' \
   --filter name='romm' \
   --filter name='paperless' \
+  --filter name='audiobookshelf' \
   --format 'table {{.Names}}\t{{.Status}}'
 ```
 
@@ -238,6 +239,7 @@ sudo docker ps -a \
   --filter name='jellyfin' \
   --filter name='romm' \
   --filter name='paperless' \
+  --filter name='audiobookshelf' \
   --format 'table {{.Names}}\t{{.Status}}'
 systemctl --failed --no-pager
 ```
@@ -281,9 +283,11 @@ Record the exact target, configured source, observed source, mount unit state, e
 Revalidate this runbook whenever a mount/export, systemd unit, required directory, recovery-helper target list, container restart policy, or NAS-dependent service changes.
 
 
-## 1. Current Storage and Recovery Policy
+<a id="1-current-storage-and-recovery-policy"></a>
 
-**Evidence date:** 2026-10-20.
+## Current Storage and Recovery Policy
+
+**Evidence dates:** guest contract retirements and Libraries layout, 2026-10-20; Cloud contract and reboot verification, 2026-11-08; Audiobookshelf path, 2026-12-07.
 
 Rotom uses three current guest NFSv3 systemd automounts:
 
@@ -297,7 +301,9 @@ The fstab options are the standard NFS systemd-automount pattern with `_netdev`,
 
 On 2026-10-20, the unused Game Servers, Smart Home, and Hosted Websites contracts were retired after Jared reported deletion of their NAS drives. Their fstab entries, generated units, and verified-empty local mountpoint directories were removed; no running container used those paths. The 2026-11-08 Cloud contract is the third current guest automount. After its corrected Seafile startup configuration, a reboot verified the Cloud automount and mount active at the exact NFSv3 source read/write, followed by healthy Seafile service and proxy checks. Accessing an automount can activate it; use the command labels in the runbook above.
 
-## 2. Libraries Storage Contract
+<a id="2-libraries-storage-contract"></a>
+
+## Libraries Storage Contract
 
 `/mnt/nas-libraries` is the sole active Libraries guest contract. Its required current paths are:
 
@@ -312,40 +318,48 @@ Compose uses non-creating binds where a missing source would risk local shadow d
 
 At boot, Docker may request Libraries before the NAS is reachable. The enabled recovery helper resets failed generated units, arms `mnt-nas\x2dlibraries.automount`, mounts the exact export, verifies it, and conditionally recovers eligible containers. The prior verified path required the helper's configured retry approximately thirty seconds later. After the Libraries-layout reboot on 2026-10-20, the exact export returned read/write, both generated unit layers were active, and the helper completed with `Result=success` and exit zero against the new layout.
 
-## 3. PVE Backup Storage
+<a id="3-pve-backup-storage"></a>
+
+## PVE Backup Storage
 
 PVE uses two backup-specific NAS contracts:
 
 - `PVE_Restic_Backup/.data` at `/mnt/nas-pve-restic-backup`, containing repository `pve-restic-backup`.
 - `Rotom_VM_Backup/.data` as PVE storage `nas-rotom-vm-backup` at `/mnt/pve/nas-rotom-vm-backup`, with content type `backup`.
 
-PVE does not mount Rotom guest application shares. Refer to document 05 for schedules, retention, verification, and restore procedures.
+PVE does not mount Rotom guest application shares. [Document 05](05-Backup-and-Restore.md#start-by-task-or-symptom) owns backup scope, retention, verification, and restores; [document 06](06-Maintenance-and-Automation.md#1-current-maintenance-and-automation) owns timer/job schedules and activation behavior.
 
-## 4. Numeric Identity and NAS Access
+<a id="4-numeric-identity-and-nas-access"></a>
+
+## Numeric Identity and NAS Access
 
 NFSv3 `sec=sys` access depends on numeric UID/GID and the NAS export policy. Interpret ownership numerically; a local username displayed for UID or GID `988` does not establish application ownership.
 
-Current service storage GIDs are:
-
-| Domain | UID:GID |
-|---|---:|
-| Platform | `997:5002` |
-| Libraries | `127:5000` |
-| Hosted Websites | `902:5004` |
-| Game Servers | `995:5001` |
-| Smart Home | `126:5003` |
+[Document 07 — Current Identity and Access Model](07-Users-and-Permissions.md#1-current-identity-and-access-model) owns the service UID/GID table, application-specific identity exceptions, group policy, and ACL rules. Use those exact identities when checking the storage contracts above; the NAS root identity does not replace the application identity.
 
 Ordinary administrators should not be added to service storage groups merely for convenience. Use the documented service identity or authorized root access for service-specific administration.
 
-## 5. Protection Boundaries
+<a id="5-protection-boundaries"></a>
 
-Rotom Restic Backup excludes `/mnt`; NAS-resident Libraries and Seafile library data therefore require NAS-side protection. The Seafile `Cloud/.data` export at `/mnt/nas-cloud` has a readiness sentinel and a daily midnight snapshot policy with limit 128, as supplied by Jared on 2026-11-08. A first scheduled snapshot and isolated NAS-file restore remain unobserved. Jared confirmed Libraries snapshot retention and an isolated restore outcome, but exact NAS-side settings and selected recovery-point evidence were not supplied in the documentation task. Revalidate those details before depending on a specific snapshot.
+## Protection Boundaries
+
+Rotom Restic Backup excludes `/mnt`; NAS-resident Libraries and Seafile library data require NAS-side protection. [Document 05 — NAS-Resident Application Data](05-Backup-and-Restore.md#nas-resident-application-data) owns coverage, retention, recovery-point evidence, and outstanding restore checks; [document 06](06-Maintenance-and-Automation.md#current-maintenance-and-automation) owns schedules. Mount readiness is not proof of recoverability.
 
 The former Game Servers, Smart Home, and Hosted Websites shares were empty service boundaries, not backup copies of their VM-local application state; all three guest contracts were retired on 2026-10-20.
 
 Do not manually reorganize or delete Restic repository internals. Do not change NAS exports, permissions, snapshot policy, or data during a guest-mount recovery unless separately authorized.
 
-## 6. Retired Guest Storage Contracts
+<a id="8-outstanding-needs-verification"></a>
+
+## Outstanding / Needs Verification
+
+- NAS-side disposition of guest-retired exports and their data.
+- Root-only pre-change recovery-helper copy retention.
+- Incident-specific selection and verification of a usable recovery point.
+
+<a id="6-retired-guest-storage-contracts"></a>
+
+## Retired Guest Storage Contracts
 
 The following guest paths are retired and absent: `/mnt/nas-media`, `/mnt/nas-library`, `/mnt/nas-downloaders`, `/mnt/nas-documents`, `/mnt/nas-filesync`, `/mnt/nas-web`, `/mnt/nas-gameserver`, `/mnt/nas-smarthome`, `/mnt/nas-customapps`, `/mnt/nas-apps`, `/mnt/nas-auth`, and `/mnt/nas-shared-drive`.
 
@@ -353,7 +367,17 @@ Guest retirement does not prove NAS-side export or data deletion. The old Media,
 
 The former Downloader read-only bindfs compatibility views are retired. No current container depends on them.
 
-## 7. Recovery-Critical Historical Artifacts
+<a id="7-recovery-critical-historical-artifacts"></a>
+
+## Recovery-Critical Historical Artifacts
+
+### Mount recovery evidence
+
+**Observed recovery, 2026-10-22:** the Libraries contract was observed active from its configured NFSv3 source but unexpectedly read-only, despite the `fstab` contract requesting defaults. After the exact source and configured mount options were verified, `mount -o remount,rw /mnt/nas-libraries` restored read/write access without changing `fstab`, NAS export configuration, ownership, or service configuration. Both Libraries systemd unit layers were active afterward. Radarr then successfully imported the previously blocked completed movie. This observation does not replace the normal preflight: verify the exact active source and read/write semantics before every write-dependent action or after a NAS/mount incident.
+
+At the initial 2026-10-15 validation point, the Libraries NFS filesystem was active and healthy but `mnt-nas\x2dlibraries.automount` was inactive with boot result `mount-start-limit-hit`. A controlled repair restored both unit layers, confirmed the exact source, restarted the seven dependent containers, and verified their services. A same-day full reboot then proved the hardened recovery path: early Docker and first-helper attempts briefly failed before NAS reachability, while the helper's configured retry about 30 seconds later re-armed the automount, mounted the exact source, recovered eligible services, and completed successfully. Both generated Libraries units remained active and no systemd units were failed. An active mount with an inactive or failed automount is still degraded and requires targeted recovery.
+
+### Historical raw image and retired layouts
 
 The checksum-verified pre-virtualization raw NVMe image is recorded at:
 
@@ -361,15 +385,11 @@ The checksum-verified pre-virtualization raw NVMe image is recorded at:
 
 The guest Shared Drive mount is retired, so that path is a historical NAS location rather than a currently accessible guest path. Any access, retention change, or restore requires a separately authorized NAS access method. Preserve the image's recorded size, checksum, partition inspection, and crash-consistent limitation in document 05 and the protected change log.
 
-Historical service-root, mount, export, and directory captures remain available through Git history and dated change-log evidence. They must be reconciled with the current five-contract table before any reconstruction.
+Historical service-root, mount, export, and directory captures remain available through Git history and dated change-log evidence. They must be reconciled with the [three guest contracts](#1-current-storage-and-recovery-policy), [two PVE backup contracts](#3-pve-backup-storage), and current identity rules before any reconstruction.
 
-## 8. Outstanding / Needs Verification
+<a id="9-related-documentation"></a>
 
-- NAS-side disposition of guest-retired exports and their data.
-- Root-only pre-change recovery-helper copy retention.
-- Incident-specific selection and verification of a usable recovery point.
-
-## 9. Related Documentation
+## Related Documentation
 
 - [02 — Docker Services](02-Docker-Services.md)
 - [03 — Network and Domains](03-Network-and-Domains.md)

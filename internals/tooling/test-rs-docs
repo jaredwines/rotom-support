@@ -1,0 +1,196 @@
+#!/usr/bin/env python3
+"""Offline checks for tracked RS document links and GitHub-style heading anchors.
+
+This checks the Markdown forms used by RS, not external URLs or live services.
+Rendered MkDocs links are checked separately in an isolated publication preview.
+"""
+
+import argparse
+import html
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+from urllib.parse import unquote, urlsplit
+
+
+FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
+HEADING = re.compile(r"^ {0,3}#{1,6}\s+(.+?)\s*#*\s*$")
+ANCHOR = re.compile(r'''<(?:a|[hH][1-6])\b[^>]*\b(?:id|name)=["']([^"']+)["']''')
+INLINE = re.compile(r'''\[[^\]\n]*\]\(\s*(<[^>\n]+>|(?:\\.|[^\s()]|\([^()]*\))+)(?:\s+["'][^\n]*?["'])?\s*\)''')
+DEFINITION = re.compile(r"^ {0,3}\[([^\]]+)\]:\s*(<[^>]+>|\S+)")
+REFERENCE = re.compile(r"\[([^\]\n]+)\]\[([^\]\n]*)\]")
+
+
+def prose_lines(text):
+    """Keep line numbers while ignoring fenced examples and HTML comments."""
+    text = re.sub(r"<!--.*?-->", lambda m: "\n" * m[0].count("\n"), text, flags=re.S)
+    fence = None
+    result = []
+    for number, line in enumerate(text.splitlines(), 1):
+        match = FENCE.match(line)
+        if fence:
+            if match and match[1][0] == fence[0] and len(match[1]) >= len(fence) and not match[2].strip():
+                fence = None
+            continue
+        if match:
+            fence = match[1]
+            continue
+        result.append((number, line))
+    return result, fence is not None
+
+
+def slug(text):
+    text = re.sub(r"!?\[([^\]]+)\]\([^)]*\)", r"\1", text)
+    text = html.unescape(re.sub(r"<[^>]*>", "", text)).replace("`", "").lower()
+    return "".join(c for c in text if c.isalnum() or c in " _-").replace(" ", "-")
+
+
+def anchors(lines):
+    result = set()
+    used_headings = set()
+    for _, line in lines:
+        result.update(html.unescape(m[1]) for m in ANCHOR.finditer(line))
+        match = HEADING.match(line)
+        if match:
+            base = slug(match[1])
+            candidate, count = base, 0
+            while candidate in used_headings:
+                count += 1
+                candidate = f"{base}-{count}"
+            used_headings.add(candidate)
+            result.add(candidate)
+    return result
+
+
+def label(text):
+    return " ".join(text.lower().split())
+
+
+def links(lines):
+    definitions = {}
+    for _, line in lines:
+        match = DEFINITION.match(line)
+        if match:
+            definitions[label(match[1])] = match[2]
+    for number, line in lines:
+        if DEFINITION.match(line):
+            continue
+        line = re.sub(r"(`+).*?\1", "", line)
+        for match in INLINE.finditer(line):
+            yield number, match[1].strip("<>"), None
+        remainder = INLINE.sub("", line)
+        for match in REFERENCE.finditer(remainder):
+            key = label(match[2] or match[1])
+            yield number, definitions.get(key, "").strip("<>"), None if key in definitions else key
+        remainder = REFERENCE.sub("", remainder)
+        for match in re.finditer(r"\[([^\]]+)\]", remainder):
+            key = label(match[1])
+            if key in definitions:
+                yield number, definitions[key].strip("<>"), None
+
+
+def check(root, members):
+    failures, parsed = [], {}
+    documents = sorted(name for name in members if Path(name).suffix.lower() in (".md", ".txt"))
+    for name in documents:
+        path = root / name
+        if not path.is_file() or path.is_symlink():
+            failures.append(f"{name}: missing or non-regular document")
+            continue
+        lines, unclosed = prose_lines(path.read_text(encoding="utf-8"))
+        if unclosed:
+            failures.append(f"{name}: unclosed code fence")
+        parsed[name] = (lines, anchors(lines))
+    checked = 0
+    for name, (lines, _) in parsed.items():
+        for number, destination, missing_definition in links(lines):
+            where = f"{name}:{number}"
+            if missing_definition:
+                failures.append(f"{where}: undefined link reference [{missing_definition}]")
+                continue
+            url = urlsplit(html.unescape(destination))
+            if url.scheme or url.netloc or url.path.startswith("/"):
+                continue
+            checked += 1
+            path = ((root / name).parent / unquote(url.path)).resolve() if url.path else root / name
+            try:
+                target = path.relative_to(root).as_posix()
+            except ValueError:
+                failures.append(f"{where}: link escapes repository: {destination}")
+                continue
+            if not path.exists():
+                failures.append(f"{where}: missing link target: {destination}")
+            elif path.is_dir():
+                if not any(member.startswith(target.rstrip("/") + "/") for member in members):
+                    failures.append(f"{where}: directory has no tracked content: {destination}")
+            elif target not in members:
+                failures.append(f"{where}: link target is not tracked or explicitly included: {destination}")
+            elif url.fragment and target in parsed and unquote(url.fragment) not in parsed[target][1]:
+                failures.append(f"{where}: missing heading/anchor: {destination}")
+    return failures, len(documents), checked
+
+
+def self_test():
+    with tempfile.TemporaryDirectory(prefix="rs-doc-check-") as directory:
+        root = Path(directory).resolve()
+        files = {
+            "README.md": '# Home\n[topic](docs/a%20b.md#repeated-1)\n[alias](docs/a%20b.md#old-title)\n'
+                         '[named][ref]\n[ref]: docs/a%20b.md#repeated\n'
+                         '````markdown\n```\n[ignored](absent.md)\n```\n````\n'
+                         '`[ignored](absent.md)`\n<!-- [ignored](absent.md) -->\n',
+            "docs/a b.md": '# Repeated\n## Repeated\n<a id="old-title"></a>\n',
+        }
+        for name, value in files.items():
+            path = root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(value)
+        members = set(files)
+        errors, count, total = check(root, members)
+        assert not errors and count == 2 and total == 3, errors
+        readme = root / "README.md"
+        original = readme.read_text()
+        for text, expected in (
+            ('[bad](missing.md)', 'missing link target'),
+            ('[bad](docs/a%20b.md#missing)', 'missing heading/anchor'),
+            ('[bad][undefined]', 'undefined link reference'),
+            ('[bad](../../outside.md)', 'escapes repository'),
+            ('~~~\nunfinished', 'unclosed code fence'),
+        ):
+            readme.write_text(original + text + "\n")
+            assert any(expected in error for error in check(root, members)[0]), expected
+        (root / "draft.md").write_text('# Draft\n')
+        readme.write_text(original + '[draft](draft.md)\n')
+        assert any('not tracked' in error for error in check(root, members)[0])
+        assert not check(root, members | {'draft.md'})[0]
+    print("RS DOCUMENT CHECKER SELF-TEST: PASS")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--include', action='append', default=[], metavar='PATH',
+                        help='explicit candidate addition to check before it is committed')
+    parser.add_argument('--self-test', action='store_true', help='exercise checker in temporary fixtures')
+    args = parser.parse_args()
+    if args.self_test:
+        self_test()
+        return 0
+    root = Path(__file__).resolve().parents[2]
+    output = subprocess.check_output(['git', '-C', str(root), 'ls-files', '-z'])
+    members = set(filter(None, output.decode().split('\0')))
+    for candidate in args.include:
+        path = (root / candidate).resolve()
+        if not path.is_file() or not path.is_relative_to(root):
+            parser.error('--include must name an existing file inside the RS checkout')
+        members.add(path.relative_to(root).as_posix())
+    failures, documents, checked = check(root, members)
+    for failure in failures:
+        print('FAIL ', failure)
+    print(f'Checked {documents} tracked/candidate documents and {checked} local links')
+    print('RS DOCUMENT CHECK: ' + ('FAIL' if failures else 'PASS'))
+    return bool(failures)
+
+
+if __name__ == '__main__':
+    sys.exit(main())

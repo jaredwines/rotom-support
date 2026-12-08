@@ -1,15 +1,25 @@
 # 07 - Users and Permissions
 
+<a id="8-outstanding--needs-verification"></a>
+
 **Documentation set:** Rotom Support
 **Document role:** Canonical source for Linux accounts, UID/GID identities, groups, privileges, ACLs, and access policy
 **Hosts:** PVE hypervisor `pve` and Debian VM `rotom`  
 **Baseline verified:** Current state reconciled through 2026-10-15; SSH client and access evidence updated through 2026-10-24; Command Center exception verified 2026-10-24; Sambee ownership boundary verified 2026-11-09; see outstanding items for remaining verification
-**Documentation updated:** 2026-12-07 — Guide tool-independent Bitwarden login use
+**Documentation updated:** 2026-12-07 — Promote credential operations and clarify unresolved access evidence
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `02-Docker-Services.md`, `04-NAS-and-Storage.md`, `06-Maintenance-and-Automation.md`  
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
 **Change history and update rules:** [00-Rotom-Change-Log.md](00-Rotom-Change-Log.md)
 
 Record substantive changes to this document in the change log as part of the same task, following its maintenance guide.
+
+## Navigation and Authority
+
+- Start with **Current Identity and Access Model** and **Ownership and Permission Contracts** for supported accounts, UID/GID contracts, groups, ACLs, and privilege boundaries.
+- Treat retired identities and historical evidence as context, not as instructions to recreate retired users, groups, homes, memberships, or permissions.
+- Use **Reconstruction-Critical Information** only after reconciling it with sections 1–2 and read-only NSS, ownership, ACL, sudo, and Docker-group evidence.
+- Review **Outstanding / Needs Verification** before granting access or changing an identity boundary.
+- This file owns identities and access policy; storage mount semantics, Docker deployment, and operational workflow remain canonical in documents 04, 02, and 06.
 
 ## Start by Task or Symptom
 
@@ -17,6 +27,7 @@ Record substantive changes to this document in the change log as part of the sam
 - SSH alias, target account, authentication method, or access-policy lookup: use [Rotom-side SSH Client and Access Register](#rotom-side-ssh-client-and-access-register).
 - NAS-root or NFS permission behavior: establish the mount/export contract in [document 04](04-NAS-and-Storage.md#diagnose-and-recover-a-configured-nas-mount) and interpret numeric identity here.
 - Container process identity: compare Compose/runtime state in [document 02](02-Docker-Services.md#start-by-task-or-symptom).
+- Retrieve a requested Rotom login or explicitly add/update a credential: use the [Bitwarden Secrets Manager Credential Workflow](#bitwarden-secrets-manager-credential-workflow).
 
 ## Diagnose an Identity, Ownership, or Access Failure
 
@@ -62,15 +73,59 @@ Any `chown`, `chmod`, `setfacl`, `usermod`, sudoers, or SSH change must be separ
 
 Retain the exact path, numeric and named identity, parent traversal result, prior/final metadata, positive and negative access results, authorization, and application result without recording protected content. Revalidate after any account, UID/GID, group, ownership, mode, ACL, sudo rule, SSH access, service identity, or privilege-boundary change.
 
-## Navigation and Authority
+## Bitwarden Secrets Manager Credential Workflow
 
-- Start with **1. Current Identity and Access Model** and **2. Ownership and Permission Contracts** for supported accounts, UID/GID contracts, groups, ACLs, and privilege boundaries.
-- Treat retired identities and historical evidence as context, not as instructions to recreate retired users, groups, homes, memberships, or permissions.
-- Use **7. Reconstruction-Critical Information** only after reconciling it with sections 1–2 and read-only NSS, ownership, ACL, sudo, and Docker-group evidence.
-- Review **Outstanding / Needs Verification** before granting access or changing an identity boundary.
-- This file owns identities and access policy; storage mount semantics, Docker deployment, and operational workflow remain canonical in documents 04, 02, and 06.
+Use the dedicated **Rotom Credentials** project only for Rotom credentials Jared selects for AI assistant use. Do not bulk-import personal vault items or discover and copy credentials automatically. Jared may add values in Bitwarden, or an AI assistant may add/update them when Jared explicitly asks. Routine retrieval of a requested credential does not require separate approval. Keep values out of RS, chat, recorded terminal output, command arguments, and logs; capture them without echoing or logging. Existing service-runtime files and their owners, modes, and mounts remain unchanged unless separately authorized.
 
-## 1. Current Identity and Access Model
+When a Rotom task reaches a login prompt or a clear authentication failure, check Bitwarden for the matching service credential and use the lookup procedure below. A connection, service availability, TLS, or certificate error alone is not a reason to retrieve credentials. If the matching secret is missing or incomplete, or the login is rejected, stop and report the service and secret name. Do not change or rotate credentials unless Jared explicitly directs it.
+
+Store each application login as one secret containing both username and password. Name it `ROTOM_<SERVICE>[_<ACCOUNT>]_CREDENTIALS` in uppercase with underscores; use a concise service name and include an account label when needed to distinguish logins. Examples are `ROTOM_HOME_ASSISTANT_CREDENTIALS` and `ROTOM_CADDYUI_ADMIN_CREDENTIALS`. Put the fields on separate lines in the value, labeled `User:` and `Password:`. For example:
+
+```text
+User: [username]
+Password: [password]
+```
+
+Give the secret a concise, useful note identifying the service and Rotom login context without repeating credential values. For other secret types that have no username/password pair, use `ROTOM_<SERVICE>[_<ACCOUNT>]_<FIELD>`, such as `ROTOM_RESTIC_REPOSITORY_PASSWORD` or a service-specific `TOKEN`/`API_KEY`. Keep the Restic password as its own password-only secret; do not change or rotate it as routine work.
+
+### Find and read a requested login
+
+Use the protected local token file to authenticate; never place the token in a command argument or print it. Find the organization ID with `bws project list --output json`, then use `client.secrets().list(organization_id)` from the Bitwarden SDK to match the exact key name and obtain its ID; this listing returns metadata only. Do not use `bws secret list` for this lookup: its output includes values for every accessible secret. Retrieve only the requested secret by ID. With `BWS_ACCESS_TOKEN` loaded from the protected local token file, capture the CLI response in memory and parse its `value` without printing it:
+
+**Credential-sensitive**
+
+```python
+import json, os, subprocess
+from pathlib import Path
+
+secret_id = "<ID from the names-only list>"
+env = os.environ.copy()
+env["BWS_ACCESS_TOKEN"] = Path("/srv/rotom/secrets/rotom-codex/bws-access-token").read_text().strip()
+result = subprocess.run(
+    ["bws", "secret", "get", secret_id, "--output", "json"],
+    env=env, capture_output=True, text=True, check=True,
+)
+value = json.loads(result.stdout)["value"]
+fields = {}
+for line in value.splitlines():
+    label, separator, content = line.partition(":")
+    if separator and label in {"User", "Password"}:
+        fields[label] = content[1:] if content.startswith(" ") else content
+if set(fields) != {"User", "Password"}:
+    raise ValueError("Expected User and Password fields; stop and check the key name.")
+user, password = fields["User"], fields["Password"]
+# Use these variables only for the requested task; never print or log them.
+```
+
+Do not display or log the value, include it in chat, or change the secret during lookup. If either field is missing, stop and report the key name only.
+
+The **Rotom Codex** machine account is intentionally assigned **Can read, write** access only to the **Rotom Credentials** project, per Jared's direction. An AI assistant may use it to retrieve a matching credential without separate approval for each lookup. Create, edit, rename, or delete a credential only when Jared explicitly directs that change. Verify presence or changes by key name only. For a retrieval test, use a disposable, noncritical test secret, suppress its value from output, and remove it after testing; do not recreate a test entry Jared has removed.
+
+Restic repository passwords must not be changed or rotated as routine work. When Jared authorizes a copy, it may be stored in this project under the field-based naming rule above; preserve the root-only local credential file and never document the value. See [05 — Backup and Restore](05-Backup-and-Restore.md#run-and-verify-rotom-restic-backup) for its local handling boundary.
+
+<a id="1-current-identity-and-access-model"></a>
+
+## Current Identity and Access Model
 
 ### Human administrators
 
@@ -119,7 +174,9 @@ Fran's separate Rotom key and alias remain pending verification. Do not infer Ro
 
 The five `/home/<service>` directories are absent even though NSS retains those fields. Do not recreate them as deployment or recovery roots. All service accounts are locked.
 
-## 2. Ownership and Permission Contracts
+<a id="2-ownership-and-permission-contracts"></a>
+
+## Ownership and Permission Contracts
 
 `/srv/rotom` is root-administered. Declarative `stacks/` and `scripts/` content, mutable `appdata/`, protected `secrets/`, and any explicitly retained recovery material have different ownership and exposure requirements. Preserve existing owners, modes, ACLs, and default ACL inheritance.
 
@@ -129,7 +186,9 @@ Default ACLs are limited by the creation mode and later permission changes: a fi
 
 Smart Home Compose files retain their service ownership; check current modes and effective ACLs rather than relying on historic restrictive modes. Historical Game Servers ACL cleanup predates the 2026-10-17 named grants.
 
-## 3. NAS Numeric Identity
+<a id="3-nas-numeric-identity"></a>
+
+## NAS Numeric Identity
 
 NFSv3 `sec=sys` uses numeric identity. Current storage GIDs are Platform `5002`, Libraries `5000`, Hosted Websites `5004`, Game Servers `5001`, and Smart Home `5003`.
 
@@ -137,7 +196,9 @@ The NAS commonly displays owner UID `988` on export roots. Rotom may map that nu
 
 Use the owning service identity for ordinary service-specific administration. Root, sudo, and Docker administrators remain privileged across these boundaries.
 
-## 4. Application-Specific Boundaries
+<a id="4-application-specific-boundaries"></a>
+
+## Application-Specific Boundaries
 
 - Command Center runs as image identity UID `10001`; no host NSS account owns that number. Its exact appdata root is `10001:5002`, mode `2770`, so the container owner can write while the Platform GID remains the owning service domain. Its secret directory is `root:5002`, mode `2750`; the exact password file is `10001:5002`, mode `0400`, and is mounted read-only. Do not normalize this exception to Platform UID `997`, broaden the secret mount, or grant Docker/NAS access.
 - Sambee runs as image identity UID:GID `1000:1000`. Its Platform parent root is `platform:platform`, mode `2750`; mutable `data/` and the read-only browser compatibility override are `jared:jared`, and the protected Sambee secret directory is `root:platform`, mode `2750`. Preserve the exact application-owned database and individual protected credential files; never document or expose their contents, grant the container a host SMB mount, or broaden the secret bind.
@@ -150,7 +211,9 @@ Use the owning service identity for ordinary service-specific administration. Ro
 - Home Assistant and Homebridge use Smart Home identity and VM-local state.
 - Aloha's and Jared Wines' site content is owned within Hosted Websites roots; this ownership contract is independent of whether a site container is running.
 
-## 5. Administrative and Credential Boundaries
+<a id="5-administrative-and-credential-boundaries"></a>
+
+## Administrative and Credential Boundaries
 
 - RS GitHub operations run as `jared`; do not copy Jared's private key into a service account.
 - Protected local Restic credential files remain root-only and their values are never documented. Do not change or rotate a repository password as routine work; an authorized copy may be stored in the dedicated Rotom Bitwarden Secrets Manager project.
@@ -158,63 +221,9 @@ Use the owning service identity for ordinary service-specific administration. Ro
 - Remote Desktop Commander remains locked, has no sudo or Docker membership, and uses its existing outbound service registration without exposing its device state.
 - Fran's PVE SSH key is authorized for her own `fran` account and was verified with key-only authentication on 2026-10-24. Rotom SSH authorization remains separate and unverified; password/sudo and PVE browser access do not establish it.
 
-### Bitwarden Secrets Manager credential workflow
+<a id="7-reconstruction-critical-information"></a>
 
-Use the dedicated **Rotom Credentials** project only for Rotom credentials Jared selects for AI assistant use. Do not bulk-import personal vault items or discover and copy credentials automatically. Jared may add values in Bitwarden, or an AI assistant may add/update them when Jared explicitly asks. Routine retrieval of a requested credential does not require separate approval. Keep values out of RS, chat, recorded terminal output, command arguments, and logs; capture them without echoing or logging. Existing service-runtime files and their owners, modes, and mounts remain unchanged unless separately authorized.
-
-When a Rotom task reaches a login prompt or a clear authentication failure, check Bitwarden for the matching service credential and use the lookup procedure below. A connection, service availability, TLS, or certificate error alone is not a reason to retrieve credentials. If the matching secret is missing or incomplete, or the login is rejected, stop and report the service and secret name. Do not change or rotate credentials unless Jared explicitly directs it.
-
-Store each application login as one secret containing both username and password. Name it `ROTOM_<SERVICE>[_<ACCOUNT>]_CREDENTIALS` in uppercase with underscores; use a concise service name and include an account label when needed to distinguish logins. Examples are `ROTOM_HOME_ASSISTANT_CREDENTIALS` and `ROTOM_CADDYUI_ADMIN_CREDENTIALS`. Put the fields on separate lines in the value, labeled `User:` and `Password:`. For example:
-
-```text
-User: [username]
-Password: [password]
-```
-
-Give the secret a concise, useful note identifying the service and Rotom login context without repeating credential values. For other secret types that have no username/password pair, use `ROTOM_<SERVICE>[_<ACCOUNT>]_<FIELD>`, such as `ROTOM_RESTIC_REPOSITORY_PASSWORD` or a service-specific `TOKEN`/`API_KEY`. Keep the Restic password as its own password-only secret; do not change or rotate it as routine work.
-
-#### Find and read a requested login
-
-Use the protected local token file to authenticate; never place the token in a command argument or print it. Find the organization ID with `bws project list --output json`, then use `client.secrets().list(organization_id)` from the Bitwarden SDK to match the exact key name and obtain its ID; this listing returns metadata only. Do not use `bws secret list` for this lookup: its output includes values for every accessible secret. Retrieve only the requested secret by ID. With `BWS_ACCESS_TOKEN` loaded from the protected local token file, capture the CLI response in memory and parse its `value` without printing it:
-
-**Credential-sensitive**
-
-```python
-import json, os, subprocess
-from pathlib import Path
-
-secret_id = "<ID from the names-only list>"
-env = os.environ.copy()
-env["BWS_ACCESS_TOKEN"] = Path("/srv/rotom/secrets/rotom-codex/bws-access-token").read_text().strip()
-result = subprocess.run(
-    ["bws", "secret", "get", secret_id, "--output", "json"],
-    env=env, capture_output=True, text=True, check=True,
-)
-value = json.loads(result.stdout)["value"]
-fields = {}
-for line in value.splitlines():
-    label, separator, content = line.partition(":")
-    if separator and label in {"User", "Password"}:
-        fields[label] = content[1:] if content.startswith(" ") else content
-if set(fields) != {"User", "Password"}:
-    raise ValueError("Expected User and Password fields; stop and check the key name.")
-user, password = fields["User"], fields["Password"]
-# Use these variables only for the requested task; never print or log them.
-```
-
-Do not display or log the value, include it in chat, or change the secret during lookup. If either field is missing, stop and report the key name only.
-
-The **Rotom Codex** machine account is intentionally assigned **Can read, write** access only to the **Rotom Credentials** project, per Jared's direction. An AI assistant may use it to retrieve a matching credential without separate approval for each lookup. Create, edit, rename, or delete a credential only when Jared explicitly directs that change. Verify presence or changes by key name only. For a retrieval test, use a disposable, noncritical test secret, suppress its value from output, and remove it after testing; do not recreate a test entry Jared has removed.
-
-Restic repository passwords must not be changed or rotated as routine work. When Jared authorizes a copy, it may be stored in this project under the field-based naming rule above; preserve the root-only local credential file and never document the value. See [05 — Backup and Restore](05-Backup-and-Restore.md#run-and-verify-rotom-restic-backup) for its local handling boundary.
-
-## 6. Retired Identities and Paths
-
-Legacy local identities and homes named `documents`, `downloaders`, `filesync`, `customapps`, `auth`, `infra`, `web`, `gameserver`, `smarthome`, `media`, and `game` are absent. Their historical numeric mappings and paths remain available through Git history and the protected change log.
-
-Do not recreate a legacy account or home from historical documentation. First identify the current owning domain, storage GID, Compose path, recovery source, and whether NAS-side data still exists.
-
-## 7. Reconstruction-Critical Information
+## Reconstruction-Critical Information
 
 - Preserve numeric UID/GID contracts rather than names alone.
 - Preserve locked service-account status.
@@ -224,15 +233,28 @@ Do not recreate a legacy account or home from historical documentation. First id
 - Preserve Jared's RS/GitHub identity separation from service accounts.
 - Verify selected recovery material before changing an account, ownership, or home path.
 
-## 8. Outstanding / Needs Verification
+<a id="8-outstanding-needs-verification"></a>
+
+## Outstanding / Needs Verification
 
 - Fran's separate Rotom SSH-key authorization and key-only verification.
+- Blastiorse's key was initially authorized for PVE root in error during the 2026-10-18 work; its removal was not confirmed. Preserve that uncertainty from the [human-administrator access record](#human-administrators). Any targeted verification or correction follows the Jared-executed PVE workflow and must preserve unrelated keys.
 - Exact owner intent for any remaining root-only rollback artifact.
 - NAS-side metadata persistence after a future NAS reconfiguration or update.
 - Any proposed new service identity, storage GID, or privilege grant.
 - Jared confirmed the Rotom Codex machine account should retain **Can read, write** access to the dedicated project. The current project listing contains no test key; no retrieval test was performed after Jared removed it.
 
-## 9. Related Documentation
+<a id="6-retired-identities-and-paths"></a>
+
+## Retired Identities and Paths
+
+Legacy local identities and homes named `documents`, `downloaders`, `filesync`, `customapps`, `auth`, `infra`, `web`, `gameserver`, `smarthome`, `media`, and `game` are absent. Their historical numeric mappings and paths remain available through Git history and the protected change log.
+
+Do not recreate a legacy account or home from historical documentation. First identify the current owning domain, storage GID, Compose path, recovery source, and whether NAS-side data still exists.
+
+<a id="9-related-documentation"></a>
+
+## Related Documentation
 
 - [02 — Docker Services](02-Docker-Services.md)
 - [04 — NAS and Storage](04-NAS-and-Storage.md)
