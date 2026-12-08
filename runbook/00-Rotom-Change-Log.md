@@ -124,6 +124,14 @@ Keep future entries brief: the change log should point to the detailed documents
 
 ## Change History
 
+## 2026-12-07 — Deploy Infisical and migrate Rotom credentials
+
+- **Files changed:** `runbook/00-Rotom-Change-Log.md`, `01-Rotom-Server-Inventory.md`, `02-Docker-Services.md`, `03-Network-and-Domains.md`, `05-Backup-and-Restore.md`, `06-Maintenance-and-Automation.md`, `07-Users-and-Permissions.md`, `08-Rotom-Directory-Tree.txt`.
+- **Status:** Implemented / Verified with outstanding recovery and retirement checks.
+- **Changes:** Clarified the exact-new-Compose-file RC registration rule; recorded the pinned three-container Infisical Platform stack, public CaddyUI route, Homepage card, and direct Infisical CLI credential workflow. Bitwarden remains an unchanged rollback source at Jared's direction. No MCP server or custom lookup helper is used.
+- **Evidence:** RC commits `86bf136` and `e2ddf17`; direct Infisical status and public trusted HTTPS returned `200`, HTTP redirected `308`; Homepage API displayed its card and the Homepage container reached the endpoint; 17 Infisical keys, values, notes, and supported metadata matched the Bitwarden source in memory. The project-only machine identity completed disposable read/write/delete checks and a direct CLI lookup matched the source without printing the value. The protected CLI file is `root:jared` mode `0640`; the scheduled Restic include list covers `/srv` and its exclude list does not exclude Infisical.
+- **Outstanding:** No isolated Infisical restore, independent off-network reachability check, or authenticated browser-login test has been completed. The next scheduled backup has not run since this deployment. Do not retire Bitwarden access until Jared handles that separately. Infisical free edition rejected a machine-identity trusted-IP restriction; its local credential file remains protected.
+
 ## 2026-12-07 — Set Jared's sudo authentication timeout to 120 minutes
 
 - **Files changed:** `runbook/00-Rotom-Change-Log.md`, `runbook/07-Users-and-Permissions.md`.

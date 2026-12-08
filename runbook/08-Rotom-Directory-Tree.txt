@@ -8,8 +8,8 @@
 #
 # CURRENT TOPOLOGY
 #
-# The reviewed deployment has 23 Compose definitions after replacing legacy proxy
-# with Caddy on 2026-12-07. The paths below describe deployment locations, not a
+# The reviewed deployment has 24 Compose definitions after Caddy replaced the
+# legacy proxy and Infisical was added on 2026-12-07. These are paths, not a
 # fresh runtime inventory. Container counts, stopped services, Arcane permissions,
 # and unresolved Docker-object ownership remain in 02-Docker-Services.md.
 # The retired rotom-docs rollback stack and network were removed on 2026-10-18.
@@ -25,6 +25,7 @@
 #       command-center/compose.yaml         immutable image digest; loopback-only 8790
 #       homepage/compose.yaml              Homepage + Glances
 #       caddy/compose.yaml                   host-networked reverse proxy; CaddyUI on loopback
+#       infisical/compose.yaml               app loopback-only 8871; private PostgreSQL and Redis
 #       mkdocs-rr/compose.yaml              Rotom Support active stack
 #       sambee/compose.yaml                  loopback-only authenticated SMB-drive service
 #       seafile/compose.yaml                 guarded Seafile, MariaDB, and Redis stack
@@ -56,6 +57,7 @@
 #       homepage/glances/glances.conf
 #       caddy/{data,config}/                  active Caddy certificates, state, and config
 #       caddyui/data/caddyui.db              WAL-mode UI database; included in SQLite staging
+#       infisical/{postgres,redis}/           private database and cache state
 #       mkdocs-rr/{repository,source,site,site.previous}/  active guarded publisher state
 #     libraries/
 #       paperless/

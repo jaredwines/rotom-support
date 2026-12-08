@@ -177,7 +177,7 @@ Arcane automatic activity has recreated or updated containers in the past. Empty
 
 Homepage, Glances, the Rotom/PVE backup-status APIs, and the PVE CPU-temperature API are current read-only monitoring surfaces. Homepage’s **NAS Storage** card uses Glances filesystem capacity for `/mnt/host-root/mnt/nas-libraries`; the NFS mounts report capacity for the shared underlying NAS volume, not the Libraries folder alone. Homepage no longer has a separate UNAS Reachability ping card.
 
-Homepage's Libraries card for Seerr uses its Docker health only. Jared explicitly chose this service-specific exception to the usual endpoint-monitor preference; it deliberately has no `siteMonitor`, so it renders exactly one availability indicator.
+Homepage has one Platform Infisical card with `https://secrets.rotom.casa` as its sole site monitor; the Homepage container reached the endpoint on 2026-12-07. Homepage's Libraries card for Seerr uses its Docker health only. Jared explicitly chose this service-specific exception to the usual endpoint-monitor preference; it deliberately has no `siteMonitor`, so it renders exactly one availability indicator.
 
 Caddy manages certificate renewal through Cloudflare DNS-01. Verify the currently served certificate and Caddy logs without exposing protected inputs; [document 03](03-Network-and-Domains.md#5-dns-ddns-and-tls) owns TLS and certificate behavior. The legacy proxy is retired and its live appdata is removed; the pre-cutover Restic snapshot is the recovery copy.
 

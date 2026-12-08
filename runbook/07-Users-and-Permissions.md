@@ -27,7 +27,7 @@ Record substantive changes to this document in the change log as part of the sam
 - SSH alias, target account, authentication method, or access-policy lookup: use [Rotom-side SSH Client and Access Register](#rotom-side-ssh-client-and-access-register).
 - NAS-root or NFS permission behavior: establish the mount/export contract in [document 04](04-NAS-and-Storage.md#diagnose-and-recover-a-configured-nas-mount) and interpret numeric identity here.
 - Container process identity: compare Compose/runtime state in [document 02](02-Docker-Services.md#start-by-task-or-symptom).
-- Retrieve a requested Rotom login or explicitly add/update a credential: use the [Bitwarden Secrets Manager Credential Workflow](#bitwarden-secrets-manager-credential-workflow).
+- Retrieve a requested Rotom login or explicitly add/update a credential: use the [Infisical credential workflow](#infisical-credential-workflow).
 
 ## Diagnose an Identity, Ownership, or Access Failure
 
@@ -73,55 +73,37 @@ Any `chown`, `chmod`, `setfacl`, `usermod`, sudoers, or SSH change must be separ
 
 Retain the exact path, numeric and named identity, parent traversal result, prior/final metadata, positive and negative access results, authorization, and application result without recording protected content. Revalidate after any account, UID/GID, group, ownership, mode, ACL, sudo rule, SSH access, service identity, or privilege-boundary change.
 
-## Bitwarden Secrets Manager Credential Workflow
+## Infisical Credential Workflow
 
-Use the dedicated **Rotom Credentials** project only for Rotom credentials Jared selects for AI assistant use. Do not bulk-import personal vault items or discover and copy credentials automatically. Jared may add values in Bitwarden, or an AI assistant may add/update them when Jared explicitly asks. Routine retrieval of a requested credential does not require separate approval. Keep values out of RS, chat, recorded terminal output, command arguments, and logs; capture them without echoing or logging. Existing service-runtime files and their owners, modes, and mounts remain unchanged unless separately authorized.
+**Current, verified 2026-12-07:** Use the self-hosted Infisical **Rotom Credentials** project, `prod` environment, for the 17 migrated Rotom secrets. The separate personal vault is outside this project. Bitwarden Secrets Manager retains the unchanged source project and local machine token as a rollback copy; do not retire or edit it during routine Infisical lookup. The Infisical machine identity **Rotom AI Assistant** has organization role `no-access` and project role `member` (read/write). Its Universal Auth credential is in `/srv/rotom/secrets/rotom-codex/infisical-machine.env`, owned `root:jared`, mode `0640`. The Infisical CLI is installed at `/usr/bin/infisical`. No MCP server or custom lookup helper is used.
 
-When a Rotom task reaches a login prompt or a clear authentication failure, check Bitwarden for the matching service credential and use the lookup procedure below. A connection, service availability, TLS, or certificate error alone is not a reason to retrieve credentials. If the matching secret is missing or incomplete, or the login is rejected, stop and report the service and secret name. Do not change or rotate credentials unless Jared explicitly directs it.
+When a Rotom task reaches a login prompt or clear authentication failure, look up only the matching exact key in Infisical. Routine retrieval needs no additional approval. A connection, service availability, TLS, or certificate error alone is not a reason to retrieve credentials. If the key is missing or incomplete, or login is rejected, report the service and key name; do not rotate a password unless Jared explicitly directs it. Keep values out of RS, chat, recorded terminal output, command arguments, and logs. A credential may enter the AI assistant's context when needed for the authorized login; do not claim otherwise. Existing service-runtime secret files, owners, modes, and mounts stay unchanged.
 
-Store each application login as one secret containing both username and password. Name it `ROTOM_<SERVICE>[_<ACCOUNT>]_CREDENTIALS` in uppercase with underscores; use a concise service name and include an account label when needed to distinguish logins. Examples are `ROTOM_HOME_ASSISTANT_CREDENTIALS` and `ROTOM_CADDYUI_ADMIN_CREDENTIALS`. Put the fields on separate lines in the value, labeled `User:` and `Password:`. For example:
+Keep one secret per application login with name `ROTOM_<SERVICE>[_<ACCOUNT>]_CREDENTIALS`, uppercase with underscores. Its value has separate `User:` and `Password:` lines. Use a concise secret description for the service and login context without values. For a non-login secret use `ROTOM_<SERVICE>[_<ACCOUNT>]_<FIELD>`, such as `ROTOM_RESTIC_REPOSITORY_PASSWORD`. Do not change or rotate the Restic repository password as routine work; it may be copied when authorized.
 
-```text
-User: [username]
-Password: [password]
-```
-
-Give the secret a concise, useful note identifying the service and Rotom login context without repeating credential values. For other secret types that have no username/password pair, use `ROTOM_<SERVICE>[_<ACCOUNT>]_<FIELD>`, such as `ROTOM_RESTIC_REPOSITORY_PASSWORD` or a service-specific `TOKEN`/`API_KEY`. Keep the Restic password as its own password-only secret; do not change or rotate it as routine work.
-
-### Find and read a requested login
-
-Use the protected local token file to authenticate; never place the token in a command argument or print it. Find the organization ID with `bws project list --output json`, then use `client.secrets().list(organization_id)` from the Bitwarden SDK to match the exact key name and obtain its ID; this listing returns metadata only. Do not use `bws secret list` for this lookup: its output includes values for every accessible secret. Retrieve only the requested secret by ID. With `BWS_ACCESS_TOKEN` loaded from the protected local token file, capture the CLI response in memory and parse its `value` without printing it:
+### Find and read one requested secret
 
 **Credential-sensitive**
 
-```python
-import json, os, subprocess
-from pathlib import Path
+In a private terminal session with tracing off, load the protected environment file, capture a short-lived Infisical token, and retrieve one exact key with the installed CLI. The commands contain no credential value. Capture output in memory if it should not appear on screen, then clear the session variables. `infisical secrets get` emits the value, including both `User:` and `Password:` for a login. Never run a broad export or print the environment file.
 
-secret_id = "<ID from the names-only list>"
-env = os.environ.copy()
-env["BWS_ACCESS_TOKEN"] = Path("/srv/rotom/secrets/rotom-codex/bws-access-token").read_text().strip()
-result = subprocess.run(
-    ["bws", "secret", "get", secret_id, "--output", "json"],
-    env=env, capture_output=True, text=True, check=True,
-)
-value = json.loads(result.stdout)["value"]
-fields = {}
-for line in value.splitlines():
-    label, separator, content = line.partition(":")
-    if separator and label in {"User", "Password"}:
-        fields[label] = content[1:] if content.startswith(" ") else content
-if set(fields) != {"User", "Password"}:
-    raise ValueError("Expected User and Password fields; stop and check the key name.")
-user, password = fields["User"], fields["Password"]
-# Use these variables only for the requested task; never print or log them.
+```bash
+set +x
+source /srv/rotom/secrets/rotom-codex/infisical-machine.env
+INFISICAL_TOKEN=$(infisical login --method universal-auth --plain --silent)
+export INFISICAL_TOKEN
+credential=$(infisical secrets get ROTOM_EXACT_NAME --env prod --plain --silent)
+# Use the captured credential only for the requested task; do not echo it.
+unset credential INFISICAL_TOKEN INFISICAL_UNIVERSAL_AUTH_CLIENT_SECRET
 ```
 
-Do not display or log the value, include it in chat, or change the secret during lookup. If either field is missing, stop and report the key name only.
+Replace `ROTOM_EXACT_NAME` with the one requested key. For an authorized create or update, preserve the same naming, value, and description rules and verify by key name without displaying its value. Do not use the machine identity to edit another project. A disposable key was created, read, updated, and deleted through this identity; one direct CLI lookup matched the Bitwarden source value in memory. Project listing showed only **Rotom Credentials**. The free edition rejected a trusted-IP restriction, so this identity has no IP allowlist; keep the local credential file protected and use its one-hour access tokens.
 
-The **Rotom Codex** machine account is intentionally assigned **Can read, write** access only to the **Rotom Credentials** project, per Jared's direction. An AI assistant may use it to retrieve a matching credential without separate approval for each lookup. Create, edit, rename, or delete a credential only when Jared explicitly directs that change. Verify presence or changes by key name only. For a retrieval test, use a disposable, noncritical test secret, suppress its value from output, and remove it after testing; do not recreate a test entry Jared has removed.
+### Bitwarden rollback source (retained)
 
-Restic repository passwords must not be changed or rotated as routine work. When Jared authorizes a copy, it may be stored in this project under the field-based naming rule above; preserve the root-only local credential file and never document the value. See [05 — Backup and Restore](05-Backup-and-Restore.md#run-and-verify-rotom-restic-backup) for its local handling boundary.
+Bitwarden remains available for an explicitly needed rollback or source comparison. Do not use it for routine Rotom credential lookup after the Infisical cutover.
+
+The Bitwarden **Rotom Codex** machine account remains assigned read/write access only to the source project. Its protected token file is `/srv/rotom/secrets/rotom-codex/bws-access-token`. Do not list or export all source values during an ordinary lookup: `bws secret list` includes them. For a rollback, reconcile any newer Infisical edits first, then retrieve only the necessary exact source secret by ID with `bws secret get` and suppress its value from recorded output. Never rotate the Restic repository password to make stores match. Retirement of the Bitwarden token and project is deferred by Jared.
 
 <a id="1-current-identity-and-access-model"></a>
 
@@ -216,7 +198,7 @@ Use the owning service identity for ordinary service-specific administration. Ro
 ## Administrative and Credential Boundaries
 
 - RS GitHub operations run as `jared`; do not copy Jared's private key into a service account.
-- Protected local Restic credential files remain root-only and their values are never documented. Do not change or rotate a repository password as routine work; an authorized copy may be stored in the dedicated Rotom Bitwarden Secrets Manager project.
+- Protected local Restic credential files remain root-only and their values are never documented. Do not change or rotate a repository password as routine work; an authorized copy may be stored in the dedicated Rotom Infisical project; Bitwarden retains the rollback copy.
 - Service secrets remain under `/srv/rotom/secrets`; the named ACL policy above gives Jared and Fran read/traverse access where effective. Preserve service ownership and avoid exposing credential contents.
 - Remote Desktop Commander remains locked, has no sudo or Docker membership, and uses its existing outbound service registration without exposing its device state.
 - Fran's PVE SSH key is authorized for her own `fran` account and was verified with key-only authentication on 2026-10-24. Rotom SSH authorization remains separate and unverified; password/sudo and PVE browser access do not establish it.
@@ -227,7 +209,7 @@ Use the owning service identity for ordinary service-specific administration. Ro
 
 - Preserve numeric UID/GID contracts rather than names alone.
 - Preserve locked service-account status.
-- Preserve root-only local secret and backup credential files. An authorized protected Bitwarden copy does not change local ownership or permissions; never document credential values.
+- Preserve root-only local secret and backup credential files. An authorized protected Infisical or retained Bitwarden copy does not change local ownership or permissions; never document credential values.
 - Preserve setgid and ACL behavior on service storage.
 - Preserve Docker-group membership as an explicit root-equivalent grant.
 - Preserve Jared's RS/GitHub identity separation from service accounts.
@@ -242,7 +224,7 @@ Use the owning service identity for ordinary service-specific administration. Ro
 - Exact owner intent for any remaining root-only rollback artifact.
 - NAS-side metadata persistence after a future NAS reconfiguration or update.
 - Any proposed new service identity, storage GID, or privilege grant.
-- Jared confirmed the Rotom Codex machine account should retain **Can read, write** access to the dedicated project. The current project listing contains no test key; no retrieval test was performed after Jared removed it.
+- The Infisical machine identity can read and write only the Rotom Credentials project. A disposable retrieval/write test was completed and removed on 2026-12-07; isolated restore and off-network reachability remain unverified. Bitwarden retirement is deferred by Jared.
 
 <a id="6-retired-identities-and-paths"></a>
 
