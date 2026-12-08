@@ -135,6 +135,12 @@ require_text 02-Docker-Services.md "## Diagnose and Recover a Container or Docke
 require_text 02-Docker-Services.md "## Register a New Docker Application and Homepage Entry"
 require_text 02-Docker-Services.md "Every new Docker-based application or workload deployed on Rotom has exactly one current service-domain assignment and one Homepage entry"
 require_text 02-Docker-Services.md "Each independently operated application's Homepage entry renders exactly one availability indicator."
+require_text 02-Docker-Services.md "The card-content and ordering standard below applies to all existing Homepage cards during a requested review and to every new or revised card going forward."
+require_text 02-Docker-Services.md '`/srv/rotom/appdata/platform/homepage/config/services.yaml`'
+require_text 02-Docker-Services.md "use the familiar service name for applications and a clear metric or purpose name for widgets"
+require_text 02-Docker-Services.md "Write the description as a noun phrase, not a sentence"
+require_text 02-Docker-Services.md "order them by workflow when that makes the section easier to scan"
+require_text 02-Docker-Services.md "During a requested one-time card review, check every existing card, including widgets"
 require_text 02-Docker-Services.md "For a background-only application or one without that endpoint, use only Docker status."
 require_text 02-Docker-Services.md '`siteMonitor` and Docker status are mutually exclusive on one entry; never configure both'
 require_text 04-NAS-and-Storage.md "## Diagnose and Recover a Configured NAS Mount"

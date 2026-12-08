@@ -100,6 +100,14 @@ Keep future entries brief: the change log should point to the detailed documents
 
 ## Change History
 
+## 2026-12-07 — Standardize Homepage card content and ordering
+
+- **Files changed:** `00-Rotom-Change-Log.md`, `02-Docker-Services.md`, `internals/tooling/test-rr-runbooks`.
+- **Status:** Implemented / Verified.
+- **Changes:** Applied the approved card title, concise noun-phrase description, placement, and ordering standard to the current Homepage cards. Added the standard for future and revised cards to the canonical registration procedure, identified the live card configuration file, and clarified that it is appdata outside the tracked RC allowlist. Added regression assertions for the standard.
+- **Evidence:** Live `services.yaml` YAML parsed inside the Homepage container; all 35 cards had descriptions; the Libraries order and PVE `siteMonitor` were verified; the PVE monitor returned HTTP 200 from inside Homepage; the Homepage container was healthy and its page returned HTTP 200. A backup of the prior card configuration was retained at `services.yaml.before-card-standard-20261207`.
+- **Outstanding:** Available Sources replacement remains manual by Jared.
+
 ## 2026-12-07 — Clarify dated architecture evidence and topology wording
 
 - **Files changed:** `00-Rotom-Change-Log.md`, `architecture/Rotom-Architecture-System.md`, `08-Rotom-Directory-Tree.txt`, `internals/tooling/test-rr-runbooks`.
