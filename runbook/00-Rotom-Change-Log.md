@@ -6,7 +6,7 @@
 **Document role:** Canonical history of documentation/server changes, adopted decisions, corrections, status, outstanding checks, and the sole RS maintenance contract
 **Scope:** Rotom system history across bare metal, Proxmox host, and portable VM  
 **Baseline verified:** Historical record; evidence dates are entry-specific  
-**Documentation updated:** 2026-12-07 — Add RS onboarding and upkeep guidance
+**Documentation updated:** 2026-12-08 — Withdraw the saved accuracy audit plan
 **Related canonical sources:** `01-Rotom-Server-Inventory.md` through `08-Rotom-Directory-Tree.txt`
 
 
@@ -126,52 +126,15 @@ Keep future entries brief: the change log should point to the detailed documents
 - **Outstanding:** Remaining checks, or "None" if none remain.
 ```
 
-## Approved RS Accuracy Audit Plan
-
-**Status:** Approved plan; audit not performed by saving this plan.
-
-**Approval source and date:** Jared's requirements in chat, confirmed as the approved version on 2026-12-07.
-
-**Owner:** Document 00, under the existing RS maintenance contract. This plan adds no authority to change Rotom or correct RS during the audit.
-
-### Scope and coverage
-
-1. Resolve the active checkout with `rs path`, read its `AGENTS.md` and this maintenance contract, and record the starting revision and working-tree state with `rs status`. Enumerate intentionally tracked files to establish RS membership; exclude untracked, ignored, temporary, generated, and Git-internal content from RS coverage.
-2. Review every current-state claim in all nine numbered files, `runbook/00` through `runbook/08`, and verify each against Rotom where safely possible. Include current claims in tables, prose, command assumptions, configuration references, and topology annotations. Track each claim's disposition so sampling or inaccessible evidence is not presented as complete verification.
-3. Review all other intentionally tracked RS content within its defined authority: architecture explains relationships; guides orchestrate tasks; internals support agents, tooling, validation, and publication; root files govern or navigate the repository. Check consistency with the owning runbook without promoting supporting material into operational authority. Apply the [audience and quality standard](#rs-audience-and-quality-standard) and [canonical fact ownership](01-Rotom-Server-Inventory.md#9-canonical-fact-ownership).
-4. Separate current claims from historical evidence, retired state, proposals, and policy decisions before comparing them with live observations. Preserve dated history and user-confirmed evidence as such; a later state does not by itself make an earlier observation erroneous.
-
-### Read-only execution and stop conditions
-
-- Make no changes during the audit: do not edit RS, RC, live configuration, permissions, ownership, data, services, containers, networks, mounts, schedules, or backups. Report findings without applying corrections. Saving this plan is a separate documentation task.
-- Run ordinary Rotom checks locally. Use `sudo` only when needed for read-only checks; privilege is not permission to change anything. Preserve all existing access boundaries and the [backup preservation rule](05-Backup-and-Restore.md#backup-preservation-rule).
-- Choose bounded, secret-safe observations such as selected configuration fields, file metadata, existing logs, and service status. Never expose credentials or authentication material in output, evidence, or the report. Do not execute a documented repair, deployment, restore, restart, write test, or backup job to prove a claim.
-- Check for side effects before each observation, including automount activation, repository locks or writes, and application actions. If a check cannot be performed safely without changing state, or needs unavailable access or evidence from PVE, NAS, an external service, or another vantage point, leave the claim unverified and record the reason. Do not bypass safeguards or infer success from a related check.
-- If live state conflicts with RS, preserve and investigate the discrepancy using read-only evidence. Do not change either side to make them agree or assume that live state is the intended state. Stop a check when its safety or scope is uncertain; stop the affected workflow and report any `rs` safety failure.
-
-### Evidence and findings
-
-Maintain a claim-by-claim coverage record and give each finding its document/heading or line, canonical owner, documented assertion, observed result, evidence source or sanitized check, and evidence date (including time and timezone when state is transient). Keep observation dates distinct from documentation and historical evidence dates. Record inaccessible checks and other limitations explicitly.
-
-Use these dispositions consistently:
-
-| Disposition | Meaning |
-|---|---|
-| Confirmed current claim | Safe evidence supports the assertion for the recorded observation date and scope. |
-| Confirmed error | Evidence establishes that the RS assertion is incorrect; explain why this is an error rather than an unresolved live-state difference, and identify the supported correction. |
-| Discrepancy / Needs Verification | Sources conflict or live state differs, but the cause or intended state is not yet established. Preserve both observations and identify the next safe check. |
-| Unverified / Needs Verification | A claim could not be safely checked or lacks sufficient evidence. State the limitation without treating the claim as false. |
-| Historical / Retired / Proposed | The statement describes dated evidence, retired state, or an unimplemented proposal. Assess provenance and labeling without treating it as a current live-state assertion. |
-
-Policy and user decisions must be assessed against their recorded authority; a machine observation cannot independently verify a human decision. Flag contradictions, unsupported current-state wording, and misleading repetition without silently rewriting them.
-
-### Report and approval gate
-
-Deliver the coverage record and findings to Jared, separating confirmed errors, unresolved discrepancies, unverified claims, and historical information. Include evidence dates, safely verified claims, skipped checks and their reasons, and proposed corrections routed to their canonical owners. State the audit's limits; passing repository validation does not establish live accuracy.
-
-Make no corrections during the audit. Wait for Jared's explicit approval before correcting RS. After approval, use the existing [maintenance contract](#current-documentation-maintenance-rules) and [required RS validation](#required-rs-validation) for the approved corrections; do not treat approval to correct RS as authorization to change Rotom. Recheck affected evidence if the checkout or live state changes before correction.
-
 ## Change History
+
+## 2026-12-08 — Withdraw the saved accuracy audit plan
+
+- **Files changed:** `runbook/00-Rotom-Change-Log.md`, `runbook/01-Rotom-Server-Inventory.md`, `internals/tooling/test-rr-runbooks`.
+- **Status:** Documentation only; plan removed at Jared's request.
+- **Changes:** Removed the audit-plan section, its task-router link, and its seven structural assertions from commit `c9a3db6`. Preserved the newer onboarding guidance and all other existing content. The earlier save-plan entry remains historical evidence, not a standing audit instruction; no replacement audit procedure was added.
+- **Evidence:** Jared's removal request on 2026-12-08; the starting checkout was clean and synchronized at `5e1b9fd`, and baseline checks passed. The plan and assertions still matched the original additions before removal.
+- **Outstanding:** None for removal. No accuracy audit or live Rotom change was performed.
 
 ## 2026-12-07 — Add RS onboarding and upkeep guidance
 

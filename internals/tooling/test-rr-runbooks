@@ -72,13 +72,6 @@ require_text 00-Rotom-Change-Log.md 'The sole canonical documentation-update com
 require_text 00-Rotom-Change-Log.md '### Linear Ticket Activation Contract'
 require_text 00-Rotom-Change-Log.md '`Work on ticket JAR-<number>` starts or resumes that Linear ticket.'
 require_text 00-Rotom-Change-Log.md '`Resume ticket JAR-<number>` is equivalent.'
-require_text 00-Rotom-Change-Log.md '## Approved RS Accuracy Audit Plan'
-require_text 00-Rotom-Change-Log.md 'Review every current-state claim in all nine numbered files, `runbook/00` through `runbook/08`'
-require_text 00-Rotom-Change-Log.md 'Review all other intentionally tracked RS content within its defined authority'
-require_text 00-Rotom-Change-Log.md 'Make no changes during the audit'
-require_text 00-Rotom-Change-Log.md 'Use `sudo` only when needed for read-only checks'
-require_text 00-Rotom-Change-Log.md "Wait for Jared's explicit approval before correcting RS."
-require_text 01-Rotom-Server-Inventory.md '00-Rotom-Change-Log.md#approved-rs-accuracy-audit-plan'
 require_text README.md "# Rotom Support"
 require_text README.md "Every other RS area, including areas and document types added in the future, is optimized for both AI assistants and humans"
 require_text AGENTS.md "## RS Git workflow"
