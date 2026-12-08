@@ -64,6 +64,8 @@ require_text 00-Rotom-Change-Log.md "### RS Audience and Quality Standard"
 require_text 00-Rotom-Change-Log.md 'Optimize the `runbook/` for **AI assistants**'
 require_text 00-Rotom-Change-Log.md "any areas or document types added later"
 require_text 00-Rotom-Change-Log.md "preserve accuracy, completeness, safety requirements"
+require_text 00-Rotom-Change-Log.md "flag repeated content or bloat that makes retrieval harder"
+require_text 00-Rotom-Change-Log.md "Keep evidence dates beside live-status claims"
 require_text 00-Rotom-Change-Log.md "An RS update is incomplete if it changes how Rotom is operated, diagnosed, maintained, or recovered"
 require_text 00-Rotom-Change-Log.md "internals/tooling/test-rr-runbooks"
 require_text 00-Rotom-Change-Log.md 'The sole canonical documentation-update command is **`Update the RS`**'
@@ -87,6 +89,8 @@ require_text 01-Rotom-Server-Inventory.md 'Rotom Support is all intentionally tr
 require_text 01-Rotom-Server-Inventory.md 'Optimize the runbook for AI assistants'
 require_text 01-Rotom-Server-Inventory.md '| Root-level tracked files and future non-runbook areas |'
 require_text architecture/Rotom-Architecture-System.md '**Dated inventory snapshot:**'
+require_text architecture/Rotom-Architecture-System.md 'Treat each **Verified live** status as evidence for its stated date'
+require_text architecture/Rotom-Architecture-System.md '**Documented current** rows summarize RS and are not fresh live checks'
 require_text architecture/Rotom-Architecture-System.md '| Audiobookshelf | Audiobook upload and playback |'
 require_text architecture/Rotom-Architecture-System.md '## Historical documentation-to-live comparison'
 require_text 01-Rotom-Server-Inventory.md 'If another RS component conflicts with the applicable current runbook'

@@ -4,7 +4,7 @@
 **Document role:** Canonical history of documentation/server changes, adopted decisions, corrections, status, outstanding checks, and the sole RS maintenance contract
 **Scope:** Rotom system history across bare metal, Proxmox host, and portable VM  
 **Baseline verified:** Historical record; evidence dates are entry-specific  
-**Documentation updated:** 2026-12-07 — RS quality audit and architecture evidence review
+**Documentation updated:** 2026-12-07 — RS audit and quality review
 **Related canonical sources:** `01-Rotom-Server-Inventory.md` through `08-Rotom-Directory-Tree.txt`
 
 
@@ -31,7 +31,7 @@ Optimize the `runbook/` for **AI assistants**: make current facts, task routing,
 
 Optimize every other RS component—including `architecture/`, `guide/`, `internals/`, root-level files, and any areas or document types added later—for **both AI assistants and humans**. Keep each component's defined purpose and authority clear; supporting content must not create a competing operational source.
 
-For all RS content, optimization must preserve accuracy, completeness, safety requirements, evidence and its provenance, useful context, and clear authority boundaries. Do not simplify, restructure, or shorten content in a way that weakens understanding or safe use. During every RS change, assess the affected material against this standard and make focused improvements where they help the intended audience without reducing content quality.
+For all RS content, optimization must preserve accuracy, completeness, safety requirements, evidence and its provenance, useful context, and clear authority boundaries. Do not simplify, restructure, or shorten content in a way that weakens understanding or safe use. During every RS change, assess the affected material against this standard and make focused improvements where they help the intended audience without reducing content quality. Also flag repeated content or bloat that makes retrieval harder; consolidate only when unique evidence, context, and safeguards remain. Keep evidence dates beside live-status claims so historical observations are not mistaken for current state.
 
 ### Runbook-First Maintenance Standard
 
@@ -99,6 +99,14 @@ Keep future entries brief: the change log should point to the detailed documents
 ```
 
 ## Change History
+
+## 2026-12-07 — Add bloat and evidence-date review criteria
+
+- **Files changed:** `00-Rotom-Change-Log.md`, `internals/tooling/test-rr-runbooks`.
+- **Status:** Documentation only.
+- **Changes:** Made review for retrieval-impeding repetition and clear evidence dates an explicit part of the RS quality standard; required consolidation to preserve unique evidence, context, and safeguards. Extended repository checks for the policy and dated architecture claims.
+- **Evidence:** Tracked RS review; runbook and guide checks, `rs lint`, and `git diff --check` passed.
+- **Outstanding:** Subjective bloat review remains a human judgment; no safe automatic size threshold was identified. Available Sources replacement remains manual by Jared.
 
 ## 2026-12-07 — Standardize Homepage card content and ordering
 
