@@ -124,6 +124,14 @@ Keep future entries brief: the change log should point to the detailed documents
 
 ## Change History
 
+## 2026-12-07 — Confirm cloud cleanup and retire current Bitwarden references
+
+- **Files changed:** `runbook/00-Rotom-Change-Log.md`, `01-Rotom-Server-Inventory.md`, `07-Users-and-Permissions.md`.
+- **Status:** User-confirmed cloud cleanup; documentation only in this task.
+- **Changes:** Jared confirmed the former machine account was removed and the Bitwarden Trash was cleaned up. Removed now-obsolete Bitwarden status from the current inventory and access guidance. The dated entries below retain the migration and retirement evidence.
+- **Evidence:** Jared's confirmation in chat; no independent authenticated cloud verification was available. Rotom-local access removal and Infisical lookup were verified in the prior retirement task.
+- **Outstanding:** None for current Rotom Bitwarden use. Older encrypted Restic snapshots may retain local-file copies until normal retention expires. Separate Infisical recovery, off-network reachability, and authenticated browser-login checks remain unverified.
+
 ## 2026-12-07 — Record Bitwarden machine-account removal
 
 - **Files changed:** `runbook/00-Rotom-Change-Log.md`, `01-Rotom-Server-Inventory.md`, `07-Users-and-Permissions.md`.

@@ -219,7 +219,6 @@ Use the owning service identity for ordinary service-specific administration. Ro
 - NAS-side metadata persistence after a future NAS reconfiguration or update.
 - Any proposed new service identity, storage GID, or privilege grant.
 - The Infisical machine identity can read and write only the Rotom Credentials project. A disposable retrieval/write test was completed and removed on 2026-12-07; isolated restore and off-network reachability remain unverified.
-- The former Bitwarden Rotom project, 17 active source secrets, Rotom-local token, CLI, and CLI cache were removed on 2026-12-07. Jared then reported removing the cloud **Rotom Codex** machine account in the Bitwarden web app; independent cloud verification was unavailable. Permanent deletion of the 17 secrets from Bitwarden Trash was not confirmed. Deleted secrets otherwise remain there for up to 30 days. Older Restic snapshots may retain encrypted copies of removed local files until normal retention expires.
 
 <a id="6-retired-identities-and-paths"></a>
 
