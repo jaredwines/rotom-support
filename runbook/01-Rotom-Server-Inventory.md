@@ -4,7 +4,7 @@
 **Document role:** Task-first starting page, symptom router, architecture overview, and source map
 **Hosts:** PVE hypervisor `pve` and portable Debian VM `rotom`  
 **Baseline verified:** Mixed evidence dates; see section-level evidence notes  
-**Documentation updated:** 2026-12-07 — Align task routing and authoritative content ownership
+**Documentation updated:** 2026-12-07 — Route the approved RS accuracy audit plan
 **Related canonical sources:** `02-Docker-Services.md`, `03-Network-and-Domains.md`, `04-NAS-and-Storage.md`, `05-Backup-and-Restore.md`, `06-Maintenance-and-Automation.md`, `07-Users-and-Permissions.md`, `08-Rotom-Directory-Tree.txt`
 **Change history and update rules:** [00-Rotom-Change-Log.md](00-Rotom-Change-Log.md)
 
@@ -42,6 +42,7 @@ Choose the row that best matches the work. In the destination, read the current-
 | RS website synchronization or publication failure | [06 — verify or recover repository publication](06-Maintenance-and-Automation.md#verify-or-recover-repository-publication) |
 | Review or update tracked RC (Rotom Compose) configuration | [02 — Update Rotom Compose Configuration](02-Docker-Services.md#update-rotom-compose-configuration) |
 | Start or resume work from a Linear ticket | [00 — Linear Ticket Activation Contract](00-Rotom-Change-Log.md#linear-ticket-activation-contract) |
+| Audit RS accuracy against read-only evidence | [00 — approved RS accuracy audit plan](00-Rotom-Change-Log.md#approved-rs-accuracy-audit-plan) |
 | RS maintenance or publication | [00 — documentation maintenance rules and change history](00-Rotom-Change-Log.md#current-documentation-maintenance-rules) |
 
 Procedures answer **what to do**; current-state sections answer **what exists**. Reconstruction material supports disaster recovery. Historical and retired sections are evidence, not current instructions. Document `00` is the sole RS maintenance authority.
