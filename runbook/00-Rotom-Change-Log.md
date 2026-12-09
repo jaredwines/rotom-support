@@ -6,7 +6,7 @@
 **Document role:** Canonical history of documentation/server changes, adopted decisions, corrections, status, outstanding checks, and the sole RS maintenance contract
 **Scope:** Rotom system history across bare metal, Proxmox host, and portable VM  
 **Baseline verified:** Historical record; evidence dates are entry-specific  
-**Documentation updated:** 2026-12-08 — Record focused Arcane and external Infisical verification
+**Documentation updated:** 2026-12-08 — Correct isolated Restic restore image selection
 **Related canonical sources:** `01-Rotom-Server-Inventory.md` through `08-Rotom-Directory-Tree.txt`
 
 
@@ -127,6 +127,14 @@ Keep future entries brief: the change log should point to the detailed documents
 ```
 
 ## Change History
+
+## 2026-12-08 — Correct isolated Restic restore image selection
+
+- **Files changed:** `runbook/00-Rotom-Change-Log.md`, `runbook/05-Backup-and-Restore.md`, and `internals/tooling/test-rr-runbooks`.
+- **Status:** Documentation only; procedure correction verified against local Docker metadata. No restore or production configuration change was made by this update.
+- **Changes:** The read-only preflight now verifies the exact local image IDs used by the running Paperless and RomM database containers. The isolated validators use those IDs instead of configured image references, which can become untagged while their image remains local. The missing-image stop condition remains in force; no pull, retag, or live-container replacement is authorized.
+- **Evidence:** On 2026-12-08, `paperless-db` reported configured `postgres:18` but that tag was absent locally; its exact running image ID was present. The RomM running image was also present. No image was changed.
+- **Outstanding:** Repeat the full preflight and, if it passes, run the separately authorized isolated restore rehearsal. NAS-side snapshot and authenticated application checks remain separate.
 
 ## 2026-12-08 — Record focused Arcane and external Infisical verification
 

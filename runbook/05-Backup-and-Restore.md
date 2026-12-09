@@ -4,7 +4,7 @@
 **Document role:** Canonical source for Restic backup architecture, scope, retention, verification, restore evidence, and recovery boundaries
 **Recovery scope:** current Rotom guest, PVE host, whole-VM backups, and NAS protection boundaries; dated pre-migration evidence
 **Baseline verified:** Mixed evidence dates; see section-level evidence notes  
-**Documentation updated:** 2026-12-07 — Separate backup authority, current contracts, and recovery evidence
+**Documentation updated:** 2026-12-08 — Use running database image IDs for restore rehearsal
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `04-NAS-and-Storage.md`, `06-Maintenance-and-Automation.md`, `07-Users-and-Permissions.md`
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
 **Change history and update rules:** [00-Rotom-Change-Log.md](00-Rotom-Change-Log.md)
@@ -262,13 +262,19 @@ findmnt -M /mnt/nas-rotom-restic-backup -t nfs,nfs4 \
 df -h / /var/backups
 sudo docker ps -a --format '{{.Names}}' | \
   rg '^recovery-(paperless|romm)-restore$' || true
+for db_container in paperless-db romm-db; do
+  image_id="$(sudo docker inspect "$db_container" --format '{{.Image}}')"
+  test -n "$image_id" || exit 1
+  sudo docker image inspect "$image_id" >/dev/null || exit 1
+  printf 'LOCAL_IMAGE_PASS %s %s\n' "$db_container" "$image_id"
+done
 sudo env \
   RESTIC_REPOSITORY=/mnt/nas-rotom-restic-backup/rotom-restic-backup \
   RESTIC_PASSWORD_FILE=/etc/restic/restic-repository-password \
   restic snapshots --host rotom --tag automatic --latest 3
 ```
 
-Proceed only when the backup service is inactive, no Restic process exists, the exact repository export is mounted, the next timer run leaves a safe window, the selected snapshot is unambiguous, and free root space exceeds its logical size with safe operating margin. Both current database images must already exist locally.
+Proceed only when the backup service is inactive, no Restic process exists, the exact repository export is mounted, the next timer run leaves a safe window, the selected snapshot is unambiguous, and free root space exceeds its logical size with safe operating margin. Both exact image IDs used by the running database containers must already exist locally; a configured image tag can be absent even while its running image is available.
 
 Stop on an unexpected mount or repository, active writer/lock, insufficient capacity, existing recovery-container name, missing restored secret locator, unavailable current image, or target that is not a new exact child of `/var/backups`.
 
@@ -330,7 +336,7 @@ Every selected database must report `PASS`. Treat a failed live-copy database se
 
 ### 6. Validate restored Paperless PostgreSQL
 
-These commands use the existing local image, restored data, and only the non-secret restored role name. They do not publish a port or join a Docker network.
+These commands use the exact local image ID of the running Paperless database container, restored data, and only the non-secret restored role name. They do not publish a port or join a Docker network.
 
 **Changes Rotom**
 
@@ -338,7 +344,7 @@ These commands use the existing local image, restored data, and only the non-sec
 
 ```bash
 PAPERLESS_IMAGE="$(sudo docker inspect paperless-db \
-  --format '{{.Config.Image}}')"
+  --format '{{.Image}}')"
 PAPERLESS_DB_USER="$(sudo awk -F= \
   '$1 == "POSTGRES_USER" {print $2}' \
   "$ROTOM_STAGE/srv/rotom/secrets/libraries/paperless/postgres.env")"
@@ -388,7 +394,7 @@ The restored environment file is passed directly to the disposable container and
 
 ```bash
 ROMM_DB_IMAGE="$(sudo docker inspect romm-db \
-  --format '{{.Config.Image}}')"
+  --format '{{.Image}}')"
 sudo docker image inspect "$ROMM_DB_IMAGE" >/dev/null
 sudo docker run -d \
   --name recovery-romm-restore \
