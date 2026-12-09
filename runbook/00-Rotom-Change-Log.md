@@ -6,7 +6,7 @@
 **Document role:** Canonical history of documentation/server changes, adopted decisions, corrections, status, outstanding checks, and the sole RS maintenance contract
 **Scope:** Rotom system history across bare metal, Proxmox host, and portable VM  
 **Baseline verified:** Historical record; evidence dates are entry-specific  
-**Documentation updated:** 2026-12-08 — Correct supported RS audit findings
+**Documentation updated:** 2026-12-08 — Record focused Arcane and external Infisical verification
 **Related canonical sources:** `01-Rotom-Server-Inventory.md` through `08-Rotom-Directory-Tree.txt`
 
 
@@ -127,6 +127,14 @@ Keep future entries brief: the change log should point to the detailed documents
 ```
 
 ## Change History
+
+## 2026-12-08 — Record focused Arcane and external Infisical verification
+
+- **Files changed:** `runbook/00-Rotom-Change-Log.md`, `runbook/01-Rotom-Server-Inventory.md`, `runbook/02-Docker-Services.md`, `runbook/03-Network-and-Domains.md`, `runbook/06-Maintenance-and-Automation.md`, `runbook/07-Users-and-Permissions.md`, and `architecture/Rotom-Architecture-System.md`.
+- **Status:** Verified read-only findings; documentation only. No Rotom configuration or service state was changed.
+- **Changes:** Recorded Arcane's authenticated settings API and database agreement that image event watching and project-symlink following are disabled, without calling this a functional failure. Recorded a dated three-node external HTTPS response for Infisical without claiming authenticated access or lasting availability. Preserved earlier Arcane UI and intended-setting evidence as history.
+- **Evidence:** Arcane authenticated `GET /api/environments/0/settings` and read-only SQLite settings inspection on 2026-12-08; [Check-Host report `5df51603k21b`](https://check-host.net/check-report/5df51603k21b) at 2026-12-08 20:05 PST (India, Poland, and Sweden nodes each received HTTPS `200` via `68.8.40.225`).
+- **Outstanding:** Confirm Arcane's desired settings and actual automation behavior; verify authenticated external Infisical sign-in and isolated restore. This probe did not inspect the response body or independently validate certificate trust. Cloud snapshots and other previously unverified audit items remain open; no full claim-by-claim proof was established.
 
 ## 2026-12-08 — Correct supported RS audit findings
 

@@ -228,7 +228,7 @@ Use the owning service identity for ordinary service-specific administration. Ro
 - Exact owner intent for any remaining root-only rollback artifact.
 - NAS-side metadata persistence after a future NAS reconfiguration or update.
 - Any proposed new service identity, storage GID, or privilege grant.
-- The Infisical machine identity can read and write only the Rotom Credentials project. A disposable retrieval/write test was completed and removed on 2026-12-07; isolated restore and off-network reachability remain unverified.
+- The Infisical machine identity can read and write only the Rotom Credentials project. A disposable retrieval/write test was completed and removed on 2026-12-07. Three external nodes received HTTPS `200` at `secrets.rotom.casa` on 2026-12-08 ([document 03](03-Network-and-Domains.md#2-current-access-paths)); authenticated external sign-in and isolated restore remain unverified.
 
 <a id="6-retired-identities-and-paths"></a>
 
