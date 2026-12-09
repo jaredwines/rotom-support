@@ -75,12 +75,12 @@ flowchart LR
     LOCAL -->|"VM disk"| VM --> VREPO
     PVEHOST --> PVER --> PREPO
     LIB --> SNAP
-    CLOUD -. "configured policy; first scheduled point unverified" .-> SNAP
+    CLOUD -. "daily point and small-file restore verified" .-> SNAP
 ```
 
 - **Rotom Restic** protects selected guest-local paths; it excludes `/mnt` and does not back up the external Libraries or Cloud data.
 - **Rotom VM Backup** protects the VM disk, not the contents of external NFS mounts.
-- **NAS snapshots** are the NAS-side protection path for Libraries data. A Cloud snapshot policy was supplied, but its first scheduled recovery point remains unverified. Paperless and Seafile payloads need recovery points compatible with their VM-local databases; confirm specific NAS coverage before relying on it.
+- **NAS snapshots** are the NAS-side protection path for Libraries and Cloud data. December 8 Cloud and Libraries recovery points were identified; a small Cloud file was copied and hash-matched, while the Libraries point contained a nonempty Paperless file and the audiobook directory. Full payload recovery and compatibility with VM-local databases remain untested; confirm incident-specific coverage before relying on it.
 - **PVE Restic** protects selected PVE host configuration and recovery material separately from the Rotom VM.
 
-The former empty Game Servers, Smart Home, and Hosted Websites NAS service-boundary mounts were retired on 2026-10-20; their application state remains VM-local. NAS snapshot protection was owner-confirmed, while exact NAS control-plane settings were not exported during the documented review. See [backup and restore](../runbook/05-Backup-and-Restore.md), [NAS and storage](../runbook/04-NAS-and-Storage.md), and the detailed [architecture system overview](Rotom-Architecture-System.md).
+The former empty Game Servers, Smart Home, and Hosted Websites NAS service-boundary mounts were retired on 2026-10-20; their application state remains VM-local. Jared's December 8 UniFi Drive screenshots established current Cloud and Libraries daily schedules and 128-snapshot count limits; no full control-plane export was captured. See [backup and restore](../runbook/05-Backup-and-Restore.md), [NAS and storage](../runbook/04-NAS-and-Storage.md), and the detailed [architecture system overview](Rotom-Architecture-System.md).

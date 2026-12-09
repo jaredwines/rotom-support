@@ -6,7 +6,7 @@
 **Document role:** Canonical history of documentation/server changes, adopted decisions, corrections, status, outstanding checks, and the sole RS maintenance contract
 **Scope:** Rotom system history across bare metal, Proxmox host, and portable VM  
 **Baseline verified:** Historical record; evidence dates are entry-specific  
-**Documentation updated:** 2026-12-08 — Record isolated Restic restore rehearsal
+**Documentation updated:** 2026-12-08 — Record NAS snapshot and Infisical verification
 **Related canonical sources:** `01-Rotom-Server-Inventory.md` through `08-Rotom-Directory-Tree.txt`
 
 
@@ -127,6 +127,14 @@ Keep future entries brief: the change log should point to the detailed documents
 ```
 
 ## Change History
+
+## 2026-12-08 — Verify NAS snapshots and bounded Infisical recovery
+
+- **Files changed:** `runbook/00-Rotom-Change-Log.md`, `runbook/01-Rotom-Server-Inventory.md`, `runbook/02-Docker-Services.md`, `runbook/03-Network-and-Domains.md`, `runbook/05-Backup-and-Restore.md`, `runbook/06-Maintenance-and-Automation.md`, `runbook/07-Users-and-Permissions.md`, `architecture/Rotom-Architecture-Diagram.md`, `architecture/Rotom-Architecture-System.md`, and `guide/PVE-and-Rotom-Total-Loss-Recovery.md`.
+- **Status:** Verified dated evidence and documentation update. A scoped root-only Restic staging tree and Docker-internal recovery containers/network were created for the Infisical rehearsal, then removed; no production service, backup source, NAS data, schedule, or retention rule was changed.
+- **Changes:** Replaced current pending claims for the first Cloud scheduled snapshot, Libraries audiobook-directory coverage, external authenticated Infisical access, and isolated Infisical startup with bounded results. Recorded Cloud and Libraries 128-snapshot count limits and daily schedules without treating the limits as guaranteed days or the small-file test as full application recovery. Preserved older change-log entries as their dated history.
+- **Evidence:** Jared's December 8 UniFi Drive screenshots and NAS shell output identified Cloud recovery point `ecf6685a-61f0-4342-81db-56a98464e091` and Libraries point `12e5f7e4-67eb-4b2e-bbe4-bdd6d6ce0e22`; a Windows isolated Cloud-file download matched the NAS SHA-256, and the Libraries point contained a nonempty Paperless file and the audiobook directory. Jared's cellular screenshot showed signed-in access to the Infisical Rotom organization overview. A scoped `restic restore --verify` from snapshot `7be18512` verified 7,569 Infisical files; recovered PostgreSQL passed dump and relation checks, Redis responded, and recovered Infisical returned health `200` on an internal network without published ports. Exact recovery cleanup followed Jared's explicit approval; production health, backup timer, NAS mount, and zero failed units were rechecked. Documents 03 and 05 retain details and limits.
+- **Outstanding:** Full Seafile/Paperless NAS payload and application/database consistency, audiobook file recovery, and authenticated sign-in or secret retrieval from the recovered Infisical instance remain unverified. The bounded full repository-pack procedure and off-site recovery remain separate gaps; no complete claim-by-claim RS audit is implied.
 
 ## 2026-12-08 — Correct and complete isolated Restic restore rehearsal
 

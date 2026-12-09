@@ -6,7 +6,7 @@
 **Document role:** Canonical source for Linux accounts, UID/GID identities, groups, privileges, ACLs, and access policy
 **Hosts:** PVE hypervisor `pve` and Debian VM `rotom`  
 **Baseline verified:** Current state reconciled through 2026-10-15; SSH client and access evidence updated through 2026-10-24; Command Center exception verified 2026-10-24; Sambee ownership boundary verified 2026-11-09; see outstanding items for remaining verification
-**Documentation updated:** 2026-12-07 — Promote credential operations and clarify unresolved access evidence
+**Documentation updated:** 2026-12-08 — Record bounded Infisical sign-in and recovery evidence
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `02-Docker-Services.md`, `04-NAS-and-Storage.md`, `06-Maintenance-and-Automation.md`  
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
 **Change history and update rules:** [00-Rotom-Change-Log.md](00-Rotom-Change-Log.md)
@@ -228,7 +228,7 @@ Use the owning service identity for ordinary service-specific administration. Ro
 - Exact owner intent for any remaining root-only rollback artifact.
 - NAS-side metadata persistence after a future NAS reconfiguration or update.
 - Any proposed new service identity, storage GID, or privilege grant.
-- The Infisical machine identity can read and write only the Rotom Credentials project. A disposable retrieval/write test was completed and removed on 2026-12-07. Three external nodes received HTTPS `200` at `secrets.rotom.casa` on 2026-12-08 ([document 03](03-Network-and-Domains.md#2-current-access-paths)); authenticated external sign-in and isolated restore remain unverified.
+- Authenticated sign-in or secret retrieval from a recovered Infisical instance remains untested. The live machine identity's disposable retrieval/write test passed on 2026-12-07; three external nodes received HTTPS `200` on 2026-12-08, and Jared supplied a cellular screenshot of the signed-in Rotom organization overview ([document 03](03-Network-and-Domains.md#2-current-access-paths)). A scoped isolated restore booted the recovered app against recovered PostgreSQL/Redis and returned health `200` ([document 05](05-Backup-and-Restore.md#6-recovery-critical-historical-evidence)); these separate checks do not establish authenticated behavior of the restored app.
 
 <a id="6-retired-identities-and-paths"></a>
 

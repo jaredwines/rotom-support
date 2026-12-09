@@ -4,7 +4,7 @@
 **Document role:** Orchestration guide for rebuilding PVE and Rotom after complete loss of the original computer
 **Scenario:** Replacement hardware; original PVE installation, local disks, and running Rotom VM are unavailable
 **Evidence baseline:** PVE inspection on 2026-10-16 and Rotom recovery verification on 2026-10-17
-**Documentation updated:** 2026-12-08 — Reflect dated Rotom Restic database rehearsal
+**Documentation updated:** 2026-12-08 — Reflect NAS and Infisical recovery evidence
 **Routine backup authority:** [05 - Backup and Restore](../runbook/05-Backup-and-Restore.md)
 **RS index:** [01 - Rotom Server Inventory](../runbook/01-Rotom-Server-Inventory.md)
 **RS dependency governance:** [00 - Rotom Change Log](../runbook/00-Rotom-Change-Log.md#current-documentation-maintenance-rules)
@@ -768,7 +768,7 @@ For a complete prepare-now rehearsal on a functioning Rotom system, including Re
 | Libraries media/games | Current NAS or selected NAS snapshot | Must match application catalogs where applicable |
 | Torrents | Current NAS/snapshot | qBittorrent sentinel and save-path contract must pass |
 | Paperless media | Current NAS/snapshot | Must match Paperless database/document records |
-| Audiobookshelf audio | Current Libraries NAS/snapshot | Match files under `audiobooks/` with VM-local database/metadata; exact NAS snapshot coverage remains to be verified |
+| Audiobookshelf audio | Current Libraries NAS/snapshot | The December 8 Libraries snapshot included `audiobooks/`; match actual files with VM-local database/metadata before promotion because no audiobook file restore or playback was tested |
 | Seafile library payload | Current Cloud NAS/snapshot | Match `seafile-data/` with the selected Seafile application-only MariaDB dump; preserve the sentinel and guarded startup |
 | Former empty Game Servers, Smart Home, and Hosted Websites shares | Retired guest contracts | Do not recreate; those applications’ current state is VM-local |
 | Retired exports/raw image | Historical evidence only | Separate authorization and incident need |
@@ -921,7 +921,7 @@ systemctl --failed --no-pager
 | Palworld | Confirm each server's approved desired state and preserved data/metadata. If intentionally stopped, record that state without treating absent live health as failure or starting it for this check; run health and known-world tests only after separately approved activation |
 | Libraries apps | Direct listeners and known library paths pass; qBittorrent `wg0` and sentinel contract pass; Audiobookshelf database/metadata and known audio/playback references agree |
 | Seafile | Exact Cloud source and sentinel pass; guarded service, MariaDB, and Redis are healthy; selected DB dump and NAS library data are consistent; direct/proxied sign-in and an authenticated known-library read pass |
-| Infisical | Verify its protected input metadata, PostgreSQL/Redis/app health, and approved credential lookup without exposing values. An isolated restore remains unverified until separately performed and recorded |
+| Infisical | Verify its protected input metadata, PostgreSQL/Redis/app health, and approved credential lookup without exposing values. A scoped December 8 isolated restore booted the recovered app against recovered PostgreSQL/Redis and returned health `200`; authenticated sign-in or credential retrieval from that recovered instance remains untested |
 | Other supported apps | Use the current document 02 inventory, including Command Center, Sambee, Seerr, and CaddyUI; check their persistence, identity exceptions, and approved supported/deferred state |
 | Websites | Aloha returns its expected direct response before proxy validation; verify Jared Wines against its explicitly accepted state in documents 01/02. If it remains intentionally stopped, record the stopped state without treating a refused HTTP connection as failure; a supported intentionally stopped service must not be started solely to satisfy this table |
 | Caddy | Routes, certificate, public/private policy, and upstreams match document 03; no stale route is activated |
@@ -1021,7 +1021,7 @@ systemctl status pve-restic-backup.service rotom-vm-vzdump-manual.service --no-p
 | Troubleshooting | Document 05 owns routine checks; `check --read-data` is a separate long assurance operation |
 | Evidence/gate | IDs, times, sizes, job results, check level, restore-test result; keep prior sources until retention policy expires them normally |
 
-**NEEDS VERIFICATION BEFORE DISASTER:** exact UniFi NAS snapshot creation/retention commands or UI steps and the non-production isolated restore target must be recorded from the current appliance.
+**NEEDS VERIFICATION BEFORE DISASTER:** December 8 screenshots establish Cloud and Libraries daily midnight schedules and 128-snapshot count limits, and one Cloud file was hash-matched after an isolated Windows download. Record appliance-native snapshot creation steps and a full non-production NAS payload restore workflow before relying on them for disaster recovery; the count limit is not a guaranteed time window.
 
 ## Phase Gate Summary
 
@@ -1115,7 +1115,7 @@ Never retain credential values, private keys, cookies, protected environment con
 
 - **CRITICAL PRE-DISASTER GAP:** verify external recovery locations for both Restic passwords, NAS/router administration, DNS/domain recovery, SSH private keys, and application encryption/recovery keys.
 - **CRITICAL PRE-DISASTER GAP:** maintain a verified offline PVE installer compatible with the protected VM archive and document its checksum.
-- **NEEDS VERIFICATION BEFORE DISASTER:** exact current NAS snapshot schedule, retention, creation procedure, and isolated restore target; preserve existing owner acceptance while checking incident-specific source availability.
+- **NEEDS VERIFICATION BEFORE DISASTER:** Cloud and Libraries daily midnight schedules and 128-snapshot count limits were observed on 2026-12-08; appliance-native creation steps and a full non-production NAS payload restore workflow remain undocumented. Recheck current policy and incident-specific source availability before use.
 - **NEEDS VERIFICATION:** the bounded repository-structure/full-pack check procedure is not currently documented in document 05. Historical successful checks do not supply a current execution contract.
 - **HISTORICAL VERIFIED 2026-10-17; REVALIDATE AFTER UPGRADE:** Restic restore, SQLite integrity, Paperless PostgreSQL recovery/check/dump, and RomM MariaDB recovery/check/dump procedures passed against snapshot `aad4a52e`; authenticated applications and NAS-media consistency remain separate gates.
 - **NEEDS VERIFICATION BEFORE DISASTER:** replacement-hardware NIC, storage, firmware, IOMMU, GPU, USB, Bluetooth, ConBee, and WOL behavior cannot be known before replacement selection.

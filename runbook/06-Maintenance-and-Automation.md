@@ -7,7 +7,7 @@
 **Document role:** Canonical source for scheduled/routine maintenance, automation, monitoring behavior, and operational administration workflow
 **Hosts:** PVE hypervisor `pve` and Debian VM `rotom`  
 **Baseline verified:** Current state reconciled through 2026-10-17; Fran's PVE SSH access verified 2026-10-24; see outstanding items for remaining verification
-**Documentation updated:** 2026-12-07 — Reorganize maintenance, monitoring, and administration guidance
+**Documentation updated:** 2026-12-08 — Record observed NAS snapshot schedules
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `02-Docker-Services.md`, `04-NAS-and-Storage.md`, `05-Backup-and-Restore.md`, `07-Users-and-Permissions.md`
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
 **Change history and update rules:** [00-Rotom-Change-Log.md](00-Rotom-Change-Log.md)
@@ -120,7 +120,7 @@ If publication or recreation fails, the updater retains or attempts to restore t
 
 ### NAS appliance
 
-Cloud snapshots are scheduled daily at midnight, as supplied by Jared on 2026-11-08. Document 05 owns retention and recovery evidence; the first scheduled observation remains pending. Libraries snapshot scheduling has owner acceptance but exact control-plane settings were not supplied.
+Jared's 2026-12-08 UniFi Drive settings screenshots show Cloud, Libraries, `PVE_Restic_Backup`, `Rotom_Restic_Backup`, and `Rotom_VM_Backup` enabled for daily snapshots at `12:00 AM` in UNAS 2 local time. The UI listed the next run for December 9, and NAS shell output identified December 8 Cloud and Libraries recovery points. These are dated schedule and recovery-point observations, not a guarantee of later runs. [Document 05](05-Backup-and-Restore.md#5-nas-resident-application-data) owns snapshot-count limits and restore evidence.
 
 ### PVE host
 
