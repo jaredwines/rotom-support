@@ -4,7 +4,7 @@
 **Document role:** Canonical source for Restic backup architecture, scope, retention, verification, restore evidence, and recovery boundaries
 **Recovery scope:** current Rotom guest, PVE host, whole-VM backups, and NAS protection boundaries; dated pre-migration evidence
 **Baseline verified:** Mixed evidence dates; see section-level evidence notes  
-**Documentation updated:** 2026-12-08 — Use running database image IDs for restore rehearsal
+**Documentation updated:** 2026-12-08 — Verify current isolated Restic restore rehearsal
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `04-NAS-and-Storage.md`, `06-Maintenance-and-Automation.md`, `07-Users-and-Permissions.md`
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
 **Change history and update rules:** [00-Rotom-Change-Log.md](00-Rotom-Change-Log.md)
@@ -65,7 +65,7 @@ Do **not** use this runbook for:
 
 The backup reads configured Rotom paths, refreshes restricted system-information files under `/var/backups/system-info`, creates transactionally consistent copies of the configured CaddyUI, Command Center, Sambee, Home Assistant, and Audiobookshelf SQLite databases, writes a tagged Restic snapshot, then runs `forget --prune` under the installed retention policy. This removes existing snapshots outside the configured retention set. AI agents must leave this worker and its settings alone. It can use significant disk, CPU, NAS I/O, and time.
 
-The latest documented worker correction and successful manual run are retained in [Recovery-Critical Historical Evidence](#6-recovery-critical-historical-evidence). The next timer-triggered run completed on 2026-12-08 03:07 PST with snapshot `7be18512` and retention/prune success; the snapshot was listed in the repository on 2026-12-08. This does not prove an isolated restore or NAS durability.
+The latest documented worker correction and successful manual run are retained in [Recovery-Critical Historical Evidence](#6-recovery-critical-historical-evidence). The next timer-triggered run completed on 2026-12-08 03:07 PST with snapshot `7be18512` and retention/prune success. A complete isolated restore and database-layer rehearsal of that snapshot passed later on 2026-12-08; see the [dated evidence](#6-recovery-critical-historical-evidence). This does not prove NAS-resident payload recovery or future snapshot availability.
 
 The repository password file is `/etc/restic/restic-repository-password`. Do not change or rotate this password as part of routine backup work; changing it can make the existing repository inaccessible. An authorized copy is in the dedicated Rotom Infisical project. Keep the local file root-only, and never print the value, place it in chat, logs, or documentation, or expose snapshot contents in routine evidence.
 
@@ -459,7 +459,7 @@ Review the exact staging path, confirm it is the disposable root-only tree creat
 **Destructive — explicit approval required**
 
 ```bash
-sudo rm -rf -- /var/backups/rotom-restic-rehearsal-EXACT-DATE-AND-SNAPSHOT
+sudo rm -r --one-file-system -- /var/backups/rotom-restic-rehearsal-EXACT-DATE-AND-SNAPSHOT
 ```
 
 Confirm the exact tree and containers are absent, root capacity returned, the backup timer remains active, the repository mount remains exact, and no unit failed.
@@ -580,11 +580,12 @@ The former Game Servers, Smart Home, and Hosted Websites NAS shares were retired
 ## Recovery Limitations and Outstanding Work
 
 - The current bounded repository-structure/full-pack check procedure remains [Needs Verification](#repository-assurance-procedure-status).
-- Snapshot `7be18512` from the successful 2026-12-08 timer-triggered run was listed but has not been isolated-restored; listing and worker success do not prove future recoverability.
-- No isolated restore of the staged CaddyUI database or Seerr state has been recorded; preserve the narrower SQLite/snapshot evidence below.
+- Snapshot `7be18512` passed a complete isolated restore with file verification and database-layer checks on 2026-12-08. The result is specific to that recovery point and does not prove all retained repository packs or future recoverability.
+- The restored staged CaddyUI SQLite database passed full integrity checking, but no isolated CaddyUI application boot or Seerr application restore was performed.
+- Snapshot `7be18512` contains a retained `npm-database.sqlite` staging file dated 2026-12-07 even though the current backup worker no longer stages that retired proxy database. Its source remains root-only; review whether to retain that local historical artifact separately. Do not alter existing snapshots.
 - No off-site backup layer is documented; Rotom Restic, PVE Restic, VM Backup, and NAS snapshots share the local site and substantial hardware failure domains.
 - The raw NVMe image has not been restored to bare metal.
-- Current detailed transcripts for the owner-confirmed Restic, VMA/disposable-restore, and Libraries NAS restore exercises were not supplied.
+- Detailed transcripts for the older owner-confirmed Restic full-data-read, VMA/disposable-restore, and Libraries NAS restore exercises were not supplied. The fresh 2026-12-08 guest Restic restore is recorded below.
 - NAS snapshot schedules and exact retention must be revalidated before incident reliance.
 - Root-only historical rollback artifacts require exact-path inspection before any retention decision.
 - AI must not alter Restic/VM backup credentials, repositories, settings, schedules, retention, or job state. Any necessary backup-system intervention is for Jared; a separate authorization does not waive the AI prohibition. NAS snapshot administration and live application-data promotion retain their own reviewed operator boundaries.
@@ -597,9 +598,15 @@ These records preserve what was demonstrated on their stated dates. They do not 
 
 ### Rotom Restic and application recovery
 
-**Verified, 2026-12-07:** the installed worker's SQLite map no longer includes the retired proxy database. Jared supplied the worker contents showing the six remaining required SQLite sources and their checks unchanged. He then supplied output showing `bash -n` completed without error, Restic saved automatic snapshot `685317f7` at `2026-12-07 14:25:39` for host `rotom`, and the configured retention and prune phases completed with `done`. The next timer-triggered run remains unverified; timer activation alone is not proof of a completed scheduled backup.
+**Verified, 2026-12-08:** automatic snapshot `7be18512` from 03:06:34 PST (15.426 GiB logical) was selected after a read-only preflight found the backup service inactive, no Restic process or existing recovery container, the expected NFSv3 repository mount active, both running database image IDs present locally, 33.8 GB root space free, and more than five hours before the next timer run. A new root-owned mode `0700` staging tree received a complete `restic restore --verify`: 54,230 files/directories restored in 1 minute 55 seconds; all 41,426 restored files verified in 38.273 seconds. Full `PRAGMA integrity_check` passed all 25 discovered SQLite databases, including the six current worker-staged copies, one retained retired-proxy staging file, and restored CaddyUI and Audiobookshelf copies. Read-only follow-up found the retired-proxy source file root-owned, mode `0600`, and dated 2026-12-07; the current worker contains no proxy staging reference.
 
-On 2026-12-07, automatic snapshot `d25d01a8` completed with retention/prune success and contains the staged Audiobookshelf database; that staged copy passed `PRAGMA quick_check`. The CaddyUI database is WAL-mode and passed a live `PRAGMA quick_check` before being added to the staging set; no isolated restore of its staged copy has yet been performed. Pre-cutover Restic snapshot `2f3ade86` from 2026-12-07 12:51 PDT contains staged proxy and CaddyUI databases and retained wildcard certificate files; both staged databases passed `PRAGMA quick_check`.
+The Paperless PostgreSQL copy used local image ID `sha256:74935e72241653ca55e0414067e6d8763aceb8a810eb51b452253ec3dcfc4336`, passed readiness, logical dumps of `paperless` and `postgres`, and `pg_amcheck`. The RomM MariaDB copy used local image ID `sha256:79d59758afc91b89b120b0a8904d637f5a3b3e1c4900f29b740d6d46c72fef68`, passed readiness, extended table checks, and a full logical dump. Both disposable containers reported `NETWORK=none`, `RESTART=no`, and no published ports.
+
+They and the exact staging tree were removed after validation. Final checks found 33.8 GB root space free, the backup timer enabled and active, service inactive, the exact repository mount present, snapshot `7be18512` still listed, production database containers running, no recovery containers or staging tree, and zero failed systemd units. This proves the selected guest-local snapshot's file and database-layer recovery on that date; it does not prove Infisical application startup, authenticated application behavior, NAS-resident data, PVE recovery, a full repository-pack scan, off-site recovery, or blank-hardware recovery.
+
+**Verified, 2026-12-07:** the installed worker's SQLite map no longer includes the retired proxy database. Jared supplied the worker contents showing the six remaining required SQLite sources and their checks unchanged. He then supplied output showing `bash -n` completed without error, Restic saved automatic snapshot `685317f7` at `2026-12-07 14:25:39` for host `rotom`, and the configured retention and prune phases completed with `done`. At that date, the next timer-triggered run remained unverified; timer activation alone is not proof of a completed scheduled backup.
+
+On 2026-12-07, automatic snapshot `d25d01a8` completed with retention/prune success and contains the staged Audiobookshelf database; that staged copy passed `PRAGMA quick_check`. The CaddyUI database is WAL-mode and passed a live `PRAGMA quick_check` before being added to the staging set; at that date, no isolated restore of its staged copy had yet been performed. Pre-cutover Restic snapshot `2f3ade86` from 2026-12-07 12:51 PDT contains staged proxy and CaddyUI databases and retained wildcard certificate files; both staged databases passed `PRAGMA quick_check`.
 
 On 2026-11-08, a manual dump and subsequent Restic run succeeded; a disposable MariaDB 10.11 container with no network restored and checked all three databases successfully.
 
@@ -617,7 +624,7 @@ During the 2026-10-20 Docker/Arcane reset, `/mnt/nas-rotom-restic-backup` was ac
 
 A complete isolated restore of `aad4a52e` recovered 39,398 files/directories totaling 18.600 GiB in two minutes, and Restic `--verify` then verified all 27,581 restored files without error. Full SQLite integrity checks passed all 17 discovered restored databases, including the transactionally consistent legacy proxy, Home Assistant, and Zigbee copies. The restored Paperless PostgreSQL 18 cluster completed crash recovery with no network or published ports; logical dumps of `paperless` and `postgres` succeeded, and `pg_amcheck` passed all relations and indexes. The restored RomM MariaDB 11.8.9 cluster completed InnoDB crash recovery with no network or published ports; extended native checks and a complete logical dump succeeded. Both disposable containers and the root-only 19 GiB rehearsal tree were removed after evidence retention.
 
-Manual post-credential-path snapshot `333c87b3` also completed successfully. The current database-layer rehearsal does not prove NAS-resident media consistency or authenticated application behavior; those remain separate acceptance gates.
+Manual post-credential-path snapshot `333c87b3` also completed successfully. That 2026-10-17 database-layer rehearsal did not prove NAS-resident media consistency or authenticated application behavior; those remain separate acceptance gates.
 
 On 2026-10-20, Jared explicitly cleared all 22 snapshots in this repository and completed Restic prune, removing 16.462 GiB. The final `restic snapshots` check returned no snapshots. Jared then ran the retained backup launcher and verified two new automatic snapshots: `7998f4f6` at 18:52:11 PDT (14.167 GiB) and `f6cae3c8` at 18:59:58 PDT (14.165 GiB). The repository, worker, credential path, and timer remain configured; the reset did not retire the Rotom backup service. The preceding snapshot and restore results remain historical evidence only and must not be treated as a currently available recovery point.
 

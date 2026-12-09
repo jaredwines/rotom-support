@@ -3,7 +3,7 @@
 **Artifact class:** Supplementary RS architecture document; not a canonical operational source
 **Document role:** Newcomer-friendly map of Rotom's services, access paths, storage, and data protection
 **Evidence baseline:** Rotom Support plus dated read-only live inspections through 2026-11-13
-**Documentation updated:** 2026-12-07 — Consolidate shared diagrams and distinguish current storage from dated observations
+**Documentation updated:** 2026-12-08 — Summarize isolated Rotom Restic restore evidence
 **RS index:** [01 - Rotom Server Inventory](../runbook/01-Rotom-Server-Inventory.md)
 
 This guide is for newcomers, administrators, and recovery operators who need to understand how Rotom's infrastructure and services fit together. Use it to learn the system and identify the right source; use the numbered Rotom Support (RS) documents for authoritative configuration, troubleshooting, and recovery procedures.
@@ -234,7 +234,7 @@ On 2026-10-20, JAR-99 verified the new Libraries layout and all affected service
 ### Remaining verification limits
 
 - **Arcane control boundary:** Arcane has zero Projects and cannot directly edit host Compose files through its Projects UI, but its Docker socket remains root-equivalent. Its current internal volumes and any unreferenced images still require separate exact-object review before deletion.
-- **Recovery detail:** current owner-confirmed Restic, VMA/disposable-restore, and NAS isolated-restore transcripts were not supplied to RS. An incident must verify a specific available recovery point.
+- **Recovery detail:** a fresh Rotom Restic isolated restore and database-layer check passed for snapshot `7be18512` on 2026-12-08; [runbook 05](../runbook/05-Backup-and-Restore.md#6-recovery-critical-historical-evidence) owns the exact evidence and limits. Current detailed VMA/disposable-restore and NAS isolated-restore transcripts were not supplied to RS. An incident must verify a specific available recovery point.
 - **Palworld runtime:** the 2026-10-20 running set omitted both containers; later runbook evidence records them as supported but stopped. Confirm current desired state before any lifecycle action.
 
 Router/WAN, PVE, NAS control-plane, and NAS snapshot operation are not active discrepancies: Jared confirmed they work and asked that no further authenticated inspection be performed. Their exact control-plane exports remain intentionally outside this review.

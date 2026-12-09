@@ -158,6 +158,7 @@ require_text 05-Backup-and-Restore.md "## Run and Verify Rotom Restic Backup"
 require_text 05-Backup-and-Restore.md "## Rehearse a Complete Rotom Restic Restore in Isolation"
 require_text 05-Backup-and-Restore.md 'image_id="$(sudo docker inspect "$db_container" --format '\''{{.Image}}'\'')"'
 require_text 05-Backup-and-Restore.md "Both exact image IDs used by the running database containers must already exist locally"
+require_text 05-Backup-and-Restore.md 'sudo rm -r --one-file-system -- /var/backups/rotom-restic-rehearsal-EXACT-DATE-AND-SNAPSHOT'
 require_text 05-Backup-and-Restore.md "rotom-restic-backup.service"
 require_text 05-Backup-and-Restore.md "Changes Rotom and protected storage/repository state"
 require_text 06-Maintenance-and-Automation.md "## Investigate a Failed Timer or Automation"

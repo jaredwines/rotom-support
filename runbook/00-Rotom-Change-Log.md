@@ -6,7 +6,7 @@
 **Document role:** Canonical history of documentation/server changes, adopted decisions, corrections, status, outstanding checks, and the sole RS maintenance contract
 **Scope:** Rotom system history across bare metal, Proxmox host, and portable VM  
 **Baseline verified:** Historical record; evidence dates are entry-specific  
-**Documentation updated:** 2026-12-08 — Correct isolated Restic restore image selection
+**Documentation updated:** 2026-12-08 — Record isolated Restic restore rehearsal
 **Related canonical sources:** `01-Rotom-Server-Inventory.md` through `08-Rotom-Directory-Tree.txt`
 
 
@@ -128,13 +128,13 @@ Keep future entries brief: the change log should point to the detailed documents
 
 ## Change History
 
-## 2026-12-08 — Correct isolated Restic restore image selection
+## 2026-12-08 — Correct and complete isolated Restic restore rehearsal
 
-- **Files changed:** `runbook/00-Rotom-Change-Log.md`, `runbook/05-Backup-and-Restore.md`, and `internals/tooling/test-rr-runbooks`.
-- **Status:** Documentation only; procedure correction verified against local Docker metadata. No restore or production configuration change was made by this update.
-- **Changes:** The read-only preflight now verifies the exact local image IDs used by the running Paperless and RomM database containers. The isolated validators use those IDs instead of configured image references, which can become untagged while their image remains local. The missing-image stop condition remains in force; no pull, retag, or live-container replacement is authorized.
-- **Evidence:** On 2026-12-08, `paperless-db` reported configured `postgres:18` but that tag was absent locally; its exact running image ID was present. The RomM running image was also present. No image was changed.
-- **Outstanding:** Repeat the full preflight and, if it passes, run the separately authorized isolated restore rehearsal. NAS-side snapshot and authenticated application checks remain separate.
+- **Files changed:** `runbook/00-Rotom-Change-Log.md`, `runbook/01-Rotom-Server-Inventory.md`, `runbook/05-Backup-and-Restore.md`, `guide/PVE-and-Rotom-Total-Loss-Recovery.md`, `architecture/Rotom-Architecture-System.md`, and `internals/tooling/test-rr-runbooks`.
+- **Status:** Verified isolated rehearsal and documentation update. Only a root-only temporary restore tree and two disposable network-isolated database containers were created, then removed; production services, repository data, backup settings, schedules, and NAS state were unchanged.
+- **Changes:** The read-only preflight and database validators now use the exact local image IDs of the running Paperless and RomM database containers; a configured tag can be missing while its image is still present. The staging cleanup command now uses exact-target, non-forced, one-filesystem removal, matching the tested safe cleanup. Recorded the completed snapshot restore and narrowed remaining recovery claims across the owning runbook and supporting overview, guide, and architecture. No image pull, retag, or live-container replacement occurred.
+- **Evidence:** On 2026-12-08, `paperless-db` reported configured `postgres:18` but that tag was absent locally; both running image IDs were present. Snapshot `7be18512` (15.426 GiB) restored 54,230 objects and verified all 41,426 files. All 25 discovered SQLite databases passed full integrity checks; isolated Paperless PostgreSQL and RomM MariaDB copies passed readiness, native checks, and logical dumps without a network or published ports. Exact-target cleanup removed both containers and the staging tree; root capacity returned, the timer stayed active, the selected snapshot remained listed, and zero systemd units failed. [Document 05](05-Backup-and-Restore.md#6-recovery-critical-historical-evidence) retains details and limits.
+- **Outstanding:** NAS-side snapshot and media recovery, authenticated application/Infisical recovery, PVE and off-site recovery, and the bounded full repository-pack check remain separate. A retained root-only legacy-proxy SQLite staging file was found in the snapshot although the current worker no longer stages it; decide its local retention separately without altering existing snapshots. The rehearsal did not prove these gates or every RS claim.
 
 ## 2026-12-08 — Record focused Arcane and external Infisical verification
 
