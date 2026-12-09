@@ -128,6 +128,14 @@ Keep future entries brief: the change log should point to the detailed documents
 
 ## Change History
 
+## 2026-12-09 — Clear Seafile personal SSH file history
+
+- **Files changed:** `runbook/00-Rotom-Change-Log.md` and `runbook/07-Users-and-Permissions.md`.
+- **Status:** Implemented and verified for the live Seafile library; physical block and backup erasure not verified.
+- **Changes:** With Jared's approval, cleared the entire `shared-folder` library's older trash/history through Seafile's library-wide cleanup. Its newer `FileTrash` database records persisted, so all 16 rows for that exact library were also removed. Existing synchronized files were preserved. The active client keys and Infisical recovery secrets were not changed.
+- **Evidence:** The exact `shared-folder` library ID and absent live `ssh-keys` folder were checked before cleanup. The older trash view had 12 entries, including two key-folder entries; the newer table had 16 rows, including three key-folder matches. Both views reported zero afterward. The current file remained present and `seaf-cli status` reported synchronized.
+- **Outstanding:** Seafile storage blocks and NAS/Restic recovery points may retain historical bytes; no garbage collection or backup change was made. Existing project-access and independent-recovery checks remain separate.
+
 ## 2026-12-09 — Import personal SSH recovery files into Infisical
 
 - **Files changed:** `runbook/00-Rotom-Change-Log.md`, `runbook/01-Rotom-Server-Inventory.md`, `runbook/05-Backup-and-Restore.md`, `runbook/07-Users-and-Permissions.md`, and `internals/tooling/test-rr-runbooks`.
