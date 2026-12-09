@@ -6,7 +6,7 @@
 **Document role:** Canonical history of documentation/server changes, adopted decisions, corrections, status, outstanding checks, and the sole RS maintenance contract
 **Scope:** Rotom system history across bare metal, Proxmox host, and portable VM  
 **Baseline verified:** Historical record; evidence dates are entry-specific  
-**Documentation updated:** 2026-12-08 — Record accepted on-site backup scope
+**Documentation updated:** 2026-12-09 — Record personal SSH recovery import
 **Related canonical sources:** `01-Rotom-Server-Inventory.md` through `08-Rotom-Directory-Tree.txt`
 
 
@@ -127,6 +127,14 @@ Keep future entries brief: the change log should point to the detailed documents
 ```
 
 ## Change History
+
+## 2026-12-09 — Import personal SSH recovery files into Infisical
+
+- **Files changed:** `runbook/00-Rotom-Change-Log.md`, `runbook/01-Rotom-Server-Inventory.md`, `runbook/05-Backup-and-Restore.md`, `runbook/07-Users-and-Permissions.md`, and `internals/tooling/test-rr-runbooks`.
+- **Status:** Implemented and verified for live retrieval; scheduled backup and staging cleanup pending.
+- **Changes:** Created separate **Rotom Personal Recovery** Secrets Management project with `prod` folders for Blastoise and Wartortle. Stored 34 SSH client files as Base64 values after direct file input changed trailing line endings; this preserves exact bytes. The existing **Rotom Credentials** project and machine identity were not changed. Added recovery routing and instructions without recording secret values.
+- **Evidence:** On 2026-12-09, personal CLI login succeeded; all 34 values decoded byte-for-byte to the staged files, and reconstructed private/public material matched for 13 pairs. Rotom Restic timer was enabled and active, with the next run scheduled for 2026-12-10 03:05 PST. No post-import snapshot or restored-instance authentication check was performed.
+- **Outstanding:** Verify a post-import scheduled backup, then remove the protected Rotom staging copies after confirming independent client copies; inspect Seafile trash/history separately. Recheck project membership and independent Rotom recovery access. The accepted on-site scope does not cover site-wide loss.
 
 ## 2026-12-08 — Accept on-site backup scope
 

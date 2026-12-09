@@ -168,6 +168,11 @@ require_text 01-Rotom-Server-Inventory.md "Choose Infisical or a local secret fi
 require_text 07-Users-and-Permissions.md "### Choose Infisical or a local secret file"
 require_text 07-Users-and-Permissions.md "Infisical does not currently inject these runtime inputs."
 require_text 07-Users-and-Permissions.md "Keep service-runtime files even when a matching Infisical copy exists."
+require_text 01-Rotom-Server-Inventory.md "Recover Blastoise or Wartortle SSH client files"
+require_text 07-Users-and-Permissions.md "### Personal SSH file recovery"
+require_text 07-Users-and-Permissions.md "Each secret is Base64 of the exact original file bytes"
+require_text 07-Users-and-Permissions.md "The **Rotom AI Assistant** machine identity was not granted this project's access"
+require_text 05-Backup-and-Restore.md "no later Restic snapshot has yet been verified to contain the imported project"
 require_text 02-Docker-Services.md 'ROTOM_AUDIOBOOKSHELF_CREDENTIALS'
 require_text 07-Users-and-Permissions.md "### Rotom-side SSH client and access register"
 require_text 07-Users-and-Permissions.md '`id_ed25519_github`'

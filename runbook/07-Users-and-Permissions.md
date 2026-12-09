@@ -6,7 +6,7 @@
 **Document role:** Canonical source for Linux accounts, UID/GID identities, groups, privileges, ACLs, and access policy
 **Hosts:** PVE hypervisor `pve` and Debian VM `rotom`  
 **Baseline verified:** Current state reconciled through 2026-10-15; SSH client and access evidence updated through 2026-10-24; Command Center exception verified 2026-10-24; Sambee ownership boundary verified 2026-11-09; see outstanding items for remaining verification
-**Documentation updated:** 2026-12-08 — Record bounded Infisical sign-in and recovery evidence
+**Documentation updated:** 2026-12-09 — Record personal SSH recovery project and verified file retrieval
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `02-Docker-Services.md`, `04-NAS-and-Storage.md`, `06-Maintenance-and-Automation.md`  
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
 **Change history and update rules:** [00-Rotom-Change-Log.md](00-Rotom-Change-Log.md)
@@ -28,6 +28,7 @@ Record substantive changes to this document in the change log as part of the sam
 - NAS-root or NFS permission behavior: establish the mount/export contract in [document 04](04-NAS-and-Storage.md#diagnose-and-recover-a-configured-nas-mount) and interpret numeric identity here.
 - Container process identity: compare Compose/runtime state in [document 02](02-Docker-Services.md#start-by-task-or-symptom).
 - Choose a credential source, retrieve a requested Rotom login, or explicitly add/update a credential: use [Choose Infisical or a local secret file](#choose-infisical-or-a-local-secret-file).
+- Recover Jared's Blastoise or Wartortle SSH client files: use [Personal SSH file recovery](#personal-ssh-file-recovery).
 
 ## Diagnose an Identity, Ownership, or Access Failure
 
@@ -108,6 +109,30 @@ unset credential INFISICAL_TOKEN INFISICAL_UNIVERSAL_AUTH_CLIENT_SECRET
 ```
 
 Replace `ROTOM_EXACT_NAME` with the one requested key. For an authorized create or update, preserve the same naming, value, and description rules and verify by key name without displaying its value. Do not use the machine identity to edit another project. A disposable key was created, read, updated, and deleted through this identity; one direct CLI lookup matched the migrated source value in memory. Project listing showed only **Rotom Credentials**. The free edition rejected a trusted-IP restriction, so this identity has no IP allowlist; keep the local credential file protected and use its one-hour access tokens.
+
+### Personal SSH file recovery
+
+**Current, verified 2026-12-09:** Jared's separate Secrets Management project **Rotom Personal Recovery** (`rotom-personal-recovery`, ID `bd665810-118c-46a6-bb40-785996c7c260`) contains `prod` folders `/ssh/Blastoise` (19 files) and `/ssh/Wartortle` (15 files). Each secret is Base64 of the exact original file bytes, not a ready-to-use plaintext key. An authenticated personal CLI session retrieved all 34 values; decoding them into temporary `0700` `.ssh` directories produced byte-for-byte matches and 13 matching private/public key pairs. The **Rotom AI Assistant** machine identity was not granted this project's access as part of the import; do not use its Rotom Credentials token for these files. Project membership should be rechecked before relying on that access boundary. The source copies remain temporarily under `/home/jared/.local/share/rotom-recovery/ssh-keys/{windows,mac}/.ssh` pending the next scheduled Rotom Restic backup and cleanup. Their originals on the client machines were reported by Jared but not independently rechecked.
+
+Names are uppercase with underscores: `config` → `SSH_CONFIG`, `known_hosts` → `KNOWN_HOSTS`, and `id_ed25519_<target>` plus its `.pub` → `ID_ED25519_<TARGET>_PRIVATE` and `_PUBLIC`. Blastoise has targets `GATEWAY`, `GITHUB`, `NAS`, `PVE`, `ROTOM`, and `STEAMDECK`; Wartortle has `GATEWAY`, `GIT`, `NAS`, `PVE`, `ROTOM`, and `STEAMDECK`. Blastoise's unused `id_ed25519_rotom_windows` pair is `UNASSIGNED_ID_ED25519_ROTOM_WINDOWS_PRIVATE` and `_PUBLIC`. Historical files are `HISTORY_CONFIG_BEFORE_USER_FIX`, `HISTORY_CONFIG_TXT` (Blastoise only), and `HISTORY_KNOWN_HOSTS_OLD` (both). The empty Wartortle `.ssh/agent` directory is not stored. These names identify the source files, not a promise that every target still accepts the key.
+
+For recovery, first use a surviving client copy if available. If recovering from Infisical, sign in as Jared to the restored or live `https://secrets.rotom.casa` instance, select **Secrets Management → Rotom Personal Recovery → Production → ssh → Blastoise/Wartortle**. Decode each value from Base64 and restore its original filename into a new `.ssh` directory on the intended client. Set the directory to owner-only access and private files to owner read/write; do not replace a working `.ssh` tree until the recovered copy is checked. The CLI example below retrieves one Blastoise private key into an isolated directory on Rotom without displaying its value. It requires a current personal CLI login and writes the recovered private key; change the folder, name, and output path for other files.
+
+**Credential-sensitive**
+
+```bash
+set -o pipefail
+umask 077
+mkdir -m 700 -p "$HOME/ssh-recovery-check"
+infisical secrets get ID_ED25519_ROTOM_PRIVATE --env prod --path /ssh/Blastoise \
+  --projectId bd665810-118c-46a6-bb40-785996c7c260 \
+  --domain https://secrets.rotom.casa/api --expand=false --plain --silent | \
+  base64 --decode > "$HOME/ssh-recovery-check/id_ed25519_rotom"
+chmod 600 "$HOME/ssh-recovery-check/id_ed25519_rotom"
+ssh-keygen -y -P '' -f "$HOME/ssh-recovery-check/id_ed25519_rotom" > /dev/null
+```
+
+If retrieval, decoding, or key validation fails, keep the working client files unchanged and remove only the exact failed recovery output. A successful key parse does not prove server authorization; test the intended SSH alias separately before replacement. Do not expose key text in RS, chat, terminal output, logs, or command arguments. Revalidate this inventory and retrieval path after key rotation, project permissions, Infisical restore, or client SSH config changes. Infisical runs on Rotom, so an unavailable Rotom cannot serve these keys until Infisical is restored; preserve independent access to Rotom recovery credentials.
 
 <a id="1-current-identity-and-access-model"></a>
 
@@ -228,6 +253,7 @@ Use the owning service identity for ordinary service-specific administration. Ro
 - Exact owner intent for any remaining root-only rollback artifact.
 - NAS-side metadata persistence after a future NAS reconfiguration or update.
 - Any proposed new service identity, storage GID, or privilege grant.
+- The 2026-12-09 personal SSH import has not yet been observed in a newer scheduled Rotom Restic snapshot. After that backup, verify its success before removing the protected Rotom staging copies; inspect any Seafile trash/history copies separately before claiming they are gone. Confirm project membership and independent Rotom recovery access before relying on Infisical as the only recoverable copy.
 - Authenticated sign-in or secret retrieval from a recovered Infisical instance remains untested. The live machine identity's disposable retrieval/write test passed on 2026-12-07; three external nodes received HTTPS `200` on 2026-12-08, and Jared supplied a cellular screenshot of the signed-in Rotom organization overview ([document 03](03-Network-and-Domains.md#2-current-access-paths)). A scoped isolated restore booted the recovered app against recovered PostgreSQL/Redis and returned health `200` ([document 05](05-Backup-and-Restore.md#6-recovery-critical-historical-evidence)); these separate checks do not establish authenticated behavior of the restored app.
 
 <a id="6-retired-identities-and-paths"></a>
