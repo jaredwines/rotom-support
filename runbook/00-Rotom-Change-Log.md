@@ -6,7 +6,7 @@
 **Document role:** Canonical history of documentation/server changes, adopted decisions, corrections, status, outstanding checks, and the sole RS maintenance contract
 **Scope:** Rotom system history across bare metal, Proxmox host, and portable VM  
 **Baseline verified:** Historical record; evidence dates are entry-specific  
-**Documentation updated:** 2026-12-08 — Record NAS snapshot and Infisical verification
+**Documentation updated:** 2026-12-08 — Record accepted on-site backup scope
 **Related canonical sources:** `01-Rotom-Server-Inventory.md` through `08-Rotom-Directory-Tree.txt`
 
 
@@ -127,6 +127,14 @@ Keep future entries brief: the change log should point to the detailed documents
 ```
 
 ## Change History
+
+## 2026-12-08 — Accept on-site backup scope
+
+- **Files changed:** `runbook/00-Rotom-Change-Log.md`, `runbook/05-Backup-and-Restore.md`, and `guide/PVE-and-Rotom-Total-Loss-Recovery.md`.
+- **Status:** Documentation only; Jared decided not to pursue an off-site backup.
+- **Changes:** Removed off-site protection from the active gap-closure checklist and maximum-readiness requirements. Recorded the accepted on-site scope and its site-loss limitation in the backup runbook and recovery guide. No backup, snapshot, repository, schedule, or live service changed.
+- **Evidence:** Jared's decision in the current chat. No new recovery test was performed.
+- **Outstanding:** Existing on-site recovery checks retain their documented evidence limits; a site-wide loss remains outside the accepted recovery scope.
 
 ## 2026-12-08 — Verify NAS snapshots and bounded Infisical recovery
 

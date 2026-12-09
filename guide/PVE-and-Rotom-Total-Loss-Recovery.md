@@ -4,7 +4,7 @@
 **Document role:** Orchestration guide for rebuilding PVE and Rotom after complete loss of the original computer
 **Scenario:** Replacement hardware; original PVE installation, local disks, and running Rotom VM are unavailable
 **Evidence baseline:** PVE inspection on 2026-10-16 and Rotom recovery verification on 2026-10-17
-**Documentation updated:** 2026-12-08 — Reflect NAS and Infisical recovery evidence
+**Documentation updated:** 2026-12-08 — Apply accepted on-site recovery scope
 **Routine backup authority:** [05 - Backup and Restore](../runbook/05-Backup-and-Restore.md)
 **RS index:** [01 - Rotom Server Inventory](../runbook/01-Rotom-Server-Inventory.md)
 **RS dependency governance:** [00 - Rotom Change Log](../runbook/00-Rotom-Change-Log.md#current-documentation-maintenance-rules)
@@ -237,14 +237,13 @@ Complete this while the current systems still exist. A missing required item is 
 [Document 05 — Recovery-Critical Historical Evidence](../runbook/05-Backup-and-Restore.md#6-recovery-critical-historical-evidence) preserves the complete dated proof and identifiers. On 2026-10-17, Rotom Restic passed structure/full-pack checks, a complete verified staging restore, SQLite integrity checks, and isolated Paperless PostgreSQL/RomM MariaDB checks and dumps; PVE Restic passed full-data-read and verified staging checks; the selected VZDump passed zstd/VMA checks and isolated guest boot. Cleanup and source/production-preservation results are retained there. Those tested sources were removed during the documented 2026-10-20 resets, so those exercises are historical method evidence, not currently available recovery points. A new Rotom Restic isolated restore and database-layer rehearsal passed for snapshot `7be18512` on 2026-12-08; this did not repeat full repository-pack, PVE, or NAS recovery checks. Owner-confirmed Libraries NAS exercises remain accepted without detailed transcripts; do not reopen that acceptance solely because transcripts are absent. Incident-specific source selection and application/NAS consistency still require evidence.
 
 
-Do not describe readiness as complete merely because the written plan is complete. **Maximum demonstrated readiness** requires all of the following evidence to be current and retained:
+Do not describe readiness as complete merely because the written plan is complete. **Maximum demonstrated readiness within Jared's accepted on-site recovery scope** requires all of the following evidence to be current and retained. This scope does not cover a loss of the entire site:
 
 - every **CRITICAL PRE-DISASTER GAP** and blocking row in the Gap-Closure Register is closed;
 - one blank-replacement-hardware rehearsal passes Phases 0–20, including the final reboot and fresh verified backups;
 - PVE Restic staging, VZDump verification and isolated boot, Rotom Restic staging, NAS snapshot isolation, and application-native database recovery each have exact identifiers and sanitized transcripts;
 - credential, NAS/router, DNS/domain, SSH, and application-key recovery is rehearsed from a device independent of PVE and Rotom;
-- the tracked RS and verified PVE installer are available independently of the destroyed host; and
-- an independently administered off-site recovery layer passes backup, integrity, and isolated-restore checks.
+- the tracked RS and verified PVE installer are available independently of the destroyed host.
 
 Until every row passes, preserve the achieved evidence and report the remaining blockers rather than assigning a completion label.
 
@@ -1121,7 +1120,7 @@ Never retain credential values, private keys, cookies, protected environment con
 - **NEEDS VERIFICATION BEFORE DISASTER:** replacement-hardware NIC, storage, firmware, IOMMU, GPU, USB, Bluetooth, ConBee, and WOL behavior cannot be known before replacement selection.
 - PVE Restic contains selected staged evidence, not a supported whole-host image. Its staged `/etc/pve` files are inspection inputs, not direct-copy authority.
 - The PVE Restic staging inventory included public certificates/configuration and empty private directories, but excluded the private material needed to reproduce all PVE identities automatically.
-- Current recovery layers share the local site/NAS failure domain; no off-site layer is documented.
+- **Accepted scope, 2026-12-08:** Jared chose not to pursue off-site backup. Current recovery layers share the local site/NAS failure domain, so this guide does not claim recovery after loss of the entire site. Off-site backup is not an open gap-closure action.
 - A VZDump verification, Restic check, successful boot, or NAS snapshot listing proves only its own assurance level.
 - The raw image is crash-consistent and has not been rehearsed as a bare-metal restore.
 - The 2026-10-16 audit found 19 Docker networks; the retired `rotom-docs_default` network was removed on 2026-10-18, leaving 18.
@@ -1141,7 +1140,6 @@ An unresolved row does not make the guide unsafe; it deliberately blocks the dep
 | NAS snapshot procedure | Record current schedule/retention and rehearse an isolated appliance-native restore | Snapshot ID, isolated target, comparison, and cleanup record | Blocks snapshot promotion; current NAS remains read-only authority | **OWNER ACCEPTED / NOT REVERIFIED 2026-10-17**; repeat rehearsal declined |
 | Application databases | Record version-specific offline checks and restore/export rehearsal per application | Native check output and isolated recovery/dump result | Blocks promotion of affected mutable state | **DATED PASS 2026-12-08** for restored SQLite, Paperless PostgreSQL, and RomM MariaDB from Rotom snapshot `7be18512`; [runbook 05](../runbook/05-Backup-and-Restore.md#6-recovery-critical-historical-evidence) has limits. Other applications still need their own acceptance checks |
 | Hardware inventory | Update device IDs, purpose, physical ports, photos, and accepted degraded modes | Host/guest/app test record | Blocks only the affected passthrough dependency |  |
-| Off-site protection | Decide and implement an independently administered off-site layer | Successful backup, integrity check, and isolated restore | Site/NAS loss remains unrecoverable |  |
 | RS distribution | Store the tracked RS repository offline, including the current `00`–`08` runbook set and this supplementary guide; print the emergency/control/checklist pages | File comparison and physical-copy location | Slows or blocks guided recovery without GitHub |  |
 
 <a id="34-printable-final-checklist"></a>

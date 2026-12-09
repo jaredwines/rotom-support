@@ -4,7 +4,7 @@
 **Document role:** Canonical source for Restic backup architecture, scope, retention, verification, restore evidence, and recovery boundaries
 **Recovery scope:** current Rotom guest, PVE host, whole-VM backups, and NAS protection boundaries; dated pre-migration evidence
 **Baseline verified:** Mixed evidence dates; see section-level evidence notes  
-**Documentation updated:** 2026-12-08 — Record NAS snapshot and isolated Infisical recovery evidence
+**Documentation updated:** 2026-12-08 — Record accepted on-site backup scope
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `04-NAS-and-Storage.md`, `06-Maintenance-and-Automation.md`, `07-Users-and-Permissions.md`
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
 **Change history and update rules:** [00-Rotom-Change-Log.md](00-Rotom-Change-Log.md)
@@ -466,7 +466,7 @@ Confirm the exact tree and containers are absent, root capacity returned, the ba
 
 Retain snapshot ID/time/size, repository identity, restore and verify counts/durations, target metadata, SQLite relative-path results, database image IDs/versions, PostgreSQL and MariaDB recovery/readiness/check/dump results, isolation proof, cleanup result, and outstanding application/NAS gaps. Never retain restored contents, environment values, passwords, private keys, cookies, or protected application data.
 
-Rehearse again after Restic, PostgreSQL, MariaDB, Paperless, RomM, persistence paths, roles, images, backup scope, or repository behavior changes. A database-layer pass does not close NAS-media consistency, authenticated application, PVE, VZDump, credential-retrieval, off-site, or blank-hardware gates.
+Rehearse again after Restic, PostgreSQL, MariaDB, Paperless, RomM, persistence paths, roles, images, backup scope, or repository behavior changes. A database-layer pass does not close NAS-media consistency, authenticated application, PVE, VZDump, credential-retrieval, or blank-hardware gates; it also does not change the accepted on-site failure-domain limit below.
 
 <a id="7-restore-procedure"></a>
 
@@ -585,7 +585,7 @@ The former Game Servers, Smart Home, and Hosted Websites NAS shares were retired
 - Snapshot `7be18512` passed a complete isolated restore with file verification and database-layer checks on 2026-12-08. The result is specific to that recovery point and does not prove all retained repository packs or future recoverability.
 - The restored staged CaddyUI SQLite database passed full integrity checking, but no isolated CaddyUI application boot or Seerr application restore was performed.
 - Snapshot `7be18512` contains a retained `npm-database.sqlite` staging file dated 2026-12-07 even though the current backup worker no longer stages that retired proxy database. Its source remains root-only; review whether to retain that local historical artifact separately. Do not alter existing snapshots.
-- No off-site backup layer is documented; Rotom Restic, PVE Restic, VM Backup, and NAS snapshots share the local site and substantial hardware failure domains.
+- **Accepted scope, 2026-12-08:** Jared chose not to pursue an off-site backup. Rotom Restic, PVE Restic, VM Backup, and NAS snapshots remain at the local site and share substantial failure domains. Do not carry off-site backup as an open checklist action; a site-wide loss remains outside the accepted recovery coverage.
 - The raw NVMe image has not been restored to bare metal.
 - Detailed transcripts for the older owner-confirmed Restic full-data-read, VMA/disposable-restore, and Libraries NAS restore exercises were not supplied. The fresh 2026-12-08 guest Restic restore is recorded below.
 - Cloud and Libraries daily schedules and 128-snapshot count limits were observed on 2026-12-08. Revalidate the current policy and selected recovery point before incident reliance; full NAS payload and application/database consistency remain untested by the small-file check.
