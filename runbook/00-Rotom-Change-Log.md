@@ -128,6 +128,14 @@ Keep future entries brief: the change log should point to the detailed documents
 
 ## Change History
 
+## 2026-12-09 — Close selected on-site recovery audit checklist
+
+- **Files changed:** `runbook/00-Rotom-Change-Log.md`, `runbook/01-Rotom-Server-Inventory.md`, `runbook/05-Backup-and-Restore.md`, and `runbook/07-Users-and-Permissions.md`.
+- **Status:** Verified dated PVE and live Rotom checks; owner-confirmed client access and authenticated application sign-in; documentation only.
+- **Changes:** Recorded the selected checklist's completion, exact PVE Restic and VM-archive recovery evidence, live Infisical/local credential availability, and Jared's accepted exclusions. No live service, credential, repository, backup job, schedule, or retention setting changed.
+- **Evidence:** Jared supplied `FULL_REPOSITORY_READ=PASS` and an isolated restore of 118 files from PVE Restic snapshot `89432d02`; the December 9 VMID 100 VMA `qmrestore` to disposable VMID `991` ended `TASK OK`, and its configuration was absent at follow-up. The application command reported present NAS mounts, running containers, local HTTP responses, Paperless no-issues and Seafile no-errors checks. Jared reported authenticated sign-in and working direct client recovery access. Rotom read-only checks retrieved representative Blastoise/Wartortle SSH and application secrets without displaying values and found local backup/certificate inputs.
+- **Outstanding:** The chosen checklist is closed, but this is not a complete RS, restored-application, outage, or blank-hardware audit. No post-import Rotom Restic point has yet been verified for the personal Infisical project; the existing schedule was accepted without another check. Off-site protection remains outside Jared's accepted scope.
+
 ## 2026-12-09 — Clear Seafile personal SSH file history
 
 - **Files changed:** `runbook/00-Rotom-Change-Log.md` and `runbook/07-Users-and-Permissions.md`.
