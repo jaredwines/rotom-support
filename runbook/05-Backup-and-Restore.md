@@ -65,7 +65,7 @@ Do **not** use this runbook for:
 
 The backup reads configured Rotom paths, refreshes restricted system-information files under `/var/backups/system-info`, creates transactionally consistent copies of the configured CaddyUI, Command Center, Sambee, Home Assistant, and Audiobookshelf SQLite databases, writes a tagged Restic snapshot, then runs `forget --prune` under the installed retention policy. This removes existing snapshots outside the configured retention set. AI agents must leave this worker and its settings alone. It can use significant disk, CPU, NAS I/O, and time.
 
-The latest documented worker correction and successful manual run are retained in [Recovery-Critical Historical Evidence](#6-recovery-critical-historical-evidence). The next scheduled timer-triggered run after that correction remains unverified; an active timer alone does not prove completion.
+The latest documented worker correction and successful manual run are retained in [Recovery-Critical Historical Evidence](#6-recovery-critical-historical-evidence). The next timer-triggered run completed on 2026-12-08 03:07 PST with snapshot `7be18512` and retention/prune success; the snapshot was listed in the repository on 2026-12-08. This does not prove an isolated restore or NAS durability.
 
 The repository password file is `/etc/restic/restic-repository-password`. Do not change or rotate this password as part of routine backup work; changing it can make the existing repository inaccessible. An authorized copy is in the dedicated Rotom Infisical project. Keep the local file root-only, and never print the value, place it in chat, logs, or documentation, or expose snapshot contents in routine evidence.
 
@@ -563,7 +563,7 @@ Seafile library payload is NAS-resident under `/mnt/nas-cloud/seafile-data`; Mar
 Rotom Restic excludes `/mnt`. Authoritative Libraries data, including Paperless media, therefore depends on NAS-side protection.
 Audiobookshelf media in `/mnt/nas-libraries/audiobooks` follows that NAS-side protection boundary. Its VM-local `/config` and `/metadata` are within the existing `/srv` Restic scope, and the worker stages its SQLite database consistently. The exact NAS snapshot coverage and recovery point for the new audiobook directory were not independently verified on 2026-12-07.
 
-Paperless VM-local database, broker, configuration, search data, consume/export paths, and protected inputs are under `/srv/rotom/{appdata,secrets}/libraries/paperless`. Authoritative media is `/mnt/nas-libraries/documents/paperless`. The earlier restored five-file media set matched its retained manifest before the 2026-10-20 layout migration. Two checksum-matched repair files and two controlled-import outputs then intentionally increased the live media set to nine files; this is current application evidence, not a replacement restore manifest. Jared confirmed Libraries snapshot retention and an isolated restore outcome, but waived a fresh migration-specific snapshot; exact policy values and a current selected recovery-point identifier were not supplied.
+Paperless VM-local database, broker, configuration, search data, consume/export paths, and protected inputs are under `/srv/rotom/{appdata,secrets}/libraries/paperless`. Authoritative media is `/mnt/nas-libraries/documents/paperless`. The earlier restored five-file media set matched its retained manifest before the 2026-10-20 layout migration. Two checksum-matched repair files and two controlled-import outputs then intentionally increased the live media set to nine files; that nine-file result is dated 2026-10-20 history, not a current count or replacement restore manifest. On 2026-12-08, read-only inspection found 13 Paperless document rows and 13 matching originals plus 13 thumbnails on the NAS; a separate zero-byte lock file is not a document. No file contents or document titles were read. Jared confirmed Libraries snapshot retention and an isolated restore outcome, but waived a fresh migration-specific snapshot; exact policy values and a current selected recovery-point identifier were not supplied.
 
 On 2026-10-17 Jared declined a repeat NAS snapshot rehearsal because the existing workflow is accepted as working. Treat this as an owner acceptance decision, not as a new retained snapshot identifier, isolated-restore transcript, or application/NAS consistency proof.
 
@@ -574,7 +574,7 @@ The former Game Servers, Smart Home, and Hosted Websites NAS shares were retired
 ## Recovery Limitations and Outstanding Work
 
 - The current bounded repository-structure/full-pack check procedure remains [Needs Verification](#repository-assurance-procedure-status).
-- The next timer-triggered Rotom Restic run after the 2026-12-07 worker correction remains unverified.
+- Snapshot `7be18512` from the successful 2026-12-08 timer-triggered run was listed but has not been isolated-restored; listing and worker success do not prove future recoverability.
 - No isolated restore of the staged CaddyUI database or Seerr state has been recorded; preserve the narrower SQLite/snapshot evidence below.
 - No off-site backup layer is documented; Rotom Restic, PVE Restic, VM Backup, and NAS snapshots share the local site and substantial hardware failure domains.
 - The raw NVMe image has not been restored to bare metal.

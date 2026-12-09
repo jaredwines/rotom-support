@@ -851,9 +851,11 @@ flowchart TD
     NET[LAN, DNS, clock] --> NAS[Exact NAS mounts]
     NAS --> DOCKER[Docker engine]
     DOCKER --> DB[Paperless DB and broker; RomM DB and cache]
+    DOCKER --> INF[Infisical app, PostgreSQL, Redis; protected inputs]
     NAS --> SEAFILE[Seafile guarded startup, MariaDB, Redis]
     DOCKER --> SEAFILE
     DB --> APPS[Paperless, RomM, Libraries apps]
+    INF -. "credential lookup when needed" .-> APPS
     DOCKER --> LOCAL[Home Assistant, Homebridge, Palworld, websites]
     APPS --> CADDY[Caddy reverse proxy]
     SEAFILE --> CADDY
@@ -868,9 +870,9 @@ flowchart TD
 | 1 | Clock, LAN, resolver | Correct time/routes/resolution; no identity conflict |
 | 2 | Exact NFS automounts | Exact source, required directories, metadata, no shadows |
 | 3 | Docker engine | Clean daemon start; no blanket container recreation |
-| 4 | Database/broker/cache tiers | Native readiness and configured health pass |
+| 4 | Database/broker/cache tiers, including Infisical's PostgreSQL and Redis | Native readiness and configured health pass; protected Infisical inputs are present with expected metadata, without displaying values |
 | 5 | Storage-dependent apps, including Audiobookshelf and Seafile | NAS sentinel/binds and app health pass; Seafile starts only through its separate `rotom-seafile.service` guard after Cloud verification |
-| 6 | VM-local apps/sites | Local state and device dependencies pass |
+| 6 | VM-local apps/sites, including Infisical | Local state and device dependencies pass; restore the credential service before apps that require credential lookup, without assuming an isolated Infisical restore has already been proven |
 | 7 | Caddy | Upstreams work directly before proxy checks |
 | 8 | DNS/TLS/external paths | Intended routes only; retired Docs route and access lists remain absent |
 | 9 | Monitoring/automation | Read-only endpoints and timers reflect accepted state |
@@ -898,8 +900,11 @@ sudo docker inspect --format '{{.Name}} {{if .State.Health}}{{.State.Health.Stat
   homepage paperless romm-db arcane palworld-server-jared palworld-server-fran
 curl -sS -o /dev/null -w 'homepage %{http_code}\n' -H 'Host: rotom.casa' http://127.0.0.1:3001/
 curl -sS -o /dev/null -w 'aloha %{http_code}\n' http://127.0.0.1:7778/
-curl -sS -o /dev/null -w 'jaredwines %{http_code}\n' http://127.0.0.1:7777/
-getent ahostsv4 rotom.casa
+# Probe Jared Wines directly only if a separately accepted desired state has it running:
+# curl -sS -o /dev/null -w 'jaredwines %{http_code}\n' http://127.0.0.1:7777/
+getent ahostsv4 rotom.casa  # local host resolution; /etc/hosts may override DNS
+dig +short @192.168.1.1 rotom.casa A  # direct LAN resolver check
+dig +short @1.1.1.1 rotom.casa A  # public resolver check; confirm from an off-network client separately
 curl -sS -o /dev/null -w 'local-sni %{http_code}\n' \
   --resolve rotom.casa:443:127.0.0.1 https://rotom.casa/
 systemctl --failed --no-pager
@@ -912,13 +917,14 @@ systemctl --failed --no-pager
 | RomM | DB and application configured health pass; known library/game metadata and media resolve |
 | Home Assistant | UI/auth works; retained entities/integrations load; ConBee present if enabled; no reset/migration performed |
 | Homebridge | UI/auth and established bridges/plugins load without secret exposure |
-| Palworld | Both configured health checks pass; known worlds/players/settings are present through approved test |
+| Palworld | Confirm each server's approved desired state and preserved data/metadata. If intentionally stopped, record that state without treating absent live health as failure or starting it for this check; run health and known-world tests only after separately approved activation |
 | Libraries apps | Direct listeners and known library paths pass; qBittorrent `wg0` and sentinel contract pass; Audiobookshelf database/metadata and known audio/playback references agree |
 | Seafile | Exact Cloud source and sentinel pass; guarded service, MariaDB, and Redis are healthy; selected DB dump and NAS library data are consistent; direct/proxied sign-in and an authenticated known-library read pass |
+| Infisical | Verify its protected input metadata, PostgreSQL/Redis/app health, and approved credential lookup without exposing values. An isolated restore remains unverified until separately performed and recorded |
 | Other supported apps | Use the current document 02 inventory, including Command Center, Sambee, Seerr, and CaddyUI; check their persistence, identity exceptions, and approved supported/deferred state |
-| Websites | Aloha returns its expected direct response before proxy validation; verify Jared Wines against its explicitly accepted state in documents 01/02. A supported intentionally stopped service must not be started solely to satisfy this table |
+| Websites | Aloha returns its expected direct response before proxy validation; verify Jared Wines against its explicitly accepted state in documents 01/02. If it remains intentionally stopped, record the stopped state without treating a refused HTTP connection as failure; a supported intentionally stopped service must not be started solely to satisfy this table |
 | Caddy | Routes, certificate, public/private policy, and upstreams match document 03; no stale route is activated |
-| DNS/TLS | Intended LAN/public resolution, certificate name/chain/expiry, SNI routing, and access policy pass separately |
+| DNS/TLS | Local host resolution, direct LAN resolver answer, public resolver answer, certificate name/chain/expiry, SNI routing, and access policy pass separately; confirm off-network reachability from an actual off-network client |
 
 | Control | Requirement |
 |---|---|

@@ -4,7 +4,7 @@
 # Configuration semantics remain canonical in documents 02 through 07.
 # Index: 01-Rotom-Server-Inventory.md
 # Maintenance contract and protected history: 00-Rotom-Change-Log.md
-# Evidence date: mixed; Caddy cutover and legacy proxy retirement verified 2026-12-07
+# Evidence date: mixed; Caddy cutover and legacy proxy retirement verified 2026-12-07; corrected path metadata checked 2026-12-08
 #
 # CURRENT TOPOLOGY
 #
@@ -58,7 +58,8 @@
 #       caddy/{data,config}/                  active Caddy certificates, state, and config
 #       caddyui/data/caddyui.db              WAL-mode UI database; included in SQLite staging
 #       infisical/{postgres,redis}/           private database and cache state
-#       mkdocs-rr/{repository,source,site,site.previous}/  active guarded publisher state
+#       mkdocs-rr/{repository,source,site}/  active guarded publisher state
+#       mkdocs-rr/site.before-mirror.*/  retained site recovery candidates; verify exact candidate before use
 #     libraries/
 #       paperless/
 #       prowlarr/
@@ -76,8 +77,9 @@
 #     platform/command-center/password    exact read-only container secret; contents never document
 #     platform/seafile/seafile.env         Seafile runtime secrets; contents never document
 #     platform/sambee/                     protected Sambee credentials; contents never document
+#     platform/infisical/                  root-owned mode 0700; protected Infisical inputs; contents never document
 #     libraries/audiobookshelf/            root-only initial admin credential; value never document
-#   scripts/                              root-owned declarative helpers
+#   scripts/                              ABSENT on 2026-12-08; do not create to match this topology
 #   backup-staging/                       ABSENT at the evidence date
 #
 # /mnt/
@@ -178,7 +180,7 @@
 # listeners are retired. Standalone Glances paths are retired; Glances itself is
 # current inside Homepage's Compose project.
 #
-# /var/lib/rotom-alerting exists as an empty root-only directory. The alert workers,
+# /var/lib/rotom-alerting contains six retained root-owned state files (2026-12-08). The alert workers,
 # scripts, units, timers, Homepage integration, and delivery configuration are absent.
 #
 # PRE-MIGRATION RESTORATION TARGET
@@ -218,7 +220,7 @@
 # /home/jared/rotom-support/runbook/                      numbered RS documents 00–08
 # /home/jared/rotom-support/architecture/                 supplementary RS architecture material; defers to current runbook authority
 # /srv/rotom/appdata/platform/mkdocs-rr/repository/        root-owned Rotom Support publisher clone
-# /srv/rotom/appdata/platform/mkdocs-rr/repository.pre-runbook-directory-20261016/  preserved former publisher clone
+# /srv/rotom/appdata/platform/mkdocs-rr/repository.pre-runbook-directory-20261016/  ABSENT on 2026-12-08; historical former publisher clone, not a current recovery path
 # /usr/local/bin/rs                                      canonical installed helper
 # /usr/local/bin/rr                                      compatibility wrapper
 # /home/jared/.config/rr/repository                      private path configuration

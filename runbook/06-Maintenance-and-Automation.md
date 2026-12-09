@@ -163,7 +163,9 @@ The helper can recover only supported containers with an eligible restart policy
 
 On 2026-10-17 Jared accepted the following Arcane settings as the intended baseline: automatic update enabled daily at midnight (`0 0 0 * * *`) with an empty container-exclusion list; automatic healing enabled every five minutes (`0 */5 * * * *`) with an empty exclusion list; no more than five healing restarts in a 30-minute window; scheduled pruning disabled; and project-symlink following enabled. Arcane project polling remains enabled hourly.
 
-The final Docker reset intentionally removed Arcane's stored database and settings. Afterward, Jared restored the account credentials independently and confirmed the UI controls with Auto Update, Image Update Watcher, and Auto Heal enabled; Scheduled Prune, Image Auto Patch, and Vulnerability Scan disabled. No credential value is recorded. This confirms the saved control posture, not the exact schedules, restart threshold, symlink setting, or polling cadence; reread those values before relying on them operationally. The same UI screenshot showed the most recent Analytics Heartbeat run failed, while Image Update Watcher, Docker Client Refresh, and Environment Health showed successful runs. Sanitized logs attributed the heartbeat failure to a `429 Too Many Requests` response from Arcane's analytics endpoint; Arcane scheduled an automatic retry after one hour, and no configuration change or repeated manual run is needed.
+The final Docker reset intentionally removed Arcane's stored database and settings. Afterward, Jared restored the account credentials independently and confirmed the UI controls with Auto Update, Image Update Watcher, and Auto Heal enabled; Scheduled Prune, Image Auto Patch, and Vulnerability Scan disabled. No credential value is recorded. The same UI screenshot showed the most recent Analytics Heartbeat run failed, while Image Update Watcher, Docker Client Refresh, and Environment Health showed successful runs. Sanitized logs attributed the heartbeat failure to a `429 Too Many Requests` response from Arcane's analytics endpoint; Arcane scheduled an automatic retry after one hour, and no configuration change or repeated manual run is needed.
+
+On 2026-12-08, a read-only persisted-settings check found zero Projects; auto-update enabled at `0 0 0 * * *`, auto-heal enabled at `0 */5 * * * *`, no more than five healing restarts per 30 minutes, hourly project polling, and empty exclusion lists. It also found `followProjectSymlinks=false` and `imageEventWatcherEnabled=false`. Those two values differ from the 2026-10-17 intended symlink baseline and the post-reset screenshot's enabled watcher. Reconcile the current app controls and actual behavior before treating either as a confirmed functional regression or changing settings. The readback did not exercise automation.
 
 Arcane now uses `https://arcane.rotom.casa` and deliberately has zero registered Projects. Its Compose definition has neither `PROJECTS_DIRECTORY` nor a host Compose-directory bind, so the Projects UI cannot directly edit the host Compose trees. Arcane retains writable appdata and Docker socket access plus read-only Platform secrets. Docker-socket access remains root-equivalent and is not a security boundary.
 
@@ -220,7 +222,7 @@ Markdown and Mermaid diagrams are rendered, with an expand control for each diag
 
 The `rotom-support-sync.timer` starts the updater at boot and checks again five minutes after each run. An unchanged revision does not rebuild or restart the site. Failed fetch, validation, or build leaves the published site intact; failed container recreation attempts to restore the previous site. The existing `scripts/publish-source` entry point delegates to this updater; `MKDOCS_RR_VALIDATE_ONLY=1` performs a non-publishing build.
 
-The previous site is retained as `site.before-mirror.*`; the previous publisher is retained as `publish-source.before-repository-mirror-20261017`. Use [Verify or Recover Repository Publication](#verify-or-recover-repository-publication) for supported diagnosis and recovery.
+Site recovery candidates named `site.before-mirror.*` were present on the guest on 2026-12-08. The named publisher copy `publish-source.before-repository-mirror-20261017` was absent from a guest-wide exact-name search and all 12 then-listed Rotom Restic snapshots; an external copy remains unverified. Use [Verify or Recover Repository Publication](#verify-or-recover-repository-publication) for supported diagnosis and recovery.
 
 Use the checkout resolved by `rs path` as the working source for Rotom Support. Push through `rs`; the public portal follows the GitHub `main` revision automatically.
 
@@ -246,7 +248,7 @@ The tracked `internals/tooling/rs` owns offline lint. The legacy test filename `
 
 The older reboot-capable `weekly-linux-update` script exists, but its cron schedule is intentionally absent. Do not reinstall that schedule merely because the script remains.
 
-Uptime Kuma and the Rotom/PVE alert-delivery layer are retired. No worker, service, timer, script, Homepage mapping, or delivery input remains. An empty root-only `/var/lib/rotom-alerting` directory persists; it is not active state and is not authorized for deletion by documentation cleanup.
+Uptime Kuma and the Rotom/PVE alert-delivery layer are retired. No worker, service, timer, script, Homepage mapping, or delivery input remains. The root-only `/var/lib/rotom-alerting` directory contains six retained state files (metadata verified 2026-12-08); it is not active state and is not authorized for deletion by documentation cleanup.
 
 <a id="9-related-documentation"></a>
 

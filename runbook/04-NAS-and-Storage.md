@@ -295,7 +295,7 @@ Rotom uses three current guest NFSv3 systemd automounts:
 |---|---|---|---|
 | `Libraries/.data` | `/mnt/nas-libraries` | `988:5000`; current descendants use Libraries identity | Authoritative Libraries payload and Paperless media |
 | `Rotom_Restic_Backup/.data` | `/mnt/nas-rotom-restic-backup` | root-protected repository boundary | Rotom Restic Backup |
-| `Cloud/.data` | `/mnt/nas-cloud` | Platform `997:5002` | Seafile library payload and readiness sentinel |
+| `Cloud/.data` | `/mnt/nas-cloud` | Observed `988:988`, mode `0770` (2026-12-08); `seafile-data` root `0:0`, mode `0700`. VM-local Platform identity `997:5002` does not establish NAS-root ownership | Seafile library payload and readiness sentinel |
 
 The fstab options are the standard NFS systemd-automount pattern with `_netdev`, `nofail`, `x-systemd.automount`, and `x-systemd.mount-timeout=30s`. Verify the exact source and live options rather than reconstructing an entry from this summary.
 

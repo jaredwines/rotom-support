@@ -163,6 +163,10 @@ assert 'pvesm' in phase(6), 'PVE storage inventory belongs after setup'
 assert 'production-candidate' in text, 'Activation must precede final acceptance'
 for value in ('nas-cloud', 'seafile', 'audiobookshelf'):
     assert value in text.lower(), f'missing recovery dependency: {value}'
+assert 'Infisical' in phase(16) and 'Infisical' in phase(17), 'credential service must have a recovery and acceptance gate'
+assert 'dig +short @192.168.1.1' in phase(17) and 'getent ahostsv4' in phase(17), 'local and LAN resolution checks must stay distinct'
+assert "# curl -sS -o /dev/null -w 'jaredwines" in phase(17), 'intentionally stopped site must not be probed unconditionally'
+assert 'separately approved activation' in phase(17), 'stopped Palworld servers must not be started for a health check'
 assert 'AI' in text and 'Backup Preservation Rule' in text, 'missing backup authority'
 print('PASS  recovery prerequisite order, activation gate, and dependency coverage')
 PY_CHECK

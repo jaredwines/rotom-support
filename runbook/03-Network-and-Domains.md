@@ -47,7 +47,9 @@ Use the current route, listener, address, DNS, and certificate tables in this do
 
 ```bash
 sudo ss -lntup
-getent ahostsv4 rotom.casa
+getent ahostsv4 rotom.casa  # Rotom local host resolution; /etc/hosts can override DNS
+dig +short @192.168.1.1 rotom.casa A  # direct LAN resolver answer
+dig +short @1.1.1.1 rotom.casa A  # public resolver answer; not an off-network reachability test
 curl -sS -H 'Host: rotom.casa' -o /dev/null -w '%{http_code}\n' --max-time 10 http://127.0.0.1:3001/
 curl -k -sS -o /dev/null -w '%{http_code}\n' --resolve rotom.casa:443:127.0.0.1 https://rotom.casa/
 sudo docker logs --since 10m caddy
@@ -63,7 +65,7 @@ Stop if the direct endpoint also fails; the expected listener or route is not do
 
 1. Verify the application/container and direct listener in document 02. If they fail, recover there and return.
 2. Probe local-SNI HTTPS through `127.0.0.1`. A success isolates Caddy routing from DNS/WAN behavior.
-3. Resolve the hostname through the client/LAN resolver and compare the answer with this document. Do not edit DNS during diagnosis.
+3. Check the client's resolution at its own vantage point; on Rotom, `getent` may use `/etc/hosts` and is not a LAN DNS test. Query the LAN resolver directly with `dig @192.168.1.1 rotom.casa A` and, when public resolution matters, query an independent public resolver from the relevant vantage point. Compare each answer with the intended address in this document. Do not edit DNS during diagnosis.
 4. Probe the intended LAN or public URL from the appropriate vantage point. A local-SNI success with external failure points to DNS, hairpin/WAN forwarding, access-list, or upstream reachability rather than the application.
 5. Inspect only the relevant Caddy logs and current CaddyUI route/configuration. Prepare a separately reviewed smallest correction if recorded and generated state differ.
 
@@ -150,6 +152,8 @@ Jared's standing policy is that every configured `*.rotom.casa` reverse-proxy ro
 | `romm.rotom.casa` | `127.0.0.1:8081` | RomM file-delivery routing was checked at cutover; writable browser-upload storage is a separate contract in document 02 |
 | `pve.rotom.casa` | HTTPS `192.168.1.68:8006` | Public PVE UI; upstream certificate verification is skipped as before |
 | `rotom.casa` | Homepage on `192.168.1.69:3001` | Homepage requires `Host: rotom.casa`; HTTPS `200` verified |
+
+Read-only Caddy API inspection on 2026-12-08 found 21 explicit application host matchers matching this table, plus a wildcard fallback matcher. The fallback is not another application route.
 
 The former disabled `jaredwines.com` record was not migrated to an active Caddy route. Its upstream remains stopped; the retired proxy appdata containing that record has since been deleted from the live VM. Glances continues to use private Docker service DNS.
 
@@ -238,7 +242,7 @@ These status services have no backup-control endpoint.
 
 ## Retired Network Contracts
 
-At cutover, trusted HTTPS checks passed for all 21 configured hostnames, including a temporary CaddyUI compatibility redirect; all 21 HTTP probes returned `308`. These are historical cutover results. Current Caddy configuration has 20 configured hostnames; HTTPS to the removed compatibility hostname now returns the standard `404` fallback. These probes establish TLS, routing, and expected unauthenticated response behavior, not authenticated browser workflows, WebSocket sessions, uploads, or application workflows.
+At cutover, trusted HTTPS checks passed for all 21 configured hostnames, including a temporary CaddyUI compatibility redirect; all 21 HTTP probes returned `308`. These are historical cutover results. After removal of the temporary redirect, HTTPS to the compatibility hostname returned the standard `404` fallback. These probes establish TLS, routing, and expected unauthenticated response behavior, not authenticated browser workflows, WebSocket sessions, uploads, or application workflows.
 
 Before Master Interview retirement on 2026-12-07, external US HTTPS `HEAD` probes reached all 18 then-active `*.rotom.casa` proxy routes and the apex with trusted TLS. This is historical pre-cutover evidence. Some applications returned `401`, `405`, or `501` to `HEAD` as their application-level response. These checks establish route reachability, not authenticated browser workflows.
 

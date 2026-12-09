@@ -1,6 +1,6 @@
 # Rotom Architecture Diagram
 
-Rotom is the Debian application VM running on the Proxmox host `pve`. Its applications use both VM-local storage and a separate UniFi NAS. These diagrams explain the documented architecture as of 2026-12-07; they are an orientation, not an operational procedure or a new live audit. The [server inventory](../runbook/01-Rotom-Server-Inventory.md) and numbered runbooks own current facts and procedures.
+Rotom is the Debian application VM running on the Proxmox host `pve`. Its applications use both VM-local storage and a separate UniFi NAS. These diagrams explain the documented architecture as of 2026-12-08; they are an orientation, not an operational procedure or a new live audit. The [server inventory](../runbook/01-Rotom-Server-Inventory.md) and numbered runbooks own current facts and procedures.
 
 ## 1. Systems and services
 
@@ -14,7 +14,7 @@ flowchart TB
     PVE -->|"hosts"| ROTOM
     ROTOM -->|"NFS storage"| NAS
     PVE -->|"backup destinations"| NAS
-    ROTOM --> PLATFORM["Platform<br/>Proxy, Homepage, Glances,<br/>Arcane, DDNS, Rotom Support,<br/>Command Center, Seafile, Sambee"]
+    ROTOM --> PLATFORM["Platform<br/>Caddy, Homepage, Glances,<br/>Arcane, DDNS, Infisical, Rotom Support,<br/>Command Center, Seafile, Sambee"]
     ROTOM --> LIBRARIES["Libraries<br/>Jellyfin, Radarr, Sonarr, Prowlarr,<br/>qBittorrentVPN, RomM, Paperless,<br/>Seerr, Audiobookshelf"]
     ROTOM --> WEBSITES["Hosted Websites<br/>Aloha Millworks, Jared Wines"]
     ROTOM --> GAMES["Game Servers<br/>Palworld · Jared and Fran"]
@@ -75,12 +75,12 @@ flowchart LR
     LOCAL -->|"VM disk"| VM --> VREPO
     PVEHOST --> PVER --> PREPO
     LIB --> SNAP
-    CLOUD --> SNAP
+    CLOUD -. "configured policy; first scheduled point unverified" .-> SNAP
 ```
 
 - **Rotom Restic** protects selected guest-local paths; it excludes `/mnt` and does not back up the external Libraries or Cloud data.
 - **Rotom VM Backup** protects the VM disk, not the contents of external NFS mounts.
-- **NAS snapshots** protect NAS-resident Libraries and Cloud data. Paperless and Seafile payloads need recovery points compatible with their VM-local databases; confirm specific NAS coverage before relying on it.
+- **NAS snapshots** are the NAS-side protection path for Libraries data. A Cloud snapshot policy was supplied, but its first scheduled recovery point remains unverified. Paperless and Seafile payloads need recovery points compatible with their VM-local databases; confirm specific NAS coverage before relying on it.
 - **PVE Restic** protects selected PVE host configuration and recovery material separately from the Rotom VM.
 
 The former empty Game Servers, Smart Home, and Hosted Websites NAS service-boundary mounts were retired on 2026-10-20; their application state remains VM-local. NAS snapshot protection was owner-confirmed, while exact NAS control-plane settings were not exported during the documented review. See [backup and restore](../runbook/05-Backup-and-Restore.md), [NAS and storage](../runbook/04-NAS-and-Storage.md), and the detailed [architecture system overview](Rotom-Architecture-System.md).

@@ -6,7 +6,7 @@
 **Document role:** Canonical history of documentation/server changes, adopted decisions, corrections, status, outstanding checks, and the sole RS maintenance contract
 **Scope:** Rotom system history across bare metal, Proxmox host, and portable VM  
 **Baseline verified:** Historical record; evidence dates are entry-specific  
-**Documentation updated:** 2026-12-08 — Withdraw the saved accuracy audit plan
+**Documentation updated:** 2026-12-08 — Correct supported RS audit findings
 **Related canonical sources:** `01-Rotom-Server-Inventory.md` through `08-Rotom-Directory-Tree.txt`
 
 
@@ -127,6 +127,14 @@ Keep future entries brief: the change log should point to the detailed documents
 ```
 
 ## Change History
+
+## 2026-12-08 — Correct supported RS audit findings
+
+- **Files changed:** `runbook/00-Rotom-Change-Log.md` through `runbook/08-Rotom-Directory-Tree.txt`, `architecture/Rotom-Architecture-Diagram.md`, `architecture/Rotom-Architecture-System.md`, `guide/PVE-and-Rotom-Total-Loss-Recovery.md`, `internals/tooling/test-rr-runbooks`, and `internals/tooling/test-guides`.
+- **Status:** Documentation only; current-state corrections verified by read-only checks. No Rotom service, NAS, or application state was changed.
+- **Changes:** Corrected last-exit dates, Cloud mount metadata, the scheduled Restic result, Paperless count, Caddy route count, retained alerting files, publisher-copy and topology claims, and the LAN DNS diagnostic. Added Arcane's persisted-settings readback and marked its watcher/symlink discrepancies; aligned architecture and recovery guidance, including Infisical and intentionally stopped services. Preserved dated historical records.
+- **Evidence:** 2026-12-08 read-only Docker, systemd, mount/path metadata, DNS, Caddy, Paperless, Arcane, and Restic checks recorded in the external one-time audit report; selected state was rechecked before editing. The scheduled snapshot was listed, not restored. Jared approved these RS-only corrections on 2026-12-08.
+- **Outstanding:** Reconcile Arcane watcher/symlink controls in the app; verify the named publisher copy only if an external exact path is supplied; independently observe Cloud snapshots, application/Infisical restores, off-network access, and other audit items still labeled unverified. The Homepage Jared Wines card is a separate live-state issue, unchanged here. The one-time audit did not establish individual proof for every RS statement.
 
 ## 2026-12-08 — Withdraw the saved accuracy audit plan
 
