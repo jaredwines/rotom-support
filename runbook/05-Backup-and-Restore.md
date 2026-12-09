@@ -4,7 +4,7 @@
 **Document role:** Canonical source for Restic backup architecture, scope, retention, verification, restore evidence, and recovery boundaries
 **Recovery scope:** current Rotom guest, PVE host, whole-VM backups, and NAS protection boundaries; dated pre-migration evidence
 **Baseline verified:** Mixed evidence dates; see section-level evidence notes  
-**Documentation updated:** 2026-12-09 — Record pending backup evidence for personal SSH import
+**Documentation updated:** 2026-12-09 — Record accepted backup evidence limit for personal SSH import
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `04-NAS-and-Storage.md`, `06-Maintenance-and-Automation.md`, `07-Users-and-Permissions.md`
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
 **Change history and update rules:** [00-Rotom-Change-Log.md](00-Rotom-Change-Log.md)
@@ -67,7 +67,7 @@ The backup reads configured Rotom paths, refreshes restricted system-information
 
 The latest documented worker correction and successful manual run are retained in [Recovery-Critical Historical Evidence](#6-recovery-critical-historical-evidence). The next timer-triggered run completed on 2026-12-08 03:07 PST with snapshot `7be18512` and retention/prune success. A complete isolated restore and database-layer rehearsal, followed by a scoped Infisical app/database restore, passed against that snapshot later on 2026-12-08; see the [dated evidence](#6-recovery-critical-historical-evidence). These tests do not prove NAS-resident payload recovery or future snapshot availability.
 
-On 2026-12-09, Jared's personal SSH recovery files were imported into a separate Infisical project after that day's scheduled Rotom Restic run. Live Infisical retrieval and byte-level reconstruction passed, but no later Restic snapshot has yet been verified to contain the imported project. The next enabled timer run was scheduled for 2026-12-10 03:05 PST when checked on 2026-12-09. Leave the backup job unchanged under the preservation rule; verify the scheduled result before claiming this new project is protected by a current Restic recovery point. [Document 07](07-Users-and-Permissions.md#personal-ssh-file-recovery) owns the key inventory, access, and staged-copy cleanup state.
+On 2026-12-09, Jared's personal SSH recovery files were imported into a separate Infisical project after that day's scheduled Rotom Restic run. Live Infisical retrieval and byte-level reconstruction passed, but no later Restic snapshot has yet been verified to contain the imported project. The next enabled timer run was scheduled for 2026-12-10 03:05 PST when checked on 2026-12-09. Jared accepted the existing schedule without a new backup check for this task. Leave the backup job unchanged under the preservation rule; verify a later snapshot before claiming this new project is protected by a current Restic recovery point. [Document 07](07-Users-and-Permissions.md#personal-ssh-file-recovery) owns the key inventory, access, and staged-copy cleanup state.
 
 The repository password file is `/etc/restic/restic-repository-password`. Do not change or rotate this password as part of routine backup work; changing it can make the existing repository inaccessible. An authorized copy is in the dedicated Rotom Infisical project. Keep the local file root-only, and never print the value, place it in chat, logs, or documentation, or expose snapshot contents in routine evidence.
 

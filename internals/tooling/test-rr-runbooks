@@ -173,6 +173,7 @@ require_text 07-Users-and-Permissions.md "### Personal SSH file recovery"
 require_text 07-Users-and-Permissions.md "Each secret is Base64 of the exact original file bytes"
 require_text 07-Users-and-Permissions.md "The **Rotom AI Assistant** machine identity was not granted this project's access"
 require_text 05-Backup-and-Restore.md "no later Restic snapshot has yet been verified to contain the imported project"
+require_text 07-Users-and-Permissions.md "the 34 protected staging files"
 require_text 02-Docker-Services.md 'ROTOM_AUDIOBOOKSHELF_CREDENTIALS'
 require_text 07-Users-and-Permissions.md "### Rotom-side SSH client and access register"
 require_text 07-Users-and-Permissions.md '`id_ed25519_github`'
