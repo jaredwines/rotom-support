@@ -4,7 +4,7 @@
 **Document role:** Canonical source for Restic backup architecture, scope, retention, verification, restore evidence, and recovery boundaries
 **Recovery scope:** current Rotom guest, PVE host, whole-VM backups, and NAS protection boundaries; dated pre-migration evidence
 **Baseline verified:** Mixed evidence dates; see section-level evidence notes  
-**Documentation updated:** 2026-12-09 — Record accepted backup evidence limit for personal SSH import
+**Documentation updated:** 2026-12-11 — Correct current rollback artifact guidance
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `04-NAS-and-Storage.md`, `06-Maintenance-and-Automation.md`, `07-Users-and-Permissions.md`
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
 **Change history and update rules:** [00-Rotom-Change-Log.md](00-Rotom-Change-Log.md)
@@ -593,7 +593,7 @@ The former Game Servers, Smart Home, and Hosted Websites NAS shares were retired
 - The raw NVMe image has not been restored to bare metal.
 - Detailed transcripts for the older owner-confirmed Restic full-data-read, VMA/disposable-restore, and Libraries NAS restore exercises were not supplied. The fresh 2026-12-08 guest Restic restore is recorded below.
 - Cloud and Libraries daily schedules and 128-snapshot count limits were observed on 2026-12-08. Revalidate the current policy and selected recovery point before incident reliance; full NAS payload and application/database consistency remain untested by the small-file check.
-- Root-only historical rollback artifacts require exact-path inspection before any retention decision.
+- The October 15 root-only pre-change NAS-recovery helper and matching shared-bridge archives were not found on the guest root filesystem in the December 9 read-only audit. Do not treat their historical creation records as current recovery sources. External media and older backup snapshots were not searched; verify the exact source and recovery point before an incident restore.
 - AI must not alter Restic/VM backup credentials, repositories, settings, schedules, retention, or job state. Any necessary backup-system intervention is for Jared; a separate authorization does not waive the AI prohibition. NAS snapshot administration and live application-data promotion retain their own reviewed operator boundaries.
 
 <a id="6-recovery-critical-historical-evidence"></a>

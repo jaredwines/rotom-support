@@ -175,6 +175,9 @@ require_text 07-Users-and-Permissions.md "The **Rotom AI Assistant** machine ide
 require_text 05-Backup-and-Restore.md "no later Restic snapshot has yet been verified to contain the imported project"
 require_text 07-Users-and-Permissions.md "the 34 protected staging files"
 require_text 02-Docker-Services.md 'ROTOM_AUDIOBOOKSHELF_CREDENTIALS'
+require_text 07-Users-and-Permissions.md 'Windows workstation Blastoise'
+reject_text 'Blastiorse' "$REPO_ROOT/runbook/07-Users-and-Permissions.md"
+require_text 05-Backup-and-Restore.md 'were not found on the guest root filesystem in the December 9 read-only audit'
 require_text 07-Users-and-Permissions.md "### Rotom-side SSH client and access register"
 require_text 07-Users-and-Permissions.md '`id_ed25519_github`'
 require_text 07-Users-and-Permissions.md 'Never use `chmod 777`'
@@ -210,6 +213,12 @@ require_text 02-Docker-Services.md '## Cancel an Active Seerr Delivery'
 require_text 02-Docker-Services.md 'Deleting a request in Seerr does not remove a media record or torrent.'
 require_text 02-Docker-Services.md 'completed torrents seed for 30 minutes and then stop'
 require_text 02-Docker-Services.md 'the nested torrent bind at `/media/torrents` is intentionally read-only'
+require_text 02-Docker-Services.md 'its final library views at `/data/library/movies` and `/data/library/shows` are writable binds, while `/data/library/games` is read-only'
+require_text 04-NAS-and-Storage.md '`movies/` and `shows/` are writable, and `games/` is read-only'
+require_text architecture/Rotom-Architecture-System.md 'separate writable `/mnt/nas-libraries/{movies,shows}` binds and read-only `games` bind'
+reject_text 'final read-only library views' "$REPO_ROOT/runbook/02-Docker-Services.md"
+reject_text 'read-only binds for the three media roots' "$REPO_ROOT/runbook/04-NAS-and-Storage.md"
+reject_text 'separate read-only `/mnt/nas-libraries/{movies,shows,games}`' "$REPO_ROOT/architecture/Rotom-Architecture-System.md"
 require_text 04-NAS-and-Storage.md '`documents/paperless/` for authoritative Paperless media'
 require_text 04-NAS-and-Storage.md '`games/`, `movies/`, and `shows/` as root-level authoritative content'
 require_text 04-NAS-and-Storage.md 'nested non-creating `games/roms` bind at `/romm/library/roms`'

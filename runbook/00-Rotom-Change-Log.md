@@ -6,7 +6,7 @@
 **Document role:** Canonical history of documentation/server changes, adopted decisions, corrections, status, outstanding checks, and the sole RS maintenance contract
 **Scope:** Rotom system history across bare metal, Proxmox host, and portable VM  
 **Baseline verified:** Historical record; evidence dates are entry-specific  
-**Documentation updated:** 2026-12-09 — Record personal SSH recovery cleanup
+**Documentation updated:** 2026-12-11 — Correct current RS storage and rollback guidance
 **Related canonical sources:** `01-Rotom-Server-Inventory.md` through `08-Rotom-Directory-Tree.txt`
 
 
@@ -127,6 +127,14 @@ Keep future entries brief: the change log should point to the detailed documents
 ```
 
 ## Change History
+
+## 2026-12-11 — Correct current RS findings from the accuracy audit
+
+- **Files changed:** `runbook/00-Rotom-Change-Log.md`, `runbook/01-Rotom-Server-Inventory.md`, `runbook/02-Docker-Services.md`, `runbook/04-NAS-and-Storage.md`, `runbook/05-Backup-and-Restore.md`, `runbook/07-Users-and-Permissions.md`, `architecture/Rotom-Architecture-System.md`, and `internals/tooling/test-rr-runbooks`.
+- **Status:** Documentation only; current guidance corrected from dated audit evidence. No service, storage, credential, backup, or access setting changed.
+- **Changes:** Corrected Jellyfin's current Libraries bind modes: movies and shows are writable, while games is read-only. Removed current guidance implying that the October 15 root rollback helper and shared-bridge archives are available pending a retention decision. Corrected the current workstation name to **Blastoise** without rewriting the October 18 historical entry or resolving the separate PVE root-key identity question. Refreshed update descriptions and added checks for the corrected current mount, rollback, and name assertions.
+- **Evidence:** The December 9 read-only audit inspected Docker mount modes, the reviewed Rotom Compose change `1a53fa6`, and the guest root filesystem; it found no exact historical helper or matching shared-bridge archives. The current Jellyfin Compose file was re-read on December 11 and still specifies writable movies/shows and read-only games. Jared confirmed the workstation spelling. Root-only and Docker runtime checks were not repeated on December 11 because sudo required interactive authentication in this shell.
+- **Outstanding:** Historical backup snapshots or external media were not searched for the old rollback files. Confirm an incident-specific recovery source before relying on one. PVE root-key ownership remains unverified, as already recorded in document 07.
 
 ## 2026-12-09 — Close selected on-site recovery audit checklist
 

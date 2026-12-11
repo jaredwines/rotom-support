@@ -8,7 +8,7 @@
 **Document role:** Canonical source for Docker/Compose deployment, service contracts, and application operations
 **Scope:** Rotom workload layer; the runtime reference records the current supported deployment and observed runtime discrepancy
 **Baseline verified:** Mixed evidence dates; see section-level evidence notes  
-**Documentation updated:** 2026-12-08 — Record bounded Infisical access and recovery evidence
+**Documentation updated:** 2026-12-11 — Correct Jellyfin movie and show bind modes
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `03-Network-and-Domains.md`, `04-NAS-and-Storage.md`, `05-Backup-and-Restore.md`, `06-Maintenance-and-Automation.md`, `07-Users-and-Permissions.md`
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
 **Change history and update rules:** [00-Rotom-Change-Log.md](00-Rotom-Change-Log.md)
@@ -340,7 +340,7 @@ Revalidate this procedure after Seerr, Sonarr, Radarr, qBittorrent, download-cli
 
 ### Completed Media Import Contract
 
-qBittorrentVPN downloads the `Movies` and `Shows` categories beneath `/media/torrents`. Radarr and Sonarr receive the authoritative Libraries tree read/write at `/media`, but the nested torrent bind at `/media/torrents` is intentionally read-only. Jellyfin does not ingest the torrent tree; it watches the final read-only library views at `/data/library/movies` and `/data/library/shows` after Radarr or Sonarr imports content into `/media/movies` or `/media/shows`.
+qBittorrentVPN downloads the `Movies` and `Shows` categories beneath `/media/torrents`. Radarr and Sonarr receive the authoritative Libraries tree read/write at `/media`, but the nested torrent bind at `/media/torrents` is intentionally read-only. Jellyfin does not ingest the torrent tree; its final library views at `/data/library/movies` and `/data/library/shows` are writable binds, while `/data/library/games` is read-only. Jellyfin watches the movie and show roots after Radarr or Sonarr imports content into `/media/movies` or `/media/shows`.
 
 The verified qBittorrent global share-limit policy is time-based: completed torrents seed for 30 minutes and then stop. Ratio-based and inactive-seeding stopping are disabled. This window is part of the import contract, not merely a sharing preference. While qBittorrent reports a completed item as seeding, Radarr or Sonarr selects a non-destructive import and can fall back from a hardlink to a copy through the protected mount layout. If qBittorrent stops the item before the application observes completion, the application may instead select a move, then fail when it cannot delete the read-only torrent source.
 

@@ -4,7 +4,7 @@
 **Document role:** Task-first starting page, symptom router, architecture overview, and source map
 **Hosts:** PVE hypervisor `pve` and portable Debian VM `rotom`  
 **Baseline verified:** Mixed evidence dates; see section-level evidence notes  
-**Documentation updated:** 2026-12-09 — Route personal SSH file recovery
+**Documentation updated:** 2026-12-11 — Correct current rollback availability guidance
 **Related canonical sources:** `02-Docker-Services.md`, `03-Network-and-Domains.md`, `04-NAS-and-Storage.md`, `05-Backup-and-Restore.md`, `06-Maintenance-and-Automation.md`, `07-Users-and-Permissions.md`, `08-Rotom-Directory-Tree.txt`
 **Change history and update rules:** [00-Rotom-Change-Log.md](00-Rotom-Change-Log.md)
 
@@ -150,7 +150,7 @@ The alerting worker, units, timers, scripts, Homepage integration, and delivery 
 
 ## 6. Outstanding and Needs Verification
 
-- Root-only rollback archives for the retired shared Docker bridges and the pre-change NAS-recovery helper were not readable during this audit. Retain or remove them only after a separately authorized exact-path inspection.
+- The October 15 root-only pre-change NAS-recovery helper and matching shared-bridge archives were not found on the guest root filesystem in the December 9 read-only audit. Historical records of their creation do not establish current availability. Do not use them as a current rollback source; verify an incident-specific backup or archive before relying on it. External media and older backup snapshots were not searched.
 - Arcane deliberately has zero Projects and no host Compose-directory bind. This prevents its Projects UI from editing the Compose trees, but its writable Docker socket remains root-equivalent control of the Docker daemon. On 2026-12-08, its authenticated settings API and database both reported image event watching and project-symlink following disabled. Confirm the desired settings and actual behavior before any change; document 06 owns the detail.
 - Continue normal monitoring of the historical PVE NIC/reset and non-fatal iGPU option-ROM warning. Do not infer a single cause without new evidence.
 - Select and verify an incident-appropriate recovery point at recovery time; retention changes available snapshot and archive sets.

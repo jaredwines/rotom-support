@@ -6,7 +6,7 @@
 **Document role:** Canonical source for Linux accounts, UID/GID identities, groups, privileges, ACLs, and access policy
 **Hosts:** PVE hypervisor `pve` and Debian VM `rotom`  
 **Baseline verified:** Current state reconciled through 2026-10-15; SSH client and access evidence updated through 2026-10-24; Command Center exception verified 2026-10-24; Sambee ownership boundary verified 2026-11-09; see outstanding items for remaining verification
-**Documentation updated:** 2026-12-09 — Record personal SSH recovery and staging cleanup
+**Documentation updated:** 2026-12-11 — Correct current workstation name and rollback status
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `02-Docker-Services.md`, `04-NAS-and-Storage.md`, `06-Maintenance-and-Automation.md`  
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
 **Change history and update rules:** [00-Rotom-Change-Log.md](00-Rotom-Change-Log.md)
@@ -149,13 +149,13 @@ If retrieval, decoding, or key validation fails, keep the working client files u
 | PVE | `jared` | Primary administrator |
 | PVE | `fran` (`1001:1001`) | Sudo, `users`, `systemd-journal`, and propagated PVE Administrator role |
 
-On 2026-10-18, Jared verified key-authenticated SSH from Windows workstation Blastiorse: `ssh rotom` connects as `jared`, `ssh pve` as `jared`, and `ssh nas` and `ssh gateway` as appliance `root`. The gateway and NAS root consoles are for targeted troubleshooting; routine appliance administration uses UniFi roles. These tests did not establish key persistence across appliance updates or reboots. A Blastiorse key was initially authorized for PVE root in error; its subsequent removal was not confirmed. Inspect and resolve that specific authorization through the Jared-executed PVE workflow without removing unrelated keys.
+On 2026-10-18, Jared verified key-authenticated SSH from Windows workstation Blastoise: `ssh rotom` connects as `jared`, `ssh pve` as `jared`, and `ssh nas` and `ssh gateway` as appliance `root`. The gateway and NAS root consoles are for targeted troubleshooting; routine appliance administration uses UniFi roles. These tests did not establish key persistence across appliance updates or reboots. A Blastoise key was initially authorized for PVE root in error; its subsequent removal was not confirmed. Inspect and resolve that specific authorization through the Jared-executed PVE workflow without removing unrelated keys.
 
 Docker group membership is root-equivalent. Fran is the sole listed human Docker-group member; Jared and service identities remain outside it.
 
 ### Rotom-side SSH client and access register
 
-Jared's current SSH client configuration on Rotom is `/home/jared/.ssh/config`, mode `0600`. These aliases are local to that file and do not define the separate Mac, Blastiorse, or other-client configurations:
+Jared's current SSH client configuration on Rotom is `/home/jared/.ssh/config`, mode `0600`. These aliases are local to that file and do not define the separate Mac, Blastoise, or other-client configurations:
 
 | Alias | Target | Account | Verified authentication from Rotom |
 |---|---|---|---|
@@ -251,8 +251,8 @@ Use the owning service identity for ordinary service-specific administration. Ro
 ## Outstanding / Needs Verification
 
 - Fran's separate Rotom SSH-key authorization and key-only verification.
-- Blastiorse's key was initially authorized for PVE root in error during the 2026-10-18 work; its removal was not confirmed. Preserve that uncertainty from the [human-administrator access record](#human-administrators). Any targeted verification or correction follows the Jared-executed PVE workflow and must preserve unrelated keys.
-- Exact owner intent for any remaining root-only rollback artifact.
+- Blastoise's key was initially authorized for PVE root in error during the 2026-10-18 work; its removal was not confirmed. Preserve that uncertainty from the [human-administrator access record](#human-administrators). Any targeted verification or correction follows the Jared-executed PVE workflow and must preserve unrelated keys.
+- The October 15 root-only pre-change NAS-recovery helper and matching shared-bridge archives were not found on the guest root filesystem in the December 9 read-only audit. Do not treat historical records of their creation as proof of current availability; document 05 owns the recovery limitation.
 - NAS-side metadata persistence after a future NAS reconfiguration or update.
 - Any proposed new service identity, storage GID, or privilege grant.
 - The 2026-12-09 personal SSH import has not yet been observed in a newer scheduled Rotom Restic snapshot. Jared accepted the existing schedule without a new backup check for this task; do not claim this project is protected by a post-import snapshot until one is verified. Seafile's `shared-folder` trash was cleared after the protected Rotom staging files and live Seafile key folder were removed or found absent. Seafile's underlying blocks, NAS snapshots, and Restic recovery points may retain older copies; no physical-erasure claim was verified. Recheck project membership before relying on its access boundary; the client-side recovery check was owner-reported without an outage rehearsal.

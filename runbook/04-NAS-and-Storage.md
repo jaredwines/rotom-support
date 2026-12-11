@@ -6,7 +6,7 @@
 **Document role:** Canonical source for NAS exports, NFS mounts, storage layout, automount behavior, and storage contracts
 **Hosts:** PVE hypervisor `pve`, Debian VM `rotom`, and UniFi UNAS 2  
 **Baseline verified:** Mixed evidence dates; see section-level evidence notes  
-**Documentation updated:** 2026-12-07 — Clarify storage ownership, task navigation, and dated recovery evidence
+**Documentation updated:** 2026-12-11 — Correct Jellyfin Libraries bind modes
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `02-Docker-Services.md`, `05-Backup-and-Restore.md`, `07-Users-and-Permissions.md`, `08-Rotom-Directory-Tree.txt`  
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
 **Change history and update rules:** [00-Rotom-Change-Log.md](00-Rotom-Change-Log.md)
@@ -312,7 +312,7 @@ On 2026-10-20, the unused Game Servers, Smart Home, and Hosted Websites contract
 - `documents/paperless/` for authoritative Paperless media.
 - `audiobooks/` for authoritative Audiobookshelf media, owned by `127:5000`, mode `2770`.
 
-Jellyfin receives separate non-creating read-only binds for the three media roots while retaining `/data/library/{games,movies,shows}` internally. RomM receives `games/` read-only at `/romm/library` plus its only writable exception: the nested non-creating `games/roms` bind at `/romm/library/roms` for browser uploads. Radarr and Sonarr retain the broad `/media` bind and use `/media/movies` and `/media/shows` as their application roots. Paperless retains `/usr/src/paperless/media` internally. Audiobookshelf receives the non-creating writable `audiobooks/` bind at `/audiobooks`; its database and metadata remain VM-local under `/srv/rotom/appdata/libraries/audiobookshelf`.
+Jellyfin receives separate non-creating binds for the three media roots while retaining `/data/library/{games,movies,shows}` internally: `movies/` and `shows/` are writable, and `games/` is read-only. RomM receives `games/` read-only at `/romm/library` plus its only writable exception: the nested non-creating `games/roms` bind at `/romm/library/roms` for browser uploads. Radarr and Sonarr retain the broad `/media` bind and use `/media/movies` and `/media/shows` as their application roots. Paperless retains `/usr/src/paperless/media` internally. Audiobookshelf receives the non-creating writable `audiobooks/` bind at `/audiobooks`; its database and metadata remain VM-local under `/srv/rotom/appdata/libraries/audiobookshelf`.
 
 Compose uses non-creating binds where a missing source would risk local shadow directories. The recovery helper fails closed when the exact NFS filesystem, automount state, required directories, or sentinel is wrong. Verify numeric ownership and write access separately before an application write; the helper does not check those properties.
 

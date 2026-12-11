@@ -3,7 +3,7 @@
 **Artifact class:** Supplementary RS architecture document; not a canonical operational source
 **Document role:** Newcomer-friendly map of Rotom's services, access paths, storage, and data protection
 **Evidence baseline:** Rotom Support plus dated read-only live inspections through 2026-11-13
-**Documentation updated:** 2026-12-08 — Reconcile NAS and Infisical recovery evidence
+**Documentation updated:** 2026-12-11 — Correct Jellyfin mount-mode summary
 **RS index:** [01 - Rotom Server Inventory](../runbook/01-Rotom-Server-Inventory.md)
 
 This guide is for newcomers, administrators, and recovery operators who need to understand how Rotom's infrastructure and services fit together. Use it to learn the system and identify the right source; use the numbered Rotom Support (RS) documents for authoritative configuration, troubleshooting, and recovery procedures.
@@ -112,7 +112,7 @@ The main path convention is:
 
 | Container | What it does | Important connections and storage | Status |
 |---|---|---|---|
-| `jellyfin` | Streams the media library | VM-local configuration; separate read-only `/mnt/nas-libraries/{movies,shows,games}` sources retained internally below `/data/library`; LAN port `8096` | **Verified live**; movie and episode partial streams passed after JAR-99 |
+| `jellyfin` | Streams the media library | VM-local configuration; separate writable `/mnt/nas-libraries/{movies,shows}` binds and read-only `games` bind retained internally below `/data/library`; LAN port `8096` | **Verified live**; movie and episode partial streams passed after JAR-99 |
 | `radarr` | Organizes movies | VM-local configuration; read/write Libraries mount at `/media`; torrent subpath additionally mounted read-only; LAN port `7878` | **Verified live** |
 | `sonarr` | Organizes TV shows | VM-local configuration; read/write Libraries mount at `/media`; torrent subpath additionally mounted read-only; LAN port `8989` | **Verified live** |
 | `prowlarr` | Supplies indexers to Radarr/Sonarr and related clients | VM-local configuration only; no NAS bind; LAN port `9696` | **Verified live** |
