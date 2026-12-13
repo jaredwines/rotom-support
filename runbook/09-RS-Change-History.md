@@ -4,6 +4,14 @@
 
 ## Change History
 
+## 2026-12-13 — Synchronize installed RS helper and global instructions
+
+- **Files changed:** `internals/agents/rotom-global-AGENTS.md`, `runbook/06-Maintenance-and-Automation.md`, and `runbook/09-RS-Change-History.md`; outside RS, `/home/jared/.codex/AGENTS.md` and `/usr/local/bin/rs`.
+- **Status:** Implemented / Verified. The tracked global-instructions backup and this entry are documentation changes; the active global instructions and installed helper were updated separately.
+- **Changes:** Updated the active global instructions to identify `00`–`09` as the Core Numbered Reference Set and `09` as protected history. Copied the active file into its tracked backup, including its existing AI Project Discovery guidance. Installed the already tracked RS helper at `/usr/local/bin/rs`, so its required-file and lint checks include `09`.
+- **Evidence:** Before installation, the installed helper differed from the tracked implementation only in the `09` checks and their messages. The active instructions differed from their tracked backup only by the previously added AI Project Discovery section. After synchronization, byte comparisons and the helper's isolated CLI tests passed; the installed helper reported the complete `00`–`09` set in `rs check` after commit.
+- **Outstanding:** The Mac-installed `rs` helper was not inspected or changed in this Rotom-only task.
+
 ## 2026-12-13 — Separate RS maintenance rules from protected change history
 
 - **Files changed:** `AGENTS.md`, `README.md`, `guide/PVE-and-Rotom-Total-Loss-Recovery.md`, `internals/tooling/rs`, `internals/tooling/test-rr-runbooks`, `internals/tooling/test-rs-cli`, `runbook/00-Rotom-Change-Log.md`, `runbook/01-Rotom-Server-Inventory.md`, `runbook/08-Rotom-Directory-Tree.txt`, `runbook/09-RS-Change-History.md`, and `runbook/README.md`.

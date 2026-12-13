@@ -20,7 +20,7 @@ Resolve the local RS checkout with:
 
 `rs path`
 
-RS is all intentionally tracked content in the repository. The numbered documents `00`–`08` in the checkout's `runbook/` directory are the primary authority for Rotom's documented current state and operations. Other tracked areas, including `guide/`, are RS components with narrower roles and do not override the runbook.
+RS is all intentionally tracked content in the repository. The numbered documents `00`–`09` in the checkout's `runbook/` directory are the Core Numbered Reference Set. Documents `00`–`08` are the primary authority for Rotom's documented current state and operations; `09` holds protected dated change history. Other tracked areas, including `guide/`, are RS components with narrower roles and do not override the runbook.
 
 ## Rotom Compose terminology
 
@@ -79,3 +79,9 @@ Use the checkout resolved by `rs path` as the working source for RS changes. No 
 Run normal GitHub operations as `jared`.
 
 Do not copy Jared's GitHub private key into service accounts.
+
+**AI Project Discovery**
+
+When project discovery or routing is relevant, use https://github.com/jaredwines/ai-projects as the AI Project Registry. Retrieve its authoritative README through authorized access and follow the relevant project's governing sources.
+
+Respect existing instructions, permissions, and safeguards. Registry discovery does not authorize execution. Avoid unnecessary retrieval and disclose unavailable required sources.
