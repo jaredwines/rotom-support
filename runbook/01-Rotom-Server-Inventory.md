@@ -5,7 +5,7 @@
 **Hosts:** PVE hypervisor `pve` and portable Debian VM `rotom`  
 **Baseline verified:** Mixed evidence dates; see section-level evidence notes  
 **Documentation updated:** 2026-12-13 — Record active Jared Wines website and public route
-**Related canonical sources:** `02-Docker-Services.md`, `03-Network-and-Domains.md`, `04-NAS-and-Storage.md`, `05-Backup-and-Restore.md`, `06-Maintenance-and-Automation.md`, `07-Users-and-Permissions.md`, `08-Rotom-Directory-Tree.txt`
+**Related canonical sources:** `02-Docker-Services.md`, `03-Network-and-Domains.md`, `04-NAS-and-Storage.md`, `05-Backup-and-Restore.md`, `06-Maintenance-and-Automation.md`, `07-Users-and-Permissions.md`, `08-Rotom-Directory-Tree.txt`, `09-RS-Change-History.md`
 **Change history and update rules:** [00-Rotom-Change-Log.md](00-Rotom-Change-Log.md)
 
 ## 1. Purpose and Scope
@@ -43,7 +43,8 @@ Choose the row that best matches the work. In the destination, read the current-
 | RS website synchronization or publication failure | [06 — verify or recover repository publication](06-Maintenance-and-Automation.md#verify-or-recover-repository-publication) |
 | Review or update tracked RC (Rotom Compose) configuration | [02 — Update Rotom Compose Configuration](02-Docker-Services.md#update-rotom-compose-configuration) |
 | Start or resume work from a Linear ticket | [00 — Linear Ticket Activation Contract](00-Rotom-Change-Log.md#linear-ticket-activation-contract) |
-| RS maintenance or publication | [00 — documentation maintenance rules and change history](00-Rotom-Change-Log.md#current-documentation-maintenance-rules) |
+| RS maintenance or publication | [00 — documentation maintenance rules](00-Rotom-Change-Log.md#current-documentation-maintenance-rules) |
+| Review dated RS changes | [09 — protected change history](09-RS-Change-History.md#change-history) |
 
 Procedures answer **what to do**; current-state sections answer **what exists**. Reconstruction material supports disaster recovery. Historical and retired sections are evidence, not current instructions. Document `00` is the sole RS maintenance authority.
 
@@ -71,7 +72,8 @@ Start here, then follow the canonical subject document instead of relying on dup
 
 | Need | Canonical source |
 |---|---|
-| Documentation governance and dated history | [00 — maintenance contract and protected change history](00-Rotom-Change-Log.md) |
+| Documentation governance and required checks | [00 — maintenance contract and history index](00-Rotom-Change-Log.md) |
+| Dated documentation and system-change history | [09 — protected change history](09-RS-Change-History.md) |
 | Containers, Compose, images, deployment, and application workflows | [02 — Docker service operations and current contracts](02-Docker-Services.md) |
 | Addresses, DNS, ports, proxying, TLS, and exposure | [03 — network, domain, and access-path operations](03-Network-and-Domains.md) |
 | NAS exports, NFS mounts, storage ownership, and automounts | [04 — NAS storage contracts and mount recovery](04-NAS-and-Storage.md) |
@@ -157,7 +159,7 @@ The alerting worker, units, timers, scripts, Homepage integration, and delivery 
 
 ## 7. Rotom Support Model
 
-Rotom Support is all intentionally tracked content in the Rotom-Support repository. Local untracked files, ignored files, temporary artifacts, generated output, and Git's internal metadata are not part of RS merely because they exist inside the checkout. The numbered files `00`–`08` in `runbook/` are the current nine-file Core Numbered Reference Set, and the runbook is RS's primary authority for Rotom's documented current state, operation, troubleshooting, configuration, maintenance, migration, recovery, Docker, networking, storage, backups, permissions, and services.
+Rotom Support is all intentionally tracked content in the Rotom-Support repository. Local untracked files, ignored files, temporary artifacts, generated output, and Git's internal metadata are not part of RS merely because they exist inside the checkout. The numbered files `00`–`09` in `runbook/` are the current ten-file Core Numbered Reference Set, and the runbook is RS's primary authority for Rotom's documented current state, operation, troubleshooting, configuration, maintenance, migration, recovery, Docker, networking, storage, backups, permissions, and services.
 
 Other tracked areas are RS components with narrower purposes: `architecture/` explains system relationships and orientation; `guide/` supplies supplementary task and recovery guidance; `internals/` supports agents, tooling, validation, and publication; and root-level files govern or navigate the repository and provide Git configuration or metadata according to their individual purpose. Optimize the runbook for AI assistants; optimize these and all other non-runbook RS components, including future areas and document types, for both AI assistants and humans. RS membership does not make these areas canonical operational procedure or allow them to override the runbook.
 
@@ -183,7 +185,7 @@ If another RS component conflicts with the applicable current runbook about Roto
 
 | File | Canonical subject |
 |---|---|
-| `00-Rotom-Change-Log.md` | Maintenance contract and protected history |
+| `00-Rotom-Change-Log.md` | Maintenance contract and history index |
 | `01-Rotom-Server-Inventory.md` | Task router and current high-level inventory |
 | `02-Docker-Services.md` | Applications, containers, Compose, and service recovery |
 | `03-Network-and-Domains.md` | Addressing, listeners, DNS, TLS, proxying, and access |
@@ -192,10 +194,11 @@ If another RS component conflicts with the applicable current runbook about Roto
 | `06-Maintenance-and-Automation.md` | Timers, maintenance, monitoring, and RS tooling |
 | `07-Users-and-Permissions.md` | Accounts, ownership, privilege, ACLs, and access |
 | `08-Rotom-Directory-Tree.txt` | Concise current topology and recovery-critical paths |
+| `09-RS-Change-History.md` | Protected dated RS change history |
 
 ## 9. Canonical Fact Ownership
 
-Document 01 routes tasks and summarizes current state; it does not replace the detailed owning documents. Application facts belong to document 02, transport to 03, storage and NAS contracts to 04, backup scope, retention, recovery evidence, and ordinary restores to 05, schedules, monitoring, Homepage card standards, and automation to 06, identities to 07, topology to 08, and governance/history to 00. The repository's supplementary total-loss guide orchestrates these subjects without becoming an RS fact owner.
+Document 01 routes tasks and summarizes current state; it does not replace the detailed owning documents. Application facts belong to document 02, transport to 03, storage and NAS contracts to 04, backup scope, retention, recovery evidence, and ordinary restores to 05, schedules, monitoring, Homepage card standards, and automation to 06, identities to 07, topology to 08, governance to 00, and dated change history to 09. The repository's supplementary total-loss guide orchestrates these subjects without becoming an RS fact owner.
 
 When a current fact changes, update its owner, affected runbook procedure, task-router destination if needed, revalidation triggers, structural tests, and the protected change log in the same authorized task.
 

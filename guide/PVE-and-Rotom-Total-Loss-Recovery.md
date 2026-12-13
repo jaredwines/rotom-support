@@ -1139,7 +1139,7 @@ An unresolved row does not make the guide unsafe; it deliberately blocks the dep
 | NAS snapshot procedure | Record current schedule/retention and rehearse an isolated appliance-native restore | Snapshot ID, isolated target, comparison, and cleanup record | Blocks snapshot promotion; current NAS remains read-only authority | **OWNER ACCEPTED / NOT REVERIFIED 2026-10-17**; repeat rehearsal declined |
 | Application databases | Record version-specific offline checks and restore/export rehearsal per application | Native check output and isolated recovery/dump result | Blocks promotion of affected mutable state | **DATED PASS 2026-12-08** for restored SQLite, Paperless PostgreSQL, and RomM MariaDB from Rotom snapshot `7be18512`; [runbook 05](../runbook/05-Backup-and-Restore.md#6-recovery-critical-historical-evidence) has limits. Other applications still need their own acceptance checks |
 | Hardware inventory | Update device IDs, purpose, physical ports, photos, and accepted degraded modes | Host/guest/app test record | Blocks only the affected passthrough dependency |  |
-| RS distribution | Store the tracked RS repository offline, including the current `00`–`08` runbook set and this supplementary guide; print the emergency/control/checklist pages | File comparison and physical-copy location | Slows or blocks guided recovery without GitHub |  |
+| RS distribution | Store the tracked RS repository offline, including the current `00`–`09` runbook set and this supplementary guide; print the emergency/control/checklist pages | File comparison and physical-copy location | Slows or blocks guided recovery without GitHub |  |
 
 <a id="34-printable-final-checklist"></a>
 
@@ -1148,7 +1148,7 @@ An unresolved row does not make the guide unsafe; it deliberately blocks the dep
 ### Prepare now
 
 - [ ] Offline PVE installer and checksum verified.
-- [ ] Complete tracked RS is available offline, including printed `00`–`08` runbooks and this supplementary guide.
+- [ ] Complete tracked RS is available offline, including printed `00`–`09` runbooks and this supplementary guide.
 - [ ] Both Restic password retrieval locations verified.
 - [ ] NAS/router, SSH, DNS/domain, and application-key recovery verified.
 - [ ] PVE, Rotom, NAS, reservation, MAC, and export records current.
@@ -1205,7 +1205,7 @@ Provide or make locally accessible as many of these as survive. Do not paste sec
 
 | Required input | Rule |
 |---|---|
-| Complete tracked RS checkout or offline copy | Include `AGENTS.md`, numbered runbooks `00`–`08`, this guide, and tracked supporting material; resolve the checkout with `rs path` when available |
+| Complete tracked RS checkout or offline copy | Include `AGENTS.md`, numbered runbooks `00`–`09`, this guide, and tracked supporting material; resolve the checkout with `rs path` when available |
 | Human operator | Must have physical or console access and authority over PVE, Rotom, NAS, network, DNS, and recovery accounts as applicable |
 | Incident facts | Record incident ID/time/timezone, failed hardware, fencing proof, surviving components, and replacement-hardware identifier |
 | PVE Restic Backup | Provide repository access and retrieve its password through an approved external locator; never paste the password |

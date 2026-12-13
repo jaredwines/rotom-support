@@ -13,7 +13,7 @@ This path is for people and AI assistants. For an administration or recovery tas
 3. Check evidence dates and state labels. Read the procedure's current-state inputs, preflight, and stop conditions before acting.
 4. Treat architecture and guides as explanatory or task-supporting material; the numbered runbook owns current operational facts and procedures. Treat historical and retired material as evidence, not current instructions.
 
-For an RS documentation change, follow [00 - RS Maintenance and Change History](runbook/00-Rotom-Change-Log.md#current-documentation-maintenance-rules), the canonical maintenance contract. It covers content ownership, evidence, validation, and delivery.
+For an RS documentation change, follow [00 - RS Maintenance and Change History Index](runbook/00-Rotom-Change-Log.md#current-documentation-maintenance-rules), the canonical maintenance contract. It covers content ownership, evidence, validation, and delivery. Read the [dated change history](runbook/09-RS-Change-History.md) when the task needs provenance.
 
 ## Documentation map
 
@@ -21,7 +21,7 @@ The primary operational authority within RS is the Core Numbered Reference Set i
 
 | Document | Purpose |
 | --- | --- |
-| [00 - RS Maintenance and Change History](runbook/00-Rotom-Change-Log.md) | Canonical maintenance contract and material change history |
+| [00 - RS Maintenance and Change History Index](runbook/00-Rotom-Change-Log.md) | Canonical maintenance contract and history index |
 | [01 - Rotom Server Inventory](runbook/01-Rotom-Server-Inventory.md) | Task router, symptom index, architecture overview, and source map |
 | [02 - Docker Deployment and Application Operations](runbook/02-Docker-Services.md) | Compose deployment, application workflows, recovery, and service contracts |
 | [03 - Network and Domains](runbook/03-Network-and-Domains.md) | Listener, routing, DNS, proxy, TLS, and access operations |
@@ -30,6 +30,7 @@ The primary operational authority within RS is the Core Numbered Reference Set i
 | [06 - Maintenance, Monitoring, and Automation](runbook/06-Maintenance-and-Automation.md) | Homepage cards, monitoring, timers, automation, updates, and publication |
 | [07 - Users and Permissions](runbook/07-Users-and-Permissions.md) | Identity, ownership, permission, privilege, and access operations |
 | [08 - Rotom Directory Tree](runbook/08-Rotom-Directory-Tree.txt) | Current filesystem reference with historical paths clearly separated |
+| [09 - RS Change History](runbook/09-RS-Change-History.md) | Protected dated documentation and system-change history |
 
 The runbook is RS's primary authority for Rotom's documented current state, operation, troubleshooting, configuration, maintenance, migration, recovery, Docker, networking, storage, backups, permissions, and services. It is optimized for AI assistants, with human readability supporting oversight. Every other RS area, including areas and document types added in the future, is optimized for both AI assistants and humans. All RS optimization preserves accuracy, completeness, safety requirements, evidence, useful context, and authority boundaries. The current repository-area model and source map live in [01 - Rotom Server Inventory](runbook/01-Rotom-Server-Inventory.md).
 
@@ -55,7 +56,7 @@ Use the checkout resolved by `rs path` as the working source for Rotom Support. 
 
 - Treat dated evidence and explicit state labels as more authoritative than unstated assumptions.
 - Use the current runbook documents for operational reference; do not use older change-log entries as instructions to recreate prior state.
-- Read the canonical maintenance contract in [00 - RS Maintenance and Change History](runbook/00-Rotom-Change-Log.md) before preparing an RS change.
+- Read the canonical maintenance contract in [00 - RS Maintenance and Change History Index](runbook/00-Rotom-Change-Log.md) before preparing an RS change.
 - Use the guarded `rs` helper for normal repository operations. `rs path` resolves the active checkout.
 - Place new content using [Content Placement and Document Layout](runbook/00-Rotom-Change-Log.md#content-placement-and-document-layout).
 - Follow the single [Required RS Validation](runbook/00-Rotom-Change-Log.md#required-rs-validation) checklist; the [tooling index](internals/tooling/README.md) explains each check.
@@ -66,4 +67,4 @@ Never commit passwords, tokens, private keys, VPN credentials, cookies, Home Ass
 
 ## Keeping the RS current
 
-The canonical RS maintenance contract is [00 - RS Maintenance and Change History](runbook/00-Rotom-Change-Log.md). It defines content ownership, required evidence and validation, state labels, dated change-history entries, and the supported publication workflow. This README is repository navigation and does not replace that contract.
+The canonical RS maintenance contract is [00 - RS Maintenance and Change History Index](runbook/00-Rotom-Change-Log.md). It defines content ownership, required evidence and validation, dated change-history entry rules, and the supported publication workflow. The protected entries are in [09 - RS Change History](runbook/09-RS-Change-History.md). This README is repository navigation and does not replace that contract.

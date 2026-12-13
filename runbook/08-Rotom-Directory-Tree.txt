@@ -217,7 +217,7 @@
 #
 # RS / CODEX / GITHUB
 # /home/jared/rotom-support/                              canonical RS checkout
-# /home/jared/rotom-support/runbook/                      numbered RS documents 00–08
+# /home/jared/rotom-support/runbook/                      numbered RS documents 00–09
 # /home/jared/rotom-support/architecture/                 supplementary RS architecture material; defers to current runbook authority
 # /srv/rotom/appdata/platform/mkdocs-rr/repository/        root-owned Rotom Support publisher clone
 # /srv/rotom/appdata/platform/mkdocs-rr/repository.pre-runbook-directory-20261016/  ABSENT on 2026-12-08; historical former publisher clone, not a current recovery path

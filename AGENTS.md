@@ -13,7 +13,7 @@ This repository is the Git working copy for the Rotom Support (RS).
 - Follow the current RS rather than duplicating its detailed procedures in this file.
 - Preserve historical entries as historical evidence. Do not silently rewrite old records to match current state.
 
-The current numbered runbook files `00`–`08` live under `runbook/` in the checkout resolved by `rs path`. They are the Core Numbered Reference Set within RS. Relative links between these files remain within that directory.
+The current numbered runbook files `00`–`09` live under `runbook/` in the checkout resolved by `rs path`. They are the Core Numbered Reference Set within RS. Document `00` owns the maintenance contract and indexes the protected dated history in `09`. Relative links between these files remain within that directory.
 
 Other tracked repository areas are RS components with narrower roles:
 
