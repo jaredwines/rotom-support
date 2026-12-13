@@ -6,7 +6,7 @@
 **Document role:** Canonical history of documentation/server changes, adopted decisions, corrections, status, outstanding checks, and the sole RS maintenance contract
 **Scope:** Rotom system history across bare metal, Proxmox host, and portable VM  
 **Baseline verified:** Historical record; evidence dates are entry-specific  
-**Documentation updated:** 2026-12-13 — Record Jared Wines website activation
+**Documentation updated:** 2026-12-13 — Clarify Jared Wines website content revision
 **Related canonical sources:** `01-Rotom-Server-Inventory.md` through `08-Rotom-Directory-Tree.txt`
 
 
@@ -127,6 +127,14 @@ Keep future entries brief: the change log should point to the detailed documents
 ```
 
 ## Change History
+
+## 2026-12-13 — Clarify mutable Jared Wines website content revision
+
+- **Files changed:** `runbook/00-Rotom-Change-Log.md`, `runbook/02-Docker-Services.md`, and `internals/tooling/test-rr-runbooks`.
+- **Status:** Documentation only; current site content and public response verified on 2026-12-13.
+- **Changes:** Removed the outdated `dfaf5a6` checkout revision from current-state guidance and directed operators to inspect the deployed checkout's `HEAD`. Updated the runbook assertion; preserved the original revision in the dated activation record.
+- **Evidence:** The clean VM-local `jaredwines.com` checkout was at `3d1e34d` on 2026-12-13, and the public HTTPS homepage returned `200`. RS was clean and matched GitHub `main` before this documentation change.
+- **Outstanding:** None.
 
 ## 2026-12-13 — Activate Jared Wines website and public HTTPS
 
