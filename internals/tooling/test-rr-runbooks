@@ -184,14 +184,14 @@ require_text 07-Users-and-Permissions.md 'Never use `chmod 777`'
 
 require_text 01-Rotom-Server-Inventory.md "the observed runtime had 29 containers total, 26 running, 22 networks including Docker defaults, 14 volumes, and 22 unique image IDs"
 require_text 01-Rotom-Server-Inventory.md "Rotom Support"
-require_text 02-Docker-Services.md '| Jared Wines | Supported service; observed stopped |'
+require_text 02-Docker-Services.md '| Jared Wines | Supported active site |'
 require_text 02-Docker-Services.md "The 2026-11-10 observed runtime had 29 containers total, 26 running, 22 networks including Docker defaults, 14 volumes, and 22 unique image IDs"
 reject_text '| Master Interview | Supported active service |' "$REPO_ROOT/runbook/02-Docker-Services.md"
 require_text 02-Docker-Services.md '## Audiobookshelf Upload and Playback'
 require_text 02-Docker-Services.md '| Audiobookshelf | Supported active service |'
 require_text 02-Docker-Services.md 'The root account username is `jwines760@gmail.com`'
 require_text 03-Network-and-Domains.md '| `audiobookshelf.rotom.casa` | `127.0.0.1:13378` |'
-require_text 03-Network-and-Domains.md '## Add and verify a web UI route in CaddyUI'
+require_text 03-Network-and-Domains.md '## Add and verify a web route in CaddyUI'
 require_text 03-Network-and-Domains.md "**Auto SSL (Let's Encrypt)**"
 require_text 03-Network-and-Domains.md '**IP Allowlist / Blocklist**'
 require_text 03-Network-and-Domains.md 'all 21 HTTP requests redirected with `308`'
@@ -224,7 +224,8 @@ require_text 04-NAS-and-Storage.md '`games/`, `movies/`, and `shows/` as root-le
 require_text 04-NAS-and-Storage.md 'nested non-creating `games/roms` bind at `/romm/library/roms`'
 require_text 02-Docker-Services.md '## RomM Upload and Metadata-Provider Contract'
 require_text 07-Users-and-Permissions.md 'browser-uploaded ROM files were observed as `root:5000`, mode `0644`'
-require_text 03-Network-and-Domains.md '`jaredwines.com` remains supported as a loopback-only publication, but has no active Caddy route'
+require_text 03-Network-and-Domains.md '| `jaredwines.com` | `127.0.0.1:7777` | Public static site; separate Caddy-managed certificate;'
+require_text 02-Docker-Services.md 'The verified local revision is `dfaf5a6`; the container does not pull GitHub updates itself.'
 require_text 03-Network-and-Domains.md 'Glances no longer has a host listener'
 require_text 03-Network-and-Domains.md '`support.rotom.casa`'
 require_text 03-Network-and-Domains.md '`seerr.rotom.casa`'

@@ -6,7 +6,7 @@
 **Document role:** Canonical history of documentation/server changes, adopted decisions, corrections, status, outstanding checks, and the sole RS maintenance contract
 **Scope:** Rotom system history across bare metal, Proxmox host, and portable VM  
 **Baseline verified:** Historical record; evidence dates are entry-specific  
-**Documentation updated:** 2026-12-11 — Correct current RS storage and rollback guidance
+**Documentation updated:** 2026-12-13 — Record Jared Wines website activation
 **Related canonical sources:** `01-Rotom-Server-Inventory.md` through `08-Rotom-Directory-Tree.txt`
 
 
@@ -127,6 +127,14 @@ Keep future entries brief: the change log should point to the detailed documents
 ```
 
 ## Change History
+
+## 2026-12-13 — Activate Jared Wines website and public HTTPS
+
+- **Files changed:** `runbook/00-Rotom-Change-Log.md`, `runbook/01-Rotom-Server-Inventory.md`, `runbook/02-Docker-Services.md`, `runbook/03-Network-and-Domains.md`, `architecture/Rotom-Architecture-System.md`, `guide/Editing-Docker-Compose.md`, `guide/PVE-and-Rotom-Total-Loss-Recovery.md`, `internals/tooling/test-rr-runbooks`, and `internals/tooling/test-guides`.
+- **Status:** Implemented and verified on 2026-12-13; RS updated to the new supported state.
+- **Changes:** At Jared's direction, fast-forwarded the VM-local `jaredwines.com` content checkout from `b417f6c` to GitHub `main` at `dfaf5a6`, started its existing Nginx container, and added one enabled CaddyUI route from `jaredwines.com` to the existing loopback-only `127.0.0.1:7777` upstream with automatic SSL and forced HTTPS. Caddy serves a separate certificate for the domain. No Compose, DNS, firewall, router, or unrelated Caddy route was changed; RC was unchanged. The former disabled legacy proxy record was not restored.
+- **Evidence:** The existing container was running with zero restarts, its read-only content mount and loopback publication matched Compose, and direct homepage and PDF requests returned `200`. Caddy's live route forwarded to `127.0.0.1:7777`; trusted local-SNI HTTPS returned the expected page with `200`, HTTP returned `308`, the PDF returned `200`, and the served certificate named `jaredwines.com` with validity through 2027-03-13. A Rotom-origin public URL check returned trusted HTTPS `200` at `68.8.40.225`; a [three-node off-network HTTP probe](https://check-host.net/check-report/5f18f2cek275) returned `200` from Iran, Italy, and Poland. Aloha's local-SNI HTTPS still returned `200`.
+- **Outstanding:** The external probe checked status and address, not response-body identity or independent certificate-chain trust. No cellular-browser check was supplied. The observed current state replaces the older stopped/no-route references; dated historical entries remain historical.
 
 ## 2026-12-11 — Correct current RS findings from the accuracy audit
 

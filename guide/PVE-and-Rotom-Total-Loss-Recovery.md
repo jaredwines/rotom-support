@@ -4,7 +4,7 @@
 **Document role:** Orchestration guide for rebuilding PVE and Rotom after complete loss of the original computer
 **Scenario:** Replacement hardware; original PVE installation, local disks, and running Rotom VM are unavailable
 **Evidence baseline:** PVE inspection on 2026-10-16 and Rotom recovery verification on 2026-10-17
-**Documentation updated:** 2026-12-08 — Apply accepted on-site recovery scope
+**Documentation updated:** 2026-12-13 — Include active Jared Wines website checks
 **Routine backup authority:** [05 - Backup and Restore](../runbook/05-Backup-and-Restore.md)
 **RS index:** [01 - Rotom Server Inventory](../runbook/01-Rotom-Server-Inventory.md)
 **RS dependency governance:** [00 - Rotom Change Log](../runbook/00-Rotom-Change-Log.md#current-documentation-maintenance-rules)
@@ -900,8 +900,7 @@ sudo docker inspect --format '{{.Name}} {{if .State.Health}}{{.State.Health.Stat
   homepage paperless romm-db arcane palworld-server-jared palworld-server-fran
 curl -sS -o /dev/null -w 'homepage %{http_code}\n' -H 'Host: rotom.casa' http://127.0.0.1:3001/
 curl -sS -o /dev/null -w 'aloha %{http_code}\n' http://127.0.0.1:7778/
-# Probe Jared Wines directly only if a separately accepted desired state has it running:
-# curl -sS -o /dev/null -w 'jaredwines %{http_code}\n' http://127.0.0.1:7777/
+curl -sS -o /dev/null -w 'jaredwines %{http_code}\n' http://127.0.0.1:7777/
 getent ahostsv4 rotom.casa  # local host resolution; /etc/hosts may override DNS
 dig +short @192.168.1.1 rotom.casa A  # direct LAN resolver check
 dig +short @1.1.1.1 rotom.casa A  # public resolver check; confirm from an off-network client separately
@@ -922,7 +921,7 @@ systemctl --failed --no-pager
 | Seafile | Exact Cloud source and sentinel pass; guarded service, MariaDB, and Redis are healthy; selected DB dump and NAS library data are consistent; direct/proxied sign-in and an authenticated known-library read pass |
 | Infisical | Verify its protected input metadata, PostgreSQL/Redis/app health, and approved credential lookup without exposing values. A scoped December 8 isolated restore booted the recovered app against recovered PostgreSQL/Redis and returned health `200`; authenticated sign-in or credential retrieval from that recovered instance remains untested |
 | Other supported apps | Use the current document 02 inventory, including Command Center, Sambee, Seerr, and CaddyUI; check their persistence, identity exceptions, and approved supported/deferred state |
-| Websites | Aloha returns its expected direct response before proxy validation; verify Jared Wines against its explicitly accepted state in documents 01/02. If it remains intentionally stopped, record the stopped state without treating a refused HTTP connection as failure; a supported intentionally stopped service must not be started solely to satisfy this table |
+| Websites | Aloha and Jared Wines return their expected direct responses before proxy validation; check their public HTTPS routes and certificates against document 03. Preserve Jared Wines' loopback-only upstream listener |
 | Caddy | Routes, certificate, public/private policy, and upstreams match document 03; no stale route is activated |
 | DNS/TLS | Local host resolution, direct LAN resolver answer, public resolver answer, certificate name/chain/expiry, SNI routing, and access policy pass separately; confirm off-network reachability from an actual off-network client |
 

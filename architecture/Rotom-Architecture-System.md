@@ -3,7 +3,7 @@
 **Artifact class:** Supplementary RS architecture document; not a canonical operational source
 **Document role:** Newcomer-friendly map of Rotom's services, access paths, storage, and data protection
 **Evidence baseline:** Rotom Support plus dated read-only live inspections through 2026-11-13
-**Documentation updated:** 2026-12-11 — Correct Jellyfin mount-mode summary
+**Documentation updated:** 2026-12-13 — Record active Jared Wines website
 **RS index:** [01 - Rotom Server Inventory](../runbook/01-Rotom-Server-Inventory.md)
 
 This guide is for newcomers, administrators, and recovery operators who need to understand how Rotom's infrastructure and services fit together. Use it to learn the system and identify the right source; use the numbered Rotom Support (RS) documents for authoritative configuration, troubleshooting, and recovery procedures.
@@ -131,7 +131,7 @@ The main path convention is:
 | Container | What it does | Important connections and storage | Status |
 |---|---|---|---|
 | `alohamillworks.com` | Serves the Aloha Millworks PHP/Apache site | Website content is VM-local and mounted read-only into the container; host port `7778`; no dependency on the retired Hosted Websites NAS boundary | **Verified live** |
-| `jaredwines.com` | Serves the Jared Wines static Nginx site | Website content is VM-local and mounted read-only; loopback-only port `7777`; no dependency on the retired Hosted Websites NAS boundary | **Historical live observation**; current runbook records supported but stopped, with no active Caddy route |
+| `jaredwines.com` | Serves the Jared Wines static Nginx site | Website content is VM-local and mounted read-only; loopback-only port `7777`; public HTTPS uses Caddy; no dependency on the retired Hosted Websites NAS boundary | **Verified live 2026-12-13**; direct and public HTTPS returned `200` |
 
 ### Game Servers
 

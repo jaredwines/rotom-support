@@ -8,7 +8,7 @@
 **Document role:** Canonical source for Docker/Compose deployment, service contracts, and application operations
 **Scope:** Rotom workload layer; the runtime reference records the current supported deployment and observed runtime discrepancy
 **Baseline verified:** Mixed evidence dates; see section-level evidence notes  
-**Documentation updated:** 2026-12-11 — Correct Jellyfin movie and show bind modes
+**Documentation updated:** 2026-12-13 — Record active Jared Wines website
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `03-Network-and-Domains.md`, `04-NAS-and-Storage.md`, `05-Backup-and-Restore.md`, `06-Maintenance-and-Automation.md`, `07-Users-and-Permissions.md`
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
 **Change history and update rules:** [00-Rotom-Change-Log.md](00-Rotom-Change-Log.md)
@@ -73,9 +73,9 @@ Caddy is shared by all proxied services. Do not restart or recreate it merely be
 | Site | Desired-state status | Compose file | Container | Direct check | Proxied check |
 |---|---|---|---|---|---|
 | Aloha Millworks | Supported active site | `/srv/rotom/stacks/hosted-websites/alohamillworks.com/compose.yaml` | `alohamillworks.com` | `http://127.0.0.1:7778/` → `200` | `https://alohamillworks.com/` → `200` |
-| Jared Wines | Supported service; observed stopped | `/srv/rotom/stacks/hosted-websites/jaredwines.com/compose.yaml` | `jaredwines.com` | Upstream unavailable while stopped | No active Caddy route; the former disabled legacy proxy record was not migrated |
+| Jared Wines | Supported active site | `/srv/rotom/stacks/hosted-websites/jaredwines.com/compose.yaml` | `jaredwines.com` | `http://127.0.0.1:7777/` → `200` | `https://jaredwines.com/` → `200` |
 
-The final 2026-10-15 recovery established `jaredwines.com` with loopback-only publication `127.0.0.1:7777:80`. The 2026-10-20 Docker reset recreated and started it, and it was then intentionally stopped later that day; it remained stopped at the 2026-10-24 observation. Changing its desired runtime state, content, listener, proxy route, or public exposure remains outside this task.
+The final 2026-10-15 recovery established `jaredwines.com` with loopback-only publication `127.0.0.1:7777:80`. The 2026-10-20 Docker reset recreated and started it, and it was then intentionally stopped later that day. Jared authorized updating and starting the site on 2026-12-13; the existing container is now intended to run, with a public Caddy route. Its content root is a VM-local checkout of `git@github.com:jaredwines/jaredwines.com.git`, mounted read-only in Nginx. The verified local revision is `dfaf5a6`; the container does not pull GitHub updates itself. Document 03 owns the route and certificate.
 
 Caddy and CaddyUI run host-networked from `/srv/rotom/stacks/platform/caddy/compose.yaml`; Caddy owns ports 80/443. The legacy proxy container, tracked Compose definition, and legacy proxy appdata are retired and removed. Caddy's own `/srv/rotom/appdata/platform/caddy/data` holds its active certificates and renewal state. The pre-cutover Restic snapshot is the retained legacy proxy recovery copy. Current routes use host or loopback listeners rather than cross-project Docker DNS.
 
@@ -115,7 +115,7 @@ If the target is not Aloha, first obtain its exact current container, Compose pa
 
 Stop before changing state if:
 
-- the target is Jared Wines or any site's desired running state is unclear;
+- any site's desired running state is unclear;
 - the live Compose label points to a different file;
 - the bind source, image, ownership, or published port differs from the canonical reference;
 - Compose rendering fails;
@@ -210,7 +210,7 @@ If `docker compose up -d` created or replaced a container and verification fails
 - **Container running + no direct listener:** compare rendered ports with document 03. Stop if they differ; do not invent a compatibility port.
 - **Direct `200` + local-SNI failure:** inspect Caddy; do not recreate the site.
 - **Local-SNI works + public failure:** investigate public DNS, WAN routing, and certificate state under the network reference; the container is not the failing layer.
-- **Jared Wines direct or proxied failure:** the container remains stopped and there is no active Caddy route. Diagnose its direct container layer without changing the loopback-only publication or adding a proxy route.
+- **Jared Wines direct or proxied failure:** verify its active container and direct `127.0.0.1:7777` listener here; for a healthy direct response with HTTPS failure, use document 03's route and TLS diagnosis. Preserve the loopback-only publication.
 
 #### 11. Evidence to retain
 
@@ -396,7 +396,7 @@ Master Interview was retired on 2026-12-07. Its RC definition, container, image,
 | Audiobookshelf | Supported active service | `libraries/audiobookshelf/compose.yaml`; pinned `ghcr.io/advplyr/audiobookshelf:2.38.0@sha256:60064c23f32fd9099fd39e82c5132c51701d1221135bbca04cd099b589e1edc3`; UID:GID `127:5000`; loopback-only `127.0.0.1:13378:80`; VM-local `/config` and `/metadata` under `/srv/rotom/appdata/libraries/audiobookshelf`; writable non-creating NAS bind `/mnt/nas-libraries/audiobooks` at `/audiobooks`. The Audiobooks library points to `/audiobooks`. Public HTTPS uses Caddy; Homepage has one HTTPS site monitor. The root account username is `jwines760@gmail.com`; its current password is in a root-only host file under `/srv/rotom/secrets/libraries/audiobookshelf`; no secret is mounted in the container. |
 | Rotom Support | Supported active service | Read-only generated site from `/srv/rotom/{stacks,appdata}/platform/mkdocs-rr`; `mkdocs-rr` retains the loopback listener `127.0.0.1:8082` |
 | Aloha Millworks | Supported active site | Host publication `7778:80` |
-| Jared Wines | Supported service; observed stopped | Loopback-only `127.0.0.1:7777:80`; no active proxy route; disabled legacy proxy record was not migrated and is preserved only in historical backup data; container last exited with code `0` on 2026-10-20 18:01 PDT (verified 2026-12-08) |
+| Jared Wines | Supported active service, verified 2026-12-13 | Nginx serves the read-only VM-local checkout `/srv/rotom/appdata/hosted-websites/jaredwines.com` from `git@github.com:jaredwines/jaredwines.com.git`, verified at `dfaf5a6`; loopback-only `127.0.0.1:7777:80`; public HTTPS via Caddy. The container was running with zero restarts and returned direct `200`; the former disabled legacy proxy record was not migrated and remains historical evidence. |
 | Libraries applications | Supported active services | Authoritative NAS payload under `/mnt/nas-libraries`; media sources are root-level `games/`, `movies/`, and `shows/`; non-creating binds protect every direct source |
 | RomM | Supported active service | Parent game-library bind is read-only; only the nested ROM tree is writable for browser uploads. Protected IGDB variables are present without recording values; IGDB and LaunchBox provider health are verified. |
 | Paperless | Supported active service | VM-local database/configuration plus `/mnt/nas-libraries/documents/paperless` media |

@@ -6,7 +6,7 @@
 **Document role:** Canonical source for Rotom LAN, DNS, Docker networking, ports, Cloudflare, Caddy, and domain routing
 **Hosts:** PVE hypervisor `pve` plus Debian VM `rotom`  
 **Baseline verified:** Mixed evidence dates; see section-level evidence notes  
-**Documentation updated:** 2026-12-08 — Record authenticated off-network Infisical access
+**Documentation updated:** 2026-12-13 — Record public Jared Wines route and certificate
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `02-Docker-Services.md`, `04-NAS-and-Storage.md`  
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
 **Change history and update rules:** [00-Rotom-Change-Log.md](00-Rotom-Change-Log.md)
@@ -26,7 +26,7 @@ Record substantive changes to this document in the change log as part of the sam
 - Application or container itself unavailable: start in [document 02 task router](02-Docker-Services.md#start-by-task-or-symptom).
 - New Docker application placement or Homepage registration: start in [document 02](02-Docker-Services.md#register-a-new-docker-application-and-homepage-entry). Neither action authorizes a network path.
 - Direct application works, but proxy, listener, DNS, TLS, routing, or public access fails: use the diagnostic procedure below.
-- Add a supported web route: use [Add and verify a web UI route in CaddyUI](#add-and-verify-a-web-ui-route-in-caddyui).
+- Add a supported web route: use [Add and verify a web route in CaddyUI](#add-and-verify-a-web-ui-route-in-caddyui).
 - NAS route or NFS path failure: use [document 04](04-NAS-and-Storage.md#diagnose-and-recover-a-configured-nas-mount).
 
 ## Diagnose a Proxy, Listener, DNS, TLS, Routing, or External-Access Failure
@@ -81,16 +81,18 @@ Success is an expected direct response, expected local-SNI response, correct res
 
 Retain the time, vantage point, hostname, resolved address, direct/local-SNI/external status codes, relevant listener and proxy-host identity, and sanitized error. Revalidate after any address, listener, route, domain, DNS, proxy, certificate, firewall, or access-policy change.
 
-## Add and verify a web UI route in CaddyUI
+<a id="add-and-verify-a-web-ui-route-in-caddyui"></a>
 
-Use this procedure only for an operator-facing web UI that should be reached through a `*.rotom.casa` hostname, after the application is deployed and its direct endpoint is healthy. Background-only applications and internal companion containers do not need a Caddy route. A configured `*.rotom.casa` route is publicly reachable by default under Jared's standing policy unless that exact hostname is explicitly marked private. The route does not replace the application's own login. Follow [document 02](02-Docker-Services.md#update-rotom-compose-configuration) for the reviewed Rotom Compose (RC) change before deployment. This procedure changes one CaddyUI route only; it does not authorize a new app deployment, DNS record, firewall rule, or router change.
+## Add and verify a web route in CaddyUI
 
-**Before opening CaddyUI:** confirm the chosen hostname, public/private decision, direct upstream scheme, host and port, and any required path, WebSocket, streaming, or application-specific behavior from the service's current definition. Prefer a loopback-published upstream because Caddy and CaddyUI run on the host network. Confirm the upstream responds directly from Rotom. Stop if the service is unhealthy, the upstream or exposure policy is uncertain, or the change would alter another route.
+Use this procedure for an operator-facing web UI reached through `*.rotom.casa` or an existing supported public website on its own domain, after the application is deployed and its direct endpoint is healthy. Background-only applications and internal companion containers do not need a Caddy route. A configured `*.rotom.casa` route is publicly reachable by default under Jared's standing policy unless that exact hostname is explicitly marked private. A separate website domain requires its own explicit public-exposure decision, DNS check, and certificate; the `*.rotom.casa` wildcard certificate does not cover it. The route does not replace application authentication. Follow [document 02](02-Docker-Services.md#update-rotom-compose-configuration) for a reviewed Rotom Compose (RC) change when one is needed. This procedure changes one CaddyUI route only; it does not authorize a new app deployment, DNS record, firewall rule, or router change.
+
+**Before opening CaddyUI:** confirm the chosen hostname, public/private decision, direct upstream scheme, host and port, and any required path, WebSocket, streaming, or application-specific behavior from the service's current definition. For a separate website domain, verify its public A/AAAA records and intended certificate path; do not assume Rotom's wildcard DNS or certificate applies. Prefer a loopback-published upstream because Caddy and CaddyUI run on the host network. Confirm the upstream responds directly from Rotom. Stop if the service is unhealthy, the upstream or exposure policy is uncertain, or the change would alter another route.
 
 1. Sign in at `https://caddy.rotom.casa`, open **Proxy Hosts**, and choose **Publish service**.
-2. Under **Domain names**, enter the exact hostname (for example, `newapp.rotom.casa`). Do not enter a wildcard. Do not add a separate DNS record for a `*.rotom.casa` hostname; the existing wildcard DNS and managed wildcard certificate cover it.
+2. Under **Domain names**, enter the exact hostname (for example, `newapp.rotom.casa` or an approved separate website domain). Do not enter a wildcard. Do not add a separate DNS record for a `*.rotom.casa` hostname; the existing wildcard DNS covers it. For a separate domain, preserve its reviewed DNS record; do not enable CaddyUI DNS-record creation unless that specific DNS change is authorized.
 3. Under **Scheme**, **Forward Host / IP**, and **Port**, enter the verified direct upstream. For an app published on Rotom loopback, use `http`, `127.0.0.1`, and its documented host port. Choose `https` only when the upstream itself serves HTTPS and its certificate settings are understood.
-4. Click **Test upstream** and confirm it reports reachable. Set **Enabled**, **Auto SSL (Let's Encrypt)**, and **Force SSL (HTTPS redirect)**. The existing wildcard certificate is issued and renewed by Caddy through Cloudflare DNS-01; do not add or expose DNS credentials here.
+4. Click **Test upstream** and confirm it reports reachable. Set **Enabled**, **Auto SSL (Let's Encrypt)**, and **Force SSL (HTTPS redirect)**. The existing `*.rotom.casa` wildcard certificate is issued and renewed by Caddy through Cloudflare DNS-01; a separate website domain needs its own Caddy-managed certificate. Do not add or expose DNS credentials here.
 5. Keep defaults for other options unless the application requires a documented exception. Configure only its necessary path, upstream TLS, WebSocket, streaming, headers, or timeout behavior. Preserve app authentication. For an explicitly private hostname, use the **IP Allowlist / Blocklist** control to allow only the approved client networks, then record that exception; never assume a new route is private by default.
 6. Review the deployment summary and save. Confirm CaddyUI reports successful deployment and the host appears enabled in **Proxy Hosts**. If deployment fails, stop and use the error for diagnosis; do not retry by editing unrelated routes.
 7. From Rotom, check the application directly, then verify HTTPS with trusted certificate validation and HTTP-to-HTTPS redirection. Replace the example host and port with the verified values:
@@ -103,7 +105,7 @@ Use this procedure only for an operator-facing web UI that should be reached thr
    curl -sS -o /dev/null -w '%{http_code} %{redirect_url}\n' --max-time 10 --resolve newapp.rotom.casa:80:127.0.0.1 http://newapp.rotom.casa/
    ```
 
-8. Confirm the HTTPS response is the expected app page or login/redirect, HTTP returns `308` to HTTPS, and the certificate is trusted and valid for the hostname. Check the route's App and Port status in CaddyUI. For routes intended to be public, verify reachability from an off-network connection when available; a probe from Rotom does not prove external reachability. Keep the hostname, upstream, exposure decision, expected response, certificate result, and verification vantage point in the service record. Never record credentials.
+8. Confirm the HTTPS response is the expected page or login/redirect, HTTP returns `308` to HTTPS, and the certificate is trusted and valid for the hostname. Check the route's App and Port status in CaddyUI. For routes intended to be public, verify reachability from an off-network connection when available; a probe from Rotom does not prove external reachability. Keep the hostname, upstream, exposure decision, expected response, certificate result, and verification vantage point in the service record. Never record credentials.
 
 If a check fails, compare the direct upstream, exact CaddyUI fields, CaddyUI deployment status, and relevant sanitized Caddy logs. Stop before changing DNS, certificates, router forwarding, or another route. Revalidate the procedure when the CaddyUI version, wildcard DNS/certificate setup, upstream listener model, or public-by-default policy changes.
 
@@ -141,6 +143,7 @@ Jared's standing policy is that every configured `*.rotom.casa` reverse-proxy ro
 | `prowlarr.rotom.casa` | `127.0.0.1:9696` | Application sign-in redirect verified |
 | `support.rotom.casa` | `127.0.0.1:8082` | Public Rotom Support portal; upstream remains loopback-only |
 | `alohamillworks.com` | `127.0.0.1:7778` | Active site; HTTPS `200` verified |
+| `jaredwines.com` | `127.0.0.1:7777` | Public static site; separate Caddy-managed certificate; trusted HTTPS `200` and HTTP `308` verified on 2026-12-13 |
 | `arcane.rotom.casa` | `127.0.0.1:3552` | Arcane's canonical URL; HTTPS `200` verified |
 | `radarr.rotom.casa` | `127.0.0.1:7878` | Application sign-in redirect verified |
 | `sonarr.rotom.casa` | `127.0.0.1:8989` | Application sign-in redirect verified |
@@ -153,13 +156,13 @@ Jared's standing policy is that every configured `*.rotom.casa` reverse-proxy ro
 | `pve.rotom.casa` | HTTPS `192.168.1.68:8006` | Public PVE UI; upstream certificate verification is skipped as before |
 | `rotom.casa` | Homepage on `192.168.1.69:3001` | Homepage requires `Host: rotom.casa`; HTTPS `200` verified |
 
-Read-only Caddy API inspection on 2026-12-08 found 21 explicit application host matchers matching this table, plus a wildcard fallback matcher. The fallback is not another application route. A [Check-Host HTTP probe](https://check-host.net/check-report/5df51603k21b) at 2026-12-08 20:05 PST returned HTTPS `200` for `secrets.rotom.casa` from nodes in India, Poland, and Sweden via public address `68.8.40.225`. This is a point-in-time response check; it did not verify the response body, authenticated sign-in, application workflow, or independent certificate trust.
+Read-only Caddy API inspection on 2026-12-08 found 21 explicit application host matchers, plus a wildcard fallback matcher. The 2026-12-13 Jared Wines addition brought the table to 22 hostnames; the fallback is not another application route. A [Check-Host HTTP probe](https://check-host.net/check-report/5df51603k21b) at 2026-12-08 20:05 PST returned HTTPS `200` for `secrets.rotom.casa` from nodes in India, Poland, and Sweden via public address `68.8.40.225`. This is a point-in-time response check; it did not verify the response body, authenticated sign-in, application workflow, or independent certificate trust.
 
 Later on 2026-12-08, Jared supplied a phone screenshot with cellular `5G` shown and the signed-in Infisical Rotom organization overview at `secrets.rotom.casa`. The overview displayed one project and 17 secrets without revealing values. This supports authenticated off-network access to the organization overview at that time; it does not show a project opened, a particular secret retrieved, independent certificate-chain validation, or future availability.
 
-The former disabled `jaredwines.com` record was not migrated to an active Caddy route. Its upstream remains stopped; the retired proxy appdata containing that record has since been deleted from the live VM. Glances continues to use private Docker service DNS.
+On 2026-12-13, Jared authorized activating `jaredwines.com`; its new CaddyUI route points to `http://127.0.0.1:7777`. The former disabled legacy proxy record was not migrated and remains only in historical backup data. The active container and route are separate from that retired record. Glances continues to use private Docker service DNS.
 
-The active Caddy wildcard certificate is Let's Encrypt `*.rotom.casa`, issued through Cloudflare DNS-01 and observed valid through 2027-03-07. The apex and `alohamillworks.com` use separate direct Caddy certificates. Caddy manages renewal. The Caddy cutover route probes ran from Rotom using the public hostnames and public DNS answer; they were not independent off-network probes. The separate 2026-12-08 external Infisical response and authenticated-session evidence is recorded above. The retired proxy certificate files were removed from the live VM with retired proxy appdata; the pre-cutover Restic snapshot retains the documented recovery copy.
+The active Caddy wildcard certificate is Let's Encrypt `*.rotom.casa`, issued through Cloudflare DNS-01 and observed valid through 2027-03-07. The apex, `alohamillworks.com`, and `jaredwines.com` use separate Caddy-managed certificates. The `jaredwines.com` certificate was observed with that exact subject and validity through 2027-03-13. Caddy manages renewal. The Caddy cutover route probes ran from Rotom using the public hostnames and public DNS answer; they were not independent off-network probes. The separate 2026-12-08 external Infisical response and authenticated-session evidence is recorded above. The retired proxy certificate files were removed from the live VM with retired proxy appdata; the pre-cutover Restic snapshot retains the documented recovery copy.
 
 <a id="3-current-listener-and-docker-network-model"></a>
 
@@ -195,6 +198,8 @@ Cloudflare DDNS remains an outbound-only Platform service. Its protected token v
 
 Cloudflare API and DNS checks on 2026-10-17 verified an unproxied apex A record for `rotom.casa` pointing to the current public address and an unproxied wildcard CNAME `*.rotom.casa` pointing to the apex. The LAN resolver overrides only the apex to `192.168.1.69`; wildcard names follow the public CNAME unless another local record exists. Jared confirmed the router WAN/VLAN path works and waived further authenticated inspection; exact control-plane settings were not exported into this review.
 
+On 2026-12-13, public and LAN resolver queries returned `68.8.40.225` for the separate `jaredwines.com` A record, and the public resolver returned no AAAA answer. No DNS record was created for the route addition.
+
 `command-center.rotom.casa` relies on the existing wildcard DNS path and has no dedicated Cloudflare record. Its wildcard certificate passed local and external TLS verification on 2026-12-07. An external US `HEAD` probe returned `200` after its legacy proxy access list was removed. The legacy proxy row and regenerated host file have no IP restriction; the application still reported `authenticated: false` for an unauthenticated session.
 
 Local and public DNS can legitimately differ. Diagnose the local resolver result, public authoritative result, Caddy route, certificate, and upstream independently. A wildcard DNS answer does not prove that an application or proxy route exists.
@@ -223,7 +228,7 @@ These status services have no backup-control endpoint.
 
 - Preserve Rotom reservation `192.168.1.69`, PVE `192.168.1.68`, NAS `192.168.1.70`, and the currently documented MAC/VM identity contracts.
 - Preserve the Caddy Compose stack and appdata. The pre-cutover Restic snapshot is the only documented recovery copy of the retired proxy database and certificate files; do not treat that retired service as current.
-- Preserve loopback-only upstream exposure for Jared Wines and Rotom Support. The canonical `support.rotom.casa` and `pve.rotom.casa` Caddy routes are public; keep the retired `docs.rotom.casa` route absent. Preserve qBittorrent's dual listener: loopback `127.0.0.1:8080` for Caddy and trusted-LAN `192.168.1.69:8080` for Sonarr/Radarr.
+- Preserve loopback-only upstream exposure for Jared Wines and Rotom Support. The canonical `jaredwines.com`, `support.rotom.casa`, and `pve.rotom.casa` Caddy routes are public; keep the retired `docs.rotom.casa` route absent. Preserve qBittorrent's dual listener: loopback `127.0.0.1:8080` for Caddy and trusted-LAN `192.168.1.69:8080` for Sonarr/Radarr.
 - Preserve the three exact guest NFS sources and the two separate PVE backup-storage contracts from document 04. PVE does not mount guest application shares.
 - Preserve Command Center's loopback-only listener, public Caddy route, application login, exploit blocking, and unbuffered `/api/events` location. The former proxy config's newline issue is historical evidence only; diagnose the current CaddyUI source and live Caddy JSON configuration.
 - Preserve Sambee's loopback-only listener, Caddy route, wildcard certificate, forced HTTPS, and WebSocket support. Its personal-drive isolation is enforced by Sambee authentication and connection ownership, not a host SMB mount.
@@ -252,7 +257,7 @@ Before Master Interview retirement on 2026-12-07, external US HTTPS `HEAD` probe
 
 `interview.rotom.casa` was retired on 2026-12-07. Route `32` was marked deleted and its generated and disabled host files and dedicated logs are absent. Its loopback listener and Homepage entry are gone. Local-SNI HTTPS fails before serving a page; the shared wildcard DNS and certificate remain for other names. Do not recreate this route from historical records.
 
-`jaredwines.com` remains supported as a loopback-only publication, but has no active Caddy route and its upstream container remains stopped as recorded in documents 01 and 02. Glances no longer has a host listener; Homepage reaches it through private Docker service DNS.
+Before Jared's 2026-12-13 activation, `jaredwines.com` had no active Caddy route and its upstream was intentionally stopped. That state is historical; the current active site and route are recorded above and in document 02. Glances no longer has a host listener; Homepage reaches it through private Docker service DNS.
 
 ### Proxy cutover record
 
