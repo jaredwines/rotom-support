@@ -204,7 +204,7 @@ Rotom and PVE display visual-only ASCII login headers through `/etc/update-motd.
 
 Resolve the active checkout with `rs path`. On Rotom, `/usr/local/bin/rs` is the canonical implementation and `/usr/local/bin/rr` delegates to it for compatibility. The Mac `rs` helper and `rr` wrapper were independently installed and verified, as recorded in document 00. Other compatibility dependencies require separate verification. The prior installed helper is retained as a recovery copy. Repository `AGENTS.md` and document 00 govern RS changes.
 
-**Verified 2026-12-13:** The installed Rotom `rs` helper matches the tracked `internals/tooling/rs` implementation and checks the complete `00`–`09` Core Numbered Reference Set.
+**Verified 2026-12-13:** The installed Rotom `rs` helper matches the tracked `internals/tooling/rs` implementation and checks the complete `00`–`09` Core Numbered Reference Set. Jared's Mac Terminal output shows its checkout fast-forwarded cleanly to `d553193`, the tracked helper installed at `/usr/local/bin/rs`, no reported `cmp` difference, and the installed helper's `rs check` passing with all `00`–`09` files tracked and `main` matching `origin/main`.
 
 Supported helper commands are `path`, `status`, `check`, `lint`, `pull`, `diff`, `log`, `commit`, `push`, and `help`. Do not bypass a helper safety failure with reset, clean, merge, rebase, force-push, or ad-hoc publication.
 

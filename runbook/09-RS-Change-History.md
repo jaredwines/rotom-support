@@ -4,6 +4,14 @@
 
 ## Change History
 
+## 2026-12-13 — Verify Mac RS helper synchronization
+
+- **Files changed:** `runbook/06-Maintenance-and-Automation.md` and `runbook/09-RS-Change-History.md`; outside RS, Mac `/usr/local/bin/rs` and its local RS checkout.
+- **Status:** Verified from Jared's Mac Terminal output; documentation only on Rotom. This closes the Mac-helper outstanding item in the earlier synchronization entry without rewriting that historical record.
+- **Changes:** Jared fast-forwarded his clean Mac RS checkout from `4871e15` to `d553193` through `rs pull`, checked the tracked helper's shell syntax, and installed it as `root:wheel` mode `0755` at `/usr/local/bin/rs`. The existing `/usr/local/bin/rr` compatibility wrapper was not changed.
+- **Evidence:** The supplied terminal transcript shows the fast-forward succeeded, `cmp /usr/local/bin/rs internals/tooling/rs` reported no difference, and the installed `rs check` passed: clean checkout, complete tracked `00`–`09` set, lint pass, GitHub fetch pass, and `main` matching `origin/main` at `d553193`.
+- **Outstanding:** The Mac global Codex instructions were not inspected as part of this helper synchronization.
+
 ## 2026-12-13 — Synchronize installed RS helper and global instructions
 
 - **Files changed:** `internals/agents/rotom-global-AGENTS.md`, `runbook/06-Maintenance-and-Automation.md`, and `runbook/09-RS-Change-History.md`; outside RS, `/home/jared/.codex/AGENTS.md` and `/usr/local/bin/rs`.
