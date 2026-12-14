@@ -7,12 +7,12 @@
 **Document role:** Canonical source for scheduled/routine maintenance, automation, monitoring behavior, and operational administration workflow
 **Hosts:** PVE hypervisor `pve` and Debian VM `rotom`  
 **Baseline verified:** Current state reconciled through 2026-10-17; Fran's PVE SSH access verified 2026-10-24; see outstanding items for remaining verification
-**Documentation updated:** 2026-12-08 — Record observed NAS snapshot schedules
+**Documentation updated:** 2026-12-13 — Clarify history routing and RS helper provenance
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `02-Docker-Services.md`, `04-NAS-and-Storage.md`, `05-Backup-and-Restore.md`, `07-Users-and-Permissions.md`
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
-**Change history and update rules:** [00-Rotom-Change-Log.md](00-Rotom-Change-Log.md)
+**Maintenance rules:** [00 — RS maintenance contract](00-Rotom-Change-Log.md#current-documentation-maintenance-rules)
 
-Record substantive changes to this document in the change log as part of the same task, following its maintenance guide.
+**Protected dated history:** [09 — RS change history](09-RS-Change-History.md#change-history)
 
 ## Navigation and Authority
 
@@ -202,7 +202,7 @@ Rotom and PVE display visual-only ASCII login headers through `/etc/update-motd.
 
 ### RS helper and checkouts
 
-Resolve the active checkout with `rs path`. On Rotom, `/usr/local/bin/rs` is the canonical implementation and `/usr/local/bin/rr` delegates to it for compatibility. The Mac `rs` helper and `rr` wrapper were independently installed and verified, as recorded in document 00. Other compatibility dependencies require separate verification. The prior installed helper is retained as a recovery copy. Repository `AGENTS.md` and document 00 govern RS changes.
+Resolve the active checkout with `rs path`. On Rotom, `/usr/local/bin/rs` is the canonical implementation and `/usr/local/bin/rr` delegates to it for compatibility. The Mac `rs` helper and `rr` wrapper were independently installed and verified, as recorded in [09 — RS change history](09-RS-Change-History.md#change-history). Other compatibility dependencies require separate verification. A 2026-10-16 history entry identifies a Mac `rr` recovery copy at `/usr/local/bin/rr.pre-rs-20261016`; its current availability has not been rechecked. Repository `AGENTS.md` and [document 00](00-Rotom-Change-Log.md#current-documentation-maintenance-rules) govern RS changes.
 
 **Verified 2026-12-13:** The installed Rotom `rs` helper matches the tracked `internals/tooling/rs` implementation and checks the complete `00`–`09` Core Numbered Reference Set. Jared's Mac Terminal output shows its checkout fast-forwarded cleanly to `d553193`, the tracked helper installed at `/usr/local/bin/rs`, no reported `cmp` difference, and the installed helper's `rs check` passing with all `00`–`09` files tracked and `main` matching `origin/main`.
 

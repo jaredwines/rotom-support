@@ -72,6 +72,16 @@ require_text 00-Rotom-Change-Log.md "internals/tooling/test-rr-runbooks"
 require_text 00-Rotom-Change-Log.md 'The sole canonical documentation-update command is **`Update the RS`**'
 require_text 00-Rotom-Change-Log.md 'runbook/09-RS-Change-History.md'
 require_text 09-RS-Change-History.md '## Change History'
+for file in 01-Rotom-Server-Inventory.md 02-Docker-Services.md 03-Network-and-Domains.md \
+            04-NAS-and-Storage.md 05-Backup-and-Restore.md 06-Maintenance-and-Automation.md \
+            07-Users-and-Permissions.md
+do
+    require_text "$file" '**Maintenance rules:** [00 — RS maintenance contract]'
+    require_text "$file" '**Protected dated history:** [09 — RS change history]'
+done
+require_text 08-Rotom-Directory-Tree.txt 'protected dated history: 09-RS-Change-History.md'
+reject_text 'The legacy proxy row and regenerated host file have no IP restriction' \
+    "$REPO_ROOT/runbook/03-Network-and-Domains.md"
 require_text 00-Rotom-Change-Log.md '### Linear Ticket Activation Contract'
 require_text 00-Rotom-Change-Log.md '`Work on ticket JAR-<number>` starts or resumes that Linear ticket.'
 require_text 00-Rotom-Change-Log.md '`Resume ticket JAR-<number>` is equivalent.'

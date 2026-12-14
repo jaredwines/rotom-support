@@ -1,6 +1,6 @@
 # Rotom Architecture Diagram
 
-Rotom is the Debian application VM running on the Proxmox host `pve`. Its applications use both VM-local storage and a separate UniFi NAS. These diagrams explain the documented architecture as of 2026-12-08; they are an orientation, not an operational procedure or a new live audit. The [server inventory](../runbook/01-Rotom-Server-Inventory.md) and numbered runbooks own current facts and procedures.
+Rotom is the Debian application VM running on the Proxmox host `pve`. Its applications use both VM-local storage and a separate UniFi NAS. These diagrams combine dated evidence through 2026-12-08 with later documented changes, including the Jared Wines route recorded on 2026-12-13; they are an orientation, not an operational procedure or a new live audit. The [server inventory](../runbook/01-Rotom-Server-Inventory.md) and numbered runbooks own current facts and procedures.
 
 ## 1. Systems and services
 

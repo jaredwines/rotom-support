@@ -8,12 +8,12 @@
 **Document role:** Canonical source for Docker/Compose deployment, service contracts, and application operations
 **Scope:** Rotom workload layer; the runtime reference records the current supported deployment and observed runtime discrepancy
 **Baseline verified:** Mixed evidence dates; see section-level evidence notes  
-**Documentation updated:** 2026-12-13 — Record active Jared Wines website
+**Documentation updated:** 2026-12-13 — Clarify maintenance and history routing
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `03-Network-and-Domains.md`, `04-NAS-and-Storage.md`, `05-Backup-and-Restore.md`, `06-Maintenance-and-Automation.md`, `07-Users-and-Permissions.md`
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
-**Change history and update rules:** [00-Rotom-Change-Log.md](00-Rotom-Change-Log.md)
+**Maintenance rules:** [00 — RS maintenance contract](00-Rotom-Change-Log.md#current-documentation-maintenance-rules)
 
-Record substantive changes to this document in the change log as part of the same task, following its maintenance guide.
+**Protected dated history:** [09 — RS change history](09-RS-Change-History.md#change-history)
 
 ## Navigation and Authority
 

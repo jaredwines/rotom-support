@@ -4,9 +4,11 @@
 **Document role:** Task-first starting page, symptom router, architecture overview, and source map
 **Hosts:** PVE hypervisor `pve` and portable Debian VM `rotom`  
 **Baseline verified:** Mixed evidence dates; see section-level evidence notes  
-**Documentation updated:** 2026-12-13 — Record active Jared Wines website and public route
+**Documentation updated:** 2026-12-13 — Clarify maintenance and history routing
 **Related canonical sources:** `02-Docker-Services.md`, `03-Network-and-Domains.md`, `04-NAS-and-Storage.md`, `05-Backup-and-Restore.md`, `06-Maintenance-and-Automation.md`, `07-Users-and-Permissions.md`, `08-Rotom-Directory-Tree.txt`, `09-RS-Change-History.md`
-**Change history and update rules:** [00-Rotom-Change-Log.md](00-Rotom-Change-Log.md)
+**Maintenance rules:** [00 — RS maintenance contract](00-Rotom-Change-Log.md#current-documentation-maintenance-rules)
+
+**Protected dated history:** [09 — RS change history](09-RS-Change-History.md#change-history)
 
 ## 1. Purpose and Scope
 

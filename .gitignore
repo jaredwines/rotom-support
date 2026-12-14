@@ -16,8 +16,9 @@
 *.temp
 *.bak
 
-# Generated legacy documentation packages
+# Generated documentation packages
 Rotom-Runbook-*.zip
+Rotom-Support-*.zip
 
 # Local working directories
 Downloads/

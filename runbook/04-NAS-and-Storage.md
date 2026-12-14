@@ -6,12 +6,12 @@
 **Document role:** Canonical source for NAS exports, NFS mounts, storage layout, automount behavior, and storage contracts
 **Hosts:** PVE hypervisor `pve`, Debian VM `rotom`, and UniFi UNAS 2  
 **Baseline verified:** Mixed evidence dates; see section-level evidence notes  
-**Documentation updated:** 2026-12-11 — Correct Jellyfin Libraries bind modes
+**Documentation updated:** 2026-12-13 — Clarify maintenance and history routing
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `02-Docker-Services.md`, `05-Backup-and-Restore.md`, `07-Users-and-Permissions.md`, `08-Rotom-Directory-Tree.txt`  
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
-**Change history and update rules:** [00-Rotom-Change-Log.md](00-Rotom-Change-Log.md)
+**Maintenance rules:** [00 — RS maintenance contract](00-Rotom-Change-Log.md#current-documentation-maintenance-rules)
 
-Record substantive changes to this document in the change log as part of the same task, following its maintenance guide.
+**Protected dated history:** [09 — RS change history](09-RS-Change-History.md#change-history)
 
 ## Navigation and Authority
 

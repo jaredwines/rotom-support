@@ -3,7 +3,7 @@
 # Document role: Concise current filesystem topology and recovery-critical paths.
 # Configuration semantics remain canonical in documents 02 through 07.
 # Index: 01-Rotom-Server-Inventory.md
-# Maintenance contract and protected history: 00-Rotom-Change-Log.md
+# Maintenance contract: 00-Rotom-Change-Log.md; protected dated history: 09-RS-Change-History.md
 # Evidence date: mixed; Caddy cutover and legacy proxy retirement verified 2026-12-07; corrected path metadata checked 2026-12-08
 #
 # CURRENT TOPOLOGY

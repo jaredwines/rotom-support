@@ -4,6 +4,14 @@
 
 ## Change History
 
+## 2026-12-13 — Clean current RS routing and stale references
+
+- **Files changed:** `.gitignore`, `architecture/Rotom-Architecture-Diagram.md`, `guide/PVE-and-Rotom-Total-Loss-Recovery.md`, `internals/tooling/test-rr-runbooks`, `runbook/01-Rotom-Server-Inventory.md`, `runbook/02-Docker-Services.md`, `runbook/03-Network-and-Domains.md`, `runbook/04-NAS-and-Storage.md`, `runbook/05-Backup-and-Restore.md`, `runbook/06-Maintenance-and-Automation.md`, `runbook/07-Users-and-Permissions.md`, `runbook/08-Rotom-Directory-Tree.txt`, and `runbook/09-RS-Change-History.md`.
+- **Status:** Documentation only / Verified from tracked-source comparison and read-only checks. No service, storage, backup, installed tool, or live configuration was changed.
+- **Changes:** Routed operational-document headers separately to document 00's maintenance contract and document 09's protected history; removed a repeated one-line maintenance instruction already owned by 00. Corrected the directory-tree and total-loss-guide labels, and made the architecture diagram's mixed evidence dates explicit. Recast a Command Center legacy-proxy sentence as dated evidence and linked to the current Caddy route. Replaced a vague helper recovery-copy claim with the exact historical Mac `rr` path and an availability limit. Added the current RS package name to `.gitignore` and structural checks for the history routes and retired proxy wording.
+- **Evidence:** The tracked source map assigns maintenance to 00 and history to 09. The current network reference records Command Center's public Caddy route without an IP access list; the prior proxy row and generated file belong to the 2026-12-07 historical cutover. The 2026-10-16 history identifies the Mac `rr` recovery copy; a read-only search for `rs*` and `rr*` files in Rotom's `/usr/local/bin` and `/usr/local/sbin` returned only the installed `rs` and `rr` commands. A read-only count found 24 Compose definitions under `/srv/rotom/stacks`, matching the documented total. Required RS, guide, publisher, link, CLI, and isolated pinned-site-preview checks passed before publication.
+- **Outstanding:** The Mac `rr` recovery-copy path was not rechecked on the Mac. Existing operational **Needs Verification** items remain with their owners; this cleanup did not turn them into verified current state.
+
 ## 2026-12-13 — Verify Mac RS helper synchronization
 
 - **Files changed:** `runbook/06-Maintenance-and-Automation.md` and `runbook/09-RS-Change-History.md`; outside RS, Mac `/usr/local/bin/rs` and its local RS checkout.

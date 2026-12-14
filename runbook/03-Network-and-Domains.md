@@ -6,12 +6,12 @@
 **Document role:** Canonical source for Rotom LAN, DNS, Docker networking, ports, Cloudflare, Caddy, and domain routing
 **Hosts:** PVE hypervisor `pve` plus Debian VM `rotom`  
 **Baseline verified:** Mixed evidence dates; see section-level evidence notes  
-**Documentation updated:** 2026-12-13 — Record public Jared Wines route and certificate
+**Documentation updated:** 2026-12-13 — Clarify history routing and retired proxy evidence
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `02-Docker-Services.md`, `04-NAS-and-Storage.md`  
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
-**Change history and update rules:** [00-Rotom-Change-Log.md](00-Rotom-Change-Log.md)
+**Maintenance rules:** [00 — RS maintenance contract](00-Rotom-Change-Log.md#current-documentation-maintenance-rules)
 
-Record substantive changes to this document in the change log as part of the same task, following its maintenance guide.
+**Protected dated history:** [09 — RS change history](09-RS-Change-History.md#change-history)
 
 ## Navigation and Authority
 
@@ -200,7 +200,7 @@ Cloudflare API and DNS checks on 2026-10-17 verified an unproxied apex A record 
 
 On 2026-12-13, public and LAN resolver queries returned `68.8.40.225` for the separate `jaredwines.com` A record, and the public resolver returned no AAAA answer. No DNS record was created for the route addition.
 
-`command-center.rotom.casa` relies on the existing wildcard DNS path and has no dedicated Cloudflare record. Its wildcard certificate passed local and external TLS verification on 2026-12-07. An external US `HEAD` probe returned `200` after its legacy proxy access list was removed. The legacy proxy row and regenerated host file have no IP restriction; the application still reported `authenticated: false` for an unauthenticated session.
+`command-center.rotom.casa` relies on the existing wildcard DNS path and has no dedicated Cloudflare record. Its wildcard certificate passed local and external TLS verification on 2026-12-07. An external US `HEAD` probe returned `200` after the then-active proxy access list was removed; the unauthenticated application session reported `authenticated: false` at that time. The legacy proxy row and generated host file are retired historical evidence. The current Caddy route and access boundary are recorded in [Current Listener and Docker-Network Model](#3-current-listener-and-docker-network-model).
 
 Local and public DNS can legitimately differ. Diagnose the local resolver result, public authoritative result, Caddy route, certificate, and upstream independently. A wildcard DNS answer does not prove that an application or proxy route exists.
 

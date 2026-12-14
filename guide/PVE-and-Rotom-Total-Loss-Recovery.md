@@ -4,10 +4,10 @@
 **Document role:** Orchestration guide for rebuilding PVE and Rotom after complete loss of the original computer
 **Scenario:** Replacement hardware; original PVE installation, local disks, and running Rotom VM are unavailable
 **Evidence baseline:** PVE inspection on 2026-10-16 and Rotom recovery verification on 2026-10-17
-**Documentation updated:** 2026-12-13 — Include active Jared Wines website checks
+**Documentation updated:** 2026-12-13 — Correct RS governance link label
 **Routine backup authority:** [05 - Backup and Restore](../runbook/05-Backup-and-Restore.md)
 **RS index:** [01 - Rotom Server Inventory](../runbook/01-Rotom-Server-Inventory.md)
-**RS dependency governance:** [00 - Rotom Change Log](../runbook/00-Rotom-Change-Log.md#current-documentation-maintenance-rules)
+**RS dependency governance:** [00 - RS Maintenance and Change History Index](../runbook/00-Rotom-Change-Log.md#current-documentation-maintenance-rules)
 
 This supplementary RS guide provides **total-loss recovery orchestration** without becoming a canonical operational fact owner. Runbook document 05 retains ownership of backup architecture, preservation policy, retention, assurance levels, routine checks, and ordinary restores; document 06 owns timer/job schedules and activation; the other numbered runbook documents retain their existing subject ownership. Commands in this guide are examples only where their syntax and current Rotom context were verified. Every selected snapshot, archive, device, interface, storage target, and recovery point must still be recorded and checked at incident time. The complete tracked RS remains the offline recovery packet: the recorded inputs here support orientation and must be reconciled with their current numbered owners.
 
