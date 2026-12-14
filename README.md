@@ -8,10 +8,13 @@ The RS describes supported state. It distinguishes **Current**, **Historical**, 
 
 This path is for people and AI assistants. For an administration or recovery task:
 
-1. Open [01 - Rotom Server Inventory](runbook/01-Rotom-Server-Inventory.md) and choose the task or symptom.
-2. Follow its link to the canonical procedure in documents 02–07, or the path reference in 08.
-3. Check evidence dates and state labels. Read the procedure's current-state inputs, preflight, and stop conditions before acting.
-4. Treat architecture and guides as explanatory or task-supporting material; the numbered runbook owns current operational facts and procedures. Treat historical and retired material as evidence, not current instructions.
+1. If an AI assistant is doing the work, load its active instructions and this repository's [AGENTS.md](AGENTS.md) first. They define execution and safety boundaries; they do not replace the runbook.
+2. Open [01 - Rotom Server Inventory](runbook/01-Rotom-Server-Inventory.md) and choose the task or symptom.
+3. Follow its link to the canonical procedure in documents 02–07, or the path reference in 08. Read its current-state inputs, read-only preflight, stop conditions, and evidence dates before acting.
+4. Compare the documented state with read-only live evidence. If they conflict, investigate and report the discrepancy before making a change. Act only within the task's authorization, then verify the result.
+5. Treat architecture and guides as explanatory or task-supporting material; the numbered runbook owns current operational facts and procedures. Treat historical and retired material as evidence, not current instructions.
+
+For a first route check, a Docker-backed website failure goes from [01's task router](runbook/01-Rotom-Server-Inventory.md#start-by-task-or-symptom) to [02's website procedure](runbook/02-Docker-Services.md#diagnose-and-recover-a-docker-backed-website). A NAS mount failure goes through the same router to [04's mount procedure](runbook/04-NAS-and-Storage.md#diagnose-and-recover-a-configured-nas-mount). Open the destination and identify its preflight and stop conditions before using any action command.
 
 For an RS documentation change, follow [00 - RS Maintenance and Change History Index](runbook/00-Rotom-Change-Log.md#current-documentation-maintenance-rules), the canonical maintenance contract. It covers content ownership, evidence, validation, and delivery. Read the [dated change history](runbook/09-RS-Change-History.md) when the task needs provenance.
 

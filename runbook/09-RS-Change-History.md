@@ -4,6 +4,14 @@
 
 ## Change History
 
+## 2026-12-13 — Improve RS maintenance and onboarding paths
+
+- **Files changed:** `README.md`, `runbook/00-Rotom-Change-Log.md`, `internals/tooling/test-rr-runbooks`, and `runbook/09-RS-Change-History.md`.
+- **Status:** Documentation only / Verified by repository and read-only host checks. No installed tool, publisher, service, or live configuration changed.
+- **Changes:** Added a first-task route from the shared onboarding page to application and storage procedures, made the read-only evidence and authorization sequence explicit, and added a maintenance check for separately installed helper, publisher, and agent-instruction copies. Extended structural coverage for the onboarding routes.
+- **Evidence:** On Rotom, the active `rs` helper matches its tracked source, the active global Codex instructions match their tracked backup, and the publisher timer is active. The numbered-runbook, guide, document-link, publisher, lint, and whitespace checks passed. An isolated build using the pinned site image rendered the onboarding routes and maintenance guidance; a read-only walkthrough reached the 02 website and 04 NAS-mount preflight and stop conditions.
+- **Outstanding:** This check did not inspect Mac active copies or change installed components. Future changes affecting them require their own host-specific synchronization check.
+
 ## 2026-12-13 — Clean current RS routing and stale references
 
 - **Files changed:** `.gitignore`, `architecture/Rotom-Architecture-Diagram.md`, `guide/PVE-and-Rotom-Total-Loss-Recovery.md`, `internals/tooling/test-rr-runbooks`, `runbook/01-Rotom-Server-Inventory.md`, `runbook/02-Docker-Services.md`, `runbook/03-Network-and-Domains.md`, `runbook/04-NAS-and-Storage.md`, `runbook/05-Backup-and-Restore.md`, `runbook/06-Maintenance-and-Automation.md`, `runbook/07-Users-and-Permissions.md`, `runbook/08-Rotom-Directory-Tree.txt`, and `runbook/09-RS-Change-History.md`.

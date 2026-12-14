@@ -86,6 +86,11 @@ require_text 00-Rotom-Change-Log.md '### Linear Ticket Activation Contract'
 require_text 00-Rotom-Change-Log.md '`Work on ticket JAR-<number>` starts or resumes that Linear ticket.'
 require_text 00-Rotom-Change-Log.md '`Resume ticket JAR-<number>` is equivalent.'
 require_text README.md "# Rotom Support"
+require_text README.md 'load its active instructions and this repository'
+require_text README.md 'Compare the documented state with read-only live evidence.'
+require_text README.md 'runbook/02-Docker-Services.md#diagnose-and-recover-a-docker-backed-website'
+require_text README.md 'runbook/04-NAS-and-Storage.md#diagnose-and-recover-a-configured-nas-mount'
+require_text 00-Rotom-Change-Log.md 'An RS commit or push does not install or activate those copies.'
 require_text README.md "Every other RS area, including areas and document types added in the future, is optimized for both AI assistants and humans"
 require_text AGENTS.md "## RS Git workflow"
 require_text AGENTS.md 'Optimize `runbook/` for AI assistants'

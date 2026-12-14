@@ -6,7 +6,7 @@
 **Document role:** Sole RS maintenance contract and index to the protected dated change history
 **Scope:** RS governance for the Rotom system and its documentation
 **Baseline verified:** Documentation structure reviewed 2026-12-13; historical evidence dates remain in document 09
-**Documentation updated:** 2026-12-13 — Separate protected change history
+**Documentation updated:** 2026-12-13 — Clarify onboarding validation and active-copy synchronization
 **Related canonical sources:** `01-Rotom-Server-Inventory.md` through `09-RS-Change-History.md`
 
 
@@ -59,6 +59,8 @@ Review the affected document's **Maintenance and Revalidation Triggers** wheneve
 
 The root README's **New to RS? Start here** section is the shared onboarding path for people and AI assistants. Review it when repository structure, navigation, authority boundaries, audience policy, or required workflows change. Keep its links and steps aligned with the canonical documents, and keep detailed policy in its existing owner. When onboarding changes, check that a person can route a sample task to its procedure and that an AI assistant reaches the same canonical owner while distinguishing current runbook guidance from supplementary and historical material.
 
+For an affected host, distinguish a tracked RS source change from installation or activation of its active copy. When an RS change affects the helper, publisher, or global agent instructions, compare the tracked source with the active copy where access is available; record the host, result, and any remaining synchronization need. An RS commit or push does not install or activate those copies. Follow the applicable operational procedure and separate authorization for any live update.
+
 > An RS update is incomplete if it changes how Rotom is operated, diagnosed, maintained, or recovered without also reviewing and updating the affected runbook procedure, task-router entry, revalidation triggers, and automated tests.
 
 Not every factual change requires a new procedure. Create or update a procedure when the change affects how a person or AI assistant safely operates, diagnoses, maintains, verifies, or recovers Rotom.
@@ -93,7 +95,7 @@ This is the sole required-check policy; other RS pages link here instead of main
 - When a guide or one of its dependencies changes, also run `bash internals/tooling/test-guides`. When the helper or CLI behavior changes, run `bash internals/tooling/test-rs-cli`; its fixture is isolated from the real repository.
 - When publication inputs, document navigation, or publisher behavior change, run `python3 internals/publisher/test-publisher.py` and build an isolated preview with the tracked publisher and pinned build environment. Check affected page links and compatibility anchors. The existing publisher is installed separately; a repository edit does not install a new helper or publisher.
 - For the document checker itself, run `python3 internals/tooling/test-rs-docs --self-test`. Before committing a deliberately added link target, use its explicit `--include PATH` option for that candidate; after commit, rerun without the option so Git tracking is authoritative.
-- Compare against baseline results, review every changed file, and distinguish existing limitations from regressions. Passing structural tests does not prove operational correctness. Walk representative tasks and check prerequisites, authority, safety, expected outcomes, and evidence before publication.
+- Compare against baseline results, review every changed file, and distinguish existing limitations from regressions. Passing structural tests does not prove operational correctness. Walk representative tasks and check prerequisites, authority, safety, expected outcomes, and evidence before publication. For an onboarding change, include one application task and one storage or recovery task from the README through 01 to the owning procedure.
 
 A final approved push is published automatically by the existing RS timer. If recovery from a documentation change is needed, use the recorded baseline to prepare reviewed corrective file changes, validate them, and complete the same `rs` commit/check/push workflow. Stop on a helper safety failure rather than bypassing it or rewriting Git history.
 
