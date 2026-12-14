@@ -4,6 +4,14 @@
 
 ## Change History
 
+## 2026-12-13 — Add a reusable RS site preview
+
+- **Files changed:** `runbook/00-Rotom-Change-Log.md`, `runbook/09-RS-Change-History.md`, `internals/publisher/README.md`, and `internals/publisher/preview-site.py`.
+- **Status:** Implemented / Verified in the active RS checkout. No installed publisher or live service was changed.
+- **Changes:** Added a disposable pinned-image site preview for the existing conditional publication check. The current four-command validation checklist and `rs` helper remain unchanged. The preview does not publish or modify live infrastructure.
+- **Evidence:** The reduced candidate passed static checks and the isolated preview in a disposable clone at baseline `27c48fd`. A broken onboarding link and a missing expected rendered string failed as intended. In the active checkout, runbook, guide, publisher, lint, syntax, and whitespace checks passed; the document checker passed with its documented `--include` option for the not-yet-tracked script. The isolated pinned-image preview rendered documents 00 and 09, confirmed the affected content and legacy `change-history` anchor, and did not publish.
+- **Outstanding:** The installed publisher copy remains separate; this task did not change it.
+
 ## 2026-12-13 — Improve RS maintenance and onboarding paths
 
 - **Files changed:** `README.md`, `runbook/00-Rotom-Change-Log.md`, `internals/tooling/test-rr-runbooks`, and `runbook/09-RS-Change-History.md`.

@@ -10,5 +10,6 @@ This directory contains the implementation and checks for the public Rotom Suppo
 - [`publish-source`](publish-source) is the compatibility entry point for the updater.
 - [`rotom-support-sync.service`](rotom-support-sync.service) and [`rotom-support-sync.timer`](rotom-support-sync.timer) define the scheduled update.
 - [`test-publisher.py`](test-publisher.py) tests source selection, navigation, and rejection of symlinks in an isolated fixture.
+- `preview-site.py` builds the current checkout in disposable staging with the pinned image from `sync`. It checks core rendered pages and can assert text on affected pages with `--contains SITE_PAGE TEXT`; it does not publish. Use `--sudo-docker` only when authorized Docker access requires it.
 
 For the documented publication workflow, verification, and recovery guidance, see [Documentation and Synchronization Workflow](../../runbook/06-Maintenance-and-Automation.md#6-documentation-and-synchronization-workflow). Follow the [RS maintenance contract](../../runbook/00-Rotom-Change-Log.md#current-documentation-maintenance-rules) when changing this implementation; installed copies and live publication are separate from repository edits.

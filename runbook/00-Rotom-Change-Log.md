@@ -6,7 +6,7 @@
 **Document role:** Sole RS maintenance contract and index to the protected dated change history
 **Scope:** RS governance for the Rotom system and its documentation
 **Baseline verified:** Documentation structure reviewed 2026-12-13; historical evidence dates remain in document 09
-**Documentation updated:** 2026-12-13 — Clarify onboarding validation and active-copy synchronization
+**Documentation updated:** 2026-12-13 — Add a reusable isolated site-preview check
 **Related canonical sources:** `01-Rotom-Server-Inventory.md` through `09-RS-Change-History.md`
 
 
@@ -93,7 +93,7 @@ This is the sole required-check policy; other RS pages link here instead of main
 
 - For every RS change, run `bash internals/tooling/test-rr-runbooks`, `python3 internals/tooling/test-rs-docs`, `internals/tooling/rs lint`, and `git diff --check`, then perform a semantic ownership and content-preservation review. Use `rs check` at clean Git checkpoints under the completion workflow above.
 - When a guide or one of its dependencies changes, also run `bash internals/tooling/test-guides`. When the helper or CLI behavior changes, run `bash internals/tooling/test-rs-cli`; its fixture is isolated from the real repository.
-- When publication inputs, document navigation, or publisher behavior change, run `python3 internals/publisher/test-publisher.py` and build an isolated preview with the tracked publisher and pinned build environment. Check affected page links and compatibility anchors. The existing publisher is installed separately; a repository edit does not install a new helper or publisher.
+- When publication inputs, document navigation, or publisher behavior change, run `python3 internals/publisher/test-publisher.py` and `python3 internals/publisher/preview-site.py` for an isolated build with the tracked publisher and pinned image. Check affected page links and compatibility anchors; use `--contains SITE_PAGE TEXT` to assert affected rendered content. Use `--sudo-docker` only when authorized Docker access requires it. The existing publisher is installed separately; a repository edit does not install a new helper or publisher.
 - For the document checker itself, run `python3 internals/tooling/test-rs-docs --self-test`. Before committing a deliberately added link target, use its explicit `--include PATH` option for that candidate; after commit, rerun without the option so Git tracking is authoritative.
 - Compare against baseline results, review every changed file, and distinguish existing limitations from regressions. Passing structural tests does not prove operational correctness. Walk representative tasks and check prerequisites, authority, safety, expected outcomes, and evidence before publication. For an onboarding change, include one application task and one storage or recovery task from the README through 01 to the owning procedure.
 
