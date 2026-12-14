@@ -1,8 +1,16 @@
 # 09 - RS Change History
 
-**Document role:** Protected dated RS change history; current maintenance rules remain in [00 - RS Maintenance and Change History Index](00-Rotom-Change-Log.md#current-documentation-maintenance-rules).
+**Document role:** Protected dated RS change history; current maintenance rules remain in [00 - RS Governance and Change Control](00-Rotom-Change-Log.md#current-documentation-maintenance-rules).
 
 ## Change History
+
+## 2026-12-13 — Clarify RS governance and Rotom operations titles
+
+- **Files changed:** `README.md`, `guide/PVE-and-Rotom-Total-Loss-Recovery.md`, `runbook/00-Rotom-Change-Log.md`, `runbook/06-Maintenance-and-Automation.md`, `runbook/09-RS-Change-History.md`, and `runbook/README.md`.
+- **Status:** Documentation only / Implemented and verified in the active RS checkout. No installed helper, publisher, or live service changed.
+- **Changes:** Title document 00 **RS Governance and Change Control** and document 06 **Rotom Operations, Monitoring, and Automation**; align their current entry-point labels. Keep filenames, owners, procedures, and protected dated history unchanged.
+- **Evidence:** In the active checkout, runbook, document-link, guide, publisher, lint, and whitespace checks passed. The isolated pinned-image preview rendered both new navigation labels and preserved the existing 00 and 06 compatibility anchors without publication. The earlier disposable pilot passed the same checks.
+- **Outstanding:** The legacy `00-Rotom-Change-Log.md` filename remains for link and helper compatibility; no independent human navigation trial was performed.
 
 ## 2026-12-13 — Clarify failed-backup onboarding route
 

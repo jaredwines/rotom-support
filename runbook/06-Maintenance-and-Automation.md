@@ -1,4 +1,4 @@
-# 06 - Maintenance, Monitoring, and Automation
+# 06 - Rotom Operations, Monitoring, and Automation
 
 <a id="06---maintenance-and-automation"></a>
 <a id="8-outstanding--needs-verification"></a>
@@ -7,7 +7,7 @@
 **Document role:** Canonical source for scheduled/routine maintenance, automation, monitoring behavior, and operational administration workflow
 **Hosts:** PVE hypervisor `pve` and Debian VM `rotom`  
 **Baseline verified:** Current state reconciled through 2026-10-17; Fran's PVE SSH access verified 2026-10-24; see outstanding items for remaining verification
-**Documentation updated:** 2026-12-13 — Clarify history routing and RS helper provenance
+**Documentation updated:** 2026-12-13 — Clarify Rotom operations title
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `02-Docker-Services.md`, `04-NAS-and-Storage.md`, `05-Backup-and-Restore.md`, `07-Users-and-Permissions.md`
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
 **Maintenance rules:** [00 — RS maintenance contract](00-Rotom-Change-Log.md#current-documentation-maintenance-rules)

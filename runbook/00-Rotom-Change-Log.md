@@ -1,12 +1,12 @@
-# 00 - RS Maintenance and Change History Index
+# 00 - RS Governance and Change Control
 
 <a id="00---rotom-change-log"></a>
 
 **Documentation set:** Rotom Support
-**Document role:** Sole RS maintenance contract and index to the protected dated change history
+**Document role:** Sole RS governance and maintenance contract; index to the protected dated change history
 **Scope:** RS governance for the Rotom system and its documentation
 **Baseline verified:** Documentation structure reviewed 2026-12-13; historical evidence dates remain in document 09
-**Documentation updated:** 2026-12-13 — Add a reusable isolated site-preview check
+**Documentation updated:** 2026-12-13 — Clarify RS governance title
 **Related canonical sources:** `01-Rotom-Server-Inventory.md` through `09-RS-Change-History.md`
 
 
