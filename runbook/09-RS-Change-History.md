@@ -4,6 +4,14 @@
 
 ## Change History
 
+## 2026-12-14 — Complete Wartortle Codex SSH access on PVE
+
+- **Files changed:** `runbook/07-Users-and-Permissions.md` and `runbook/09-RS-Change-History.md`; outside RS, PVE's `codex` account, authorized Wartortle public key, SSH/sudo policy, and retirement of the `jared-codex` sudo rule on PVE and Rotom.
+- **Status:** Implemented and verified. Wartortle now has working `*-codex` SSH access to Rotom, Gateway, NAS, and PVE. Blastoise remains outside this rollout.
+- **Changes:** After Jared installed and unlocked PVE's `jared-codex` global sudo rule, created a regular PVE `codex` user with primary group `codex`, supplementary group `sudo`, the shared account password, Wartortle's public key, a 120-minute `codex` global sudo timestamp, and server-side key-only SSH. Removed the temporary PVE staging files. Once PVE passed, moved the two active `jared-codex` files to root-only retirement copies outside `/etc/sudoers.d/` and cleared Jared's global sudo tickets. Jared remains in the sudo group on both hosts, with normal password prompts.
+- **Evidence:** `pve-codex` logged in by key, an unrelated personal key was rejected, `ssh pve` continued to work, and `sudo -v` prompted for the `codex` password. A separate `pve-codex` connection ran `sudo -n id -u` as UID `0`; `sudo -K` restored the password requirement. PVE's `codex` account is UID:GID `1002:1002`, with `0700` home and `.ssh`, `0600` authorized keys, and a `0440` sudoers file that passed targeted `visudo -cf`. `sshd -t`, effective `sshd -T -C` rules, active SSH service, and `systemctl --failed` passed. After retirement, `jared` retained `(ALL : ALL) ALL` but a fresh noninteractive sudo command required a password on both Rotom and PVE. All four Wartortle aliases still connected as `codex`.
+- **Outstanding:** Jared will delete the temporary shared-password secret after closeout and must retain the password for future sudo. Infisical post-upload retrieval, a newer scheduled recovery snapshot, and appliance reboot/update persistence remain unverified. PVE's full `visudo -c` reported a pre-existing `jared-backup-launchers` file with incorrect mode; that unrelated file was not changed.
+
 ## 2026-12-14 — Establish Wartortle Codex SSH access on three hosts
 
 - **Files changed:** `runbook/01-Rotom-Server-Inventory.md`, `runbook/07-Users-and-Permissions.md`, and `runbook/09-RS-Change-History.md`; outside RS, Wartortle's SSH client config and four new key pairs, Rotom's `codex` account and SSH/sudo policy, Cloud Gateway Ultra's corresponding account and policy, UNAS 2's corresponding account and policy, and eight new key secrets plus updated `SSH_CONFIG` in Rotom Personal Recovery.
