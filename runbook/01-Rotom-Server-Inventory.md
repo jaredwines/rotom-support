@@ -167,7 +167,7 @@ Rotom Support is all intentionally tracked content in the Rotom-Support reposito
 
 Other tracked areas are RS components with narrower purposes: `architecture/` explains system relationships and orientation; `guide/` supplies supplementary task and recovery guidance; `internals/` supports agents, tooling, validation, and publication; and root-level files govern or navigate the repository and provide Git configuration or metadata according to their individual purpose. Optimize the runbook for AI assistants; optimize these and all other non-runbook RS components, including future areas and document types, for both AI assistants and humans. RS membership does not make these areas canonical operational procedure or allow them to override the runbook.
 
-The RS checkout is `/home/jared/rotom-support` on Rotom and `/Users/jared/Documents/ChatGPT/rotom-support` on the Mac. On Rotom, `rs path` resolves the checkout using the existing `~/.config/rr/repository` compatibility fallback; append `runbook/` to locate the numbered files. The Mac resolver configuration points to its checkout; `/usr/local/bin/rs` was independently installed and verified there. Its `/usr/local/bin/rr` is a verified compatibility wrapper for `rs`.
+The active RS checkout is `/home/codex/rotom-support` for Rotom's `codex` account and `/Users/jared/Documents/ChatGPT/rotom-support` on the Mac. Rotom's `codex` profile resolves it through `~/.config/rs/repository`; append `runbook/` to locate the numbered files. The Mac resolver configuration points to its checkout; `/usr/local/bin/rs` was independently installed and verified there. Its `/usr/local/bin/rr` is a verified compatibility wrapper for `rs`.
 
 The checkout resolved by `rs path` is the working source for RS changes.
 

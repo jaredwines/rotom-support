@@ -132,10 +132,11 @@
 #   desktop-commander/                    active locked service home/application root
 #
 # /home/
-#   jared/                                human administrator; canonical RS checkout below
+#   jared/                                human administrator
 #     .ccnet/                             private Seafile CLI state
 #     seafile/shared-folder/              local synchronized Seafile library; owned by jared
-#     rotom-support/                       canonical RS checkout
+#   codex/                                regular administration account; active RS checkout below
+#     rotom-support/                       active RS checkout
 #   fran/                                 human administrator
 #
 # CURRENT SERVICE IDENTITIES
@@ -216,9 +217,9 @@
 # - Keep PVE actions Jared-executed where the RS labels them that way.
 #
 # RS / CODEX / GITHUB
-# /home/jared/rotom-support/                              canonical RS checkout
-# /home/jared/rotom-support/runbook/                      numbered RS documents 00–09
-# /home/jared/rotom-support/architecture/                 supplementary RS architecture material; defers to current runbook authority
+# /home/codex/rotom-support/                              active RS checkout
+# /home/codex/rotom-support/runbook/                      numbered RS documents 00–09
+# /home/codex/rotom-support/architecture/                 supplementary RS architecture material; defers to current runbook authority
 # /srv/rotom/appdata/platform/mkdocs-rr/repository/        root-owned Rotom Support publisher clone
 # /srv/rotom/appdata/platform/mkdocs-rr/repository.pre-runbook-directory-20261016/  ABSENT on 2026-12-08; historical former publisher clone, not a current recovery path
 # /usr/local/bin/rs                                      canonical installed helper

@@ -4,6 +4,14 @@
 
 ## Change History
 
+## 2026-12-14 — Establish the Codex-owned Rotom RS checkout
+
+- **Files changed:** `internals/agents/rotom-global-AGENTS.md`, `runbook/01-Rotom-Server-Inventory.md`, `runbook/06-Maintenance-and-Automation.md`, `runbook/07-Users-and-Permissions.md`, `runbook/08-Rotom-Directory-Tree.txt`, and this history file; outside RS, Rotom's `codex` profile and GitHub deploy key.
+- **Status:** `/home/codex/rotom-support` is active for `codex`. The former `/home/jared/rotom-support` checkout is retained temporarily as a rollback copy until the first `codex` push and final cutover checks pass.
+- **Changes:** Created a distinct Ed25519 key for Rotom's `codex` account and registered its public key as a write-enabled deploy key for only `jaredwines/rotom-support`. Pinned GitHub's published Ed25519 host key in `codex`'s `known_hosts`, selected the distinct key in its SSH config, and cloned GitHub `main` into the new checkout. Configured `codex`'s RS resolver and an explicit Git author identity. Installed the tracked helper that permits `codex`, with a root-only copy of the prior helper for rollback. Jared's personal GitHub key was not copied.
+- **Evidence:** The installed helper's SHA-256 matched the tracked source; GitHub host-key fingerprint matched GitHub's published value; SSH authentication identified the RS deploy key; `git ls-remote`, `rs path`, and `rs check` passed as `codex` on the new checkout. The first RS push through `codex` and retirement of the old checkout are the remaining cutover checks.
+- **Outstanding:** A personal-recovery copy of the new deploy key has not been stored or retrieval-tested. If Rotom loses the key, revoke it in GitHub and register a new one through an authorized administrator. The `codex` profile instructions need installation and a fresh-session check.
+
 ## 2026-12-14 — Allow Codex to use the RS helper during checkout migration
 
 - **Files changed:** `internals/tooling/rs` and `runbook/09-RS-Change-History.md`.

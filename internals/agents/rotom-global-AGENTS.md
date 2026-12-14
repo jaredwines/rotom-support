@@ -1,4 +1,4 @@
-> Reference backup of the active global Codex instructions at `~/.codex/AGENTS.md`. Keep this copy in sync when the active file changes.
+> Reference backup of Rotom's `codex` profile instructions at `/home/codex/.codex/AGENTS.md`. Keep this copy in sync when that active file changes.
 
 # Rotom Agent
 
@@ -8,7 +8,7 @@ This machine is the Rotom Debian VM.
 
 Codex runs on the Rotom Debian VM. For ordinary Rotom administration, run commands locally; do not SSH to `rotom` or `rotom.casa`. On Rotom, both names resolve locally through `/etc/hosts`.
 
-On Jared's Mac, `ssh rotom` is a Mac-only SSH alias that connects as `jared` to `rotom.casa`. Do not assume that alias exists on another machine. When an external SSH connection to Rotom is specifically needed, use the source machine's configured endpoint and connect as `jared`.
+On Jared's Mac, `ssh rotom-codex` connects as `codex` and `ssh rotom` retains Jared's personal administrator access. Do not assume either alias exists on another machine. When an external SSH connection to Rotom is specifically needed, use the source machine's configured endpoint and the account authorized for that task.
 
 If an externally required SSH connection fails, investigate the cause. Use Desktop Commander only as a last resort when SSH cannot perform the task; do not change or bypass its security restrictions. Continue authorized work when safe, and report the SSH failure and any fallback used.
 
@@ -76,7 +76,7 @@ Use the checkout resolved by `rs path` as the working source for RS changes. No 
 
 ## GitHub
 
-Run normal GitHub operations as `jared`.
+Run Rotom RS GitHub operations as `codex` with its separate repository-specific deploy key. Jared's Mac uses its own checkout and personal GitHub credential.
 
 Do not copy Jared's GitHub private key into service accounts.
 

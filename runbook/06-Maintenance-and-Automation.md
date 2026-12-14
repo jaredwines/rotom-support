@@ -208,7 +208,7 @@ Resolve the active checkout with `rs path`. On Rotom, `/usr/local/bin/rs` is the
 
 Supported helper commands are `path`, `status`, `check`, `lint`, `pull`, `diff`, `log`, `commit`, `push`, and `help`. Do not bypass a helper safety failure with reset, clean, merge, rebase, force-push, or ad-hoc publication.
 
-The Rotom RS checkout is `/home/jared/rotom-support`; `/home/jared/.config/rr/repository` points to it, and its origin is `git@github.com:jaredwines/rotom-support.git`. The source-membership and authority model is owned by [document 01](01-Rotom-Server-Inventory.md#7-rotom-support-model).
+The active Rotom RS checkout is `/home/codex/rotom-support`; `/home/codex/.config/rs/repository` points to it, and its origin is `git@github.com:jaredwines/rotom-support.git`. Rotom's `codex` account uses its own repository-specific GitHub deploy key, while Jared's Mac retains its independent checkout and credential. The source-membership and authority model is owned by [document 01](01-Rotom-Server-Inventory.md#7-rotom-support-model).
 
 ### Published site and source selection
 
