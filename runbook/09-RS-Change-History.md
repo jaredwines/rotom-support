@@ -4,6 +4,13 @@
 
 ## Change History
 
+## 2026-12-14 — Allow Codex to use the RS helper during checkout migration
+
+- **Files changed:** `internals/tooling/rs` and `runbook/09-RS-Change-History.md`.
+- **Status:** Helper source updated; Rotom installation and checkout migration remain pending. This entry does not claim that `codex` can use RS yet.
+- **Change:** Added `codex` to the helper's permitted local users while retaining `jared` and `fran`, the exact GitHub remote, branch, upstream, clean-tree checks, and stop-on-failure behavior.
+- **Evidence:** Numbered runbook, document-link, lint, whitespace, and isolated RS CLI tests passed on the Mac. The live Rotom checkout was clean and fast-forwarded to GitHub `main` at `79ebc11` before this change.
+
 ## 2026-12-14 — Complete Wartortle Codex SSH access on PVE
 
 - **Files changed:** `runbook/07-Users-and-Permissions.md` and `runbook/09-RS-Change-History.md`; outside RS, PVE's `codex` account, authorized Wartortle public key, SSH/sudo policy, and retirement of the `jared-codex` sudo rule on PVE and Rotom.
