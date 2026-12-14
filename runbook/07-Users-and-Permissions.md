@@ -4,9 +4,9 @@
 
 **Documentation set:** Rotom Support
 **Document role:** Canonical source for Linux accounts, UID/GID identities, groups, privileges, ACLs, and access policy
-**Hosts:** PVE hypervisor `pve` and Debian VM `rotom`  
+**Hosts:** PVE hypervisor `pve`, Debian VM `rotom`, Cloud Gateway Ultra, and UNAS 2
 **Baseline verified:** Current state reconciled through 2026-10-15; SSH client and access evidence updated through 2026-10-24; Command Center exception verified 2026-10-24; Sambee ownership boundary verified 2026-11-09; see outstanding items for remaining verification
-**Documentation updated:** 2026-12-13 — Clarify maintenance and history routing
+**Documentation updated:** 2026-12-14 — Record Wartortle Codex SSH administration
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `02-Docker-Services.md`, `04-NAS-and-Storage.md`, `06-Maintenance-and-Automation.md`  
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
 **Maintenance rules:** [00 — RS maintenance contract](00-Rotom-Change-Log.md#current-documentation-maintenance-rules)
@@ -29,6 +29,7 @@
 - Container process identity: compare Compose/runtime state in [document 02](02-Docker-Services.md#start-by-task-or-symptom).
 - Choose a credential source, retrieve a requested Rotom login, or explicitly add/update a credential: use [Choose Infisical or a local secret file](#choose-infisical-or-a-local-secret-file).
 - Recover Jared's Blastoise or Wartortle SSH client files: use [Personal SSH file recovery](#personal-ssh-file-recovery).
+- Use or repair Wartortle's dedicated `codex` SSH access: use [Wartortle Codex SSH administration](#wartortle-codex-ssh-administration).
 
 ## Diagnose an Identity, Ownership, or Access Failure
 
@@ -74,6 +75,42 @@ Any `chown`, `chmod`, `setfacl`, `usermod`, sudoers, or SSH change must be separ
 
 Retain the exact path, numeric and named identity, parent traversal result, prior/final metadata, positive and negative access results, authorization, and application result without recording protected content. Revalidate after any account, UID/GID, group, ownership, mode, ACL, sudo rule, SSH access, service identity, or privilege-boundary change.
 
+## Wartortle Codex SSH administration
+
+**Current, verified 2026-12-14:** Wartortle's `rotom-codex`, `gateway-codex`, and `nas-codex` aliases connect by distinct Ed25519 keys to regular `codex` users. Each account has primary group `codex`, supplementary group `sudo`, a `0700` home, and a `0600` `/home/codex/.ssh/authorized_keys`. Local UID:GID is `1003:1003` on Rotom, `1000:1000` on Cloud Gateway Ultra, and `1005:1005` on UNAS 2. PVE's `codex` account is **pending**: the Wartortle key and `pve-codex` alias exist, and a password-free setup script and public key are staged in `/home/jared/` on PVE for Jared to execute after `sudo -v`. Do not claim `pve-codex` works yet.
+
+Wartortle's basenames are `id_ed25519_codex_rotom`, `id_ed25519_codex_gateway`, `id_ed25519_codex_nas`, and `id_ed25519_codex_pve`, with `.pub` companions. Each `*-codex` alias specifies `User codex`, the exact `IdentityFile`, `IdentitiesOnly yes`, `PasswordAuthentication no`, and `KbdInteractiveAuthentication no`. Existing personal aliases and keys remain unchanged. Blastoise has no new `codex` keys or aliases from this rollout.
+
+### Outcome, boundaries, and preflight
+
+The three active accounts use the standard `sudo` group for full password-prompted sudo, with **no passwordless sudo rule** and no Docker-group membership. `/etc/sudoers.d/codex` sets `timestamp_type=global` and `timestamp_timeout=120` for `codex` only. Jared can SSH to the alias, enter the `codex` password at `sudo -v`, and then use sudo in a separate Codex SSH session during that interval. `sudo -K` clears the ticket. The shared account password came from the temporary `password_for_all_4_codex_users` secret in Rotom Credentials; do not record its value. Jared intends to delete that secret after all four hosts pass, while retaining the password for later sudo and appliance reconstruction.
+
+Account, sudo, SSH, and appliance-policy changes require explicit scoped authorization under this document's identity contract. **PVE — Jared executes.** Gateway and NAS shell access is an advanced appliance path; ordinary UniFi UI management retains separate roles. Assume a future appliance update may remove these local changes and repair only what is missing after checking. Preserve personal administrator access, do not change backup jobs, do not add `codex` to `unifi-drive-ssh`, and do not copy Jared's private keys into `codex`.
+
+Read-only preflight: Before a repair, check `id codex`, `getent group codex`, `sudo -l -U codex`, the exact home/key/sudoers ownership and mode, `sshd -t`, and `sshd -T -C user=codex,host=HOST,addr=127.0.0.1`. On NAS also confirm the root and UniFi Drive allowlist and the rsync `ForceCommand`. On Wartortle check `ssh -G HOST-codex`. Stop if existing account material or host policy differs unexpectedly; do not overwrite an existing key file without comparing it.
+
+### Targeted repair, verification, and recovery
+
+Targeted change (explicit scoped authorization required; PVE — Jared executes): With the matching Wartortle public key available and a working administrator session kept open, create a missing `codex` account using `useradd -m -U -s /bin/bash -G sudo codex`. Set its password interactively with `passwd codex`; never put it in command arguments or RS. Make `/home/codex/.ssh` owned by `codex:codex` mode `0700`, and install only authorized public keys into a `codex:codex` `authorized_keys` mode `0600`. Do not replace unrelated keys. Root-owned `/etc/sudoers.d/codex`, mode `0440`, contains:
+
+```text
+Defaults:codex timestamp_type=global
+Defaults:codex timestamp_timeout=120
+```
+
+Validate it with `visudo -cf /etc/sudoers.d/codex` and inspect `sudo -l -U codex`. On Rotom and Gateway, preserve a metadata-matched backup before appending the following block at the end of `/etc/ssh/sshd_config`. On NAS, the separate `/etc/ssh/sshd_config.d/20-codex.conf` first adds `AllowGroups codex` to the existing root and `unifi-drive-ssh` allowlist, then has the same Match block:
+
+```text
+Match User codex
+    PasswordAuthentication no
+    KbdInteractiveAuthentication no
+    AuthenticationMethods publickey
+```
+
+Check `sshd -t` and effective `sshd -T -C` settings for `codex` and the existing administrator before `systemctl reload ssh`; on NAS also check the UniFi Drive Match. Then verify `ssh HOST-codex` from Wartortle, reject an unrelated key, confirm personal access still works, run `sudo -v` with a password prompt, and confirm `ssh HOST-codex 'sudo -n id -u'` returns `0` from a separate connection. Clear the test ticket with `sudo -K` and check `systemctl --failed`. If SSH validation or access fails, use the retained administrator session to restore the precise prior SSH file or remove only the new drop-in, validate, and reload; preserve the account for targeted diagnosis rather than recursively changing permissions or deleting unrelated keys.
+
+On 2026-12-14 Rotom, Gateway, and NAS passed those positive and negative key tests, personal/root SSH checks, password-prompted sudo, separate-session sudo, ticket invalidation, and `systemctl --failed` checks. NAS retained the UniFi Drive restricted rsync Match. The full `visudo -c` on Gateway and NAS reported two pre-existing UniFi-owned sudoers files with mode `0644` rather than `0440`; each new `codex` file passed `visudo -cf`, and live sudo worked. Do not silently change vendor-owned files as part of this repair. Revalidate after key, account, sudo, SSH, client-config, or UniFi update changes. Reboot and firmware-update persistence remain untested.
+
 ## Infisical Credential Workflow
 
 **Current, verified 2026-12-07:** Use the self-hosted Infisical **Rotom Credentials** project, `prod` environment, for the 17 migrated Rotom secrets. The separate personal vault is outside this project. The Infisical machine identity **Rotom AI Assistant** has organization role `no-access` and project role `member` (read/write). Its Universal Auth credential is in `/srv/rotom/secrets/rotom-codex/infisical-machine.env`, owned `root:jared`, mode `0640`. The Infisical CLI is installed at `/usr/bin/infisical`. No MCP server or custom lookup helper is used.
@@ -112,7 +149,9 @@ Replace `ROTOM_EXACT_NAME` with the one requested key. For an authorized create 
 
 ### Personal SSH file recovery
 
-**Current, verified 2026-12-09:** Jared's separate Secrets Management project **Rotom Personal Recovery** (`rotom-personal-recovery`, ID `bd665810-118c-46a6-bb40-785996c7c260`) contains `prod` folders `/ssh/Blastoise` (19 files) and `/ssh/Wartortle` (15 files). Each secret is Base64 of the exact original file bytes, not a ready-to-use plaintext key. An authenticated personal CLI session retrieved all 34 values; decoding them into temporary `0700` `.ssh` directories produced byte-for-byte matches and 13 matching private/public key pairs. The **Rotom AI Assistant** machine identity was not granted this project's access as part of the import; a read attempt with its Universal Auth token was denied. Do not use its Rotom Credentials token for these files. Project membership should be rechecked before relying on that access boundary. After a second exact-byte comparison, the 34 protected staging files under `/home/jared/.local/share/rotom-recovery/ssh-keys` and their now-empty staging directories were removed. The old `/home/jared/seafile/shared-folder/ssh-keys` sync path was absent. Jared then authorized clearing the entire `shared-folder` library history because Seafile's supported cleanup is library-wide. The cleanup removed 12 entries visible through the older trash interface; 16 rows persisted in the newer `FileTrash` table, including three key-folder matches, so those exact-library rows were also deleted. Both trash views then reported zero entries, the live key folder remained absent, and the current file remained present with the client synchronized. This was a Seafile logical-history cleanup, not a garbage-collection or backup deletion; older storage blocks and NAS/Restic recovery points were not checked or altered. Originals on the client machines were reported by Jared but not independently rechecked.
+**Current, verified 2026-12-14:** `/ssh/Wartortle` in the `prod` environment now shows 23 secrets. An authenticated Jared browser session uploaded eight new Wartortle `codex` public/private key values (`ID_ED25519_CODEX_{ROTOM,GATEWAY,NAS,PVE}_{PRIVATE,PUBLIC}`) and overwrote `SSH_CONFIG` with the current Wartortle SSH config; the other 14 pre-existing Wartortle entries and `/ssh/Blastoise` were not changed. The upload reported eight new secrets and one overwritten secret. Each uploaded Base64 value was generated from exact local file bytes, and all nine values were compared locally to their source files before the temporary import file was removed. A post-upload retrieval and byte comparison from Infisical was **not** performed, and the new PVE key is not yet authorized on PVE. The historical 2026-12-09 recovery validation below covers only the then-existing files.
+
+**Historical, verified 2026-12-09:** Jared's separate Secrets Management project **Rotom Personal Recovery** (`rotom-personal-recovery`, ID `bd665810-118c-46a6-bb40-785996c7c260`) contains `prod` folders `/ssh/Blastoise` (19 files) and `/ssh/Wartortle` (15 files). Each secret is Base64 of the exact original file bytes, not a ready-to-use plaintext key. An authenticated personal CLI session retrieved all 34 values; decoding them into temporary `0700` `.ssh` directories produced byte-for-byte matches and 13 matching private/public key pairs. The **Rotom AI Assistant** machine identity was not granted this project's access as part of the import; a read attempt with its Universal Auth token was denied. Do not use its Rotom Credentials token for these files. Project membership should be rechecked before relying on that access boundary. After a second exact-byte comparison, the 34 protected staging files under `/home/jared/.local/share/rotom-recovery/ssh-keys` and their now-empty staging directories were removed. The old `/home/jared/seafile/shared-folder/ssh-keys` sync path was absent. Jared then authorized clearing the entire `shared-folder` library history because Seafile's supported cleanup is library-wide. The cleanup removed 12 entries visible through the older trash interface; 16 rows persisted in the newer `FileTrash` table, including three key-folder matches, so those exact-library rows were also deleted. Both trash views then reported zero entries, the live key folder remained absent, and the current file remained present with the client synchronized. This was a Seafile logical-history cleanup, not a garbage-collection or backup deletion; older storage blocks and NAS/Restic recovery points were not checked or altered. Originals on the client machines were reported by Jared but not independently rechecked.
 
 Names are uppercase with underscores: `config` → `SSH_CONFIG`, `known_hosts` → `KNOWN_HOSTS`, and `id_ed25519_<target>` plus its `.pub` → `ID_ED25519_<TARGET>_PRIVATE` and `_PUBLIC`. Blastoise has targets `GATEWAY`, `GITHUB`, `NAS`, `PVE`, `ROTOM`, and `STEAMDECK`; Wartortle has `GATEWAY`, `GIT`, `NAS`, `PVE`, `ROTOM`, and `STEAMDECK`. Blastoise's unused `id_ed25519_rotom_windows` pair is `UNASSIGNED_ID_ED25519_ROTOM_WINDOWS_PRIVATE` and `_PUBLIC`. Historical files are `HISTORY_CONFIG_BEFORE_USER_FIX`, `HISTORY_CONFIG_TXT` (Blastoise only), and `HISTORY_KNOWN_HOSTS_OLD` (both). The empty Wartortle `.ssh/agent` directory is not stored. These names identify the source files, not a promise that every target still accepts the key.
 

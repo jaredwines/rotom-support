@@ -4,6 +4,16 @@
 
 ## Change History
 
+## 2026-12-14 — Establish Wartortle Codex SSH access on three hosts
+
+- **Files changed:** `runbook/01-Rotom-Server-Inventory.md`, `runbook/07-Users-and-Permissions.md`, and `runbook/09-RS-Change-History.md`; outside RS, Wartortle's SSH client config and four new key pairs, Rotom's `codex` account and SSH/sudo policy, Cloud Gateway Ultra's corresponding account and policy, UNAS 2's corresponding account and policy, and eight new key secrets plus updated `SSH_CONFIG` in Rotom Personal Recovery.
+- **Status:** Implemented and verified on Rotom, Gateway, and NAS from Wartortle. PVE account creation remains pending Jared's interactive sudo execution; its Mac key and alias are prepared but `pve-codex` is not functional. No Blastoise changes were made.
+- **Changes:** Created regular `codex` users in their own primary group and the standard `sudo` group, set the temporary shared password without recording its value, authorized each matching Wartortle public key, and enforced server-side key-only SSH for `codex`. Added per-user global sudo timestamps lasting 120 minutes. On NAS, added the `codex` group to SSH `AllowGroups` without joining the restricted UniFi Drive group. Added the `*-codex` Mac aliases and stored Base64 recovery copies of the new Mac keys in the existing personal Infisical project. The existing personal accounts, keys, SSH aliases, and UniFi Drive Match were retained.
+- **Evidence:** `ssh -G` selected the intended accounts and keys; the three aliases logged in by key, an unrelated personal key was rejected, and existing personal/root SSH still worked. Each account prompted for its password at `sudo -v`, permitted `sudo -n id -u` from a separate SSH connection, and required a password again after `sudo -K`. `sshd -t`, effective `sshd -T -C` settings, exact file ownership/modes, and `systemctl --failed` were checked. The Infisical UI reported eight created secrets and one updated secret; all nine import values matched the local source files before upload. This does not establish a post-upload retrieval match.
+- **Outstanding:** PVE needs Jared-executed account and sudo configuration and a fresh `pve-codex` test. Gateway and NAS reboot/update persistence is untested and assumed potentially lost. Full `visudo -c` on each UniFi appliance reported two pre-existing vendor sudoers files with mode `0644`; the new `codex` rules passed targeted validation and live sudo. The temporary password secret remains until Jared removes it after all four hosts pass. A current scheduled backup of the newly uploaded recovery secrets and an Infisical retrieval test remain unverified.
+
+- **Documentation validation:** Numbered-runbook, document-link, guide, publisher source-selection, lint, and whitespace checks passed. An isolated pinned-image preview on Rotom rendered the new 01 route and 07 section without publication. The Mac lacked Docker, so the preview used a disposable tracked-file copy on Rotom; that copy was removed afterward.
+
 ## 2026-12-13 — Clarify RS governance and Rotom operations titles
 
 - **Files changed:** `README.md`, `guide/PVE-and-Rotom-Total-Loss-Recovery.md`, `runbook/00-Rotom-Change-Log.md`, `runbook/06-Maintenance-and-Automation.md`, `runbook/09-RS-Change-History.md`, and `runbook/README.md`.
