@@ -1,5 +1,3 @@
-> Reference backup of Rotom's `codex` profile instructions at `/home/codex/.codex/AGENTS.md`. Keep this copy in sync when that active file changes.
-
 # Rotom Agent
 
 This machine is the Rotom Debian VM.
