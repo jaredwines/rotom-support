@@ -4,6 +4,14 @@
 
 ## Change History
 
+## 2026-12-13 — Clarify failed-backup onboarding route
+
+- **Files changed:** `runbook/01-Rotom-Server-Inventory.md` and `runbook/09-RS-Change-History.md`.
+- **Status:** Documentation only / Implemented and verified in the active RS checkout. No backup system or live service changed.
+- **Changes:** Split the combined backup task-router row so a failed scheduled backup points to document 06's timer diagnosis while explicitly directing readers to document 05's Backup Preservation Rule. Recovery-point selection and Jared-executed backup planning still route to document 05. No operational procedure or backup system changed.
+- **Evidence:** A read-only onboarding walkthrough found that the prior failed-backup route passed through document 05 before reaching the timer procedure in 06. In the active checkout, the direct route and safety-rule links passed the runbook, document-link, guide, publisher, lint, and whitespace checks. An isolated pinned-image preview rendered the updated router and history entry without publication. The existing website, NAS, and RS-maintenance routes remain unchanged.
+- **Outstanding:** No independent human onboarding trial has been performed.
+
 ## 2026-12-13 — Add a reusable RS site preview
 
 - **Files changed:** `runbook/00-Rotom-Change-Log.md`, `runbook/09-RS-Change-History.md`, `internals/publisher/README.md`, and `internals/publisher/preview-site.py`.

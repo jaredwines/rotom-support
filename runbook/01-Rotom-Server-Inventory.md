@@ -4,7 +4,7 @@
 **Document role:** Task-first starting page, symptom router, architecture overview, and source map
 **Hosts:** PVE hypervisor `pve` and portable Debian VM `rotom`  
 **Baseline verified:** Mixed evidence dates; see section-level evidence notes  
-**Documentation updated:** 2026-12-13 — Clarify maintenance and history routing
+**Documentation updated:** 2026-12-13 — Route failed backup timers to diagnosis with the backup preservation rule
 **Related canonical sources:** `02-Docker-Services.md`, `03-Network-and-Domains.md`, `04-NAS-and-Storage.md`, `05-Backup-and-Restore.md`, `06-Maintenance-and-Automation.md`, `07-Users-and-Permissions.md`, `08-Rotom-Directory-Tree.txt`, `09-RS-Change-History.md`
 **Maintenance rules:** [00 — RS maintenance contract](00-Rotom-Change-Log.md#current-documentation-maintenance-rules)
 
@@ -35,7 +35,8 @@ Choose the row that best matches the work. In the destination, read the current-
 | Add and verify a CaddyUI web route, or review its public/private policy | [03 — step-by-step CaddyUI route procedure](03-Network-and-Domains.md#add-and-verify-a-web-ui-route-in-caddyui) |
 | NAS path, NFS mount, or storage dependency unavailable | [04 — configured NAS-mount diagnosis and recovery](04-NAS-and-Storage.md#diagnose-and-recover-a-configured-nas-mount) |
 | RomM browser upload, ROM-library write boundary, or metadata-provider health | [02 — RomM upload and metadata-provider contract](02-Docker-Services.md#romm-upload-and-metadata-provider-contract) |
-| Inspect backup failure, select recovery evidence, or plan Jared-executed backup work | [05 — backup and restore task router](05-Backup-and-Restore.md#start-by-task-or-symptom) |
+| Failed scheduled backup timer or service | Read the [05 — Backup Preservation Rule](05-Backup-and-Restore.md#backup-preservation-rule), then use [06 — failed timer diagnosis](06-Maintenance-and-Automation.md#investigate-a-failed-timer-or-automation) |
+| Select backup recovery evidence or plan Jared-executed backup work | [05 — backup and restore task router](05-Backup-and-Restore.md#start-by-task-or-symptom) |
 | Timer, scheduled automation, update, or maintenance problem | [06 — automation and maintenance task router](06-Maintenance-and-Automation.md#start-by-task-or-symptom) |
 | Permission, ownership, user, group, identity, or access problem | [07 — identity and access task router](07-Users-and-Permissions.md#start-by-task-or-symptom) |
 | Choose Infisical or a local secret file; add or retrieve a Rotom credential | [07 — credential source decision and Infisical workflow](07-Users-and-Permissions.md#choose-infisical-or-a-local-secret-file) |
