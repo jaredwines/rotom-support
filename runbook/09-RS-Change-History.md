@@ -4,6 +4,12 @@
 
 ## Change History
 
+## 2026-12-14 — Remove retired Codex migration rollback copies
+
+- **Files changed:** `runbook/07-Users-and-Permissions.md` and this history file; outside RS, Jared's retired Rotom checkout and resolver copy, and the root-only `jared-codex` sudo rule copies on Rotom and PVE.
+- **Status:** Removed by Jared's request. `/home/jared/rotom-support.retired-2026-12-14`, `/home/jared/.config/rr/repository.retired-2026-12-14`, and `/root/jared-codex.retired-2026-12-14` on both hosts are absent.
+- **Evidence:** The retired checkout was owned by `jared`, clean with no untracked files at `557bffc`, and the original checkout path was already absent. Each root-only sudo copy contained exactly the two former `Defaults:jared` global timestamp lines; neither host had an active `/etc/sudoers.d/jared-codex` file. After removal, the active `codex` sudoers files passed targeted `visudo -cf` and live sudo still returned UID `0` on Rotom and PVE. Rotom's `codex` RS checkout remains the active path.
+
 ## 2026-12-14 — Establish the Codex-owned Rotom RS checkout
 
 - **Files changed:** `internals/agents/rotom-global-AGENTS.md`, `runbook/01-Rotom-Server-Inventory.md`, `runbook/06-Maintenance-and-Automation.md`, `runbook/07-Users-and-Permissions.md`, `runbook/08-Rotom-Directory-Tree.txt`, and this history file; outside RS, Rotom's `codex` profile and GitHub deploy key.
