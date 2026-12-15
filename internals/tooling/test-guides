@@ -128,6 +128,15 @@ else
 fi
 
 RECOVERY_GUIDE="guide/PVE-and-Rotom-Total-Loss-Recovery.md"
+CHATGPT_GUIDE="guide/ChatGPT-Desktop-Commander.md"
+require_text "$CHATGPT_GUIDE" '../runbook/07-Users-and-Permissions.md#remote-desktop-commander-restricted-ssh-diagnostics'
+require_text "$CHATGPT_GUIDE" 'The Rotom local shell is **not** subject to those destination forced-command restrictions'
+require_text "$CHATGPT_GUIDE" 'ssh -o ConnectTimeout=8 codex-gateway identity'
+require_text "$CHATGPT_GUIDE" 'ssh -o ConnectTimeout=8 codex-nas identity'
+require_text "$CHATGPT_GUIDE" 'ssh -o ConnectTimeout=8 codex-pve identity'
+require_text 'guide/README.md' 'ChatGPT-Desktop-Commander.md'
+require_text 'runbook/01-Rotom-Server-Inventory.md' '../guide/ChatGPT-Desktop-Commander.md#quick-start-in-chatgpt'
+require_text 'runbook/07-Users-and-Permissions.md' '../guide/ChatGPT-Desktop-Commander.md#quick-start-in-chatgpt'
 require_text "$RECOVERY_GUIDE" '../runbook/05-Backup-and-Restore.md#complete-infisical-recovery-plan'
 if [[ -f "$REPO_ROOT/$RECOVERY_GUIDE" ]]; then
     require_text "$RECOVERY_GUIDE" "## Emergency Recovery Path"

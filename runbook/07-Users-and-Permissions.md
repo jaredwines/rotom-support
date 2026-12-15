@@ -6,7 +6,7 @@
 **Document role:** Canonical source for Linux accounts, UID/GID identities, groups, privileges, ACLs, and access policy
 **Hosts:** PVE hypervisor `pve`, Debian VM `rotom`, Cloud Gateway Ultra, and UNAS 2
 **Baseline verified:** Current state reconciled through 2026-10-15; SSH client and access evidence updated through 2026-10-24; Command Center exception verified 2026-10-24; Sambee ownership boundary verified 2026-11-09; see outstanding items for remaining verification
-**Documentation updated:** 2026-12-14 — Record personal recovery audit and route Infisical restore
+**Documentation updated:** 2026-12-15 — Link ChatGPT Desktop Commander quick start
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `02-Docker-Services.md`, `04-NAS-and-Storage.md`, `06-Maintenance-and-Automation.md`  
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
 **Maintenance rules:** [00 — RS maintenance contract](00-Rotom-Change-Log.md#current-documentation-maintenance-rules)
@@ -33,7 +33,7 @@
 - Recover everything hosted at `secrets.rotom.casa`: use [document 05 — Complete Infisical Recovery Plan](05-Backup-and-Restore.md#complete-infisical-recovery-plan). This document owns the separate project and credential access boundaries.
 - Use or repair dedicated `codex` SSH access from Wartortle or Blastoise: use [Wartortle Codex SSH administration](#wartortle-codex-ssh-administration) and [Blastoise Codex SSH administration](#blastoise-codex-ssh-administration).
 - Use or repair dedicated `codex` SSH access from Rotom to Gateway, NAS, or PVE: use [Rotom Codex outbound SSH administration](#rotom-codex-outbound-ssh-administration).
-- Use or repair ChatGPT Desktop Commander's restricted diagnostics of Gateway, NAS, or PVE: use [Remote Desktop Commander restricted SSH diagnostics](#remote-desktop-commander-restricted-ssh-diagnostics).
+- Use ChatGPT Desktop Commander for read-only Rotom, Gateway, NAS, or PVE diagnostics: start with the [ChatGPT Desktop Commander guide](../guide/ChatGPT-Desktop-Commander.md#quick-start-in-chatgpt) and follow the [remote access contract](#remote-desktop-commander-restricted-ssh-diagnostics). For access repair, use that contract directly.
 - Configure or recover a `codex` interactive shell: use [Codex interactive shell configuration](#codex-interactive-shell-configuration).
 
 ## Diagnose an Identity, Ownership, or Access Failure
@@ -139,6 +139,8 @@ Rotom's direct `ssh -G` checks selected the intended account, address, and singl
 For a new or repaired Rotom client path, follow the [identity and access preflight](#outcome-boundaries-and-preflight) and the applicable [targeted repair and verification contract](#targeted-repair-verification-and-recovery); change server policy only if separately authorized and the preflight shows it is missing. Verify the destination host key against an independent trusted session before changing Rotom host trust, preserve all existing authorized keys, and append only the matching Rotom public key. Use `ssh -G` and a direct key-only login from Rotom, reject an unrelated key, confirm Jared's independent personal access, and test password-prompted sudo plus separate-session use and ticket clearing. **PVE destination administration remains Jared-executed.** Keep the Gateway and NAS appliance restrictions and personal recovery paths intact. Do not use Jared's credentials or another host as a proxy, and do not SSH from Rotom to itself.
 
 ## Remote Desktop Commander restricted SSH diagnostics
+
+For a four-machine ChatGPT usage walkthrough, see the [supplementary Desktop Commander guide](../guide/ChatGPT-Desktop-Commander.md#quick-start-in-chatgpt). This section remains the authority for remote access, restrictions, verification, and repair.
 
 ### Outcome, scope, and current state
 

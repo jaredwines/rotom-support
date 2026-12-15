@@ -4,6 +4,14 @@
 
 ## Change History
 
+## 2026-12-15 — Add ChatGPT Desktop Commander four-machine guide
+
+- **Files changed:** `guide/ChatGPT-Desktop-Commander.md`, `guide/README.md`, `runbook/01-Rotom-Server-Inventory.md`, `runbook/07-Users-and-Permissions.md`, `internals/tooling/test-guides`, and this history file.
+- **Status:** Documentation only; read-only Desktop Commander checks verified. No infrastructure, account, key, permission, or service setting changed.
+- **Changes:** Add a supplementary ChatGPT quick start covering local Rotom checks and the three restricted direct SSH destinations. Route usage to the guide while document 07 retains the access and repair contract; add guide validation coverage.
+- **Evidence:** On 2026-12-15 the connected Rotom device returned `rotom` and `desktopcmd`, output for the listed local uptime, memory, and disk checks, and the expected Gateway, NAS, and PVE identities. Document 07 holds the earlier remote health, resources, and denial evidence. Documentation checks are recorded in the task completion report.
+- **Outstanding:** Ordinary ChatGPT use with native Codex stopped, reboot persistence, and Gateway/NAS firmware persistence remain untested; follow document 07 after those events.
+
 ## 2026-12-15 — Harden and reverify ChatGPT Desktop Commander on Rotom
 
 - **Files changed:** `runbook/01-Rotom-Server-Inventory.md`, `runbook/07-Users-and-Permissions.md`, `internals/tooling/test-rr-runbooks`, and this history file; outside RS, `/etc/systemd/system/desktop-commander.service.d/20-filesystem-sandbox.conf` on Rotom. The private HIS project system was updated separately.

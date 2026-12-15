@@ -4,7 +4,7 @@
 **Document role:** Task-first starting page, symptom router, architecture overview, and source map
 **Hosts:** PVE hypervisor `pve` and portable Debian VM `rotom`  
 **Baseline verified:** Mixed evidence dates; see section-level evidence notes  
-**Documentation updated:** 2026-12-14 — Route complete Infisical recovery planning
+**Documentation updated:** 2026-12-15 — Route ChatGPT Desktop Commander quick start
 **Related canonical sources:** `02-Docker-Services.md`, `03-Network-and-Domains.md`, `04-NAS-and-Storage.md`, `05-Backup-and-Restore.md`, `06-Maintenance-and-Automation.md`, `07-Users-and-Permissions.md`, `08-Rotom-Directory-Tree.txt`, `09-RS-Change-History.md`
 **Maintenance rules:** [00 — RS maintenance contract](00-Rotom-Change-Log.md#current-documentation-maintenance-rules)
 
@@ -42,7 +42,8 @@ Choose the row that best matches the work. In the destination, read the current-
 | Permission, ownership, user, group, identity, or access problem | [07 — identity and access task router](07-Users-and-Permissions.md#start-by-task-or-symptom) |
 | Use or repair Wartortle's or Blastoise's `codex-*` SSH accounts and aliases | [07 — Wartortle Codex SSH administration](07-Users-and-Permissions.md#wartortle-codex-ssh-administration) and [Blastoise Codex SSH administration](07-Users-and-Permissions.md#blastoise-codex-ssh-administration) |
 | Use or repair Rotom `codex` SSH access to Gateway, NAS, or PVE | [07 — Rotom Codex outbound SSH administration](07-Users-and-Permissions.md#rotom-codex-outbound-ssh-administration) |
-| Use ChatGPT for restricted Gateway, NAS, or PVE diagnostics when native Codex is unavailable, or repair that access | [07 — Remote Desktop Commander restricted SSH diagnostics](07-Users-and-Permissions.md#remote-desktop-commander-restricted-ssh-diagnostics) |
+| Use ChatGPT Desktop Commander for read-only Rotom, Gateway, NAS, or PVE diagnostics | [ChatGPT Desktop Commander guide](../guide/ChatGPT-Desktop-Commander.md#quick-start-in-chatgpt); [07 — access contract](07-Users-and-Permissions.md#remote-desktop-commander-restricted-ssh-diagnostics) |
+| Repair ChatGPT Desktop Commander access | [07 — Remote Desktop Commander restricted SSH diagnostics](07-Users-and-Permissions.md#remote-desktop-commander-restricted-ssh-diagnostics) |
 | Configure or recover a server `codex` login shell and Oh My Zsh | [07 — Codex interactive shell configuration](07-Users-and-Permissions.md#codex-interactive-shell-configuration) |
 | Choose Infisical or a local secret file; add or retrieve a Rotom credential | [07 — credential source decision and Infisical workflow](07-Users-and-Permissions.md#choose-infisical-or-a-local-secret-file) |
 | Inspect or recover client and server SSH files in the separate personal Infisical project | [07 — personal SSH file recovery](07-Users-and-Permissions.md#personal-ssh-file-recovery) |
