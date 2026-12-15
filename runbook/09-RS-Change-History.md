@@ -4,6 +4,14 @@
 
 ## Change History
 
+## 2026-12-14 — Close out server Codex shell implementation with appliance Bash accepted
+
+- **Files changed:** `runbook/07-Users-and-Permissions.md` and `runbook/09-RS-Change-History.md`.
+- **Status:** Documentation only. Jared's final decision accepts Bash for the existing Gateway and NAS `codex` accounts; the active server implementation is complete with Zsh and Oh My Zsh on Rotom and PVE. No live configuration changed in this closeout.
+- **Changes:** Scope the current Zsh and Oh My Zsh standard to Rotom and PVE, retain Gateway and NAS on `/bin/bash`, and close the appliance Zsh installation as an outstanding blocker. Further Gateway or NAS shell changes require separate authorization. The earlier compatibility preflight and its limitations remain historical evidence in the entry below and in document 07.
+- **Evidence:** Jared's final decision in this task and the previously recorded 2026-12-14 host verification in document 07 and the entries below. The numbered-runbook, document-link, publisher source-selection, lint, and whitespace checks passed. No new live verification was performed for this documentation closeout. The isolated site preview could not run because Docker access was denied and noninteractive sudo required a password; rendered-page verification remains unperformed.
+- **Outstanding:** Preserve the recorded Rotom and PVE shell verification limits, Gateway and NAS reboot or firmware-update persistence limits, NAS firmware and package-method findings, independent recovery safeguards, and the standing Jared-executed PVE requirement. These limitations do not reopen the accepted Bash decision or the completed server implementation.
+
 ## 2026-12-14 — Recheck Gateway and NAS Zsh compatibility and persistence
 
 - **Files changed:** `runbook/07-Users-and-Permissions.md` and this history file. No live appliance configuration changed.
