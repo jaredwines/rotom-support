@@ -173,6 +173,10 @@ require_text 04-NAS-and-Storage.md "## Diagnose and Recover a Configured NAS Mou
 require_text 04-NAS-and-Storage.md "mnt-nas\\x2dlibraries.automount"
 require_text 04-NAS-and-Storage.md "rotom-nas-docker-recovery.service"
 require_text 05-Backup-and-Restore.md "## Run and Verify Rotom Restic Backup"
+require_text 05-Backup-and-Restore.md "## Complete Infisical Recovery Plan"
+require_text 05-Backup-and-Restore.md "authenticated human sign-in and MFA"
+require_text 01-Rotom-Server-Inventory.md '05-Backup-and-Restore.md#complete-infisical-recovery-plan'
+require_text 02-Docker-Services.md '05-Backup-and-Restore.md#complete-infisical-recovery-plan'
 require_text 05-Backup-and-Restore.md "## Rehearse a Complete Rotom Restic Restore in Isolation"
 require_text 05-Backup-and-Restore.md 'image_id="$(sudo docker inspect "$db_container" --format '\''{{.Image}}'\'')"'
 require_text 05-Backup-and-Restore.md "Both exact image IDs used by the running database containers must already exist locally"

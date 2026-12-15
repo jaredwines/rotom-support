@@ -8,7 +8,7 @@
 **Document role:** Canonical source for Docker/Compose deployment, service contracts, and application operations
 **Scope:** Rotom workload layer; the runtime reference records the current supported deployment and observed runtime discrepancy
 **Baseline verified:** Mixed evidence dates; see section-level evidence notes  
-**Documentation updated:** 2026-12-14 — Gate new authenticated Web UI exposure on credential verification
+**Documentation updated:** 2026-12-14 — Route complete Infisical recovery and retain Web UI credential gate
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `03-Network-and-Domains.md`, `04-NAS-and-Storage.md`, `05-Backup-and-Restore.md`, `06-Maintenance-and-Automation.md`, `07-Users-and-Permissions.md`
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
 **Maintenance rules:** [00 — RS maintenance contract](00-Rotom-Change-Log.md#current-documentation-maintenance-rules)
@@ -29,6 +29,7 @@
 
 - For an outage of a supported Docker-backed website, use [Diagnose and Recover a Docker-Backed Website](#diagnose-and-recover-a-docker-backed-website). That procedure excludes database-backed applications.
 - For another application failure, establish its [current service contract](#2-current-service-contracts), exact Compose path, desired state, and applicable procedure below. If no recovery procedure covers the failure, retain read-only evidence and obtain a service-specific recovery plan before changing state.
+- For complete loss or recovery testing of Infisical and all contents at `secrets.rotom.casa`, use [document 05 — Complete Infisical Recovery Plan](05-Backup-and-Restore.md#complete-infisical-recovery-plan); this document retains the deployment contract.
 - Before deploying a new Docker application or adding its Homepage entry, use [Register a New Docker Application and Homepage Entry](#register-a-new-docker-application-and-homepage-entry).
 - For a completed movie or show missing from Jellyfin, follow [Completed Media Import Contract](#completed-media-import-contract) from the payload through Radarr or Sonarr import to Jellyfin detection.
 - To cancel a Seerr request that has already reached Sonarr, Radarr, or qBittorrent, use [Cancel an Active Seerr Delivery](#cancel-an-active-seerr-delivery). Do not assume deleting a Seerr request cancels downstream work.

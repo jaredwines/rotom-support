@@ -4,6 +4,14 @@
 
 ## Change History
 
+## 2026-12-14 — Plan complete recovery of secrets.rotom.casa
+
+- **Files changed:** `runbook/01-Rotom-Server-Inventory.md`, `runbook/02-Docker-Services.md`, `runbook/05-Backup-and-Restore.md`, `runbook/07-Users-and-Permissions.md`, `guide/PVE-and-Rotom-Total-Loss-Recovery.md`, `internals/tooling/test-rr-runbooks`, `internals/tooling/test-guides`, and this history file.
+- **Status:** Proposed, documentation only. No credential, key, vault, backup, host, or escrow state changed.
+- **Changes:** Add the canonical plan for restoring the full Infisical instance and everything hosted at `secrets.rotom.casa`, route it from the task index, service runbook, identity runbook, and total-loss guide, and identify the independent data and bootstrap requirements for a whole-site loss. Preserve the accepted on-site backup policy. Record the read-only personal-project audit without treating it as a cleanup decision.
+- **Evidence:** Jared clarified that the target is everything on `secrets.rotom.casa`. Optimon Planning Methodology `universal-ai-planning-process.md` blob `f1263f2b45dbfa5fd822d325ae57b10e7cdcc699` supplied the ten-stage planning baseline. Existing RS documents 02, 03, 05, and 07 and the total-loss guide supplied the current recovery and authority boundaries; the 2026-12-14 read-only vault/source comparison supplied the specific SSH findings.
+- **Outstanding:** Complete vault-wide inventory, independent bootstrap and whole-site source decision, post-expansion backup proof, authenticated retrieval from an isolated restored Infisical instance, and all-scope reconciliation remain unverified. The written plan is not a recovery-readiness result.
+
 ## 2026-12-14 — Extend Codex password-or-key SSH to Gateway, NAS, and PVE
 
 - **Files changed:** `runbook/07-Users-and-Permissions.md`, `internals/tooling/test-rr-runbooks`, and this history file; outside RS, the `codex` SSH Match blocks changed on Gateway, NAS, and PVE. Rotom's earlier change remains documented in the preceding entry.
