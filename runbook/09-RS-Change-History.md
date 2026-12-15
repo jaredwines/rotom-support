@@ -4,6 +4,13 @@
 
 ## Change History
 
+## 2026-12-14 — Extend Codex password-or-key SSH to Gateway, NAS, and PVE
+
+- **Files changed:** `runbook/07-Users-and-Permissions.md`, `internals/tooling/test-rr-runbooks`, and this history file; outside RS, the `codex` SSH Match blocks changed on Gateway, NAS, and PVE. Rotom's earlier change remains documented in the preceding entry.
+- **Status:** Implemented and verified on Gateway and NAS under Jared's scoped request and on PVE under his explicit one-task override of the standing Jared-executes boundary. That boundary remains in force for future PVE work.
+- **Evidence:** Each host's existing `codex` password was set, effective SSH initially required `publickey`, and a metadata-matched key-only SSH configuration backup was retained. After each targeted edit, `sshd -t` passed; effective `codex` settings offered password and public-key authentication with `AuthenticationMethods any`; root or `jared` settings remained as before; `ssh` reloaded and stayed active; a fresh key-only `codex-*` login succeeded; and no systemd units were failed. NAS retained its `root`, `unifi-drive-ssh`, and `codex` group allowlist and the restricted rsync `ForceCommand`.
+- **Outstanding:** Actual password login from Jared's phone, independent off-network reachability, and appliance reboot or update persistence were not tested. The Rotom client aliases still use keys only.
+
 ## 2026-12-14 — Record Rotom Codex SSH password-or-key access
 
 - **Files changed:** `runbook/07-Users-and-Permissions.md`, `internals/tooling/test-rr-runbooks`, and this history file; outside RS, Rotom's `/etc/ssh/sshd_config` gained the authorized `codex` password-or-key exception.

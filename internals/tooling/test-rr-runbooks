@@ -182,8 +182,8 @@ require_text 05-Backup-and-Restore.md "Changes Rotom and protected storage/repos
 require_text 06-Maintenance-and-Automation.md "## Investigate a Failed Timer or Automation"
 require_text 06-Maintenance-and-Automation.md "## Verify or Recover Repository Publication"
 require_text 07-Users-and-Permissions.md "## Diagnose an Identity, Ownership, or Access Failure"
-require_text 07-Users-and-Permissions.md "Current Rotom-only exception, verified 2026-12-14"
-require_text 07-Users-and-Permissions.md 'Gateway, NAS, and PVE remain key-only for `codex`.'
+require_text 07-Users-and-Permissions.md "Current four-server policy, verified 2026-12-14"
+require_text 07-Users-and-Permissions.md 'preserve the separate `/etc/ssh/sshd_config.d/20-codex.conf` and its `AllowGroups codex` line'
 require_text 01-Rotom-Server-Inventory.md "Choose Infisical or a local secret file"
 require_text 07-Users-and-Permissions.md "### Choose Infisical or a local secret file"
 require_text 07-Users-and-Permissions.md "Infisical does not currently inject these runtime inputs."
