@@ -4,6 +4,13 @@
 
 ## Change History
 
+## 2026-12-14 — Verify Blastoise Codex access and both client-key recovery folders
+
+- **Files changed:** `runbook/01-Rotom-Server-Inventory.md`, `runbook/07-Users-and-Permissions.md`, and this history file; outside RS, Blastoise's four client key pairs and SSH aliases, the four server `codex` authorized-key files, and Rotom Personal Recovery `/ssh/Blastoise`.
+- **Status:** Implemented and verified for the four dedicated aliases and recovery values. No server account, sudo, or daemon policy changed in this phase.
+- **Evidence:** Four distinct Blastoise public-key fingerprints were parsed before targeted append; each server file then held the existing Wartortle key plus the matching Blastoise key with `codex:codex` ownership and mode `0600`, and Mac login still worked. Jared's PowerShell 5.1 transcript showed four key-only `codex` logins, password-prompted `sudo -v`, UID `0` from a separate session, and `sudo -K`. Jared's Blastoise Codex handoff reports `ssh -G` checks, personal Infisical CLI upload of eight new key values and the updated config to `/ssh/Blastoise`, exact-byte retrieval matches for all nine, and temporary-file removal. A separate authenticated personal CLI retrieval matched all nine Wartortle values to the Mac files.
+- **Outstanding:** The Windows client config, known-host entries, and Infisical byte checks were reported by the Blastoise session and not independently inspected on the Mac. A newer scheduled recovery backup and Gateway/NAS reboot or update persistence remain unverified.
+
 ## 2026-12-14 — Remove retired Codex migration rollback copies
 
 - **Files changed:** `runbook/07-Users-and-Permissions.md` and this history file; outside RS, Jared's retired Rotom checkout and resolver copy, and the root-only `jared-codex` sudo rule copies on Rotom and PVE.
