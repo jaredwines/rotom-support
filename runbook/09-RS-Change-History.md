@@ -4,6 +4,13 @@
 
 ## Change History
 
+## 2026-12-14 — Configure Rotom Codex Zsh and preflight other servers
+
+- **Files changed:** `runbook/01-Rotom-Server-Inventory.md`, `runbook/07-Users-and-Permissions.md`, and this history file; outside RS, only Rotom `codex`'s user-scoped `.oh-my-zsh`, `.zshrc`, and NSS login shell.
+- **Status:** Implemented and verified on Rotom. Gateway and NAS stopped at appliance compatibility or package-persistence preflight; PVE administration remains Jared-executed and pending. No SSH credential, sudo policy, personal account, or appliance configuration changed.
+- **Evidence:** Rotom already had Zsh 5.9; its `codex` shell changed from `/bin/bash` to `/usr/bin/zsh` after the official Oh My Zsh checkout at `119916dfc2629d3878b9b7ab33282249ac1856e1` and `.zshrc` passed syntax and interactive checks. A fresh local interactive login loaded the theme, git plugin, and disabled update mode; Codex CLI `0.163.0`, `rs`, Bash, and sudo remained available. Noninteractive Zsh and explicit Bash commands ran. The existing 120-minute global sudo entitlement remained, and `sudo -K` made a fresh noninteractive sudo command require a password. Gateway firmware `6.0.19` had an overlay-backed root/home and a Zsh APT candidate but no verified supported update-persistence method; NAS had an overlay-backed root/home and no Zsh APT candidate. PVE had Zsh 5.9 and Git but no `codex` Oh My Zsh or Zsh configuration. All three remote accounts remained `/bin/bash`.
+- **Outstanding:** Independent inbound Rotom SSH, reboot and firmware-update persistence, password-prompted sudo after clearing the ticket, and personal recovery were not rechecked in this session. NAS firmware identity and a supported package path remain unresolved. Jared must perform and verify the PVE shell change using the procedure in document 07.
+
 ## 2026-12-14 — Verify Rotom Codex SSH access to Gateway, NAS, and PVE
 
 - **Files changed:** `runbook/01-Rotom-Server-Inventory.md`, `runbook/07-Users-and-Permissions.md`, and this history file; outside RS, Rotom's `codex` SSH config, three distinct client key pairs and host-trust entries, and the three destination `codex` authorized-key files.

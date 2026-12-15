@@ -6,7 +6,7 @@
 **Document role:** Canonical source for Linux accounts, UID/GID identities, groups, privileges, ACLs, and access policy
 **Hosts:** PVE hypervisor `pve`, Debian VM `rotom`, Cloud Gateway Ultra, and UNAS 2
 **Baseline verified:** Current state reconciled through 2026-10-15; SSH client and access evidence updated through 2026-10-24; Command Center exception verified 2026-10-24; Sambee ownership boundary verified 2026-11-09; see outstanding items for remaining verification
-**Documentation updated:** 2026-12-14 — Record Rotom Codex outbound SSH access
+**Documentation updated:** 2026-12-14 — Record Codex shell implementation and appliance limits
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `02-Docker-Services.md`, `04-NAS-and-Storage.md`, `06-Maintenance-and-Automation.md`  
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
 **Maintenance rules:** [00 — RS maintenance contract](00-Rotom-Change-Log.md#current-documentation-maintenance-rules)
@@ -31,6 +31,7 @@
 - Recover Jared's Blastoise or Wartortle SSH client files: use [Personal SSH file recovery](#personal-ssh-file-recovery).
 - Use or repair dedicated `codex` SSH access from Wartortle or Blastoise: use [Wartortle Codex SSH administration](#wartortle-codex-ssh-administration) and [Blastoise Codex SSH administration](#blastoise-codex-ssh-administration).
 - Use or repair dedicated `codex` SSH access from Rotom to Gateway, NAS, or PVE: use [Rotom Codex outbound SSH administration](#rotom-codex-outbound-ssh-administration).
+- Configure or recover a `codex` interactive shell: use [Codex interactive shell configuration](#codex-interactive-shell-configuration).
 
 ## Diagnose an Identity, Ownership, or Access Failure
 
@@ -131,6 +132,30 @@ The three destination host-key fingerprints were compared with output from Warto
 Rotom's direct `ssh -G` checks selected the intended account, address, and single key for each alias. All three key-only logins returned the expected host and `codex` UID; one unrelated Rotom key was rejected on each destination. Each matching public key was present in its destination `authorized_keys`, which retained the two earlier client keys and remained `codex:codex` mode `0600`. From Rotom, Jared entered the existing `codex` password at `sudo -v` on each destination; `sudo -n id -u` returned `0` from a separate connection. After `sudo -K`, a fresh noninteractive sudo attempt required a password on all three. Each host reported zero failed systemd units. Gateway and NAS reboot or firmware-update persistence remains untested.
 
 For a new or repaired Rotom client path, follow the [identity and access preflight](#outcome-boundaries-and-preflight) and the applicable [targeted repair and verification contract](#targeted-repair-verification-and-recovery); change server policy only if separately authorized and the preflight shows it is missing. Verify the destination host key against an independent trusted session before changing Rotom host trust, preserve all existing authorized keys, and append only the matching Rotom public key. Use `ssh -G` and a direct key-only login from Rotom, reject an unrelated key, confirm Jared's independent personal access, and test password-prompted sudo plus separate-session use and ticket clearing. **PVE destination administration remains Jared-executed.** Keep the Gateway and NAS appliance restrictions and personal recovery paths intact. Do not use Jared's credentials or another host as a proxy, and do not SSH from Rotom to itself.
+
+## Codex interactive shell configuration
+
+### Outcome, entry conditions, and exclusions
+
+Use Zsh as the interactive login shell for an existing server `codex` account, with user-scoped [Oh My Zsh](https://github.com/ohmyzsh/ohmyzsh), `robbyrussell`, the `git` plugin, and automatic updates disabled. Explicit Bash shebangs and Bash automation remain Bash. This procedure does not change personal users, credentials, SSH or sudo policy, service accounts, or appliance firmware. PVE administration is **Jared-executed** under the existing identity contract.
+
+### Read-only preflight and stop conditions
+
+**Read-only**
+
+Confirm the target `codex` identity and current NSS shell with `id codex` and `getent passwd codex`; inspect its home, existing `.zshrc`, `.zprofile`, `.zshenv`, and `.oh-my-zsh` before writing. Check `command -v zsh`, `zsh --version`, `/etc/shells`, package availability, user home ownership and persistence, Git and upstream access, and the independent personal or console recovery path. Keep an existing Bash or administrator session open. For an appliance, establish firmware compatibility and package and account persistence through updates before installing or selecting Zsh. An APT candidate alone does not establish appliance support or persistence. Stop the affected host on an unsupported package path, unavailable package, ambiguous pre-existing configuration, unverified recovery, or permission failure. Do not force a UniFi appliance overlay or change package sources to satisfy this procedure.
+
+### Smallest targeted action and verification
+
+**Changes Rotom**
+
+Reuse a working Zsh binary and compatible Oh My Zsh checkout. For a new checkout, clone only the official upstream repository into `codex`'s home, verify the Git origin and revision, and confirm the selected theme and plugin exist. Preserve any existing shell configuration before editing. Configure `.zshrc` with `ZSH="$HOME/.oh-my-zsh"`, `zstyle ':omz:update' mode disabled`, `ZSH_THEME="robbyrussell"`, `plugins=(git)`, and `source "$ZSH/oh-my-zsh.sh"`. Test `zsh -n ~/.zshrc` and a fresh interactive Zsh for the theme, plugin, update mode, Codex path, sudo path, and Bash path **before** changing the NSS login shell. Use the verified path from `/etc/shells` for the targeted `codex` shell change; never alter another account. Test a fresh interactive login, a noninteractive shell, explicit Bash scripts, Codex CLI, `rs`, sudo entitlement and password requirement, and independent recovery. Restore the recorded prior shell from the retained administrator session if the new login fails; preserve the user configuration for diagnosis. Recheck after Zsh, Oh My Zsh, login, firmware, or appliance updates.
+
+**Current, verified 2026-12-14:** Rotom `codex` has `/usr/bin/zsh` 5.9 as its NSS login shell. Its new `/home/codex/.oh-my-zsh` is a `codex`-owned checkout of official upstream commit `119916dfc2629d3878b9b7ab33282249ac1856e1`; `.zshrc` is `codex:codex` mode `0644` with the settings above. A fresh local interactive login loaded the theme, git alias, and disabled update mode; Codex CLI `0.163.0`, `rs`, sudo, and Bash were reachable. A noninteractive Zsh and an explicitly invoked Bash command ran. Inbound SSH from an independent client, reboot persistence, and a fresh password-prompted sudo test after ticket clearing were not observed in this session. The prior shell was `/bin/bash`; an existing Bash session was retained during the change.
+
+**Gateway and NAS — blocked 2026-12-14:** Both `codex` accounts remain `/bin/bash`, with no Zsh or Oh My Zsh installed. Gateway firmware reported `6.0.19`; its overlay-backed root and home and APT metadata showed Zsh candidate `5.9-8+b25`, but no supported firmware-update persistence path was established. NAS also uses an overlay-backed root and home; its current APT metadata showed no Zsh candidate, and its firmware version and supported persistence path were not established. No appliance package, shell, or user configuration was changed. Recheck firmware, supported package method, and persistence before attempting this work; retain the existing Bash and personal administrator paths.
+
+PVE status, 2026-12-14: `codex` remains `/bin/bash`; `/usr/bin/zsh` 5.9 and Git are present, while `.zshrc` and `.oh-my-zsh` are absent. The `codex` home is `codex:codex` mode `0700`. Jared must keep an independent administrator session available, perform the same user-scoped upstream and Zsh tests, then change only the `codex` login shell and verify a new `pve-codex` login. No PVE shell or configuration change was made in this session.
 
 ## Infisical Credential Workflow
 
