@@ -4,6 +4,14 @@
 
 ## Change History
 
+## 2026-12-15 — Harden and reverify ChatGPT Desktop Commander on Rotom
+
+- **Files changed:** `runbook/01-Rotom-Server-Inventory.md`, `runbook/07-Users-and-Permissions.md`, `internals/tooling/test-rr-runbooks`, and this history file; outside RS, `/etc/systemd/system/desktop-commander.service.d/20-filesystem-sandbox.conf` on Rotom. The private HIS project system was updated separately.
+- **Status:** Implemented and verified on Rotom. No destination account, SSH key, dispatcher, firmware, backup, or recovery client changed.
+- **Changes:** Add a root-owned systemd drop-in with `ProtectSystem=strict`, `ProtectHome=yes`, and `ReadWritePaths=/opt/desktop-commander`, preserving the agent's existing `desktopcmd` identity, `NoNewPrivileges`, private temporary directory, and state under `/opt`. Add a concise ChatGPT diagnostic and agent-recovery path to document 07 and route the result from 01. Do not add agents or scheduled probes.
+- **Evidence:** Before activation, an isolated transient unit could read the agent SSH config and write its state, while `/home` was hidden and `/etc` read-only. The merged unit passed `systemd-analyze verify`; after restart it was active as `desktopcmd` and reappeared online in ChatGPT Desktop Commander. Actual connected-agent calls returned `identity`, `health`, and `resources` from Gateway, NAS, and PVE, and all three rejected an unknown request. The agent's mount view showed `/etc` read-only and `/opt/desktop-commander` writable, with `/home/codex` hidden. The service retained no-new-privileges and private temporary files.
+- **Outstanding:** An ordinary ChatGPT session with native Codex stopped, host or appliance reboot persistence, Gateway/NAS firmware persistence, and independent Rotom-outage recovery were not tested. Future application updates may need a review of writable paths. Do not treat the agent's own command filters as an SSH security boundary.
+
 ## 2026-12-15 — Route ChatGPT diagnostics when native Codex is unavailable
 
 - **Files changed:** `runbook/01-Rotom-Server-Inventory.md`, `runbook/07-Users-and-Permissions.md`, `internals/tooling/test-rr-runbooks`, and this history file; the private HIS project system was updated separately.
