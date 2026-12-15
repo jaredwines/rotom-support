@@ -195,8 +195,8 @@ require_text 07-Users-and-Permissions.md 'ROTOM_SECONDARY_CREDENTIALS'
 require_text 07-Users-and-Permissions.md 'ROTOM_TERTIARY_CREDENTIALS'
 require_text 07-Users-and-Permissions.md 'If all three are unsuitable, stop for a service-specific compatible credential decision'
 require_text 07-Users-and-Permissions.md 'Changing a shared tier later requires identifying every dependent per-app entry'
-require_text 01-Rotom-Server-Inventory.md "Inspect or recover SSH files in the separate personal Infisical project"
-require_text 07-Users-and-Permissions.md 'the requested existing `/ssh/Gateway` and `/ssh/NAS` folders were absent'
+require_text 01-Rotom-Server-Inventory.md "Inspect or recover client and server SSH files in the separate personal Infisical project"
+require_text 07-Users-and-Permissions.md 'The final folders contain 30 Rotom, 11 Gateway, and 13 NAS entries.'
 require_text 07-Users-and-Permissions.md "### Personal SSH file recovery"
 require_text 07-Users-and-Permissions.md "Each secret is Base64 of the exact original file bytes"
 require_text 07-Users-and-Permissions.md "The **Rotom AI Assistant** machine identity was not granted this project's access"

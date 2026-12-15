@@ -4,6 +4,14 @@
 
 ## Change History
 
+## 2026-12-14 — Complete Rotom, Gateway, and NAS personal SSH recovery expansion
+
+- **Files changed:** `internals/tooling/test-rr-runbooks`, `runbook/01-Rotom-Server-Inventory.md`, `runbook/05-Backup-and-Restore.md`, `runbook/07-Users-and-Permissions.md`, and this history file; outside RS, the Rotom Personal Recovery production project gained the Gateway and NAS folders and 50 new recovery entries.
+- **Status:** Implemented and verified within the three authorized host folders. No source SSH file, SSH access rule, service, backup job, or schedule changed.
+- **Changes:** After Jared authorized creating the two folders missing at the earlier preflight, store exact-byte Base64 copies of the applicable Rotom, Gateway, and NAS client and host key pairs, authorized-key files, trust files, and SSH configuration. Retain account-specific uppercase names and the four pre-existing entries in the three target folders. Update the recovery and backup guidance from the verified result.
+- **Evidence:** The source inventory held 30 Rotom, 11 Gateway, and 13 NAS files. All 15 private/public pairs parsed and matched. The three prior Rotom entries and one prior Gateway entry matched their sources before upload; final export preserved all four values. All 54 final entries decoded to the source bytes, and every source matched its pre-upload bytes. Owner-only memory-backed staging files were absent afterward. Jared's personal CLI read the project while the separate machine identity was denied. Restic's latest listed snapshot `370e8edc` was made at 03:07 PST before this upload; the enabled timer's next run was scheduled for December 15 at 03:01 PST.
+- **Outstanding:** A subsequent scheduled Restic recovery point containing the new entries has not been verified. A broad export of the unrelated Blastoise folder listed 25 names, but direct personal lookups found both omitted `UNASSIGNED_ID_ED25519_ROTOM_WINDOWS` entries; this task did not edit that folder. A full Infisical membership audit, restored-instance authenticated retrieval, all server authorization paths, and appliance firmware-update persistence remain separate checks.
+
 ## 2026-12-14 — Add new Web UI credential provisioning gate
 
 - **Files changed:** `runbook/01-Rotom-Server-Inventory.md`, `runbook/02-Docker-Services.md`, `runbook/03-Network-and-Domains.md`, `runbook/07-Users-and-Permissions.md`, `internals/tooling/test-rr-runbooks`, and this history file.
