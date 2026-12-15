@@ -4,6 +4,13 @@
 
 ## Change History
 
+## 2026-12-14 — Recheck Gateway and NAS Zsh compatibility and persistence
+
+- **Files changed:** `runbook/07-Users-and-Permissions.md` and this history file. No live appliance configuration changed.
+- **Status:** Documentation only, based on read-only verification. Both `codex` accounts remain on Bash; Zsh and Oh My Zsh remain absent. The authorized install request stopped at unresolved package and firmware-update persistence blockers rather than changing the appliance overlays or package sources.
+- **Evidence:** Gateway firmware reported `6.0.19`, and APT simulation proposed Debian arm64 `zsh` 5.9-8+b25 plus `zsh-common`; NAS APT metadata could not locate Zsh. Both hosts use overlay-backed root and home paths. Their enabled `/sbin/ubnt-dpkg-restore` scripts run after firmware updates and select only entries from `/etc/default/ubnt-dpkg-support`; neither list contains Zsh. Key-only `gateway-codex` and `nas-codex` access and the existing `/bin/bash` NSS shells were rechecked.
+- **Outstanding:** A supported persistent Zsh installation and login-shell mechanism remains unestablished for both appliances; NAS firmware version was not resolved. No reboot or firmware-update persistence test was performed.
+
 ## 2026-12-14 — Complete directly authorized PVE Codex shell configuration
 
 - **Files changed:** `runbook/07-Users-and-Permissions.md` and this history file; outside RS, only PVE `codex`'s user-scoped `.oh-my-zsh`, `.zshrc`, and NSS login shell.
