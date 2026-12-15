@@ -4,6 +4,13 @@
 
 ## Change History
 
+## 2026-12-14 — Record Rotom Codex SSH password-or-key access
+
+- **Files changed:** `runbook/07-Users-and-Permissions.md`, `internals/tooling/test-rr-runbooks`, and this history file; outside RS, Rotom's `/etc/ssh/sshd_config` gained the authorized `codex` password-or-key exception.
+- **Status:** Implemented on Rotom and documented. Gateway, NAS, and PVE retain key-only `codex` SSH.
+- **Evidence:** Before the edit, effective `sshd -T -C` required `publickey` and disabled password login for Rotom `codex`; the account password was set. A metadata-matched local SSH configuration backup was retained. After the targeted edit, `sshd -t` passed, `ssh` reloaded and remained active, effective `codex` settings offered public-key and password authentication with `AuthenticationMethods any`, `jared` settings were unchanged, and no systemd units were failed.
+- **Outstanding:** A real password login from Jared's phone, a fresh key login from Wartortle or Blastoise, and independent off-network reachability were not tested in this session.
+
 ## 2026-12-14 — Complete Rotom, Gateway, and NAS personal SSH recovery expansion
 
 - **Files changed:** `internals/tooling/test-rr-runbooks`, `runbook/01-Rotom-Server-Inventory.md`, `runbook/05-Backup-and-Restore.md`, `runbook/07-Users-and-Permissions.md`, and this history file; outside RS, the Rotom Personal Recovery production project gained the Gateway and NAS folders and 50 new recovery entries.

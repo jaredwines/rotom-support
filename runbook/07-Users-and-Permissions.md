@@ -6,7 +6,7 @@
 **Document role:** Canonical source for Linux accounts, UID/GID identities, groups, privileges, ACLs, and access policy
 **Hosts:** PVE hypervisor `pve`, Debian VM `rotom`, Cloud Gateway Ultra, and UNAS 2
 **Baseline verified:** Current state reconciled through 2026-10-15; SSH client and access evidence updated through 2026-10-24; Command Center exception verified 2026-10-24; Sambee ownership boundary verified 2026-11-09; see outstanding items for remaining verification
-**Documentation updated:** 2026-12-14 — Add new authenticated Web UI credential gate
+**Documentation updated:** 2026-12-14 — Record Rotom-only Codex SSH password-or-key access
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `02-Docker-Services.md`, `04-NAS-and-Storage.md`, `06-Maintenance-and-Automation.md`  
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
 **Maintenance rules:** [00 — RS maintenance contract](00-Rotom-Change-Log.md#current-documentation-maintenance-rules)
@@ -101,7 +101,7 @@ Defaults:codex timestamp_type=global
 Defaults:codex timestamp_timeout=120
 ```
 
-Validate it with `visudo -cf /etc/sudoers.d/codex` and inspect `sudo -l -U codex`. On Rotom, Gateway, and PVE, preserve a metadata-matched backup before appending the following block at the end of `/etc/ssh/sshd_config`. On NAS, the separate `/etc/ssh/sshd_config.d/20-codex.conf` first adds `AllowGroups codex` to the existing root and `unifi-drive-ssh` allowlist, then has the same Match block:
+Validate it with `visudo -cf /etc/sudoers.d/codex` and inspect `sudo -l -U codex`. On Gateway and PVE, preserve a metadata-matched backup before appending the following block at the end of `/etc/ssh/sshd_config`. On NAS, the separate `/etc/ssh/sshd_config.d/20-codex.conf` first adds `AllowGroups codex` to the existing root and `unifi-drive-ssh` allowlist, then has the same Match block. Rotom uses the distinct current block below; do not restore this key-only block there as routine repair:
 
 ```text
 Match User codex
@@ -109,6 +109,17 @@ Match User codex
     KbdInteractiveAuthentication no
     AuthenticationMethods publickey
 ```
+
+**Current Rotom-only exception, verified 2026-12-14:** Jared authorized password-or-key SSH for the existing `codex` account on Rotom. Its existing password remained set, and its `authorized_keys`, sudo rule, and client keys were unchanged. The end of Rotom's `/etc/ssh/sshd_config` now contains:
+
+```text
+Match User codex
+    PasswordAuthentication yes
+    KbdInteractiveAuthentication no
+    AuthenticationMethods any
+```
+
+This permits either the account password or an authorized public key wherever Rotom SSH is reachable. Gateway, NAS, and PVE remain key-only for `codex`. The Wartortle `codex-rotom` client alias still disables password authentication and selects its dedicated key; a separately configured phone client may choose password authentication. Rotom's earlier key-only SSH configuration is retained locally as `/etc/ssh/sshd_config.codex-key-only-20261214` with root ownership and mode `0644` for targeted rollback. For any separately authorized change to this exception, compare the live block and backup first, keep a working local or administrator session, validate with `sshd -t` and effective `sshd -T -C` output for `codex` and `jared`, then reload `ssh`. Verify the intended login methods from their actual clients; if validation or access fails, restore the exact prior file, validate, and reload. Do not copy this password policy to another server without its own authorization. The phone's password login and off-network reachability were not verified in this session.
 
 Check `sshd -t` and effective `sshd -T -C` settings for `codex` and the existing administrator before `systemctl reload ssh`; on NAS also check the UniFi Drive Match. Then verify `ssh codex-HOST` from Wartortle, reject an unrelated key, confirm personal access still works, run `sudo -v` with a password prompt, and confirm `ssh codex-HOST 'sudo -n id -u'` returns `0` from a separate connection. Clear the test ticket with `sudo -K` and check `systemctl --failed`. If SSH validation or access fails, use the retained administrator session to restore the precise prior SSH file or remove only the new drop-in, validate, and reload; preserve the account for targeted diagnosis rather than recursively changing permissions or deleting unrelated keys.
 
@@ -257,7 +268,7 @@ If retrieval, decoding, or key validation fails, keep the working client files u
 | Host | Account | Current access |
 |---|---|---|
 | Rotom | `jared` | Primary human administrator; ordinary password-prompted sudo and personal GitHub access. The former `jared`-specific global sudo timestamp rule was retired on 2026-12-14 |
-| Rotom | `codex` (`1003:1003`) | Regular account with password-prompted sudo, dedicated SSH access from Wartortle and Blastoise, direct dedicated outbound SSH to Gateway, NAS, and PVE, and the active `/home/codex/rotom-support` checkout. Its separate GitHub deploy key is scoped to the RS repository |
+| Rotom | `codex` (`1003:1003`) | Regular account with password-prompted sudo and password-or-key SSH login on Rotom; dedicated key-based SSH access from Wartortle and Blastoise, direct dedicated outbound SSH to Gateway, NAS, and PVE, and the active `/home/codex/rotom-support` checkout. Its separate GitHub deploy key is scoped to the RS repository |
 | Rotom | `fran` (`1002:1002`) | Full sudo; groups include `users` and Docker GID `989` |
 | PVE | `jared` | Primary administrator |
 | PVE | `fran` (`1001:1001`) | Sudo, `users`, `systemd-journal`, and propagated PVE Administrator role |
