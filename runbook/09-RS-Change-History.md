@@ -4,6 +4,13 @@
 
 ## Change History
 
+## 2026-12-15 — Route ChatGPT diagnostics when native Codex is unavailable
+
+- **Files changed:** `runbook/01-Rotom-Server-Inventory.md`, `runbook/07-Users-and-Permissions.md`, `internals/tooling/test-rr-runbooks`, and this history file; the private HIS project system was updated separately.
+- **Status:** Documentation only. No account, key, agent, destination, or infrastructure setting changed.
+- **Changes:** State that ChatGPT can and should use the existing authorized Desktop Commander connection for `identity`, `health`, and `resources` on a verified, reachable Gateway, NAS, or PVE when native Codex is unavailable. Clarify that the Codex CLI is not a runtime dependency, while the destination `codex` SSH account and all forced-command restrictions remain required. Route the task from document 01 and preserve the stop condition for an unavailable or unverified path.
+- **Evidence:** The preceding dated entries record actual ChatGPT Desktop Commander diagnostics and denial checks on all three destinations. This update records the intended use of that verified path; it does not retest connectivity, reboot persistence, or independent Rotom-outage recovery.
+
 ## 2026-12-15 — Activate restricted Desktop Commander diagnostics on PVE
 
 - **Files changed:** `runbook/01-Rotom-Server-Inventory.md`, `runbook/07-Users-and-Permissions.md`, and this history file; outside RS, PVE `/usr/local/sbin/desktopcmd-diagnostics` and the `codex` authorized-key file.
