@@ -4,6 +4,13 @@
 
 ## Change History
 
+## 2026-12-14 — Complete directly authorized PVE Codex shell configuration
+
+- **Files changed:** `runbook/07-Users-and-Permissions.md` and this history file; outside RS, only PVE `codex`'s user-scoped `.oh-my-zsh`, `.zshrc`, and NSS login shell.
+- **Status:** Implemented and verified through `pve-codex` after Jared explicitly superseded the earlier Jared-executed PVE requirement for this Phase 5 shell task. The standing PVE administration boundary remains in place for other work. Gateway and NAS remain at their documented preflight stops.
+- **Evidence:** PVE `codex` was UID:GID `1002:1002` with a private `0700` home on ext4, Bash login shell, and pre-existing Zsh 5.9 but no Zsh configuration. The official Oh My Zsh checkout matched upstream commit `119916dfc2629d3878b9b7ab33282249ac1856e1`; `.zshrc` syntax and startup tests passed before the shell switch. A retained Bash session remained available. A new interactive SSH login loaded the requested theme, git plugin, and disabled update mode. Noninteractive SSH used Zsh, explicit Bash still worked, sudo returned UID `0` with the existing ticket, and after `sudo -K` required a password again. Zero systemd units were failed. PVE has no installed Codex CLI; Rotom's Codex used the dedicated alias.
+- **Outstanding:** Reboot persistence, a new password-prompted sudo authorization, and personal recovery were not retested in this session. The earlier entry below remains the dated record of the state before this PVE change.
+
 ## 2026-12-14 — Configure Rotom Codex Zsh and preflight other servers
 
 - **Files changed:** `runbook/01-Rotom-Server-Inventory.md`, `runbook/07-Users-and-Permissions.md`, and this history file; outside RS, only Rotom `codex`'s user-scoped `.oh-my-zsh`, `.zshrc`, and NSS login shell.

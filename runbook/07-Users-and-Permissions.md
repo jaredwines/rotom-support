@@ -6,7 +6,7 @@
 **Document role:** Canonical source for Linux accounts, UID/GID identities, groups, privileges, ACLs, and access policy
 **Hosts:** PVE hypervisor `pve`, Debian VM `rotom`, Cloud Gateway Ultra, and UNAS 2
 **Baseline verified:** Current state reconciled through 2026-10-15; SSH client and access evidence updated through 2026-10-24; Command Center exception verified 2026-10-24; Sambee ownership boundary verified 2026-11-09; see outstanding items for remaining verification
-**Documentation updated:** 2026-12-14 — Record Codex shell implementation and appliance limits
+**Documentation updated:** 2026-12-14 — Verify PVE Codex Zsh after direct Phase 5 authorization
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `02-Docker-Services.md`, `04-NAS-and-Storage.md`, `06-Maintenance-and-Automation.md`  
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
 **Maintenance rules:** [00 — RS maintenance contract](00-Rotom-Change-Log.md#current-documentation-maintenance-rules)
@@ -155,7 +155,7 @@ Reuse a working Zsh binary and compatible Oh My Zsh checkout. For a new checkout
 
 **Gateway and NAS — blocked 2026-12-14:** Both `codex` accounts remain `/bin/bash`, with no Zsh or Oh My Zsh installed. Gateway firmware reported `6.0.19`; its overlay-backed root and home and APT metadata showed Zsh candidate `5.9-8+b25`, but no supported firmware-update persistence path was established. NAS also uses an overlay-backed root and home; its current APT metadata showed no Zsh candidate, and its firmware version and supported persistence path were not established. No appliance package, shell, or user configuration was changed. Recheck firmware, supported package method, and persistence before attempting this work; retain the existing Bash and personal administrator paths.
 
-PVE status, 2026-12-14: `codex` remains `/bin/bash`; `/usr/bin/zsh` 5.9 and Git are present, while `.zshrc` and `.oh-my-zsh` are absent. The `codex` home is `codex:codex` mode `0700`. Jared must keep an independent administrator session available, perform the same user-scoped upstream and Zsh tests, then change only the `codex` login shell and verify a new `pve-codex` login. No PVE shell or configuration change was made in this session.
+PVE current, verified 2026-12-14: Jared explicitly authorized direct Phase 5 PVE shell work through `pve-codex` as a task-specific exception to the standing Jared-executed administration rule. The `codex` NSS login shell is now `/usr/bin/zsh` 5.9. Its previously absent `.oh-my-zsh` was cloned from official upstream at commit `119916dfc2629d3878b9b7ab33282249ac1856e1`, and `.zshrc` is `codex:codex` mode `0644` with the standard settings above. The private `0700` home is on PVE's ext4 root filesystem; newly cloned startup code was made non-group-writable. A Bash SSH session was retained during the change. A fresh interactive `pve-codex` login loaded `robbyrussell`, the git alias, and disabled update mode. Noninteractive SSH used Zsh 5.9; an explicit Bash script ran. Existing sudo policy still allowed UID `0` with a prior ticket and required a password after `sudo -K`; zero failed systemd units were reported. The Codex CLI is not installed on PVE; Rotom's Codex reached PVE through the verified alias. Reboot persistence, a fresh password-prompted sudo authorization, and independent personal recovery were not rechecked in this session. Standing PVE administration remains Jared-executed outside this explicit Phase 5 exception.
 
 ## Infisical Credential Workflow
 
