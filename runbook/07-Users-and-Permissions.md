@@ -6,7 +6,7 @@
 **Document role:** Canonical source for Linux accounts, UID/GID identities, groups, privileges, ACLs, and access policy
 **Hosts:** PVE hypervisor `pve`, Debian VM `rotom`, Cloud Gateway Ultra, and UNAS 2
 **Baseline verified:** Current state reconciled through 2026-10-15; SSH client and access evidence updated through 2026-10-24; Command Center exception verified 2026-10-24; Sambee ownership boundary verified 2026-11-09; see outstanding items for remaining verification
-**Documentation updated:** 2026-12-14 — Record Blastoise Codex SSH access and client-key recovery
+**Documentation updated:** 2026-12-14 — Record Rotom Codex outbound SSH access
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `02-Docker-Services.md`, `04-NAS-and-Storage.md`, `06-Maintenance-and-Automation.md`  
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
 **Maintenance rules:** [00 — RS maintenance contract](00-Rotom-Change-Log.md#current-documentation-maintenance-rules)
@@ -30,6 +30,7 @@
 - Choose a credential source, retrieve a requested Rotom login, or explicitly add/update a credential: use [Choose Infisical or a local secret file](#choose-infisical-or-a-local-secret-file).
 - Recover Jared's Blastoise or Wartortle SSH client files: use [Personal SSH file recovery](#personal-ssh-file-recovery).
 - Use or repair dedicated `codex` SSH access from Wartortle or Blastoise: use [Wartortle Codex SSH administration](#wartortle-codex-ssh-administration) and [Blastoise Codex SSH administration](#blastoise-codex-ssh-administration).
+- Use or repair dedicated `codex` SSH access from Rotom to Gateway, NAS, or PVE: use [Rotom Codex outbound SSH administration](#rotom-codex-outbound-ssh-administration).
 
 ## Diagnose an Identity, Ownership, or Access Failure
 
@@ -121,6 +122,16 @@ After comparing the four supplied public keys and fingerprints, each was appende
 
 For a new client, create distinct per-host keys locally, verify each private/public pair, and add only its public key to the matching account after the [identity and access preflight](#outcome-boundaries-and-preflight). Preserve the existing authorized keys and personal access. Verify the new alias selects only its intended key, then repeat key-only login and password-prompted, separate-session sudo checks. PVE server changes remain **Jared executes**. Gateway and NAS reboot/update persistence is untested; recheck after updates and repair only missing access. Recover Blastoise client files through [Personal SSH file recovery](#personal-ssh-file-recovery).
 
+## Rotom Codex outbound SSH administration
+
+**Current, verified 2026-12-14:** Rotom runs locally as the existing `codex` account (`1003:1003`) and does not SSH to itself. Its `/home/codex/.ssh/config` has `gateway-codex` (`192.168.1.1`), `nas-codex` (`192.168.1.70`), and `pve-codex` (`192.168.1.68`) aliases for direct SSH to each destination's existing `codex` account. Each alias selects its own `id_ed25519_codex_{gateway,nas,pve}` Ed25519 key under `/home/codex/.ssh`, with `IdentitiesOnly yes`, no SSH agent, password or keyboard-interactive authentication disabled, strict host-key checking, and agent forwarding disabled. Each private key is `codex:codex` mode `0600`. Rotom's existing RS-scoped GitHub SSH identity and alias remain separate.
+
+The three destination host-key fingerprints were compared with output from Wartortle's existing verified `*-codex` sessions before adding the matching entries to Rotom's `known_hosts`. Jared's Wartortle transcripts showed the expected destination `codex` identity, home and key-file modes, `sudo` group and password-prompted full sudo with the existing 120-minute global timestamp, `sshd -t` without reported errors, and effective public-key-only `codex` SSH. NAS retained the `root` and `unifi-drive-ssh` allowlist and the restricted rsync `ForceCommand`; Jared's personal `gateway` and `nas` root logins and `pve` login as `jared` worked. Jared executed the PVE-side key append. No destination account, sudo rule, SSH daemon policy, or personal key was changed.
+
+Rotom's direct `ssh -G` checks selected the intended account, address, and single key for each alias. All three key-only logins returned the expected host and `codex` UID; one unrelated Rotom key was rejected on each destination. Each matching public key was present in its destination `authorized_keys`, which retained the two earlier client keys and remained `codex:codex` mode `0600`. From Rotom, Jared entered the existing `codex` password at `sudo -v` on each destination; `sudo -n id -u` returned `0` from a separate connection. After `sudo -K`, a fresh noninteractive sudo attempt required a password on all three. Each host reported zero failed systemd units. Gateway and NAS reboot or firmware-update persistence remains untested.
+
+For a new or repaired Rotom client path, follow the [identity and access preflight](#outcome-boundaries-and-preflight) and the applicable [targeted repair and verification contract](#targeted-repair-verification-and-recovery); change server policy only if separately authorized and the preflight shows it is missing. Verify the destination host key against an independent trusted session before changing Rotom host trust, preserve all existing authorized keys, and append only the matching Rotom public key. Use `ssh -G` and a direct key-only login from Rotom, reject an unrelated key, confirm Jared's independent personal access, and test password-prompted sudo plus separate-session use and ticket clearing. **PVE destination administration remains Jared-executed.** Keep the Gateway and NAS appliance restrictions and personal recovery paths intact. Do not use Jared's credentials or another host as a proxy, and do not SSH from Rotom to itself.
+
 ## Infisical Credential Workflow
 
 **Current, verified 2026-12-07:** Use the self-hosted Infisical **Rotom Credentials** project, `prod` environment, for the 17 migrated Rotom secrets. The separate personal vault is outside this project. The Infisical machine identity **Rotom AI Assistant** has organization role `no-access` and project role `member` (read/write). Its Universal Auth credential is in `/srv/rotom/secrets/rotom-codex/infisical-machine.env`, owned `root:jared`, mode `0640`. The Infisical CLI is installed at `/usr/bin/infisical`. No MCP server or custom lookup helper is used.
@@ -194,7 +205,7 @@ If retrieval, decoding, or key validation fails, keep the working client files u
 | Host | Account | Current access |
 |---|---|---|
 | Rotom | `jared` | Primary human administrator; ordinary password-prompted sudo and personal GitHub access. The former `jared`-specific global sudo timestamp rule was retired on 2026-12-14 |
-| Rotom | `codex` (`1003:1003`) | Regular account with password-prompted sudo, dedicated SSH access from Wartortle, and the active `/home/codex/rotom-support` checkout. Its separate GitHub deploy key is scoped to the RS repository |
+| Rotom | `codex` (`1003:1003`) | Regular account with password-prompted sudo, dedicated SSH access from Wartortle and Blastoise, direct dedicated outbound SSH to Gateway, NAS, and PVE, and the active `/home/codex/rotom-support` checkout. Its separate GitHub deploy key is scoped to the RS repository |
 | Rotom | `fran` (`1002:1002`) | Full sudo; groups include `users` and Docker GID `989` |
 | PVE | `jared` | Primary administrator |
 | PVE | `fran` (`1001:1001`) | Sudo, `users`, `systemd-journal`, and propagated PVE Administrator role |
@@ -217,6 +228,8 @@ Jared's current SSH client configuration on Rotom is `/home/jared/.ssh/config`, 
 The GitHub private key and public key have modes `0600` and `0644`, respectively. On 2026-10-20 the existing GitHub pair was corrected from the misspelled basename `d_ed25519_github` to `id_ed25519_github`; no key was regenerated and no GitHub authorization was changed. `ssh -T git@github.com` then authenticated as GitHub account `jaredwines`. The infrastructure aliases have no dedicated `IdentityFile` or `IdentitiesOnly` setting and were verified through password authentication. The separate `id_ed25519_codex_rotom` pair remains present and was not changed.
 
 This register records access, not expanded authority: ordinary administration on Rotom remains local; appliance root consoles remain limited to targeted troubleshooting; and PVE work remains Jared-executed. Rotom's `codex` account runs its own RS GitHub operations with its repository-specific key; Jared's personal GitHub key stays under his account. Never copy Jared's private key into `codex` or record key contents in RS.
+
+Rotom's separate `codex` SSH client aliases and verified direct Gateway, NAS, and PVE connections are recorded in [Rotom Codex outbound SSH administration](#rotom-codex-outbound-ssh-administration). Jared's personal alias table above remains specific to `/home/jared/.ssh/config`.
 
 ### Fran's Mac SSH access
 

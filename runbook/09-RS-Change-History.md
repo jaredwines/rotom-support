@@ -4,6 +4,13 @@
 
 ## Change History
 
+## 2026-12-14 — Verify Rotom Codex SSH access to Gateway, NAS, and PVE
+
+- **Files changed:** `runbook/01-Rotom-Server-Inventory.md`, `runbook/07-Users-and-Permissions.md`, and this history file; outside RS, Rotom's `codex` SSH config, three distinct client key pairs and host-trust entries, and the three destination `codex` authorized-key files.
+- **Status:** Implemented and verified for direct `gateway-codex`, `nas-codex`, and `pve-codex` access from Rotom. PVE destination administration was Jared-executed. No destination account, sudo rule, SSH daemon policy, or personal credential changed.
+- **Evidence:** Rotom's `ssh -G` selected the intended account, address, and distinct key for each alias; private keys were owner-only. Jared's Wartortle transcripts verified each destination's `codex` preflight, matching host fingerprint, preserved personal login, and targeted public-key append. Rotom key-only logins returned the expected host and UID; an unrelated key was rejected on each target. Each `authorized_keys` retained three entries and `codex:codex` mode `0600`. Password-prompted `sudo -v` led to UID `0` in a separate Rotom SSH session on each host; after `sudo -K`, noninteractive sudo required a password. Each host reported zero failed systemd units.
+- **Outstanding:** Gateway and NAS reboot or firmware-update persistence remains untested. Rotom HIS skill installation and Steam Deck access are separate work; this documentation update does not activate them.
+
 ## 2026-12-14 — Verify Blastoise Codex access and both client-key recovery folders
 
 - **Files changed:** `runbook/01-Rotom-Server-Inventory.md`, `runbook/07-Users-and-Permissions.md`, and this history file; outside RS, Blastoise's four client key pairs and SSH aliases, the four server `codex` authorized-key files, and Rotom Personal Recovery `/ssh/Blastoise`.
