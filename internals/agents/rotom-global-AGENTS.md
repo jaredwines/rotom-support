@@ -6,7 +6,7 @@ This machine is the Rotom Debian VM.
 
 Codex runs on the Rotom Debian VM. For ordinary Rotom administration, run commands locally; do not SSH to `rotom` or `rotom.casa`. On Rotom, both names resolve locally through `/etc/hosts`.
 
-On Jared's Mac, `ssh rotom-codex` connects as `codex` and `ssh rotom` retains Jared's personal administrator access. Do not assume either alias exists on another machine. When an external SSH connection to Rotom is specifically needed, use the source machine's configured endpoint and the account authorized for that task.
+On Jared's Mac, `ssh codex-rotom` connects as `codex` and `ssh rotom` retains Jared's personal administrator access. Do not assume either alias exists on another machine. When an external SSH connection to Rotom is specifically needed, use the source machine's configured endpoint and the account authorized for that task.
 
 If an externally required SSH connection fails, investigate the cause. Use Desktop Commander only as a last resort when SSH cannot perform the task; do not change or bypass its security restrictions. Continue authorized work when safe, and report the SSH failure and any fallback used.
 

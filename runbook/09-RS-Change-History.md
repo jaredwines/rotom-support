@@ -4,6 +4,14 @@
 
 ## Change History
 
+## 2026-12-14 — Standardize current Codex SSH aliases and recovery coverage
+
+- **Files changed:** `internals/agents/rotom-global-AGENTS.md`, `runbook/01-Rotom-Server-Inventory.md`, `runbook/07-Users-and-Permissions.md`, and this history file.
+- **Status:** Implemented and verified on Wartortle and Rotom; Blastoise client-local completion pending. Steam Deck alias is documentation only.
+- **Changes:** Rename the seven active Wartortle and Rotom server aliases to `codex-rotom`, `codex-gateway`, `codex-nas`, and `codex-pve` as applicable, preserving keys, destinations, host trust, personal aliases, and server policy. Update current RS routing and recovery guidance. Wartortle `SSH_CONFIG` was refreshed in personal recovery production; Rotom `codex` `SSH_CONFIG` was added there without changing the existing RS GitHub key secrets.
+- **Evidence:** Seven direct key-only logins succeeded; corresponding `ssh -G` settings matched the saved pre-change configurations apart from the alias name. Zsh Tab completion listed the new aliases on both clients. Both recovery entries were retrieved, decoded, and compared byte for byte with the final client files. Wartortle and Rotom retained owner-only config modes and recoverable local baselines. Fresh read-only AI routing stopped on the temporary discrepancy with older published HIS and RS sources, which were subsequently updated; a post-publication routing check remains due.
+- **Outstanding:** Blastoise must finish its four alias tests, active-reference scan, and exact-byte `SSH_CONFIG` recovery synchronization through its own Codex session. Command Center appdata inspection was blocked by existing filesystem permissions. No Steam Deck access was provisioned.
+
 ## 2026-12-14 — Close out server Codex shell implementation with appliance Bash accepted
 
 - **Files changed:** `runbook/07-Users-and-Permissions.md` and `runbook/09-RS-Change-History.md`.
