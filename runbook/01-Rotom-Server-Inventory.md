@@ -43,7 +43,7 @@ Choose the row that best matches the work. In the destination, read the current-
 | Use or repair Rotom `codex` SSH access to Gateway, NAS, or PVE | [07 — Rotom Codex outbound SSH administration](07-Users-and-Permissions.md#rotom-codex-outbound-ssh-administration) |
 | Configure or recover a server `codex` login shell and Oh My Zsh | [07 — Codex interactive shell configuration](07-Users-and-Permissions.md#codex-interactive-shell-configuration) |
 | Choose Infisical or a local secret file; add or retrieve a Rotom credential | [07 — credential source decision and Infisical workflow](07-Users-and-Permissions.md#choose-infisical-or-a-local-secret-file) |
-| Recover Blastoise or Wartortle SSH client files from the separate Infisical project | [07 — personal SSH file recovery](07-Users-and-Permissions.md#personal-ssh-file-recovery) |
+| Inspect or recover SSH files in the separate personal Infisical project, including the Rotom, Gateway, and NAS expansion preflight | [07 — personal SSH file recovery](07-Users-and-Permissions.md#personal-ssh-file-recovery) |
 | SSH alias, target account, authentication method, or access-policy lookup | [07 — current SSH client and access register](07-Users-and-Permissions.md#rotom-side-ssh-client-and-access-register) |
 | Filesystem-path lookup | [08 — current and historical filesystem topology](08-Rotom-Directory-Tree.txt) |
 | RS website synchronization or publication failure | [06 — verify or recover repository publication](06-Maintenance-and-Automation.md#verify-or-recover-repository-publication) |

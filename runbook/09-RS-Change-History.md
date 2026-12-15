@@ -4,6 +4,13 @@
 
 ## Change History
 
+## 2026-12-14 — Stop SSH recovery expansion at missing production folders
+
+- **Files changed:** `internals/tooling/test-rr-runbooks`, `runbook/01-Rotom-Server-Inventory.md`, `runbook/05-Backup-and-Restore.md`, `runbook/07-Users-and-Permissions.md`, and this history file.
+- **Status:** Documentation only, based on a read-only preflight. No SSH file, Infisical secret or folder, service, backup job, or schedule was changed.
+- **Evidence:** The Rotom `codex` account and dedicated Gateway/NAS aliases were verified; both appliance logins succeeded. Metadata inventory found two Jared-owned and four `codex`-owned Rotom client key pairs, three host identity pairs on each server, the distinct authorized-key and SSH configuration files, and NAS server configuration fragments. Jared's personal Infisical CLI could retrieve the existing Rotom `SSH_CONFIG`; the Rotom AI Assistant identity could not. The personal production `/ssh` listing had `Blastoise`, `Rotom`, and `Wartortle` only; `/ssh/Rotom` retained its three existing entries. `rs check` passed before documentation edits. The Rotom Restic timer was enabled and active, with a successful last service result and next activation scheduled for December 15 at 03:01 PST.
+- **Outstanding:** The requested existing `/ssh/Gateway` and `/ssh/NAS` folders are absent. Resolve that destination discrepancy before uploading. No new decoded-byte or pair checks, entry-preservation readback, or subsequent Restic recovery-point proof was possible for the stopped expansion. Existing personal recovery entries and source files were left intact.
+
 ## 2026-12-14 — Standardize current Codex SSH aliases and recovery coverage
 
 - **Files changed:** `internals/agents/rotom-global-AGENTS.md`, `runbook/01-Rotom-Server-Inventory.md`, `runbook/07-Users-and-Permissions.md`, and this history file.
