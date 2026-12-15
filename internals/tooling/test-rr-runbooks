@@ -186,6 +186,15 @@ require_text 01-Rotom-Server-Inventory.md "Choose Infisical or a local secret fi
 require_text 07-Users-and-Permissions.md "### Choose Infisical or a local secret file"
 require_text 07-Users-and-Permissions.md "Infisical does not currently inject these runtime inputs."
 require_text 07-Users-and-Permissions.md "Keep service-runtime files even when a matching Infisical copy exists."
+require_text 01-Rotom-Server-Inventory.md '07-Users-and-Permissions.md#provision-a-new-authenticated-web-ui'
+require_text 02-Docker-Services.md 'new Web UI credential gate in document 07'
+require_text 03-Network-and-Domains.md 'complete the [document 07 credential gate]'
+require_text 07-Users-and-Permissions.md '### Provision a new authenticated Web UI'
+require_text 07-Users-and-Permissions.md 'ROTOM_PRIMARY_CREDENTIALS'
+require_text 07-Users-and-Permissions.md 'ROTOM_SECONDARY_CREDENTIALS'
+require_text 07-Users-and-Permissions.md 'ROTOM_TERTIARY_CREDENTIALS'
+require_text 07-Users-and-Permissions.md 'If all three are unsuitable, stop for a service-specific compatible credential decision'
+require_text 07-Users-and-Permissions.md 'Changing a shared tier later requires identifying every dependent per-app entry'
 require_text 01-Rotom-Server-Inventory.md "Inspect or recover SSH files in the separate personal Infisical project"
 require_text 07-Users-and-Permissions.md 'the requested existing `/ssh/Gateway` and `/ssh/NAS` folders were absent'
 require_text 07-Users-and-Permissions.md "### Personal SSH file recovery"

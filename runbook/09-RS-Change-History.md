@@ -4,6 +4,14 @@
 
 ## Change History
 
+## 2026-12-14 — Add new Web UI credential provisioning gate
+
+- **Files changed:** `runbook/01-Rotom-Server-Inventory.md`, `runbook/02-Docker-Services.md`, `runbook/03-Network-and-Domains.md`, `runbook/07-Users-and-Permissions.md`, `internals/tooling/test-rr-runbooks`, and this history file.
+- **Status:** Documentation only for the future installation workflow; read-only verification of prerequisites. No application login, proxy route, credential, or RC configuration was changed.
+- **Changes:** Route every new authenticated Docker or non-Docker Web UI through the ordered primary, secondary, and tertiary Infisical credential choices, verified per-app secret recording, default-account check, and pre-exposure gate. Document the accepted shared-password dependency and manual fallback while preserving the existing `ROTOM_<SERVICE>[_<ACCOUNT>]_CREDENTIALS` format.
+- **Evidence:** JAR-110's updated requirements and Jared's implementation instruction; read-only exact-key checks found all three candidate entries with nonempty `User:` and `Password:` fields, Infisical and CaddyUI containers running, local Infisical status HTTP `200`, CaddyUI redirect HTTP `303`, and a clean RC working tree. `rs check` passed before edits; numbered-runbook, document-link, lint, guide, publisher-source, whitespace, and isolated site-preview checks passed after the edits. This did not test whether an application accepts the candidate values, account provisioning, or external exposure.
+- **Outstanding:** No new application was available for a pilot. Validate the gate against the first separately authorized installation and verify its application-specific account and route behavior before claiming end-to-end automatic provisioning.
+
 ## 2026-12-14 — Stop SSH recovery expansion at missing production folders
 
 - **Files changed:** `internals/tooling/test-rr-runbooks`, `runbook/01-Rotom-Server-Inventory.md`, `runbook/05-Backup-and-Restore.md`, `runbook/07-Users-and-Permissions.md`, and this history file.

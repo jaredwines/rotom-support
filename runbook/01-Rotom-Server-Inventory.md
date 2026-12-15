@@ -4,7 +4,7 @@
 **Document role:** Task-first starting page, symptom router, architecture overview, and source map
 **Hosts:** PVE hypervisor `pve` and portable Debian VM `rotom`  
 **Baseline verified:** Mixed evidence dates; see section-level evidence notes  
-**Documentation updated:** 2026-12-14 — Record Codex shell customization and appliance blockers
+**Documentation updated:** 2026-12-14 — Route new Web UI credential provisioning
 **Related canonical sources:** `02-Docker-Services.md`, `03-Network-and-Domains.md`, `04-NAS-and-Storage.md`, `05-Backup-and-Restore.md`, `06-Maintenance-and-Automation.md`, `07-Users-and-Permissions.md`, `08-Rotom-Directory-Tree.txt`, `09-RS-Change-History.md`
 **Maintenance rules:** [00 — RS maintenance contract](00-Rotom-Change-Log.md#current-documentation-maintenance-rules)
 
@@ -27,6 +27,7 @@ Choose the row that best matches the work. In the destination, read the current-
 | Docker-backed website unavailable | [02 — scoped website diagnosis and recovery](02-Docker-Services.md#diagnose-and-recover-a-docker-backed-website) |
 | Another container or application unavailable | [02 — application task router and service contracts](02-Docker-Services.md#start-by-task-or-symptom) |
 | Add a new Docker application or its Homepage entry | [02 — Docker application placement and Homepage registration](02-Docker-Services.md#register-a-new-docker-application-and-homepage-entry) |
+| Provision credentials for a new authenticated Docker or non-Docker Web UI | [07 — new Web UI credential gate](07-Users-and-Permissions.md#provision-a-new-authenticated-web-ui) |
 | Review, arrange, or update Homepage cards of any type | [06 — Homepage Card Standard](06-Maintenance-and-Automation.md#homepage-card-standard) |
 | Upload or play an audiobook | [02 — Audiobookshelf upload and playback](02-Docker-Services.md#audiobookshelf-upload-and-playback) |
 | Completed movie or show missing from Jellyfin | [02 — completed media import contract](02-Docker-Services.md#completed-media-import-contract) |
