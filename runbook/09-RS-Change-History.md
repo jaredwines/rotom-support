@@ -4,6 +4,14 @@
 
 ## Change History
 
+## 2026-12-14 — Remove stale RS support references
+
+- **Files changed:** `guide/Editing-Docker-Compose.md`, `internals/agents/README.md`, `internals/agents/rotom-global-AGENTS.md`, `internals/publisher/build-input.py`, and this history file.
+- **Status:** RS cleanup only. No active global instruction, installed publisher, service, or other live configuration was changed.
+- **Changes:** Match the tracked global-instruction backup to the active Rotom `codex` file's dedicated SSH selection and failure safeguards; correct the agent-support index's claim of an opening note that the backup does not have; remove publisher link mappings for retired, untracked `internals/website/` files; and correct spacing in the supplementary Compose guide.
+- **Evidence:** A byte comparison found the tracked backup differed from `/home/codex/.codex/AGENTS.md` before this update and matched after it. The publisher mappings named only paths absent from the tracked RS set. The installed publisher builder under `/usr/local/lib/rotom-support` differs from the new tracked source only by those dead mappings; the installed sync script still matches its tracked source. The working tree began clean at `283ed27`. Numbered-runbook, guide, document-link and checker self-tests, publisher source-selection, lint, syntax, and whitespace checks passed; the document checker verified 425 local links. The isolated pinned-image site preview rendered the new history entry and agent index; its first targeted assertion used the wrong MkDocs page path, and the corrected directory-index path passed. No live site was published by the preview.
+- **Outstanding:** No fresh operational audit of live services was performed. The installed publisher builder retains the harmless dead mappings until a separately authorized live update; publication verification follows the guarded RS commit/check/push workflow.
+
 ## 2026-12-14 — Plan complete recovery of secrets.rotom.casa
 
 - **Files changed:** `runbook/01-Rotom-Server-Inventory.md`, `runbook/02-Docker-Services.md`, `runbook/05-Backup-and-Restore.md`, `runbook/07-Users-and-Permissions.md`, `guide/PVE-and-Rotom-Total-Loss-Recovery.md`, `internals/tooling/test-rr-runbooks`, `internals/tooling/test-guides`, and this history file.
