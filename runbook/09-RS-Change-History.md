@@ -4,6 +4,14 @@
 
 ## Change History
 
+## 2026-12-14 — Synchronize the installed RS publisher builder
+
+- **Files changed:** `runbook/06-Maintenance-and-Automation.md` and this history file; outside RS, `/usr/local/lib/rotom-support/build-input.py`.
+- **Status:** Implemented and verified on Rotom. No published site, container, timer definition, or other live configuration was changed by the installation.
+- **Changes:** After the preceding RS cleanup was published, replace the installed publisher builder with the tracked version that removes only unused mappings for retired `internals/website/` paths. Preserve its `nobody:nogroup` owner and `0644` mode. This closes the installed-copy difference recorded in the preceding entry without rewriting that historical record.
+- **Evidence:** The starting RS checkout was clean at `5cb3e66`. The prior installed file matched the pre-cleanup tracked version byte for byte, and the publisher service was inactive. The replacement was staged, byte-compared, and moved into place atomically; the installed result matches the tracked source, parses as Python, and retains its prior owner and mode. The publisher timer remains active. `sudo -n /usr/local/sbin/rotom-support-sync --validate-only` built RS revision `5cb3e66` successfully without publication.
+- **Outstanding:** No fresh operational audit of other live services was performed.
+
 ## 2026-12-14 — Remove stale RS support references
 
 - **Files changed:** `guide/Editing-Docker-Compose.md`, `internals/agents/README.md`, `internals/agents/rotom-global-AGENTS.md`, `internals/publisher/build-input.py`, and this history file.

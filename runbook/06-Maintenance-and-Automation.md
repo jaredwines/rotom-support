@@ -214,6 +214,8 @@ The active Rotom RS checkout is `/home/codex/rotom-support`; `/home/codex/.confi
 
 The public Rotom Support site publishes from the separate root-owned deployment clone `/srv/rotom/appdata/platform/mkdocs-rr/repository` using `https://github.com/jaredwines/rotom-support.git`, branch `main`. The installed builder and timer definitions are recorded under [`internals/publisher/`](../internals/publisher/README.md).
 
+**Verified 2026-12-14:** The installed `/usr/local/lib/rotom-support/build-input.py` matches its tracked source after removal of unused mappings for retired `internals/website/` files. The installed publisher passed `--validate-only` against RS revision `5cb3e66` without replacing the live site.
+
 `/usr/local/sbin/rotom-support-sync` verifies a clean deployment checkout and fast-forward-only upstream, builds with the pinned MkDocs image in isolated staging directories, and replaces the site only after validation. It excludes paths with any component beginning with `.git`, source-code and systemd unit extensions, files whose Git index mode is executable, and files with a script shebang from navigation and raw downloads. It validates every remaining tracked file against its raw copy and navigation entry. Using the Git-tracked executable mode prevents POSIX ACL masks on the deployment clone from reclassifying ordinary documents. Symlinks and unsupported filenames stop publication rather than being followed.
 
 ### Rendering and navigation
