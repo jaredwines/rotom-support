@@ -42,6 +42,7 @@ Choose the row that best matches the work. In the destination, read the current-
 | Permission, ownership, user, group, identity, or access problem | [07 — identity and access task router](07-Users-and-Permissions.md#start-by-task-or-symptom) |
 | Use or repair Wartortle's or Blastoise's `codex-*` SSH accounts and aliases | [07 — Wartortle Codex SSH administration](07-Users-and-Permissions.md#wartortle-codex-ssh-administration) and [Blastoise Codex SSH administration](07-Users-and-Permissions.md#blastoise-codex-ssh-administration) |
 | Use or repair Rotom `codex` SSH access to Gateway, NAS, or PVE | [07 — Rotom Codex outbound SSH administration](07-Users-and-Permissions.md#rotom-codex-outbound-ssh-administration) |
+| Use or repair ChatGPT Desktop Commander's restricted Gateway, NAS, or PVE diagnostics | [07 — Remote Desktop Commander restricted SSH diagnostics](07-Users-and-Permissions.md#remote-desktop-commander-restricted-ssh-diagnostics) |
 | Configure or recover a server `codex` login shell and Oh My Zsh | [07 — Codex interactive shell configuration](07-Users-and-Permissions.md#codex-interactive-shell-configuration) |
 | Choose Infisical or a local secret file; add or retrieve a Rotom credential | [07 — credential source decision and Infisical workflow](07-Users-and-Permissions.md#choose-infisical-or-a-local-secret-file) |
 | Inspect or recover client and server SSH files in the separate personal Infisical project | [07 — personal SSH file recovery](07-Users-and-Permissions.md#personal-ssh-file-recovery) |
@@ -118,7 +119,7 @@ Infisical runs as a three-container Platform stack, with a loopback-only applica
 
 Cloudflare DDNS and Prowlarr use explicit container DNS `192.168.1.1` to avoid the Docker boot-time resolver race; Prowlarr's 2026-10-20 recreation restored external indexer resolution. Arcane uses canonical URL `https://arcane.rotom.casa`; it has no project-directory configuration or host Compose-directory bind, and its project database contains zero records. The post-reset UI screenshot showed Auto Update, Image Update Watcher, and Auto Heal enabled, with Scheduled Prune, Image Auto Patch, and Vulnerability Scan disabled. On 2026-12-08, Arcane's authenticated settings API and read-only database inspection both reported image event watching and project-symlink following disabled. Document 06 owns the dated settings and historical discrepancy; actual watcher behavior remains unverified. Both Palworld servers retain restart policy `unless-stopped` but were observed stopped as described above.
 
-Remote Desktop Commander runs from `/opt/desktop-commander` as locked identity `desktopcmd` (`1001:1001`). Its former home is absent.
+Remote Desktop Commander runs from `/opt/desktop-commander` as locked identity `desktopcmd` (`1001:1001`). Its former home is absent. On 2026-12-14 its restricted direct SSH diagnostics were verified through the agent to Gateway and NAS; the PVE client identity is staged on Rotom, but PVE-side authorization remains Jared-executed and uninstalled. Document 07 owns the access contract and verification limits.
 
 ## 3. Current Storage Summary
 

@@ -4,6 +4,14 @@
 
 ## Change History
 
+## 2026-12-14 — Add restricted Desktop Commander diagnostics for Gateway and NAS
+
+- **Files changed:** `runbook/01-Rotom-Server-Inventory.md`, `runbook/07-Users-and-Permissions.md`, `internals/tooling/desktopcmd-diagnostics`, `internals/tooling/test-rr-runbooks`, and this history file; outside RS, Rotom `/opt/desktop-commander/.ssh`, Gateway and NAS `/usr/local/sbin/desktopcmd-diagnostics` and `codex` authorized-key files.
+- **Status:** Gateway and NAS implemented and verified. PVE client key and alias staged only on Rotom; PVE destination installation remains **Jared-executed** and unverified.
+- **Changes:** Keep the existing locked `desktopcmd` agent and add distinct direct SSH identities for Gateway, NAS, and pending PVE. Install the same fixed-command, root-owned dispatcher on Gateway and NAS, then append one source-restricted, forwarding-disabled, forced-command key per destination without changing existing accounts, sudo, SSH daemon policy, personal keys, Docker, or the agent service. Preserve metadata-matched Gateway/NAS pre-append key files. The interface permits only `identity`, `health`, and `resources`.
+- **Evidence:** Starting RS checkout was clean at `f6449e0`; `rs check` passed before edits. Rotom source address was `192.168.1.69`, and the three live Ed25519 host keys matched Rotom's previously verified trust entries. Gateway/NAS dispatcher SHA-256 matched the tracked source; key-file and service-account modes matched the documented contract. Actual Desktop Commander tool calls returned both destination identities, health, and resource output. On both hosts all three allowed requests succeeded; an unknown request, empty shell, SFTP, and a sudo request exited `126`; PTY and forwarding were denied. Each key was rejected by the other destination at authentication. Existing Rotom `codex` connections still worked, `desktopcmd` could not read `/home/codex/.ssh/config`, and its service remained active as `desktopcmd`.
+- **Outstanding:** Jared must perform the PVE-side installation and preserve its separate administrator recovery path. Wartortle and Blastoise independent sessions were not retested here. Rotom reboot and Gateway/NAS reboot or firmware-update persistence were not tested; check the exact key and dispatcher after each such event. Do not treat Desktop Commander's own command filters as the destination security boundary.
+
 ## 2026-12-14 — Synchronize the installed RS publisher builder
 
 - **Files changed:** `runbook/06-Maintenance-and-Automation.md` and this history file; outside RS, `/usr/local/lib/rotom-support/build-input.py`.

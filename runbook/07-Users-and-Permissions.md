@@ -33,6 +33,7 @@
 - Recover everything hosted at `secrets.rotom.casa`: use [document 05 — Complete Infisical Recovery Plan](05-Backup-and-Restore.md#complete-infisical-recovery-plan). This document owns the separate project and credential access boundaries.
 - Use or repair dedicated `codex` SSH access from Wartortle or Blastoise: use [Wartortle Codex SSH administration](#wartortle-codex-ssh-administration) and [Blastoise Codex SSH administration](#blastoise-codex-ssh-administration).
 - Use or repair dedicated `codex` SSH access from Rotom to Gateway, NAS, or PVE: use [Rotom Codex outbound SSH administration](#rotom-codex-outbound-ssh-administration).
+- Use or repair ChatGPT Desktop Commander's restricted diagnostics of Gateway, NAS, or PVE: use [Remote Desktop Commander restricted SSH diagnostics](#remote-desktop-commander-restricted-ssh-diagnostics).
 - Configure or recover a `codex` interactive shell: use [Codex interactive shell configuration](#codex-interactive-shell-configuration).
 
 ## Diagnose an Identity, Ownership, or Access Failure
@@ -136,6 +137,38 @@ The three destination host-key fingerprints were compared with output from Warto
 Rotom's direct `ssh -G` checks selected the intended account, address, and single key for each alias. All three key-only logins returned the expected host and `codex` UID; one unrelated Rotom key was rejected on each destination. Each matching public key was present in its destination `authorized_keys`, which retained the two earlier client keys and remained `codex:codex` mode `0600`. From Rotom, Jared entered the existing `codex` password at `sudo -v` on each destination; `sudo -n id -u` returned `0` from a separate connection. After `sudo -K`, a fresh noninteractive sudo attempt required a password on all three. Each host reported zero failed systemd units. Gateway and NAS reboot or firmware-update persistence remains untested.
 
 For a new or repaired Rotom client path, follow the [identity and access preflight](#outcome-boundaries-and-preflight) and the applicable [targeted repair and verification contract](#targeted-repair-verification-and-recovery); change server policy only if separately authorized and the preflight shows it is missing. Verify the destination host key against an independent trusted session before changing Rotom host trust, preserve all existing authorized keys, and append only the matching Rotom public key. Use `ssh -G` and a direct key-only login from Rotom, reject an unrelated key, confirm Jared's independent personal access, and test password-prompted sudo plus separate-session use and ticket clearing. **PVE destination administration remains Jared-executed.** Keep the Gateway and NAS appliance restrictions and personal recovery paths intact. Do not use Jared's credentials or another host as a proxy, and do not SSH from Rotom to itself.
+
+## Remote Desktop Commander restricted SSH diagnostics
+
+### Outcome, scope, and current state
+
+ChatGPT's existing Remote Desktop Commander agent runs on Rotom as locked `desktopcmd`, not as `codex`. It may run only the fixed `identity`, `health`, and `resources` diagnostics on each destination through a distinct, source-restricted SSH key. The authoritative dispatcher source is [`internals/tooling/desktopcmd-diagnostics`](https://github.com/jaredwines/rotom-support/blob/main/internals/tooling/desktopcmd-diagnostics). It accepts exact command names only, uses fixed arguments, and rejects all other requests with exit `126`. Do not add arbitrary paths, logs, shell evaluation, sudo, service changes, or credential output to this interface. Desktop Commander's allowed-directory and blocked-command settings are not the SSH security boundary.
+
+**Current, verified 2026-12-14:** Gateway and NAS have root-owned, mode `0755` copies at `/usr/local/sbin/desktopcmd-diagnostics` that byte-match the tracked source. Each existing `codex` account has one new `from="192.168.1.69",restrict,command="/usr/local/sbin/desktopcmd-diagnostics"` public-key entry in its mode `0600` `authorized_keys`, alongside preserved prior entries. Metadata-matched pre-append copies are `/home/codex/.ssh/authorized_keys.before-desktopcmd` on those two hosts. Rotom `desktopcmd` has a private mode `0700` `/opt/desktop-commander/.ssh` with three distinct Ed25519 key pairs, mode `0600` private keys, mode `0600` `config` and `known_hosts`, and direct `codex-gateway`, `codex-nas`, and `codex-pve` aliases. Its host keys matched the already independently verified Rotom trust entries before installation. The PVE client key and alias are staged on Rotom, but **PVE has no dispatcher or Desktop Commander key authorization**; no Desktop Commander connection to PVE was attempted. PVE destination work remains **Jared-executed**.
+
+### Entry conditions, preflight, and stop conditions
+
+Use this procedure only for a separately authorized change to this restricted interface. The existing `codex` outbound paths and Jared's personal access remain separate. Before changing an endpoint, inspect the live agent identity and service, exact key/config ownership and mode, destination `codex` account and `authorized_keys`, `sshd -t` and effective `sshd -T -C` policy, the destination dispatcher and its source hash, Rotom's route source address, and independently trusted destination host key. On NAS, preserve the `root`, `unifi-drive-ssh`, and `codex` allowlist and the UniFi Drive restricted rsync Match. Record exact prior files and metadata. Do not proceed if a key or dispatcher already exists unexpectedly, host trust differs, source IP differs, authorization or sudo is unavailable, or independent recovery is unverified. Never borrow `codex` private keys, run the agent as `codex`, or use a proxy or personal credential fallback.
+
+### Targeted change, verification, and recovery
+
+**Changes Rotom**
+
+Keep the existing `desktopcmd` systemd service identity and hardening. Place a separate key per target under its private `.ssh` directory. Configure each alias for its exact destination `codex` account and key, `IdentitiesOnly yes`, `BatchMode yes`, password and keyboard-interactive authentication disabled, `StrictHostKeyChecking yes`, the independently checked Ed25519 host key, no forwarding or proxy, and no requested TTY. Inspect `ssh -G` as `desktopcmd` before connecting. Preserve `/home/codex/.ssh` untouched.
+
+**Credential-sensitive**
+
+On Gateway and NAS, install the reviewed dispatcher source as root-owned mode `0755` at the exact path above. After comparing the current key file and retaining a metadata-matched backup, append only the matching `desktopcmd` public key with the `from`, `restrict`, and forced-command options shown above. Preserve existing keys, account groups, sudo, SSH daemon policy, and UniFi vendor rules. The dispatcher executes as the destination `codex` account, which retains full password-prompted sudo; the forced-command key restriction is essential and must never be replaced by an unrestricted entry.
+
+**PVE — Jared executes**
+
+Review the staged Rotom PVE key and dispatcher source, repeat the PVE preflight from an independent administrator path, then install the same root-owned dispatcher and append only the matching restricted public-key entry. Retain the prior key file and session, and report the result for Rotom-side verification. Staging a PVE alias or public key on Rotom does not authorize or prove PVE access.
+
+**Read-only**
+
+From Desktop Commander, run each allowed diagnostic on an activated host and check the exact output. Verify that an unknown request, empty shell request, sudo request, SFTP, PTY allocation, and forwarding are denied; confirm an unrelated key is rejected and the previous Rotom `codex` connection still works. Confirm `desktopcmd` cannot read `/home/codex/.ssh/config`, the agent still runs only as `desktopcmd`, active dispatcher hashes match the tracked source, and no protected value was returned. Gateway and NAS passed the allowed, denied, unrelated-key, existing-client, and service-isolation checks on 2026-12-14; independent Wartortle/Blastoise client sessions were documented earlier that day but were not retested in this implementation.
+
+If a new key fails, remove only its exact added line and compare `authorized_keys` to the retained backup; if a dispatcher fails, restore its exact prior file or remove only the newly installed copy after the key is removed. Do not reset or replace unrelated SSH policy. Recheck after an agent, key, account, sudo, SSH, network, Rotom reboot, Gateway/NAS reboot, or appliance firmware update. Gateway/NAS key and dispatcher persistence across firmware updates remains untested; inspect and repair only what is missing through an independently verified path.
 
 ## Codex interactive shell configuration
 
