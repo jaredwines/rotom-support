@@ -4,6 +4,14 @@
 
 ## Change History
 
+## 2026-12-16 — Record JAR-108 memory upgrade
+
+- **Files changed:** `runbook/01-Rotom-Server-Inventory.md`, `guide/PVE-and-Rotom-Total-Loss-Recovery.md`, and this history file.
+- **Status:** Implemented and verified for the approved 22 GiB Rotom VM allocation. Jared installed the two 16 GB modules; Codex changed only VMID 100's memory setting under Jared's task-specific direction. No backup settings or jobs changed.
+- **Changes:** Record PVE's 32 GB physical memory and Rotom's current `22528` MiB fixed allocation, replacing the guide's prior 12 GiB recovery input. Preserve the need to size a replacement host for the guest plus PVE overhead and to inspect older archive configurations. The target is 22 GiB because allocating the entire host capacity to Rotom would leave inadequate room for PVE.
+- **Evidence:** PVE recognized two 16 GB modules and reported 31.2 GiB usable memory. The guarded VM job gracefully shut down VMID 100, changed `memory` from `12288` to `22528`, preserved `balloon: 0` and other configuration, restarted the VM, and exited successfully at 12:15:40 PST. Later read-only checks found VMID 100 running, PVE `MemAvailable` about 7.1 GiB with negligible swap use and zero current memory PSI, and Rotom reporting about 21.4 GiB guest memory. All 32 intended containers were running, none unhealthy; Seafile, Infisical, Audiobookshelf, and checked websites responded, and the NAS mounts and passthrough devices were present. The original 12 GiB setting is retained as the rollback value for lower-capacity hardware.
+- **Outstanding:** Jared chose to omit post-change scheduled-backup observation. Representative authenticated application behavior and an independent recovery-path exercise were not rechecked after this VM restart; earlier recovery-access confirmation remains the pre-change basis.
+
 ## 2026-12-16 — Record Caddy NAS boot recovery
 
 - **Files changed:** `runbook/01-Rotom-Server-Inventory.md`, `runbook/02-Docker-Services.md`, `runbook/04-NAS-and-Storage.md`, `runbook/06-Maintenance-and-Automation.md`, `internals/tooling/test-rr-runbooks`, and this history file; outside RS, Rotom `/usr/local/sbin/rotom-nas-docker-recovery` was updated earlier in this task.

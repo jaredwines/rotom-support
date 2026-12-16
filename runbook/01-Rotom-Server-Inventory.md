@@ -4,7 +4,7 @@
 **Document role:** Task-first starting page, symptom router, architecture overview, and source map
 **Hosts:** PVE hypervisor `pve` and portable Debian VM `rotom`  
 **Baseline verified:** Mixed evidence dates; see section-level evidence notes  
-**Documentation updated:** 2026-12-16 — Route Caddy NAS mount startup failure
+**Documentation updated:** 2026-12-16 — Record Rotom memory upgrade
 **Related canonical sources:** `02-Docker-Services.md`, `03-Network-and-Domains.md`, `04-NAS-and-Storage.md`, `05-Backup-and-Restore.md`, `06-Maintenance-and-Automation.md`, `07-Users-and-Permissions.md`, `08-Rotom-Directory-Tree.txt`, `09-RS-Change-History.md`
 **Maintenance rules:** [00 — RS maintenance contract](00-Rotom-Change-Log.md#current-documentation-maintenance-rules)
 
@@ -99,6 +99,8 @@ Within each subject document, choose the applicable procedure and read its curre
 **Evidence date:** 2026-11-10 unless a row states otherwise.
 
 Rotom is Debian 13 VMID 100 on Proxmox VE host `pve`. The guest uses reserved address `192.168.1.69`; PVE uses `192.168.1.68`; the UniFi NAS uses `192.168.1.70`.
+
+**Current memory (verified 2026-12-16):** PVE recognizes two installed 16 GB modules and reports 31.2 GiB usable memory. Rotom VMID 100 is configured for 22 GiB (`22528` MiB) with ballooning disabled. The previous VM allocation was 12 GiB (`12288` MiB). After the change and guest restart, PVE reported about 7.1 GiB `MemAvailable`, negligible swap use, and no current memory pressure; this is a point-in-time result, not a guaranteed reserve under future load. The total-loss recovery guide uses this current VM allocation as its replacement-hardware sizing input.
 
 On 2026-11-10, the reviewed deployment had 22 Compose definitions and the observed runtime had 29 containers total, 26 running, 22 networks including Docker defaults, 14 volumes, and 22 unique image IDs. Seerr was the newest Libraries container at that baseline; Audiobookshelf was added and Master Interview retired on 2026-12-07. The legacy proxy definition was replaced by Caddy, leaving 23 reviewed Compose definitions; Infisical subsequently raised the current total to 24. All three services were stopped at the 2026-10-20 observation. Palworld Jared later restarted and last exited on 2026-10-29 13:17 PDT; Palworld Fran and Jared Wines last exited on 2026-10-20 18:02 and 18:01 PDT respectively (Docker inspection, 2026-12-08). The two unused Arcane-created volumes date from 2026-10-21. The observed 14-volume inventory conflicts with the prior two-named-volume record and requires a separately authorized ownership/desired-state review; no volume was created, removed, or changed by the Seerr deployment. Those unrelated items remain unresolved rather than being restarted or removed by this task. The active definitions remain grouped under five local domains:
 

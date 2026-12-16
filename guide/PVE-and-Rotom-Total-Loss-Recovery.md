@@ -4,7 +4,7 @@
 **Document role:** Orchestration guide for rebuilding PVE and Rotom after complete loss of the original computer
 **Scenario:** Replacement hardware; original PVE installation, local disks, and running Rotom VM are unavailable
 **Evidence baseline:** PVE inspection on 2026-10-16 and Rotom recovery verification on 2026-10-17
-**Documentation updated:** 2026-12-14 — Route complete Infisical recovery
+**Documentation updated:** 2026-12-16 — Record current Rotom memory allocation
 **Routine backup authority:** [05 - Backup and Restore](../runbook/05-Backup-and-Restore.md)
 **RS index:** [01 - Rotom Server Inventory](../runbook/01-Rotom-Server-Inventory.md)
 **RS dependency governance:** [00 - RS Governance and Change Control](../runbook/00-Rotom-Change-Log.md#current-documentation-maintenance-rules)
@@ -291,7 +291,7 @@ Until every row passes, preserve the achieved evidence and report the remaining 
 | PVE | `9.2.0`; Debian 13; kernel `7.0.14-19-pve` | Prefer the same supported major and confirm the chosen archive restores before upgrading |
 | Boot/storage | UEFI; one 250 GB NVMe; LVM-thin `local-lvm` | New target must hold the 100 GB guest plus safe free space; layout may differ |
 | CPU | VM model `x86-64-v2-AES`, 8 vCPU | Confirm replacement CPU supports the selected model; reduce portability risk before first boot if needed |
-| Memory | VM 12 GiB, balloon disabled | Provide at least the VM allocation plus host margin |
+| Memory | VM 22 GiB (`22528` MiB), balloon disabled; PVE host 32 GB physical (31.2 GiB usable), verified 2026-12-16 | Provide at least the VM allocation plus host margin; lower-capacity replacement hardware requires a reviewed lower VM allocation before boot |
 | NIC | old physical `nic0`, bridge `vmbr0`, static `192.168.1.68` | Discover the new NIC; do not copy the old interface name blindly |
 | WOL/offloads | WOL enabled; TSO/GSO disabled on old `nic0` | Re-test driver support and need; do not replay automatically |
 | iGPU | old PCI `00:02.0`, `8086:3ea5`, vfio-pci | New PCI address/group/device may differ; boot safely without it if uncertain |
@@ -615,7 +615,7 @@ The network command applies only if the approved production MAC and bridge remai
 
 ## Phase 9 - Inspect Rotom Before Activation
 
-Before first boot, compare the restored configuration with the current contract: OVMF/q35, `x86-64-v2-AES`, 8 cores, 12 GiB, 100 GB SCSI disk, EFI disk, NIC, iGPU, ConBee, and Bluetooth. Remove unavailable passthrough through the PVE Hardware UI only after retaining the restored configuration. Do not map replacement devices by position alone.
+Before first boot, compare the restored configuration with the current contract: OVMF/q35, `x86-64-v2-AES`, 8 cores, 22 GiB with ballooning disabled, 100 GB SCSI disk, EFI disk, NIC, iGPU, ConBee, and Bluetooth. An older archive may contain the previous 12 GiB allocation; inspect its configuration rather than assuming it matches the current contract. Remove unavailable passthrough through the PVE Hardware UI only after retaining the restored configuration. Do not map replacement devices by position alone.
 
 **PVE — Jared executes**
 
