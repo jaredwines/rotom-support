@@ -80,6 +80,6 @@ Do not copy Jared's GitHub private key into service accounts.
 
 **AI Project Discovery**
 
-When project discovery or routing is relevant, use https://github.com/jaredwines/ai-projects as the AI Project Registry. Retrieve its authoritative README through authorized access and follow the relevant project's governing sources.
+When project discovery or routing is relevant, use https://github.com/jaredwines/ai-project-registry as the AI Project Registry. Retrieve its authoritative README through authorized access and follow the relevant project's governing sources.
 
 Respect existing instructions, permissions, and safeguards. Registry discovery does not authorize execution. Avoid unnecessary retrieval and disclose unavailable required sources.

@@ -4,6 +4,14 @@
 
 ## Change History
 
+## 2026-12-16 — Correct APR discovery source in tracked global instructions
+
+- **Files changed:** `internals/agents/rotom-global-AGENTS.md` and this history file.
+- **Status:** Documentation only; the active Rotom `codex` user-level instructions already use the current APR URL. No infrastructure, installed skill, active instruction, or permission changed.
+- **Changes:** Replace the retired `ai-projects` discovery URL with the canonical `ai-project-registry` URL in the tracked global-instructions source. Preserve all other instructions.
+- **Evidence:** APR README at commit `5c7a930cf661ca1d65ae6712bc2e0974199c801f` identifies the canonical URL. The tracked discovery line was compared with `/home/codex/.codex/AGENTS.md`; CRIF review found no downstream repository update required for this scoped correction. Validation and publication results are reported with this task.
+- **Outstanding:** The active user-level file includes a CRIF section absent from the tracked source; synchronizing it requires separate authorization.
+
 ## 2026-12-15 — Add ChatGPT Desktop Commander four-machine guide
 
 - **Files changed:** `guide/ChatGPT-Desktop-Commander.md`, `guide/README.md`, `runbook/01-Rotom-Server-Inventory.md`, `runbook/07-Users-and-Permissions.md`, `internals/tooling/test-guides`, and this history file.
