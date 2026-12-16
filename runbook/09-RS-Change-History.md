@@ -4,6 +4,13 @@
 
 ## Change History
 
+## 2026-12-16 — Record user-confirmed memory-upgrade acceptance
+
+- **Files changed:** `runbook/01-Rotom-Server-Inventory.md` and this history file.
+- **Status:** Verified by Jared's report for the two remaining access checks; no live configuration changed in this documentation task.
+- **Changes:** Record that direct PVE sign-in from an independent client and authenticated sign-in to one Rotom application passed after the 22 GiB VM restart. This resolves the access checks left open in the earlier JAR-108 entry; the exact client and application were not specified. Jared's decision to omit a post-change scheduled-backup observation remains in effect.
+- **Evidence:** Jared's confirmation in the 2026-12-16 chat that both requested sign-ins passed. The previous JAR-108 entry contains the direct VM, memory, service, storage, and passthrough checks. This entry does not claim an independently observed sign-in or a recovery drill.
+
 ## 2026-12-16 — Record JAR-108 memory upgrade
 
 - **Files changed:** `runbook/01-Rotom-Server-Inventory.md`, `guide/PVE-and-Rotom-Total-Loss-Recovery.md`, and this history file.
