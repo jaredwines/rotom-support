@@ -6,7 +6,7 @@
 **Document role:** Canonical source for NAS exports, NFS mounts, storage layout, automount behavior, and storage contracts
 **Hosts:** PVE hypervisor `pve`, Debian VM `rotom`, and UniFi UNAS 2  
 **Baseline verified:** Mixed evidence dates; see section-level evidence notes  
-**Documentation updated:** 2026-12-13 — Clarify maintenance and history routing
+**Documentation updated:** 2026-12-16 — Include Caddy in scoped Libraries NAS boot recovery
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `02-Docker-Services.md`, `05-Backup-and-Restore.md`, `07-Users-and-Permissions.md`, `08-Rotom-Directory-Tree.txt`  
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
 **Maintenance rules:** [00 — RS maintenance contract](00-Rotom-Change-Log.md#current-documentation-maintenance-rules)
@@ -37,7 +37,7 @@ Restore one existing Rotom NFS contract to its documented source without editing
 
 - a current `/mnt/nas-*` path is not an active NFS mount;
 - a systemd `.mount` unit failed during boot or transient NAS/network unavailability;
-- a covered Libraries-backed container is stopped with a NAS mount startup error;
+- a covered Libraries-mount-backed container, including Caddy, is stopped with a NAS mount startup error;
 - an automount exists but the underlying NFS mount is not active when required.
 - the exact active Libraries NFS filesystem unexpectedly reports read-only and blocks a write-dependent media import.
 
@@ -54,7 +54,7 @@ Do **not** use this runbook to:
 
 Read-only commands do not intentionally change configuration. Accessing an automounted path or starting its `.mount` unit activates the existing NFS connection and is a live-state change, although it does not alter the mount contract.
 
-The installed `rotom-nas-docker-recovery.service` validates the exact configured `/mnt/nas-libraries` NFS source plus `games/`, `movies/`, `shows/`, `torrents/`, `documents/paperless/`, `audiobooks/`, and `.rotom-qbt-media-ready/`. It then considers only `qbittorrentvpn`, `radarr`, `sonarr`, `jellyfin`, `romm`, `paperless`, `audiobookshelf`. It starts a stopped container only when its restart policy is `unless-stopped` or `always` and its recorded error matches a NAS/mount startup failure. It leaves running, intentionally stopped, absent, and unrelated containers unchanged.
+The installed `rotom-nas-docker-recovery.service` validates the exact configured `/mnt/nas-libraries` NFS source and `games/`, then considers Caddy before checking the remaining required `movies/`, `shows/`, `torrents/`, `documents/paperless/`, `audiobooks/`, and `.rotom-qbt-media-ready/` paths and considering `qbittorrentvpn`, `radarr`, `sonarr`, `jellyfin`, `romm`, `paperless`, and `audiobookshelf`. Caddy's only NAS bind is the read-only Games path; recovering it first avoids coupling all public routes to unrelated Libraries directories. The retired `nginx-proxy-manager` container is no longer a recovery target. The helper starts a stopped covered container only when its restart policy is `unless-stopped` or `always` and its recorded error matches a NAS/mount startup failure. It leaves running, intentionally stopped, absent, and unrelated containers unchanged. The enabled oneshot retries a failed mount check after 30 seconds; Docker's restart policy did not retry Caddy's observed pre-start mount failure on 2026-12-16.
 
 ### 4. Canonical current-state inputs
 
@@ -93,7 +93,10 @@ systemctl status 'mnt-nas\x2dlibraries.automount' \
   --no-pager
 sudo journalctl -u 'mnt-nas\x2dlibraries.mount' -n 100 --no-pager
 findmnt -M /mnt/nas-libraries -o TARGET,SOURCE,FSTYPE,OPTIONS
+sudo docker inspect caddy \
+  --format 'status={{.State.Status}} error={{.State.Error}} restart={{.HostConfig.RestartPolicy.Name}}'
 sudo docker ps -a \
+  --filter name='^/caddy$' \
   --filter name='qbittorrentvpn' \
   --filter name='radarr' \
   --filter name='sonarr' \
@@ -192,7 +195,7 @@ sudo stat -c '%u:%g %a %n' \
   /mnt/nas-libraries/.rotom-qbt-media-ready
 ```
 
-#### Recover eligible Libraries-backed containers
+#### Recover eligible Libraries-mount-backed containers
 
 Run the installed helper only after the Libraries mount and required directories pass. Because the oneshot unit uses `RemainAfterExit=yes`, use `restart` to execute a fresh check.
 
@@ -233,6 +236,7 @@ systemctl is-active 'mnt-nas\x2dlibraries.automount' \
   rotom-nas-docker-recovery.service
 sudo journalctl -u rotom-nas-docker-recovery.service -n 120 --no-pager
 sudo docker ps -a \
+  --filter name='^/caddy$' \
   --filter name='qbittorrentvpn' \
   --filter name='radarr' \
   --filter name='sonarr' \
@@ -244,7 +248,7 @@ sudo docker ps -a \
 systemctl --failed --no-pager
 ```
 
-Success requires the exact NFS source, its automount, and read/write semantics to be active, the helper to complete successfully when it was needed, already-running containers to remain running, and only eligible NAS-failed containers to be recovered. Application-specific health and HTTP checks from documents 02/03 must also pass for every container the helper starts. An active mount with an inactive or failed automount is usable but remains degraded and is not complete recovery.
+Success requires the exact NFS source, its automount, and read/write semantics to be active, the helper to complete successfully when it was needed, already-running containers to remain running, and only eligible NAS-failed containers to be recovered. Application-specific health and HTTP checks from documents 02/03 must also pass for every container the helper starts. For Caddy, verify healthy container state, listeners on ports 80/443, trusted local-SNI HTTPS for `rotom.casa`, and the expected HTTP-to-HTTPS redirect; a Rotom-local public-address probe is not an independent off-network check. An active mount with an inactive or failed automount is usable but remains degraded and is not complete recovery.
 
 For the Cloud mount, success also requires `rotom-seafile.service` active, healthy Seafile, MariaDB, and Redis containers, and the expected `302` sign-in response from the direct listener and local-SNI route; document 02 owns those checks. For another non-Libraries mount, success is the exact NFS source plus the service-specific verification from its canonical reference. Do not run the Libraries recovery helper merely because another current mount was activated.
 

@@ -172,6 +172,9 @@ require_text 01-Rotom-Server-Inventory.md "Review, arrange, or update Homepage c
 require_text 04-NAS-and-Storage.md "## Diagnose and Recover a Configured NAS Mount"
 require_text 04-NAS-and-Storage.md "mnt-nas\\x2dlibraries.automount"
 require_text 04-NAS-and-Storage.md "rotom-nas-docker-recovery.service"
+require_text 04-NAS-and-Storage.md 'considers Caddy before checking the remaining required'
+require_text 04-NAS-and-Storage.md 'The retired `nginx-proxy-manager` container is no longer a recovery target.'
+require_text 01-Rotom-Server-Inventory.md 'for Caddy stopped by a recorded Libraries NAS mount error'
 require_text 05-Backup-and-Restore.md "## Run and Verify Rotom Restic Backup"
 require_text 05-Backup-and-Restore.md "## Complete Infisical Recovery Plan"
 require_text 05-Backup-and-Restore.md "authenticated human sign-in and MFA"

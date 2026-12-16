@@ -4,6 +4,14 @@
 
 ## Change History
 
+## 2026-12-16 — Record Caddy NAS boot recovery
+
+- **Files changed:** `runbook/01-Rotom-Server-Inventory.md`, `runbook/02-Docker-Services.md`, `runbook/04-NAS-and-Storage.md`, `runbook/06-Maintenance-and-Automation.md`, `internals/tooling/test-rr-runbooks`, and this history file; outside RS, Rotom `/usr/local/sbin/rotom-nas-docker-recovery` was updated earlier in this task.
+- **Status:** Caddy restoration and the helper update were implemented; Caddy health and the helper's healthy-state path were verified. This RS update records the final supported state. No Compose, NAS export, mount configuration, service unit, application data, certificate, or backup setting changed.
+- **Changes:** Record Caddy's existing read-only `/mnt/nas-libraries/games` bind and the boot-time mount failure that left it exited despite `unless-stopped`. The installed NAS recovery helper now checks Caddy after the exact Libraries NFS source and Games directory, before the other Libraries path gates; it no longer checks retired `nginx-proxy-manager`. Route matching proxy outages to the mount recovery procedure and add Caddy to its preflight and verification. A root-only pre-change helper copy remains at `/root/rotom-nas-docker-recovery.pre-caddy-20261216` for rollback.
+- **Evidence:** On 2026-12-16 Docker recorded Caddy exit `128` with `open /mnt/nas-libraries/games: no such device`; the Libraries NFS mount became active after the initial boot attempt. The enabled recovery service retried the mount and recovered seven other eligible containers, but its prior target list skipped Caddy. After targeted `docker start caddy` and the helper change, Caddy was running and healthy with zero restarts; the helper syntax check and a live healthy-state run passed, reporting Caddy already running and no unrelated container restart. Trusted local-SNI HTTPS returned `200` for `rotom.casa`, `support.rotom.casa`, and `secrets.rotom.casa`; local HTTP returned `308`, and Rotom's public-address HTTPS probe returned `200` with certificate verification. CRIF review at `4ad1b112cd14b4e462792e3546979b16d99e94d1` found the scoped RS change compatible with Rotom Compose and HIS references; no downstream repository update was required.
+- **Outstanding:** A post-change reboot and independent off-network reachability check remain untested. The successful helper run exercised its already-running branch, not Caddy's mount-failure recovery branch.
+
 ## 2026-12-16 — Correct APR discovery source in tracked global instructions
 
 - **Files changed:** `internals/agents/rotom-global-AGENTS.md` and this history file.

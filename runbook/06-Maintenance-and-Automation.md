@@ -7,7 +7,7 @@
 **Document role:** Canonical source for scheduled/routine maintenance, automation, monitoring behavior, and operational administration workflow
 **Hosts:** PVE hypervisor `pve` and Debian VM `rotom`  
 **Baseline verified:** Current state reconciled through 2026-10-17; Fran's PVE SSH access verified 2026-10-24; see outstanding items for remaining verification
-**Documentation updated:** 2026-12-13 — Clarify Rotom operations title
+**Documentation updated:** 2026-12-16 — Record Caddy's scoped NAS boot recovery
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `02-Docker-Services.md`, `04-NAS-and-Storage.md`, `05-Backup-and-Restore.md`, `07-Users-and-Permissions.md`
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
 **Maintenance rules:** [00 — RS maintenance contract](00-Rotom-Change-Log.md#current-documentation-maintenance-rules)
@@ -109,7 +109,7 @@ If publication or recreation fails, the updater retains or attempts to restore t
 
 | Function | Current implementation |
 |---|---|
-| NAS-backed Docker recovery | `rotom-nas-docker-recovery.service`; validates and recovers only eligible Libraries consumers |
+| NAS-backed Docker recovery | `rotom-nas-docker-recovery.service`; validates the Libraries NFS source and conditionally recovers Caddy and eligible Libraries consumers after recorded NAS mount startup failures; retries failed boot checks after 30 seconds |
 | Seafile server startup | `rotom-seafile.service`; activates the existing Cloud automount through a read-only preflight, validates its fail-closed NAS guard, and retries guarded boot startup every 30 seconds for up to 15 minutes |
 | Rotom Restic Backup | `rotom-restic-backup.timer`; around `03:00`, persistent, randomized delay up to ten minutes |
 | Seafile MariaDB dump | `rotom-seafile-mariadb-dump.timer`; daily `02:30`, persistent, randomized delay up to five minutes; writes application-only dump under Platform appdata before Restic |
