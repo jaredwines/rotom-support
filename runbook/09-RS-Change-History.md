@@ -4,6 +4,13 @@
 
 ## Change History
 
+## 2026-12-16 — Record quiet SSH mail notices on Rotom and PVE
+
+- **Files changed:** `runbook/06-Maintenance-and-Automation.md` and this history file.
+- **Status:** Documentation only in this RS task; the host changes were implemented earlier in this chat.
+- **Changes:** Record that both hosts use `pam_mail.so standard noenv nopen` in `/etc/pam.d/sshd` to suppress the SSH login mail notice while retaining local mail. The visual login headers remain unchanged.
+- **Evidence:** Direct readback on both hosts showed the same one-line PAM change, root ownership and mode `0644`; `/usr/sbin/sshd -t` passed and SSH remained active on each. Metadata-matched rollback copies remain at `/root/sshd.pam-mail-20261216` on both hosts. Jared's personal SSH login was not independently retested after the change.
+
 ## 2026-12-16 — Record user-confirmed memory-upgrade acceptance
 
 - **Files changed:** `runbook/01-Rotom-Server-Inventory.md` and this history file.

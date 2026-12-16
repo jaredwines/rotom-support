@@ -189,6 +189,8 @@ Caddy manages certificate renewal through Cloudflare DNS-01. Verify the currentl
 
 Rotom and PVE display visual-only ASCII login headers through `/etc/update-motd.d/00-rotom` and `/etc/update-motd.d/00-pve`, respectively. These hooks identify the host after login and do not replace the normal kernel or last-login information.
 
+On both hosts, `/etc/pam.d/sshd` uses `pam_mail.so standard noenv nopen` (verified 2026-12-16). The `nopen` option suppresses the SSH login mail notice; local mail remains available. The setting applies to new SSH sessions and does not require an SSH service reload.
+
 - Use small, reviewable command blocks.
 - Read before writing.
 - Do not expose secrets, protected environment files, repository passwords, private keys, cookies, or tokens.
