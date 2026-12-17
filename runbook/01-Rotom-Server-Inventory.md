@@ -42,6 +42,7 @@ Choose the row that best matches the work. In the destination, read the current-
 | Permission, ownership, user, group, identity, or access problem | [07 — identity and access task router](07-Users-and-Permissions.md#start-by-task-or-symptom) |
 | Use or repair Wartortle's or Blastoise's `codex-*` SSH accounts and aliases | [07 — Wartortle Codex SSH administration](07-Users-and-Permissions.md#wartortle-codex-ssh-administration) and [Blastoise Codex SSH administration](07-Users-and-Permissions.md#blastoise-codex-ssh-administration) |
 | Use or repair Rotom `codex` SSH access to Gateway, NAS, or PVE | [07 — Rotom Codex outbound SSH administration](07-Users-and-Permissions.md#rotom-codex-outbound-ssh-administration) |
+| Add or verify Jared's `codex-*` SSH client aliases from Rotom | [07 — Rotom-side SSH client and access register](07-Users-and-Permissions.md#rotom-side-ssh-client-and-access-register) |
 | Use ChatGPT Desktop Commander for read-only Rotom, Gateway, NAS, or PVE diagnostics | [ChatGPT Desktop Commander guide](../guide/ChatGPT-Desktop-Commander.md#quick-start-in-chatgpt); [07 — access contract](07-Users-and-Permissions.md#remote-desktop-commander-restricted-ssh-diagnostics) |
 | Repair ChatGPT Desktop Commander access | [07 — Remote Desktop Commander restricted SSH diagnostics](07-Users-and-Permissions.md#remote-desktop-commander-restricted-ssh-diagnostics) |
 | Configure or recover a server `codex` login shell and Oh My Zsh | [07 — Codex interactive shell configuration](07-Users-and-Permissions.md#codex-interactive-shell-configuration) |

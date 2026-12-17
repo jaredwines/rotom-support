@@ -4,6 +4,15 @@
 
 ## Change History
 
+## 2026-12-17 — Record Jared's proposed Rotom Codex SSH client path
+
+- **Files changed:** `runbook/01-Rotom-Server-Inventory.md`, `runbook/07-Users-and-Permissions.md`, and this history file.
+- **Status:** Documentation only; proposed access path, not implemented.
+- **Changes:** Route Jared's requested `codex-*` aliases to the personal SSH access register and record the narrow proposed `jared`-to-local-`codex` exception separately from native Codex's local administration rule. Record the read-only preflight and preserve the PVE Jared-executed boundary.
+- **Verified:** Rotom's existing Jared key pair matched, but its public key was absent from local `codex` `authorized_keys`. Gateway and NAS strict Codex connections succeeded; account/key-file metadata, SSH syntax, and effective public-key policy were inspected; Jared's key was absent from both authorized-key files. No key, client config, target account, or access control changed.
+- **Cross-repository impact:** HIS's current project system still directs native Codex to administer Rotom locally; this proposal is limited to Jared's personal SSH client, so no HIS change is required. No downstream repository was modified.
+- **Outstanding:** PVE destination preflight remains Jared-executed. Rotom host trust for a local self-SSH alias has not been independently established. All four requested aliases remain unimplemented and unverified.
+
 ## 2026-12-17 — Use AI Rotom App for Rotom Compose
 
 - **Files changed:** `runbook/02-Docker-Services.md`, `runbook/07-Users-and-Permissions.md`, `internals/tooling/ai-rotom-rc-credential`, `internals/tooling/test-ai-rotom-rc-credential`, and this history file.
