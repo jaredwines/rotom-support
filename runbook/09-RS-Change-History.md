@@ -4,6 +4,12 @@
 
 ## Change History
 
+## 2026-12-17 — Configure Jared's Rotom Codex SSH aliases
+
+- **Files changed:** `runbook/07-Users-and-Permissions.md` and this history file.
+- **Implemented:** At Jared's direction, created three dedicated key pairs, preserved the existing Rotom pair, configured four personal `codex-*` aliases and added matching public keys to the four destination accounts. PVE was a task-specific exception.
+- **Verified and outstanding:** Effective client settings select the expected destinations and keys. Jared's own logins, independent local host trust, negative-key rejection and recovery access remain unverified. No private key values were recorded.
+
 ## 2026-12-17 — Record PVE preflight for Jared's proposed Codex SSH path
 
 - **Files changed:** `runbook/07-Users-and-Permissions.md` and this history file.
