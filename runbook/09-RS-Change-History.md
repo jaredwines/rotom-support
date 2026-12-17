@@ -4,6 +4,14 @@
 
 ## Change History
 
+## 2026-12-17 — Record Rotom Compose agent entry point
+
+- **Files changed:** `runbook/02-Docker-Services.md`, `runbook/08-Rotom-Directory-Tree.txt`, `internals/tooling/test-rr-runbooks`, and this history file.
+- **Status:** Implemented; the explicitly requested non-secret RC `AGENTS.md` is added to the reviewed RC allowlist and the live working tree. Its RC commit and publication follow the documented owner-context procedure.
+- **Changes:** Record the agent entry point and permit adding that exact reviewed file without broadening the allowed deployment content. The file routes to RS for operations and retains existing service-action and permission boundaries.
+- **Verified:** The RC working tree was initially clean at `a843f268ea5738a8c2a06c7996637e1e332bb1ec` and its `main` matched GitHub. The new file is root-owned, mode `0644`, and a fresh read-only Codex session opened through `/home/codex/projects/rotom-compose` received its instructions and correctly identified their operational authority and service-action limits. No container lifecycle action was performed.
+- **Recovery:** If removal is separately authorized, reconcile the RC and RS records through their documented Git workflows; preserve intervening changes and do not rewrite history.
+
 ## 2026-12-16 — Remove the former RS path
 
 - **Files changed:** `runbook/01-Rotom-Server-Inventory.md`, `runbook/06-Maintenance-and-Automation.md`, `runbook/08-Rotom-Directory-Tree.txt`, and this history file.

@@ -18,7 +18,7 @@
 # /srv/rotom/
 #   stacks/
 #     .git/                              Jared-owned nested Git metadata; public non-secret Compose history
-#     README.md, .gitignore              scope and exclusions for the nested repository
+#     README.md, AGENTS.md, .gitignore   scope, agent routing, and exclusions for the nested repository
 #     platform/
 #       arcane/compose.yaml
 #       cloudflare-ddns/compose.yaml        explicit container DNS 192.168.1.1

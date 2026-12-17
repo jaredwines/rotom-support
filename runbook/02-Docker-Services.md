@@ -233,7 +233,7 @@ Revalidate this runbook when a website's desired deployment state, Compose path,
 
 Use this procedure when Jared says **Update RC** or when recording a reviewed change to a tracked file in the nested Git working tree `/srv/rotom/stacks`, whose `origin` is `git@github.com:jaredwines/rotom-compose.git`. **RC** means **Rotom Compose**. The public remote holds only current non-secret configuration history and an off-site copy; it is not a secret store, a replacement for Restic/PVE/NAS recovery, or authority to recreate retired services.
 
-The reviewed allowlist is the 24 current `compose.yaml` definitions across `platform`, `libraries`, `hosted-websites`, `game-servers`, and `smart-home`, plus `platform/mkdocs-rr/mkdocs.yml`, `platform/mkdocs-rr/scripts/publish-source`, `README.md`, and `.gitignore`. Never add `/srv/rotom/secrets`, `/srv/rotom/appdata`, Docker volumes or `/var/lib/docker`, NAS data, databases, logs, certificates, credentials, `.env` files, generated output, `.git`, or historical `*.before-*`/`*.pre-*` files.
+The reviewed allowlist is the 24 current `compose.yaml` definitions across `platform`, `libraries`, `hosted-websites`, `game-servers`, and `smart-home`, plus `platform/mkdocs-rr/mkdocs.yml`, `platform/mkdocs-rr/scripts/publish-source`, `README.md`, `AGENTS.md`, and `.gitignore`. Never add `/srv/rotom/secrets`, `/srv/rotom/appdata`, Docker volumes or `/var/lib/docker`, NAS data, databases, logs, certificates, credentials, `.env` files, generated output, `.git`, or historical `*.before-*`/`*.pre-*` files.
 
 #### Read-only preflight and stop conditions
 
@@ -246,7 +246,7 @@ sudo -iu jared -- git -C /srv/rotom/stacks diff --check
 sudo docker compose -f /srv/rotom/stacks/EXACT-DOMAIN/EXACT-STACK/compose.yaml config -q
 ```
 
-For an existing service, confirm the exact target is tracked and inspect its diff. For a new service, create and review only its exact `compose.yaml` through the registered-new-application procedure; that one new path is expected to be untracked until it is staged. Stop if the worktree has any other unrelated change, the remote differs, the path is ignored or historical, the rendered definition fails, a literal credential is present, or the change would alter a secret, appdata, Docker/NAS persistent data, ownership boundary, or an unreviewed service contract. Do not add broad paths merely because they appear under the working tree.
+For an existing service, confirm the exact target is tracked and inspect its diff. The explicitly reviewed root `AGENTS.md` may be added as a new non-secret instruction file; review and stage only that exact path. For a new service, create and review only its exact `compose.yaml` through the registered-new-application procedure; that one new path is expected to be untracked until it is staged. Stop if the worktree has any other unrelated change, the remote differs, the path is ignored or historical, the rendered definition fails, a literal credential is present, or the change would alter a secret, appdata, Docker/NAS persistent data, ownership boundary, or an unreviewed service contract. Do not add broad paths merely because they appear under the working tree.
 
 #### Smallest action, verification, and recovery
 

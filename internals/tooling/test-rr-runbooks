@@ -157,6 +157,7 @@ require_text 08-Rotom-Directory-Tree.txt "# RECOVERY RULES"
 require_text 02-Docker-Services.md "### Diagnose and Recover a Docker-Backed Website"
 require_text 02-Docker-Services.md "## Register a New Docker Application and Homepage Entry"
 require_text 02-Docker-Services.md "Every new Docker-based application or workload deployed on Rotom has exactly one current service-domain assignment and one Homepage entry"
+require_text 02-Docker-Services.md 'The explicitly reviewed root `AGENTS.md` may be added as a new non-secret instruction file'
 require_text 02-Docker-Services.md "Each independently operated application's Homepage entry renders exactly one availability indicator."
 require_text 02-Docker-Services.md "Apply the all-card content, placement, and ordering rules in the [Homepage Card Standard](06-Maintenance-and-Automation.md#homepage-card-standard)."
 require_text 02-Docker-Services.md "Give each independently operated application entry exactly one availability indicator according to the Homepage Card Standard."
