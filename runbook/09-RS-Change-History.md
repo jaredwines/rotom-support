@@ -4,6 +4,15 @@
 
 ## Change History
 
+## 2026-12-16 — Consolidate native project navigation
+
+- **Files changed:** `runbook/01-Rotom-Server-Inventory.md`, `runbook/06-Maintenance-and-Automation.md`, `runbook/07-Users-and-Permissions.md`, `runbook/08-Rotom-Directory-Tree.txt`, and this history file.
+- **Status:** Implemented; existing RS checkout relocated to `/home/codex/projects/rotom-support`. RC remains at `/srv/rotom/stacks` with a navigation symlink at `/home/codex/projects/rotom-compose`.
+- **Changes:** Update current checkout references, the local `rs` resolver and Codex trusted-project entry. Keep `/home/codex/rotom-support` as a compatibility symlink to the single moved checkout. Preserve historical entries, existing ownership and permissions, repository-specific credentials, service configuration, backup configuration and independent recovery clients. Deduplicate navigation shortcuts by resolved repository identity.
+- **Verified:** Before relocation, `rs check` passed at baseline `45c5e0a`. A same-filesystem rename preserved every inventoried repository file's bytes, inode, owner and mode. After relocation, `rs path` from outside the repository resolves the new location, `rs status` reports the same clean `main` checkout and origin, the Codex configuration parses with the new trusted-project path, and both symlinks resolve to their intended existing repositories.
+- **Recovery:** The move's prior resolver and Codex configuration were retained locally for targeted rollback. Reversal would move the same checkout back after removing only its compatibility symlink and reconcile only these path settings; preserve any intervening work. The RC shortcut can be removed independently without touching `/srv/rotom/stacks`.
+- **Outstanding:** A fresh external client's project selection and an independent recovery drill were not tested by the filesystem relocation checks.
+
 ## 2026-12-16 — Record Homepage DNS monitoring fix
 
 - **Files changed:** `runbook/02-Docker-Services.md`, `runbook/06-Maintenance-and-Automation.md`, and this history file.

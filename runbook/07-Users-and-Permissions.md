@@ -311,7 +311,7 @@ If retrieval, decoding, or key validation fails, keep the working client files u
 | Host | Account | Current access |
 |---|---|---|
 | Rotom | `jared` | Primary human administrator; ordinary password-prompted sudo and personal GitHub access. The former `jared`-specific global sudo timestamp rule was retired on 2026-12-14 |
-| Rotom | `codex` (`1003:1003`) | Regular account with password-prompted sudo and password-or-key SSH login on Rotom; dedicated key-based SSH access from Wartortle and Blastoise, direct dedicated outbound SSH to Gateway, NAS, and PVE, and the active `/home/codex/rotom-support` checkout. Its separate GitHub deploy key is scoped to the RS repository |
+| Rotom | `codex` (`1003:1003`) | Regular account with password-prompted sudo and password-or-key SSH login on Rotom; dedicated key-based SSH access from Wartortle and Blastoise, direct dedicated outbound SSH to Gateway, NAS, and PVE, and the active `/home/codex/projects/rotom-support` checkout. Its separate GitHub deploy key is scoped to the RS repository |
 | Rotom | `fran` (`1002:1002`) | Full sudo; groups include `users` and Docker GID `989` |
 | PVE | `jared` | Primary administrator |
 | PVE | `fran` (`1001:1001`) | Sudo, `users`, `systemd-journal`, and propagated PVE Administrator role |
