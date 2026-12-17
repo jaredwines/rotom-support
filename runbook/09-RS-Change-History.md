@@ -4,6 +4,13 @@
 
 ## Change History
 
+## 2026-12-17 — Record PVE preflight for Jared's proposed Codex SSH path
+
+- **Files changed:** `runbook/07-Users-and-Permissions.md` and this history file.
+- **Status:** Documentation only; PVE preflight verified, access path not implemented.
+- **Evidence:** Under Jared's task-specific direction, the existing strict `codex-pve` connection returned host `pve` and UID 1002 `codex`. The account home and SSH files had expected ownership and modes; `sudo -l -U codex` showed full sudo, `sshd -t` passed, effective policy allowed public-key authentication, and four authorized keys were present. The PVE private/public pair is absent from Jared's Rotom SSH directory. No target or client files changed.
+- **Outstanding:** PVE administration remains Jared-executed. Rotom self-SSH host trust remains unverified. The four requested personal aliases remain unimplemented and unverified.
+
 ## 2026-12-17 — Record Jared's proposed Rotom Codex SSH client path
 
 - **Files changed:** `runbook/01-Rotom-Server-Inventory.md`, `runbook/07-Users-and-Permissions.md`, and this history file.
