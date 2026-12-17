@@ -4,6 +4,13 @@
 
 ## Change History
 
+## 2026-12-16 — Remove the former RS path
+
+- **Files changed:** `runbook/01-Rotom-Server-Inventory.md`, `runbook/06-Maintenance-and-Automation.md`, `runbook/08-Rotom-Directory-Tree.txt`, and this history file.
+- **Status:** Implemented at Jared's explicit request. Removed only the temporary `/home/codex/rotom-support` compatibility symlink after verifying its exact target.
+- **Verified:** `/home/codex/projects/rotom-support` is the actual directory, not a symlink; the former path is absent. The `rs` resolver already points to the new checkout. Repository data and history remain in place; the independent RC navigation shortcut remains unchanged.
+- **Changes:** Correct current references while preserving the earlier relocation entry as historical evidence. Existing clients must open the new RS path directly.
+
 ## 2026-12-16 — Consolidate native project navigation
 
 - **Files changed:** `runbook/01-Rotom-Server-Inventory.md`, `runbook/06-Maintenance-and-Automation.md`, `runbook/07-Users-and-Permissions.md`, `runbook/08-Rotom-Directory-Tree.txt`, and this history file.

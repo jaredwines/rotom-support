@@ -139,7 +139,6 @@
 #     projects/
 #       rotom-support/                     active RS checkout
 #       rotom-compose -> /srv/rotom/stacks  navigation shortcut; RC remains in place
-#     rotom-support -> projects/rotom-support  compatibility shortcut; same RS checkout
 #   fran/                                 human administrator
 #
 # CURRENT SERVICE IDENTITIES
@@ -220,7 +219,6 @@
 # - Keep PVE actions Jared-executed where the RS labels them that way.
 #
 # RS / CODEX / GITHUB
-# /home/codex/rotom-support -> /home/codex/projects/rotom-support  compatibility shortcut
 # /home/codex/projects/rotom-compose -> /srv/rotom/stacks         navigation shortcut
 # /home/codex/projects/rotom-support/                              active RS checkout
 # /home/codex/projects/rotom-support/runbook/                      numbered RS documents 00–09
