@@ -311,7 +311,7 @@ If retrieval, decoding, or key validation fails, keep the working client files u
 | Host | Account | Current access |
 |---|---|---|
 | Rotom | `jared` | Primary human administrator; ordinary password-prompted sudo and personal GitHub access. The former `jared`-specific global sudo timestamp rule was retired on 2026-12-14 |
-| Rotom | `codex` (`1003:1003`) | Regular account with password-prompted sudo and password-or-key SSH login on Rotom; dedicated key-based SSH access from Wartortle and Blastoise, direct dedicated outbound SSH to Gateway, NAS, and PVE, and the active `/home/codex/projects/rotom-support` checkout. Its separate GitHub deploy key is scoped to the RS repository |
+| Rotom | `codex` (`1003:1003`) | Regular account with password-prompted sudo and password-or-key SSH login on Rotom; dedicated key-based SSH access from Wartortle and Blastoise, direct dedicated outbound SSH to Gateway, NAS, and PVE, and the active `/home/codex/projects/rotom-support` checkout. Its RS GitHub operations use the AI Rotom App; the former RS-scoped deploy key remains a recovery credential |
 | Rotom | `fran` (`1002:1002`) | Full sudo; groups include `users` and Docker GID `989` |
 | PVE | `jared` | Primary administrator |
 | PVE | `fran` (`1001:1001`) | Sudo, `users`, `systemd-journal`, and propagated PVE Administrator role |
@@ -333,7 +333,7 @@ Jared's current SSH client configuration on Rotom is `/home/jared/.ssh/config`, 
 
 The GitHub private key and public key have modes `0600` and `0644`, respectively. On 2026-10-20 the existing GitHub pair was corrected from the misspelled basename `d_ed25519_github` to `id_ed25519_github`; no key was regenerated and no GitHub authorization was changed. `ssh -T git@github.com` then authenticated as GitHub account `jaredwines`. The infrastructure aliases have no dedicated `IdentityFile` or `IdentitiesOnly` setting and were verified through password authentication. The separate `id_ed25519_codex_rotom` pair remains present and was not changed.
 
-This register records access, not expanded authority: ordinary administration on Rotom remains local; appliance root consoles remain limited to targeted troubleshooting; and PVE work remains Jared-executed. Rotom's `codex` account runs its own RS GitHub operations with its repository-specific key; Jared's personal GitHub key stays under his account. Never copy Jared's private key into `codex` or record key contents in RS.
+This register records access, not expanded authority: ordinary administration on Rotom remains local; appliance root consoles remain limited to targeted troubleshooting; and PVE work remains Jared-executed. Rotom's `codex` account runs RS GitHub operations with the AI Rotom App; its former repository-specific key remains a recovery credential; Jared's personal GitHub key stays under his account. Never copy Jared's private key into `codex` or record key contents in RS.
 
 Rotom's separate `codex` SSH client aliases and verified direct Gateway, NAS, and PVE connections are recorded in [Rotom Codex outbound SSH administration](#rotom-codex-outbound-ssh-administration). Jared's personal alias table above remains specific to `/home/jared/.ssh/config`.
 
@@ -398,7 +398,7 @@ Use the owning service identity for ordinary service-specific administration. Ro
 
 ## Administrative and Credential Boundaries
 
-- Rotom RS GitHub operations run as `codex` with its own repository-specific key; Jared's Mac retains its independent RS checkout and personal GitHub access. Do not copy Jared's private key into `codex`.
+- Rotom RS GitHub operations run as `codex` through the AI Rotom App; the former repository-specific key remains a recovery credential; Jared's Mac retains its independent RS checkout and personal GitHub access. Do not copy Jared's private key into `codex`.
 - Jared's Rotom Personal Recovery project holds Base64 recovery copies of the Rotom `codex` RS GitHub key pair in production `/ssh/Rotom`, named `ID_ED25519_ROTOM_CODEX_RS_GITHUB_PRIVATE` and `ID_ED25519_ROTOM_CODEX_RS_GITHUB_PUBLIC`. The two retrieved values matched the source file bytes after decoding on 2026-12-14; no key bytes belong in RS. Recheck project membership before relying on the access boundary.
 - Protected local Restic credential files remain root-only and their values are never documented. Do not change or rotate a repository password as routine work; an authorized copy may be stored in the dedicated Rotom Infisical project.
 - Service secrets remain under `/srv/rotom/secrets`; the named ACL policy above gives Jared and Fran read/traverse access where effective. Preserve service ownership and avoid exposing credential contents.

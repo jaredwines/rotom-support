@@ -7,6 +7,7 @@ LEGACY_CONFIG_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/rr/repository"
 RS_DIR=""
 EXPECTED_USERS=("jared" "fran" "codex")
 EXPECTED_REMOTE="git@github.com:jaredwines/rotom-support.git"
+EXPECTED_HTTPS_REMOTE="https://github.com/jaredwines/rotom-support.git"
 EXPECTED_BRANCH="main"
 EXPECTED_UPSTREAM="origin/main"
 
@@ -14,6 +15,10 @@ EXPECTED_UPSTREAM="origin/main"
 # -----------------------------------------------------------------------------
 # Helpers
 # -----------------------------------------------------------------------------
+
+is_expected_remote() {
+    [[ "$1" == "$EXPECTED_REMOTE" || "$1" == "$EXPECTED_HTTPS_REMOTE" ]]
+}
 
 die() {
     echo "ERROR: $*" >&2
@@ -28,7 +33,7 @@ resolve_rs_dir() {
     if top="$(git -C "$PWD" rev-parse --show-toplevel 2>/dev/null)"; then
         remote="$(git -C "$top" remote get-url origin 2>/dev/null || true)"
 
-        if [[ "$remote" == "$EXPECTED_REMOTE" ]]; then
+        if is_expected_remote "$remote"; then
             RS_DIR="$top"
             return 0
         fi
@@ -109,7 +114,7 @@ require_expected_repo() {
     branch="$(current_branch)"
     upstream="$(current_upstream)"
 
-    [[ "$remote" == "$EXPECTED_REMOTE" ]] ||
+    is_expected_remote "$remote" ||
         die "Unexpected origin remote: ${remote:-<none>}"
 
     [[ "$branch" == "$EXPECTED_BRANCH" ]] ||
@@ -256,7 +261,7 @@ run_check() {
 
     remote="$(current_remote)"
 
-    if [[ "$remote" == "$EXPECTED_REMOTE" ]]; then
+    if is_expected_remote "$remote"; then
         echo "PASS  Origin remote: $remote"
     else
         echo "FAIL  Origin remote: ${remote:-<none>}"

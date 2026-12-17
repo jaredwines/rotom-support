@@ -102,6 +102,12 @@ expect_success "rs status" run_rr status
 expect_success "rs lint" run_rr lint
 expect_success "rs check with isolated SSH transport" run_rr check
 
+git -C "$CHECKOUT" remote set-url origin https://github.com/jaredwines/rotom-support.git
+expect_success "rs accepts exact HTTPS origin" run_rr path
+git -C "$CHECKOUT" remote set-url origin https://github.com/jaredwines/not-the-runbook.git
+expect_failure "rs rejects unrelated HTTPS origin" "Unexpected origin remote" run_rr path
+git -C "$CHECKOUT" remote set-url origin "$EXPECTED_REMOTE"
+
 mkdir -p "$CONFIG_ROOT/rr"
 printf '%s\n' "$CHECKOUT" >"$CONFIG_ROOT/rr/repository"
 mv "$CONFIG_ROOT/rs/repository" "$CONFIG_ROOT/rs/repository.saved"

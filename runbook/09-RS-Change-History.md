@@ -4,6 +4,13 @@
 
 ## Change History
 
+## 2026-12-17 — Support AI Rotom App authentication for RS
+
+- **Files changed:** `internals/tooling/rs`, `internals/tooling/test-rs-cli`, `runbook/06-Maintenance-and-Automation.md`, `runbook/07-Users-and-Permissions.md`, and this history file.
+- **Changes:** Permit only the exact RS SSH and HTTPS origins in the guarded helper; configure Rotom's checkout to use the AI Rotom App over HTTPS, retaining SSH support for independent checkouts and the existing deploy key for separately authorized recovery.
+- **Evidence and limitations:** The App issued an RS-scoped token. Jared reported a byte-matching personal Infisical recovery copy of the App key and retained the existing key despite its earlier presence in a synchronized folder. A post-copy backup and Rotom-outage recovery are unverified. The Mac helper and checkout were not changed or tested.
+- **Recovery:** Follow document 06; preserve the SSH credential and do not bypass `rs` guardrails.
+
 ## 2026-12-17 — Record Codex Seafile shared-folder access
 
 - **Files changed:** `runbook/01-Rotom-Server-Inventory.md`, `runbook/06-Maintenance-and-Automation.md`, `runbook/07-Users-and-Permissions.md`, `runbook/08-Rotom-Directory-Tree.txt`, and this history file.
