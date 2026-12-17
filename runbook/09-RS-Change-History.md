@@ -4,6 +4,14 @@
 
 ## Change History
 
+## 2026-12-16 — Record Homepage DNS monitoring fix
+
+- **Files changed:** `runbook/02-Docker-Services.md`, `runbook/06-Maintenance-and-Automation.md`, and this history file.
+- **Status:** Documentation only; the Rotom Compose change and targeted Homepage recreation were completed earlier in this chat.
+- **Changes:** Record Homepage's explicit LAN DNS resolver and the observed cause, temporary restart result, and container-side verification for recurring Infisical and PVE red status indicators. Preserve the unresolved detail that Docker's default DNS forwarding failure was not further isolated.
+- **Evidence:** Rotom Compose commit `a843f26` adds `dns: 192.168.1.1` to the Homepage service. On 2026-12-16, both LAN DNS queries succeeded; before the change Homepage logs and in-container lookups showed `EAI_AGAIN`, while direct queries to `192.168.1.1` succeeded. After the targeted Compose recreation, Homepage was healthy, ten repeated lookups per hostname resolved, and HTTPS requests for both monitored routes returned `200`.
+- **Outstanding:** The underlying failure within Docker's default DNS forwarding path remains unisolated.
+
 ## 2026-12-16 — Record quiet SSH mail notices on Rotom and PVE
 
 - **Files changed:** `runbook/06-Maintenance-and-Automation.md` and this history file.

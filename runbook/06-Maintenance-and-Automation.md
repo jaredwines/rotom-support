@@ -7,7 +7,7 @@
 **Document role:** Canonical source for scheduled/routine maintenance, automation, monitoring behavior, and operational administration workflow
 **Hosts:** PVE hypervisor `pve` and Debian VM `rotom`  
 **Baseline verified:** Current state reconciled through 2026-10-17; Fran's PVE SSH access verified 2026-10-24; see outstanding items for remaining verification
-**Documentation updated:** 2026-12-16 — Record Caddy's scoped NAS boot recovery
+**Documentation updated:** 2026-12-16 — Record Homepage DNS monitoring recovery
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `02-Docker-Services.md`, `04-NAS-and-Storage.md`, `05-Backup-and-Restore.md`, `07-Users-and-Permissions.md`
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
 **Maintenance rules:** [00 — RS maintenance contract](00-Rotom-Change-Log.md#current-documentation-maintenance-rules)
@@ -180,6 +180,8 @@ Arcane automatic activity has recreated or updated containers in the past. Empty
 Homepage, Glances, the Rotom/PVE backup-status APIs, and the PVE CPU-temperature API are current read-only monitoring surfaces. Homepage’s **NAS Storage** card uses Glances filesystem capacity for `/mnt/host-root/mnt/nas-libraries`; the NFS mounts report capacity for the shared underlying NAS volume, not the Libraries folder alone. Homepage no longer has a separate UNAS Reachability ping card.
 
 Homepage has one Platform Infisical card with `https://secrets.rotom.casa` as its sole site monitor; the Homepage container reached the endpoint on 2026-12-07. Homepage's Libraries card for Seerr uses its Docker health only. Jared explicitly chose this service-specific exception to the usual endpoint-monitor preference; it deliberately has no `siteMonitor`, so it renders exactly one availability indicator.
+
+On 2026-12-16, Homepage's Infisical and PVE cards showed failed site monitors while both HTTPS routes returned `200` from Rotom. Homepage logs showed `EAI_AGAIN` for `secrets.rotom.casa` and `pve.rotom.casa`; querying the LAN resolver `192.168.1.1` from inside the container returned DNS answers, while its default Docker DNS lookup failed. Restarting Homepage cleared the symptom temporarily. The reviewed Compose definition now explicitly sets container DNS to `192.168.1.1`. After recreating only Homepage, repeated in-container lookups resolved both names and HTTPS requests returned `200`; Homepage was healthy. For a recurrence, inspect Homepage's own logs and container-side DNS before concluding an application is down. The actual cause inside Docker's default DNS forwarding path was not further isolated.
 
 Caddy manages certificate renewal through Cloudflare DNS-01. Verify the currently served certificate and Caddy logs without exposing protected inputs; [document 03](03-Network-and-Domains.md#5-dns-ddns-and-tls) owns TLS and certificate behavior. The legacy proxy is retired and its live appdata is removed; the pre-cutover Restic snapshot is the recovery copy.
 
