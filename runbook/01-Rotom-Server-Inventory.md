@@ -4,7 +4,7 @@
 **Document role:** Task-first starting page, symptom router, architecture overview, and source map
 **Hosts:** PVE hypervisor `pve` and portable Debian VM `rotom`  
 **Baseline verified:** Mixed evidence dates; see section-level evidence notes  
-**Documentation updated:** 2026-12-16 — Record memory-upgrade acceptance
+**Documentation updated:** 2026-12-17 — Record Seafile shared-folder access
 **Related canonical sources:** `02-Docker-Services.md`, `03-Network-and-Domains.md`, `04-NAS-and-Storage.md`, `05-Backup-and-Restore.md`, `06-Maintenance-and-Automation.md`, `07-Users-and-Permissions.md`, `08-Rotom-Directory-Tree.txt`, `09-RS-Change-History.md`
 **Maintenance rules:** [00 — RS maintenance contract](00-Rotom-Change-Log.md#current-documentation-maintenance-rules)
 
@@ -146,7 +146,7 @@ Historical guest paths such as `/mnt/nas-media`, `/mnt/nas-library`, `/mnt/nas-d
 - **Rotom VM Backup:** Proxmox job `rotom-vm-daily`; VMID `100`; daily `05:00`; snapshot mode with zstd; retention `7 daily / 4 weekly / 6 monthly`. The 2026-12-09 archive completed a disposable `qmrestore` extraction as VMID `991`; no boot was evidenced. [Document 05](05-Backup-and-Restore.md#6-recovery-critical-historical-evidence) owns the result.
 - **NAS-resident application data:** outside Rotom Restic because `/mnt` is excluded. Confirm the applicable NAS snapshot and isolated-restore path before relying on it.
 
-**Seafile:** server deployment and the fail-closed Cloud startup guard belong to [02 — service contracts](02-Docker-Services.md#2-current-service-contracts); the Cloud export belongs to [04 — storage policy](04-NAS-and-Storage.md#1-current-storage-and-recovery-policy). [05 — NAS-resident application protection](05-Backup-and-Restore.md#5-nas-resident-application-data) owns the separate VM-local MariaDB/Restic and NAS library-data recovery boundaries and their evidence. [06 — Seafile client for Jared](06-Maintenance-and-Automation.md#seafile-client-for-jared) owns local client synchronization and its verification limits.
+**Seafile:** server deployment and the fail-closed Cloud startup guard belong to [02 — service contracts](02-Docker-Services.md#2-current-service-contracts); the Cloud export belongs to [04 — storage policy](04-NAS-and-Storage.md#1-current-storage-and-recovery-policy). [05 — NAS-resident application protection](05-Backup-and-Restore.md#5-nas-resident-application-data) owns the separate VM-local MariaDB/Restic and NAS library-data recovery boundaries and their evidence. [06 — Seafile client for Jared](06-Maintenance-and-Automation.md#seafile-client-for-jared) owns local client synchronization; [07 — application-specific access boundaries](07-Users-and-Permissions.md#4-application-specific-boundaries) owns Codex's read-only Seafile-tree and writable shared-folder ACLs.
 
 On 2026-10-20, Jared intentionally cleared the Rotom Restic repository, PVE Restic repository, and every retained VMID 100 VMA archive. Final checks then showed two new Rotom Restic snapshots (latest `f6cae3c8`, 14.165 GiB), two new PVE Restic snapshots (latest `00600860`, 232.049 KiB), and one VMID 100 VMA archive, `vzdump-qemu-100-2026_10_20-19_01_20.vma.zst` (34,853,099,624 bytes). The existing timers and `rotom-vm-daily` job were retained throughout; select and verify an appropriate current recovery point before relying on protection.
 

@@ -134,8 +134,9 @@
 # /home/
 #   jared/                                human administrator
 #     .ccnet/                             private Seafile CLI state
-#     seafile/shared-folder/              local synchronized Seafile library; owned by jared
+#     seafile/shared-folder/              Jared-owned local sync; Codex read/write via ACL and /home/codex/seafile/shared-folder symlink
 #   codex/                                regular administration account; active RS checkout below
+#     seafile/shared-folder -> /home/jared/seafile/shared-folder
 #     projects/
 #       rotom-support/                     active RS checkout
 #       rotom-compose -> /srv/rotom/stacks  navigation shortcut; RC remains in place

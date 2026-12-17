@@ -4,6 +4,15 @@
 
 ## Change History
 
+## 2026-12-17 — Record Codex Seafile shared-folder access
+
+- **Files changed:** `runbook/01-Rotom-Server-Inventory.md`, `runbook/06-Maintenance-and-Automation.md`, `runbook/07-Users-and-Permissions.md`, `runbook/08-Rotom-Directory-Tree.txt`, and this history file.
+- **Status:** Implemented and verified on Rotom; documentation only for this RS update. Jared's existing Seafile client remains the only sync client, and no Seafile server, Compose, NAS, or account configuration changed.
+- **Changes:** Record Codex read/traverse access throughout `/home/jared/seafile/`, write access limited to its `shared-folder` subtree, inherited ACLs for new shared-folder content, and the `/home/codex/seafile/shared-folder` symlink. Preserve Jared ownership and keep Jared's Seafile client state inaccessible.
+- **Verified:** On 2026-12-17, live ACL inspection confirmed traversal-only access through `/home/jared`, read/traverse ACLs on the Seafile root, and read/write ACLs on the shared-folder tree. As `codex`, listing and reading succeeded, a create/read/delete probe through the symlink passed, and a write probe at `/home/jared/seafile/` was denied. `seafile-client-jared.service` remained active and `seaf-cli status` reported `shared-folder` synchronized.
+- **Cross-repository impact:** CRIF review found no required downstream change: Rotom Compose deployment contracts and the AI diagnostic scope are unaffected; the registered Home Infrastructure Support relationship remains a compatible reference to RS operational authority. No downstream repository was modified.
+- **Outstanding:** ACL inheritance for future Seafile top-level folders is configured on `/home/jared/seafile`; future shared-folder content inherits its writable ACL. Recheck effective access after relevant ACL or client-path changes.
+
 ## 2026-12-17 — Record Rotom Compose agent entry point
 
 - **Files changed:** `runbook/02-Docker-Services.md`, `runbook/08-Rotom-Directory-Tree.txt`, `internals/tooling/test-rr-runbooks`, and this history file.
