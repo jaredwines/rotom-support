@@ -398,6 +398,8 @@ Use the owning service identity for ordinary service-specific administration. Ro
 
 ## Administrative and Credential Boundaries
 
+- RC Git remains under `jared`; its narrow root-owned credential wrapper issues only an RC-scoped AI Rotom App token through the `codex` helper. The App private key stays `codex`-restricted. See [02 — Update Rotom Compose Configuration](02-Docker-Services.md#update-rotom-compose-configuration) for the authentication and recovery procedure.
+
 - Rotom RS GitHub operations run as `codex` through the AI Rotom App; the former repository-specific key remains a recovery credential; Jared's Mac retains its independent RS checkout and personal GitHub access. Do not copy Jared's private key into `codex`.
 - Jared's Rotom Personal Recovery project holds Base64 recovery copies of the Rotom `codex` RS GitHub key pair in production `/ssh/Rotom`, named `ID_ED25519_ROTOM_CODEX_RS_GITHUB_PRIVATE` and `ID_ED25519_ROTOM_CODEX_RS_GITHUB_PUBLIC`. The two retrieved values matched the source file bytes after decoding on 2026-12-14; no key bytes belong in RS. Recheck project membership before relying on the access boundary.
 - Protected local Restic credential files remain root-only and their values are never documented. Do not change or rotate a repository password as routine work; an authorized copy may be stored in the dedicated Rotom Infisical project.

@@ -4,6 +4,13 @@
 
 ## Change History
 
+## 2026-12-17 — Use AI Rotom App for Rotom Compose
+
+- **Files changed:** `runbook/02-Docker-Services.md`, `runbook/07-Users-and-Permissions.md`, `internals/tooling/ai-rotom-rc-credential`, `internals/tooling/test-ai-rotom-rc-credential`, and this history file.
+- **Implemented:** RC Git remains under `jared` and uses HTTPS and a narrowly scoped root-owned credential wrapper and sudoers rule to obtain only an RC-scoped App token from the `codex` helper. The App private key remains `codex`-restricted. No Compose definitions or container lifecycles changed.
+- **Verified:** The RC checkout was clean before and after; the App issued an RC-scoped token, Git credential fill succeeded, a Git push dry run reported up to date, sudoers syntax passed, extra wrapper arguments, an unrelated host and an unrelated repository were denied, and the installed wrapper matched the tracked candidate. Git push dry-run is not a completed write.
+- **Recovery and limits:** Document 02 owns diagnosis and separately authorized rollback. The existing SSH credential remains in place; no automatic fallback was enabled. The App key had earlier been in a synchronized folder and has a user-verified personal Infisical recovery copy; later backup and outage recovery remain unverified.
+
 ## 2026-12-17 — Support AI Rotom App authentication for RS
 
 - **Files changed:** `internals/tooling/rs`, `internals/tooling/test-rs-cli`, `runbook/06-Maintenance-and-Automation.md`, `runbook/07-Users-and-Permissions.md`, and this history file.
