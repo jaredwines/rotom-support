@@ -4,6 +4,12 @@
 
 ## Change History
 
+## 2026-12-17 — Verify Jared’s Rotom Codex SSH logins
+
+- **Files changed:** `runbook/07-Users-and-Permissions.md` and this history file.
+- **Verified:** At Jared’s direction, all four aliases authenticated from his Rotom account as `codex` to the expected host and UID with strict host checking.
+- **Outstanding:** Independent local host trust, unrelated-key rejection, and recovery access checks remain unverified. Standing native Codex self-SSH and PVE administration boundaries remain in effect.
+
 ## 2026-12-17 — Configure Jared's Rotom Codex SSH aliases
 
 - **Files changed:** `runbook/07-Users-and-Permissions.md` and this history file.
