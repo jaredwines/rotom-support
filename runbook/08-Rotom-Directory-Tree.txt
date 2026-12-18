@@ -129,7 +129,7 @@
 #     weekly-host-maintenance
 #
 # /opt/
-#   desktop-commander/                    active locked service home/application root
+#   desktop-commander/                    retained locked account home; Desktop Commander service and application removed
 #
 # /home/
 #   jared/                                human administrator

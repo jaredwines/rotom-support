@@ -33,7 +33,7 @@
 - Recover everything hosted at `secrets.rotom.casa`: use [document 05 — Complete Infisical Recovery Plan](05-Backup-and-Restore.md#complete-infisical-recovery-plan). This document owns the separate project and credential access boundaries.
 - Use or repair dedicated `codex` SSH access from Wartortle or Blastoise: use [Wartortle Codex SSH administration](#wartortle-codex-ssh-administration) and [Blastoise Codex SSH administration](#blastoise-codex-ssh-administration).
 - Use or repair dedicated `codex` SSH access from Rotom to Gateway, NAS, or PVE: use [Rotom Codex outbound SSH administration](#rotom-codex-outbound-ssh-administration).
-- Use ChatGPT Desktop Commander for read-only Rotom, Gateway, NAS, or PVE diagnostics: start with the [ChatGPT Desktop Commander guide](../guide/ChatGPT-Desktop-Commander.md#quick-start-in-chatgpt) and follow the [remote access contract](#remote-desktop-commander-restricted-ssh-diagnostics). For access repair, use that contract directly.
+- Review the retired Desktop Commander interface and retained files: see [retirement evidence](#remote-desktop-commander-restricted-ssh-diagnostics).
 - Configure or recover a `codex` interactive shell: use [Codex interactive shell configuration](#codex-interactive-shell-configuration).
 
 ## Diagnose an Identity, Ownership, or Access Failure
@@ -140,53 +140,11 @@ For a new or repaired Rotom client path, follow the [identity and access preflig
 
 ## Remote Desktop Commander restricted SSH diagnostics
 
-For a four-machine ChatGPT usage walkthrough, see the [supplementary Desktop Commander guide](../guide/ChatGPT-Desktop-Commander.md#quick-start-in-chatgpt). This section remains the authority for remote access, restrictions, verification, and repair.
+**Retired 2026-12-17:** Jared requested removal. The Rotom service was stopped, disabled, and removed with its application, device registration, and dedicated SSH keys. Gateway's matching restricted key and dispatcher were removed; NAS reset removed its dispatcher and its rebuilt `codex` authorization contains no Desktop Commander entry. Jared removed the PVE restricted key and dispatcher; the direct `codex-pve` login and absence of both were verified. Do not use or reconstruct this retired interface without separate authorization.
 
-### Outcome, scope, and current state
+The locked `desktopcmd` identity and residual home/workspace remain on Rotom. Its numeric UID 1001 is also used by the running Infisical container; do not delete or renumber it without investigating that contract. A PVE pre-removal authorized-keys backup remains at `/home/codex/.ssh/authorized_keys.before-desktopcmd-removal`; it is not an active authorization file. Other retained home contents and earlier destination backups have not been inventoried for removal. The tracked dispatcher source is historical, not an installed service.
 
-ChatGPT's existing Remote Desktop Commander agent runs on Rotom as locked `desktopcmd`, not as `codex`. It may run only the fixed `identity`, `health`, and `resources` diagnostics on each destination through a distinct, source-restricted SSH key. The authoritative dispatcher source is [`internals/tooling/desktopcmd-diagnostics`](https://github.com/jaredwines/rotom-support/blob/main/internals/tooling/desktopcmd-diagnostics). It accepts exact command names only, uses fixed arguments, and rejects all other requests with exit `126`. Do not add arbitrary paths, logs, shell evaluation, sudo, service changes, or credential output to this interface. Desktop Commander's allowed-directory and blocked-command settings are not the SSH security boundary.
-
-When native Codex is unavailable, ChatGPT can and should use its connected, authorized Desktop Commander agent for these three read-only diagnostics on a destination whose restricted path is verified and reachable. The Codex CLI does not need to run for this path; `codex` is the destination SSH account name. If the agent, host trust, or destination access is unavailable or unverified, report the limitation and use only separately authorized monitoring or guidance. This path does not grant administrative work, arbitrary commands, or a substitute for independent recovery if Rotom is unavailable.
-
-**Current, verified 2026-12-15:** Gateway, NAS, and PVE have root-owned, mode `0755` copies at `/usr/local/sbin/desktopcmd-diagnostics` whose SHA-256 matches the tracked source. Each existing `codex` account has one `from="192.168.1.69",restrict,command="/usr/local/sbin/desktopcmd-diagnostics"` public-key entry in its mode `0600` `authorized_keys`, alongside preserved prior entries. Metadata-matched pre-append copies are `/home/codex/.ssh/authorized_keys.before-desktopcmd` on all three hosts. Rotom `desktopcmd` has a private mode `0700` `/opt/desktop-commander/.ssh` with three distinct Ed25519 key pairs, mode `0600` private keys, mode `0600` `config` and `known_hosts`, and direct `codex-gateway`, `codex-nas`, and `codex-pve` aliases. Its host keys matched the already independently verified Rotom trust entries before installation. Jared explicitly directed Codex to perform this PVE installation as a task-specific exception to the standing **PVE — Jared executes** boundary; that boundary remains for later PVE work.
-
-Rotom's `desktop-commander.service` is active as `desktopcmd` with `NoNewPrivileges=yes` and `PrivateTmp=yes`. Its root-owned `/etc/systemd/system/desktop-commander.service.d/20-filesystem-sandbox.conf` adds `ProtectSystem=strict`, `ProtectHome=yes`, and `ReadWritePaths=/opt/desktop-commander`. The agent can write its own state and workspace under `/opt/desktop-commander` and private temporary files, while `/home`, `/root`, and `/run/user` are hidden and the non-API host filesystem outside the write allowance is mounted read-only within the unit. These systemd controls do not reduce the agent's access to its own SSH private keys or replace destination forced-command restrictions. An isolated transient-unit probe passed before activation. The actual agent reconnected after restart; from the connected ChatGPT Desktop Commander tool, all three approved diagnostics returned output on all three destinations, unknown requests were denied on all three, `/home/codex` was hidden, `/etc` was read-only, and `/opt/desktop-commander` remained writable. This was tested while native Codex was running; a separate ordinary ChatGPT session with Codex stopped remains unverified.
-
-### Routine ChatGPT use and agent recovery
-
-**Read-only**
-
-In an authorized ChatGPT conversation with the connected Remote Desktop Commander agent, select the online Rotom device and run `ssh -o ConnectTimeout=8 codex-gateway identity`, `ssh -o ConnectTimeout=8 codex-nas identity`, or `ssh -o ConnectTimeout=8 codex-pve identity` as appropriate. Confirm that `identity` names the intended host; then replace `identity` only with `health` or `resources` for the same exact alias and check the expected output. The Codex CLI need not be running, but that independence has not been tested by stopping Codex during an ordinary ChatGPT session. Do not use this path as a Rotom-outage recovery route.
-
-If the Rotom device is offline, first check the agent service through an independent authorized Rotom administrator path. If the destination is unreachable, inspect network and service status from an independently verified path; if a host key changes, stop and verify it independently before changing trust. Do not use a personal credential, proxy, unrestricted key, or looser host-key setting to make a failed diagnostic work. After an agent restart, Rotom or destination reboot, SSH/key change, or Gateway/NAS firmware update, repeat the allowed-command checks and one denied request on each affected destination. Reboot and firmware persistence remain untested; do not force a reboot or update solely for this check.
-
-**Changes Rotom**
-
-For a separately authorized repair of the systemd sandbox, compare the live unit and drop-in to this recorded contract, verify that the agent's required writable state remains under `/opt/desktop-commander`, and test candidate settings with an isolated transient unit before activation. Validate the merged unit with `systemd-analyze verify desktop-commander.service`, then restart only this service and verify the online device, all three destinations, and the filesystem restrictions. If the new drop-in prevents startup or diagnostics, remove only `/etc/systemd/system/desktop-commander.service.d/20-filesystem-sandbox.conf`, reload systemd, restart this service, and verify its previous behavior; preserve the original main unit and all SSH keys. A future application update may require a new writable path and must be checked before changing this allowlist.
-
-### Entry conditions, preflight, and stop conditions
-
-Use this procedure only for a separately authorized change to this restricted interface. The existing `codex` outbound paths and Jared's personal access remain separate. Before changing an endpoint, inspect the live agent identity and service, exact key/config ownership and mode, destination `codex` account and `authorized_keys`, `sshd -t` and effective `sshd -T -C` policy, the destination dispatcher and its source hash, Rotom's route source address, and independently trusted destination host key. On NAS, preserve the `root`, `unifi-drive-ssh`, and `codex` allowlist and the UniFi Drive restricted rsync Match. Record exact prior files and metadata. Do not proceed if a key or dispatcher already exists unexpectedly, host trust differs, source IP differs, authorization or sudo is unavailable, or independent recovery is unverified. Never borrow `codex` private keys, run the agent as `codex`, or use a proxy or personal credential fallback.
-
-### Targeted change, verification, and recovery
-
-**Changes Rotom**
-
-Keep the existing `desktopcmd` systemd service identity and hardening. Place a separate key per target under its private `.ssh` directory. Configure each alias for its exact destination `codex` account and key, `IdentitiesOnly yes`, `BatchMode yes`, password and keyboard-interactive authentication disabled, `StrictHostKeyChecking yes`, the independently checked Ed25519 host key, no forwarding or proxy, and no requested TTY. Inspect `ssh -G` as `desktopcmd` before connecting. Preserve `/home/codex/.ssh` untouched.
-
-**Credential-sensitive**
-
-On Gateway and NAS, install the reviewed dispatcher source as root-owned mode `0755` at the exact path above. After comparing the current key file and retaining a metadata-matched backup, append only the matching `desktopcmd` public key with the `from`, `restrict`, and forced-command options shown above. Preserve existing keys, account groups, sudo, SSH daemon policy, and UniFi vendor rules. The dispatcher executes as the destination `codex` account, which retains full password-prompted sudo; the forced-command key restriction is essential and must never be replaced by an unrestricted entry.
-
-**PVE — Jared executes**
-
-For a later PVE repair, review the Rotom PVE key and dispatcher source, repeat the PVE preflight from an independently verified administrator path, then repair only the missing root-owned dispatcher or matching restricted public-key entry under separate authorization. Retain the prior key file and session, and verify from the actual Desktop Commander agent. The 2026-12-15 installation was a one-task exception explicitly authorized by Jared; it does not expand future PVE authority.
-
-**Read-only**
-
-From Desktop Commander, run each allowed diagnostic on an activated host and check the exact output. Verify that an unknown request, empty shell request, sudo request, SFTP, PTY allocation, and forwarding are denied; confirm an unrelated key is rejected and the previous Rotom `codex` connection still works. Confirm `desktopcmd` cannot read `/home/codex/.ssh/config`, the agent still runs only as `desktopcmd`, active dispatcher hashes match the tracked source, and no protected value was returned. Gateway and NAS passed the allowed, denied, unrelated-key, existing-client, and service-isolation checks on 2026-12-14. PVE passed the allowed diagnostics through the actual Desktop Commander agent and the command, empty-shell, sudo, SFTP, PTY, and forwarding denials on 2026-12-15; its existing Rotom `codex-pve` connection worked, and an unrelated Gateway-only key was rejected at authentication. Independent Wartortle/Blastoise client sessions were documented earlier on 2026-12-14 but were not retested in this implementation.
-
-If a new key fails, remove only its exact added line and compare `authorized_keys` to the retained backup; if a dispatcher fails, restore its exact prior file or remove only the newly installed copy after the key is removed. Do not reset or replace unrelated SSH policy. Recheck after an agent, key, account, sudo, SSH, network, Rotom reboot, destination reboot, or Gateway/NAS firmware update. Reboot persistence on all hosts and Gateway/NAS key and dispatcher persistence across firmware updates remain untested; inspect and repair only what is missing through an independently verified path.
+The NAS reset and reconstruction changed the access baseline: `codex` UID/GID 1005 and `jared`/`fran` 1006/1007 were rebuilt, and the dedicated Rotom-to-NAS `codex` key login was verified after independent host-key comparison. The new global allowlist retains root, UniFi Drive, codex, jared and fran; the rsync forced command was checked before reload. The rebuilt `codex` also remains in `unifi-drive`, an unresolved post-reset difference. Other client keys, personal login verification, password authentication policy, sudo policy, and full NAS storage verification remain outstanding. Historical pre-reset access claims elsewhere in this document must not be treated as proof of the current NAS configuration.
 
 ## Codex interactive shell configuration
 
@@ -358,7 +316,7 @@ Fran's separate Rotom key and alias remain pending verification. Do not infer Ro
 | Hosted Websites | `902:5004` | `/home/hosted-websites` | `/srv/rotom/{stacks,appdata}/hosted-websites` |
 | Game Servers | `995:5001` | `/home/game-servers` | `/srv/rotom/{stacks,appdata,secrets}/game-servers` |
 | Smart Home | `126:5003` | `/home/smart-home` | `/srv/rotom/{stacks,appdata}/smart-home` |
-| Remote Desktop Commander | `1001:1001` | `/opt/desktop-commander` | Native application and workspace below `/opt/desktop-commander` |
+| Retained desktopcmd identity | `1001:1001` | `/opt/desktop-commander` | Residual home and workspace; service retired. Infisical also uses numeric UID 1001. |
 
 The five `/home/<service>` directories are absent even though NSS retains those fields. Do not recreate them as deployment or recovery roots. All service accounts are locked.
 
@@ -410,7 +368,7 @@ Use the owning service identity for ordinary service-specific administration. Ro
 - Jared's Rotom Personal Recovery project holds Base64 recovery copies of the Rotom `codex` RS GitHub key pair in production `/ssh/Rotom`, named `ID_ED25519_ROTOM_CODEX_RS_GITHUB_PRIVATE` and `ID_ED25519_ROTOM_CODEX_RS_GITHUB_PUBLIC`. The two retrieved values matched the source file bytes after decoding on 2026-12-14; no key bytes belong in RS. Recheck project membership before relying on the access boundary.
 - Protected local Restic credential files remain root-only and their values are never documented. Do not change or rotate a repository password as routine work; an authorized copy may be stored in the dedicated Rotom Infisical project.
 - Service secrets remain under `/srv/rotom/secrets`; the named ACL policy above gives Jared and Fran read/traverse access where effective. Preserve service ownership and avoid exposing credential contents.
-- Remote Desktop Commander remains locked, has no sudo or Docker membership, and uses its existing outbound service registration without exposing its device state.
+- The retained `desktopcmd` account remains locked; the Desktop Commander service registration was removed. Its numeric UID is also used by Infisical.
 - Fran's PVE SSH key is authorized for her own `fran` account and was verified with key-only authentication on 2026-10-24. Rotom SSH authorization remains separate and unverified; password/sudo and PVE browser access do not establish it.
 
 <a id="7-reconstruction-critical-information"></a>

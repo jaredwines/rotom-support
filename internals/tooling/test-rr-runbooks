@@ -192,9 +192,8 @@ require_text 06-Maintenance-and-Automation.md "## Verify or Recover Repository P
 require_text 07-Users-and-Permissions.md "## Diagnose an Identity, Ownership, or Access Failure"
 require_text 01-Rotom-Server-Inventory.md '07-Users-and-Permissions.md#remote-desktop-commander-restricted-ssh-diagnostics'
 require_text 07-Users-and-Permissions.md '## Remote Desktop Commander restricted SSH diagnostics'
-require_text 07-Users-and-Permissions.md 'When native Codex is unavailable, ChatGPT can and should use its connected, authorized Desktop Commander agent'
-require_text 07-Users-and-Permissions.md '### Routine ChatGPT use and agent recovery'
-require_text 07-Users-and-Permissions.md 'ProtectSystem=strict'
+require_text 07-Users-and-Permissions.md '**Retired 2026-12-17:** Jared requested removal.'
+require_text 07-Users-and-Permissions.md 'Do not use or reconstruct this retired interface without separate authorization.'
 require_file internals/tooling/desktopcmd-diagnostics
 if sh -n "$REPO_ROOT/internals/tooling/desktopcmd-diagnostics"; then
     pass "Desktop Commander dispatcher parses as POSIX shell"

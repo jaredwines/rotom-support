@@ -4,6 +4,12 @@
 
 ## Change History
 
+## 2026-12-17 — Retire Desktop Commander and record NAS access recovery
+
+- **Files changed:** `runbook/01-Rotom-Server-Inventory.md`, `runbook/07-Users-and-Permissions.md`, `runbook/08-Rotom-Directory-Tree.txt`, `guide/README.md`, `guide/ChatGPT-Desktop-Commander.md`, `guide/PVE-and-Rotom-Total-Loss-Recovery.md`, `internals/tooling/test-rr-runbooks`, `internals/tooling/test-guides`, and this history.
+- **Implemented and verified:** Removed the Rotom service, application, registration and diagnostic keys; removed matching Gateway and PVE remote keys and dispatchers. PVE `codex` access remained functional. NAS root output confirmed its key and dispatcher absent following reset. Retained the Rotom account and residual files because Infisical uses numeric UID 1001; PVE authorized-keys backup remains.
+- **NAS recovery:** A mis-scoped SSH allowlist change during Fran setup caused lockout; the NAS was reset and accounts rebuilt. Dedicated Rotom `codex` login and the pre-reload allowlist/rsync restriction were verified. Other client keys and login tests, post-reset `unifi-drive` membership, complete storage verification, and full SSH/sudo policy restoration remain outstanding. Preserve historical records as pre-reset evidence.
+
 ## 2026-12-17 — Record Jared GitHub SSH key rename
 
 - **Files changed:** `runbook/07-Users-and-Permissions.md`, `internals/tooling/test-rr-runbooks`, and this history file.

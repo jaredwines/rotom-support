@@ -798,7 +798,7 @@ The table is an offline orientation summary of the service domains. [Document 07
 | Hosted Websites | `902:5004` | Locked; absent service home |
 | Game Servers | `995:5001` | Locked; Palworld VM-local |
 | Smart Home | `126:5003` | Locked; absent service home |
-| Remote Desktop Commander | `1001:1001` | Locked; `/opt/desktop-commander` |
+| Retained `desktopcmd` identity | `1001:1001` | Locked; residual `/opt/desktop-commander` home; Desktop Commander retired. Infisical also uses numeric UID 1001. |
 
 **Read-only**
 
