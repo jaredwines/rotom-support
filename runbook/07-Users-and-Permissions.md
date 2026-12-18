@@ -80,6 +80,10 @@ Any `chown`, `chmod`, `setfacl`, `usermod`, sudoers, or SSH change must be separ
 
 Retain the exact path, numeric and named identity, parent traversal result, prior/final metadata, positive and negative access results, authorization, and application result without recording protected content. Revalidate after any account, UID/GID, group, ownership, mode, ACL, sudo rule, SSH access, service identity, or privilege-boundary change.
 
+## New SSH key naming
+
+For new Ed25519 SSH keys managed under Rotom Support, use the private-key basename `id_ed25519_<local-user>_<source-host>_to_<destination-user>_<destination-host>`; the matching public key uses the same basename with `.pub` appended. For example, `id_ed25519_fran_rotom_to_codex_pve` identifies Fran's Rotom client key for the PVE `codex` account. Use distinct keys per client and destination. This naming standard does not authorize access or key provisioning, and existing keys and references need not be renamed; change them only under a separately authorized, verified migration.
+
 ## Wartortle Codex SSH administration
 
 **Current, verified 2026-12-14:** Wartortle's `codex-rotom`, `codex-gateway`, `codex-nas`, and `codex-pve` aliases connect by distinct Ed25519 keys to regular `codex` users. Each account has primary group `codex`, supplementary group `sudo`, a `0700` home, and a `0600` `/home/codex/.ssh/authorized_keys`. Local UID:GID is `1003:1003` on Rotom, `1000:1000` on Cloud Gateway Ultra, `1005:1005` on UNAS 2, and `1002:1002` on PVE. PVE's temporary public-key and setup-script staging files were removed after verification; the setup script was not executed because an unrelated pre-existing sudoers permission error failed its full preflight check.

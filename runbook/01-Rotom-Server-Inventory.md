@@ -49,6 +49,7 @@ Choose the row that best matches the work. In the destination, read the current-
 | Inspect or recover client and server SSH files in the separate personal Infisical project | [07 — personal SSH file recovery](07-Users-and-Permissions.md#personal-ssh-file-recovery) |
 | Plan or verify recovery of everything hosted at `secrets.rotom.casa` | [05 — complete Infisical recovery plan](05-Backup-and-Restore.md#complete-infisical-recovery-plan); use the [total-loss guide](../guide/PVE-and-Rotom-Total-Loss-Recovery.md#emergency-recovery-path) if PVE and Rotom are lost |
 | SSH alias, target account, authentication method, or access-policy lookup | [07 — current SSH client and access register](07-Users-and-Permissions.md#rotom-side-ssh-client-and-access-register) |
+| Name a new SSH key managed under RS | [07 — new SSH key naming](07-Users-and-Permissions.md#new-ssh-key-naming) |
 | Filesystem-path lookup | [08 — current and historical filesystem topology](08-Rotom-Directory-Tree.txt) |
 | RS website synchronization or publication failure | [06 — verify or recover repository publication](06-Maintenance-and-Automation.md#verify-or-recover-repository-publication) |
 | Review or update tracked RC (Rotom Compose) configuration | [02 — Update Rotom Compose Configuration](02-Docker-Services.md#update-rotom-compose-configuration) |

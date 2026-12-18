@@ -4,6 +4,13 @@
 
 ## Change History
 
+## 2026-12-17 — Establish new SSH key naming convention
+
+- **Files changed:** `runbook/01-Rotom-Server-Inventory.md`, `runbook/07-Users-and-Permissions.md`, `runbook/09-RS-Change-History.md`.
+- **Status:** Documentation only.
+- **Changes:** Defined a source-user, source-host, destination-user and destination-host naming convention for new Ed25519 keys managed under RS; existing names remain valid without migration.
+- **Outstanding:** Cross-machine adoption requires separate maintenance in the relevant owning source; no keys or access were changed by this documentation update.
+
 ## 2026-12-17 — Document RS divergence recovery
 
 - **Files changed:** `AGENTS.md`, `runbook/00-Rotom-Change-Log.md`, `runbook/09-RS-Change-History.md`, `internals/tooling/test-rr-runbooks`.
