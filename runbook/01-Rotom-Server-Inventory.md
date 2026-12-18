@@ -41,6 +41,7 @@ Choose the row that best matches the work. In the destination, read the current-
 | Timer, scheduled automation, update, or maintenance problem | [06 — automation and maintenance task router](06-Maintenance-and-Automation.md#start-by-task-or-symptom) |
 | Permission, ownership, user, group, identity, or access problem | [07 — identity and access task router](07-Users-and-Permissions.md#start-by-task-or-symptom) |
 | Use or repair Wartortle's or Blastoise's `codex-*` SSH accounts and aliases | [07 — Wartortle Codex SSH administration](07-Users-and-Permissions.md#wartortle-codex-ssh-administration) and [Blastoise Codex SSH administration](07-Users-and-Permissions.md#blastoise-codex-ssh-administration) |
+| Look up Blastoise Windows SSH key filenames or verify alias paths after a rename | [07 — Blastoise Windows SSH key filenames](07-Users-and-Permissions.md#blastoise-windows-ssh-key-filenames) |
 | Use or repair Rotom `codex` SSH access to Gateway, NAS, or PVE | [07 — Rotom Codex outbound SSH administration](07-Users-and-Permissions.md#rotom-codex-outbound-ssh-administration) |
 | Add or verify Jared's `codex-*` SSH client aliases from Rotom | [07 — Rotom-side SSH client and access register](07-Users-and-Permissions.md#rotom-side-ssh-client-and-access-register) |
 | Review retired Desktop Commander diagnostics and remaining cleanup | [07 — retired Desktop Commander](07-Users-and-Permissions.md#remote-desktop-commander-restricted-ssh-diagnostics) |

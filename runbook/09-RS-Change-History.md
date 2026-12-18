@@ -4,6 +4,14 @@
 
 ## Change History
 
+## 2026-12-17 — Record renamed Blastoise Windows SSH key files
+
+- **Files changed:** `runbook/01-Rotom-Server-Inventory.md`, `runbook/07-Users-and-Permissions.md`, `runbook/09-RS-Change-History.md`.
+- **Status:** Documentation only.
+- **Changes:** Recorded the ten renamed Ed25519 key pairs, added an inventory route to their filenames, and clarified the recovery check for post-rename paths.
+- **Evidence:** Jared reported renaming the files and supplied a Windows `.ssh` directory listing showing the private filenames and their `.pub` companions.
+- **Outstanding:** Effective SSH alias paths, logins, and recovery copies after the rename are unverified.
+
 ## 2026-12-17 — Establish new SSH key naming convention
 
 - **Files changed:** `runbook/01-Rotom-Server-Inventory.md`, `runbook/07-Users-and-Permissions.md`, `runbook/09-RS-Change-History.md`.
