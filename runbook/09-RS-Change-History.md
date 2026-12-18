@@ -4,6 +4,13 @@
 
 ## Change History
 
+## 2026-12-17 — Recheck Wartortle recovery copies and Rotom backup timing
+
+- **Files changed:** `runbook/05-Backup-and-Restore.md`, `runbook/07-Users-and-Permissions.md`, `internals/tooling/test-rr-runbooks`, and this history.
+- **Verified:** All 20 Wartortle recovery files in Infisical matched the synchronized Seafile copies byte for byte. `ssh -G -F` on the copied config confirmed the intended destination user, host, and identity for nine aliases without making SSH connections.
+- **Backup:** The latest listed Rotom Restic snapshot, `69dbc388` at 03:01:54 PST, preceded the rebuild. The last service result was success and the next scheduled run was December 18 at 03:07:11 PST. No backup job was started.
+- **Outstanding:** Verify file bytes and key-only authentication from Wartortle itself. Recheck Restic after the next run and distinguish snapshot presence from authenticated restoration of the personal project.
+
 ## 2026-12-17 — Record Wartortle macOS SSH key filenames
 
 - **Files changed:** `runbook/01-Rotom-Server-Inventory.md`, `runbook/07-Users-and-Permissions.md`, `runbook/09-RS-Change-History.md`, and `internals/tooling/test-rr-runbooks`.

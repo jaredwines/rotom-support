@@ -4,7 +4,7 @@
 **Document role:** Canonical source for Restic backup architecture, scope, retention, verification, restore evidence, and recovery boundaries
 **Recovery scope:** current Rotom guest, PVE host, whole-VM backups, and NAS protection boundaries; dated pre-migration evidence
 **Baseline verified:** Mixed evidence dates; see section-level evidence notes  
-**Documentation updated:** 2026-12-17 — Record backup status of rebuilt personal recovery project
+**Documentation updated:** 2026-12-17 — Check Restic recovery point after personal project rebuild
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `04-NAS-and-Storage.md`, `06-Maintenance-and-Automation.md`, `07-Users-and-Permissions.md`
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
 **Maintenance rules:** [00 — RS maintenance contract](00-Rotom-Change-Log.md#current-documentation-maintenance-rules)
@@ -95,7 +95,7 @@ On 2026-12-09, Jared's personal SSH recovery files were imported into a separate
 
 On 2026-12-14, the authorized Rotom, Gateway, and NAS expansion added 50 Base64 recovery entries to the separate personal Infisical project. The backup worker selects `/srv`, which contains Infisical's database and application data; its current exclusions do not target that data. The Restic timer was enabled and active, its service inactive with last result `success`, and its next activation scheduled for 2026-12-15 03:01 PST. The latest listed snapshot, `370e8edc`, was created on 2026-12-14 at 03:07 PST, before the expansion. Neither the configured source selection nor that earlier snapshot proves subsequent recovery of the new entries. Leave the backup job unchanged under the preservation rule; after a later scheduled run, verify a newer recovery point includes the protected Infisical data before claiming coverage of this expansion. [Document 07](07-Users-and-Permissions.md#personal-ssh-file-recovery) owns the entry inventory and exact-byte checks.
 
-On 2026-12-17, the personal recovery project was recreated and live retrieval verified the rebuilt SSH inventory and the separately stored GitHub App PEM. No post-rebuild recovery point or outage restoration has been verified. Earlier backup evidence is historical and does not establish coverage for this replacement project. See [document 07](07-Users-and-Permissions.md#personal-ssh-file-recovery) for current scope and restore locators.
+On 2026-12-17, the personal recovery project was recreated and live retrieval verified the rebuilt SSH inventory and the separately stored GitHub App PEM. An evening inventory check on 2026-12-17 found that the newest Rotom Restic snapshot, `69dbc388` at 03:01:54 PST, preceded the rebuild. The last service result was success and the next scheduled run was 2026-12-18 at 03:07:11 PST. At the time of the check, no post-rebuild recovery point or outage restoration had been verified. Earlier backup evidence is historical and does not establish coverage for this replacement project. See [document 07](07-Users-and-Permissions.md#personal-ssh-file-recovery) for current scope and restore locators.
 
 The repository password file is `/etc/restic/restic-repository-password`. Do not change or rotate this password as part of routine backup work; changing it can make the existing repository inaccessible. An authorized copy is in the dedicated Rotom Infisical project. Keep the local file root-only, and never print the value, place it in chat, logs, or documentation, or expose snapshot contents in routine evidence.
 

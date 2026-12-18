@@ -231,7 +231,7 @@ require_text 07-Users-and-Permissions.md "Each leaf contains Base64 of the exact
 require_text 07-Users-and-Permissions.md "Membership and machine-identity exclusion have not been retested on the replacement project."
 require_text 05-Backup-and-Restore.md "no later Restic snapshot has yet been verified to contain the imported project"
 require_text 07-Users-and-Permissions.md "/github/apps/ai-rotom/codex_rotom_to_ai-rotom_github.pem"
-require_text 05-Backup-and-Restore.md "No post-rebuild recovery point or outage restoration has been verified."
+require_text 05-Backup-and-Restore.md "no post-rebuild recovery point or outage restoration had been verified."
 require_text 02-Docker-Services.md 'ROTOM_AUDIOBOOKSHELF_CREDENTIALS'
 require_text 07-Users-and-Permissions.md 'Windows workstation Blastoise'
 reject_text 'Blastiorse' "$REPO_ROOT/runbook/07-Users-and-Permissions.md"
