@@ -4,6 +4,12 @@
 
 ## Change History
 
+## 2026-12-17 — Verify Blastoise personal SSH access to NAS
+
+- **Files changed:** `runbook/07-Users-and-Permissions.md` and this history.
+- **Implemented and verified:** Backed up Jared's NAS authorized-key file and appended the supplied Windows public key, preserving the prior bytes, ownership and mode. Jared's Windows SSH debug transcript confirmed public-key authentication as `jared` to `UNAS-2` with the expected fingerprint and a match to the existing Windows host-key entry. No SSH policy changed.
+- **Outstanding:** Other post-reset client and personal login checks, Windows file recovery copies, and NAS reboot or firmware-update persistence remain unverified.
+
 ## 2026-12-17 — Retire Desktop Commander and record NAS access recovery
 
 - **Files changed:** `runbook/01-Rotom-Server-Inventory.md`, `runbook/07-Users-and-Permissions.md`, `runbook/08-Rotom-Directory-Tree.txt`, `guide/README.md`, `guide/ChatGPT-Desktop-Commander.md`, `guide/PVE-and-Rotom-Total-Loss-Recovery.md`, `internals/tooling/test-rr-runbooks`, `internals/tooling/test-guides`, and this history.
