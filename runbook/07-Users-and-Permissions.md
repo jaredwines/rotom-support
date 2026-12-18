@@ -282,6 +282,8 @@ On 2026-10-18, Jared verified key-authenticated SSH from Windows workstation Bla
 
 **Wartortle to NAS, verified 2026-12-17:** Jared's personal Mac key initially failed to authenticate as `jared`; the corresponding public key was absent from the rebuilt NAS account's authorized keys. At Jared's direction, the existing `/home/jared/.ssh/authorized_keys` was backed up as `/home/jared/.ssh/authorized_keys.before-wartortle-20261218T032413172019Z`, and only the matching Mac public key was appended. Readback confirmed the prior Rotom and Windows keys remained, prior bytes were preserved, and the file remained `jared:jared` mode `0600` with `.ssh` mode `0700`. The Mac key pair matched; Jared's strict host-checking, key-only command then returned `UNAS-2` and `jared`. The dedicated Wartortle `codex-nas` login also worked after the append. No NAS SSH policy changed. Reboot or firmware-update persistence and recovery-copy coverage for the changed NAS authorization remain unverified.
 
+**Wartortle personal NAS alias, verified 2026-12-17:** At Jared's direction, the Mac SSH config gained `nas`, selecting `jared@192.168.1.70`, `id_ed25519_jared_mac_to_jared_nas`, and `IdentitiesOnly yes`. Effective client settings confirmed this selection. A noninteractive, key-only connection with strict host checking returned `SSH_CONNECTION_TEST_OK` from a remote echo; no NAS access policy or key authorization changed. The changed Mac SSH config's personal recovery copy has not been checked or updated.
+
 Docker group membership is root-equivalent. Fran is the sole listed human Docker-group member; Jared and service identities remain outside it.
 
 ### Rotom-side SSH client and access register

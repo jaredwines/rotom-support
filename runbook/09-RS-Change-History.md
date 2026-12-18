@@ -4,6 +4,13 @@
 
 ## Change History
 
+
+## 2026-12-17 — Configure Wartortle personal NAS alias
+
+- **Files changed:** `runbook/07-Users-and-Permissions.md` and this history.
+- **Implemented and verified:** Added Wartortle's `nas` SSH alias for Jared's existing NAS key. Effective SSH settings selected the intended user, address, and identity; a strict host-checking, key-only remote echo returned the expected marker. No NAS authorization or SSH policy changed.
+- **Outstanding:** The recovery copy of the changed Mac SSH config has not been checked or updated; NAS reboot or firmware-update persistence remains unverified.
+
 ## 2026-12-17 — Record Windows SSH alias test
 
 - **Files changed:** `runbook/07-Users-and-Permissions.md`, `runbook/09-RS-Change-History.md`.
