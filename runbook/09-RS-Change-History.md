@@ -12,6 +12,12 @@
 - **Evidence:** Jared supplied the test summary and explained that the Steam Deck was off; the test date and server accounts and authentication methods were not provided.
 - **Outstanding:** Steam Deck access was not tested successfully; the results were not independently repeated and do not establish reboot or firmware-update persistence.
 
+## 2026-12-17 — Restore Wartortle personal SSH access to NAS
+
+- **Files changed:** `runbook/07-Users-and-Permissions.md` and this history.
+- **Implemented and verified:** Backed up Jared's NAS authorized-key file and appended the matching Mac public key, preserving prior bytes and file ownership and mode. Readback confirmed the existing Rotom and Windows keys, and Jared's strict key-only command returned `UNAS-2` and `jared`. The Wartortle `codex-nas` login also remained functional. No SSH policy changed.
+- **Outstanding:** NAS reboot or firmware-update persistence and recovery-copy coverage for the changed authorization remain unverified; other post-reset checks remain as recorded in document 07.
+
 ## 2026-12-17 — Verify Blastoise personal SSH access to NAS
 
 - **Files changed:** `runbook/07-Users-and-Permissions.md` and this history.
