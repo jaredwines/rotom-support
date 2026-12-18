@@ -4,6 +4,11 @@
 
 ## Change History
 
+## 2026-12-17 — Record Jared GitHub SSH key rename
+
+- **Files changed:** `runbook/07-Users-and-Permissions.md`, `internals/tooling/test-rr-runbooks`, and this history file.
+- **Implemented and verified:** Renamed Jared’s existing Rotom GitHub key pair and updated his SSH config; the public/private pair matched and effective SSH configuration selected the new name. GitHub authentication after the rename was not tested. No key was regenerated. Corrected the adjacent client register to reflect the verified Jared key-based logins to Gateway, NAS and PVE; appliance update persistence remains unverified.
+
 ## 2026-12-17 — Verify Jared’s Rotom Codex SSH logins
 
 - **Files changed:** `runbook/07-Users-and-Permissions.md` and this history file.

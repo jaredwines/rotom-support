@@ -326,12 +326,12 @@ Jared's current SSH client configuration on Rotom is `/home/jared/.ssh/config`, 
 
 | Alias | Target | Account | Verified authentication from Rotom |
 |---|---|---|---|
-| `github.com` | `github.com` | `git` | Existing key pair `~/.ssh/id_ed25519_github` and `.pub`; `IdentityFile` is explicit and `IdentitiesOnly yes` |
-| `gateway` | `192.168.1.1` | `root` | Password prompt and successful login |
-| `nas` | `192.168.1.70` | `root` | Password prompt and successful login |
-| `pve` | `192.168.1.68` | `jared` | Password prompt and successful login |
+| `github.com` | `github.com` | `git` | Existing key pair `~/.ssh/id_ed25519_jared_github` and `.pub`; `IdentityFile` is explicit and `IdentitiesOnly yes` |
+| `gateway` | `192.168.1.1` | `jared` | Dedicated `id_ed25519_jared_gateway` key; login verified |
+| `nas` | `192.168.1.70` | `jared` | Dedicated `id_ed25519_jared_nas` key; login verified |
+| `pve` | `192.168.1.68` | `jared` | Dedicated `id_ed25519_jared_pve` key; login verified |
 
-The GitHub private key and public key have modes `0600` and `0644`, respectively. On 2026-10-20 the existing GitHub pair was corrected from the misspelled basename `d_ed25519_github` to `id_ed25519_github`; no key was regenerated and no GitHub authorization was changed. `ssh -T git@github.com` then authenticated as GitHub account `jaredwines`. The infrastructure aliases have no dedicated `IdentityFile` or `IdentitiesOnly` setting and were verified through password authentication. The separate `id_ed25519_codex_rotom` pair remains present and was not changed.
+The GitHub private key and public key have modes `0600` and `0644`, respectively. On 2026-12-17 the existing pair was renamed to `id_ed25519_jared_github` and the SSH config updated; the public/private pair matched and the effective configuration selected the renamed key. GitHub authentication was not retested after the rename. On 2026-10-20 the existing GitHub pair was corrected from the misspelled basename `d_ed25519_github` to `id_ed25519_github`; no key was regenerated and no GitHub authorization was changed. `ssh -T git@github.com` then authenticated as GitHub account `jaredwines`. The three infrastructure aliases select their dedicated Jared keys with `IdentitiesOnly yes`; key-only login was verified on 2026-12-17. Gateway and NAS appliance-account persistence across updates remains unverified. The separate `id_ed25519_codex_rotom` pair remains present and was not changed.
 
 This register records access, not expanded authority: ordinary administration on Rotom remains local; appliance root consoles remain limited to targeted troubleshooting; and PVE work remains Jared-executed. Rotom's `codex` account runs RS GitHub operations with the AI Rotom App; its former repository-specific key remains a recovery credential; Jared's personal GitHub key stays under his account. Never copy Jared's private key into `codex` or record key contents in RS.
 
