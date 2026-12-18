@@ -4,6 +4,14 @@
 
 ## Change History
 
+## 2026-12-17 — Record Windows SSH alias test
+
+- **Files changed:** `runbook/07-Users-and-Permissions.md`, `runbook/09-RS-Change-History.md`.
+- **Status:** Documentation only.
+- **Changes:** Recorded the owner-supplied Windows results for eight server aliases, GitHub authentication, and the powered-off Steam Deck timeout; dedicated Steam Deck access remains deferred.
+- **Evidence:** Jared supplied the test summary and explained that the Steam Deck was off; the test date and server accounts and authentication methods were not provided.
+- **Outstanding:** Steam Deck access was not tested successfully; the results were not independently repeated and do not establish reboot or firmware-update persistence.
+
 ## 2026-12-17 — Verify Blastoise personal SSH access to NAS
 
 - **Files changed:** `runbook/07-Users-and-Permissions.md` and this history.
