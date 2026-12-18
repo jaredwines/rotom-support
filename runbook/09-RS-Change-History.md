@@ -4,6 +4,13 @@
 
 ## Change History
 
+## 2026-12-17 — Record live Wartortle recovery comparison and SSH logins
+
+- **Files changed:** `runbook/01-Rotom-Server-Inventory.md`, `runbook/07-Users-and-Permissions.md`, and this history.
+- **Status:** Documentation only.
+- **Evidence:** Jared reported that the live Wartortle SSH files match their Infisical recovery copies and that all nine SSH aliases authenticated from the Mac. This follows the separate Rotom-side byte comparison against Seafile and the copied-configuration check. Per-alias transcripts were not supplied.
+- **Outstanding:** A post-rebuild Restic recovery point remains unverified.
+
 ## 2026-12-17 — Recheck Wartortle recovery copies and Rotom backup timing
 
 - **Files changed:** `runbook/05-Backup-and-Restore.md`, `runbook/07-Users-and-Permissions.md`, `internals/tooling/test-rr-runbooks`, and this history.

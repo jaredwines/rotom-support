@@ -6,7 +6,7 @@
 **Document role:** Canonical source for Linux accounts, UID/GID identities, groups, privileges, ACLs, and access policy
 **Hosts:** PVE hypervisor `pve`, Debian VM `rotom`, Cloud Gateway Ultra, and UNAS 2
 **Baseline verified:** Current state reconciled through 2026-10-15; SSH client and access evidence updated through 2026-10-24; Command Center exception verified 2026-10-24; Sambee ownership boundary verified 2026-11-09; see outstanding items for remaining verification
-**Documentation updated:** 2026-12-17 — Verify Wartortle Seafile recovery copies
+**Documentation updated:** 2026-12-17 — Record live Wartortle recovery and login results
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `02-Docker-Services.md`, `04-NAS-and-Storage.md`, `06-Maintenance-and-Automation.md`  
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
 **Maintenance rules:** [00 — RS maintenance contract](00-Rotom-Change-Log.md#current-documentation-maintenance-rules)
@@ -102,7 +102,7 @@ Jared's macOS directory listing shows nine Ed25519 key pairs in `/Users/jared/.s
 | `jared` on PVE | `id_ed25519_jared_wartortle_to_jared_pve` |
 | `jared` on Rotom | `id_ed25519_jared_wartortle_to_jared_rotom` |
 
-**Needs Verification.** On Wartortle, use `ssh -G <alias>` to compare each effective destination, user, and `IdentityFile` with the intended settings. Verify key-only authentication from Wartortle with strict host checking. Compare the copies in [Personal SSH file recovery](#personal-ssh-file-recovery) against the live Mac filenames and bytes, including the SSH config.
+**Owner-reported, 2026-12-17:** Jared confirmed that all nine aliases authenticated from Wartortle: `rotom`, `gateway`, `nas`, `pve`, `codex-rotom`, `codex-gateway`, `codex-nas`, `codex-pve`, and `github.com`. He also confirmed that the live Mac SSH files match [the Infisical recovery copies](#personal-ssh-file-recovery). The report did not include per-alias transcripts. After any key or alias change, use `ssh -G <alias>` on Wartortle to check destination, user, and identity, repeat key-only login with strict host checking, and compare the live files against the recovery copies.
 
 ### Earlier verified access
 
@@ -287,7 +287,7 @@ Replace `ROTOM_EXACT_NAME` with the one requested key. For an authorized create 
 
 The client copies include the synchronized `jared` NAS and Gateway key pairs. The check establishes the bytes from Seafile and does not independently verify the live Mac or Windows directories today. Both clients' Steam Deck pairs and the unused Windows `id_ed25519_rotom_windows` pair were intentionally skipped. Historical copies, packaged `moduli`, and the vendor-managed `ssh_config.d/20-systemd-ssh-proxy.conf` symlink were omitted.
 
-**Wartortle recheck, 2026-12-17:** All 20 Infisical values matched the synchronized Seafile copy byte for byte, including the nine listed key pairs, `config`, and `known_hosts`. Running `ssh -G -F` on the copied config from Rotom resolved the expected user, host, and identity basename for `rotom`, `gateway`, `nas`, `pve`, their four `codex-*` equivalents, and `github.com`. This check evaluated the copied configuration without connecting. Live Mac file comparisons and SSH authentication from Wartortle remain open. Use the [Wartortle client checks](#wartortle-macos-ssh-key-filenames) on that machine.
+**Wartortle recheck, 2026-12-17:** All 20 Infisical values matched the synchronized Seafile copy byte for byte, including the nine listed key pairs, `config`, and `known_hosts`. Running `ssh -G -F` on the copied config from Rotom resolved the expected user, host, and identity basename for `rotom`, `gateway`, `nas`, `pve`, their four `codex-*` equivalents, and `github.com`. This check evaluated the copied configuration without connecting. Jared subsequently reported that the live Mac files match Infisical and all nine aliases authenticated from Wartortle. See the [Wartortle client checks](#wartortle-macos-ssh-key-filenames) for the scope of his report.
 
 Each leaf contains Base64 of the exact source file bytes. Use the machine and account folder to select the owner, then use the mapping below to identify the original restore location and filename.
 
