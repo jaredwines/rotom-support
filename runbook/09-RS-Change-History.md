@@ -4,6 +4,14 @@
 
 ## Change History
 
+## 2026-12-17 — Rotom SSH alias test results
+
+- **Files changed:** `07-Users-and-Permissions.md`, `09-RS-Change-History.md`
+- **Status:** Verified; documentation only.
+- **Changes:** Recorded Rotom-side alias echo tests for Jared, Fran, and codex, and GitHub authentication results; corrected stale Jared login-verification wording.
+- **Evidence:** Jared supplied terminal output for his and Fran's aliases and both GitHub authentications; the assistant ran the codex outbound echo tests. Echo output does not independently prove authentication method, host identity, or host trust.
+- **Outstanding:** Fran's separate inbound Rotom key authorization and key-only verification, and previously noted host trust and recovery checks remain outstanding.
+
 ## 2026-12-17 — Record Windows SSH alias test
 
 - **Files changed:** `runbook/07-Users-and-Permissions.md`, `runbook/09-RS-Change-History.md`.
