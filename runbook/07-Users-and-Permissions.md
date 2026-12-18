@@ -405,7 +405,7 @@ Smart Home Compose files retain their service ownership; check current modes and
 
 ## NAS Numeric Identity
 
-NFSv3 `sec=sys` uses numeric identity. Current storage GIDs are Platform `5002`, Libraries `5000`, Hosted Websites `5004`, Game Servers `5001`, and Smart Home `5003`.
+The current NFSv4.1 mounts use `sec=sys`. Verify access using the service UID and GID. Current storage GIDs are Platform `5002`, Libraries `5000`, Hosted Websites `5004`, Game Servers `5001`, and Smart Home `5003`.
 
 The NAS commonly displays owner UID `988` on export roots. Rotom may map that number to an unrelated local name; interpret it numerically. Do not recursively rewrite NAS ownership merely to make displayed names look familiar.
 

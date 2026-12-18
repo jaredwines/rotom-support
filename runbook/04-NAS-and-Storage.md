@@ -6,7 +6,7 @@
 **Document role:** Canonical source for NAS exports, NFS mounts, storage layout, automount behavior, and storage contracts
 **Hosts:** PVE hypervisor `pve`, Debian VM `rotom`, and UniFi UNAS 2  
 **Baseline verified:** Mixed evidence dates; see section-level evidence notes  
-**Documentation updated:** 2026-12-16 — Include Caddy in scoped Libraries NAS boot recovery
+**Documentation updated:** 2026-12-18 — Record verified NFSv4.1 recovery state
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `02-Docker-Services.md`, `05-Backup-and-Restore.md`, `07-Users-and-Permissions.md`, `08-Rotom-Directory-Tree.txt`  
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
 **Maintenance rules:** [00 — RS maintenance contract](00-Rotom-Change-Log.md#current-documentation-maintenance-rules)
@@ -64,7 +64,7 @@ The installed `rotom-nas-docker-recovery.service` validates the exact configured
 | `/mnt/nas-libraries` | `mnt-nas\x2dlibraries.mount` | Libraries, torrents, games, and Paperless media |
 | `/mnt/nas-cloud` | `mnt-nas\x2dcloud.mount` | Seafile library payload and readiness sentinel |
 
-All three are NFS systemd automount contracts from NAS `192.168.1.70`. Exact export paths and ownership remain canonical in document 04 and live `findmnt --fstab` output.
+The three Rotom mounts use NFSv4.1 systemd automounts. Verify their exact sources below and through `findmnt --fstab`. PVE backup mounts have separate contracts in [PVE Backup Storage](#3-pve-backup-storage).
 
 Dated mount-failure and reboot outcomes are retained under [Recovery-Critical Historical Artifacts](#7-recovery-critical-historical-artifacts). They establish prior recovery evidence, not the present mount state. Verify the exact active source, both unit layers, and read/write semantics before a write-dependent action.
 
@@ -263,6 +263,7 @@ If the helper starts a container that then fails application verification, leave
 ### 10. Troubleshooting branches
 
 - **Automount active, NFS inactive:** start the exact `.mount` unit, then verify its source.
+- **After a UniFi Drive update or NFS version change:** compare the NAS export table, configured source, and live negotiated mount version before touching a consumer. A mounted root or a progress line alone cannot verify file access or backup finalization. If the server has no exports, restore the existing share rules through the UniFi console under separate authorization. For NFSv4.1, use the client-visible short paths in this document even when NFSv3 discovery lists longer server paths.
 - **Mount unit reports `Network is unreachable`:** diagnose NAS/LAN reachability; do not edit the export or `fstab` first.
 - **Mount active but unexpectedly read-only:** preserve `findmnt --fstab` and active-mount evidence. If the exact documented source is active and no write/backup operation is in progress, use the read/write-remount branch; otherwise stop and investigate NAS/export state.
 - **Mount active, required Libraries directory missing:** stop. This is a storage-layout or wrong-source incident.
@@ -293,15 +294,15 @@ Revalidate this runbook whenever a mount/export, systemd unit, required director
 
 **Evidence dates:** guest contract retirements and Libraries layout, 2026-10-20; Cloud contract and reboot verification, 2026-11-08; Audiobookshelf path, 2026-12-07.
 
-Rotom uses three current guest NFSv3 systemd automounts:
+Rotom uses three read/write NFSv4.1 systemd automounts, verified 2026-12-18:
 
 | NAS export | Guest mount | Root contract | Use |
 |---|---|---|---|
-| `Libraries/.data` | `/mnt/nas-libraries` | `988:5000`; current descendants use Libraries identity | Authoritative Libraries payload and Paperless media |
-| `Rotom_Restic_Backup/.data` | `/mnt/nas-rotom-restic-backup` | root-protected repository boundary | Rotom Restic Backup |
-| `Cloud/.data` | `/mnt/nas-cloud` | Observed `988:988`, mode `0770` (2026-12-08); `seafile-data` root `0:0`, mode `0700`. VM-local Platform identity `997:5002` does not establish NAS-root ownership | Seafile library payload and readiness sentinel |
+| `192.168.1.70:/Libraries` | `/mnt/nas-libraries` | `988:5000`; current descendants use Libraries identity | Authoritative Libraries payload and Paperless media |
+| `192.168.1.70:/Rotom_Restic_Backup` | `/mnt/nas-rotom-restic-backup` | root-protected repository boundary | Rotom Restic Backup |
+| `192.168.1.70:/Cloud` | `/mnt/nas-cloud` | Observed `988:988`, mode `0770` (2026-12-08); `seafile-data` root `0:0`, mode `0700`. VM-local Platform identity `997:5002` does not establish NAS-root ownership | Seafile library payload and readiness sentinel |
 
-The fstab options are the standard NFS systemd-automount pattern with `_netdev`, `nofail`, `x-systemd.automount`, and `x-systemd.mount-timeout=30s`. Verify the exact source and live options rather than reconstructing an entry from this summary.
+The fstab options explicitly pin `vers=4.1` and use `_netdev`, `nofail`, `x-systemd.automount`, and `x-systemd.mount-timeout=30s`. Verify the exact source and live options rather than reconstructing an entry from this summary.
 
 On 2026-10-20, the unused Game Servers, Smart Home, and Hosted Websites contracts were retired after Jared reported deletion of their NAS drives. Their fstab entries, generated units, and verified-empty local mountpoint directories were removed; no running container used those paths. The 2026-11-08 Cloud contract is the third current guest automount. After its corrected Seafile startup configuration, a reboot verified the Cloud automount and mount active at the exact NFSv3 source read/write, followed by healthy Seafile service and proxy checks. Accessing an automount can activate it; use the command labels in the runbook above.
 
@@ -326,18 +327,20 @@ At boot, Docker may request Libraries before the NAS is reachable. The enabled r
 
 ## PVE Backup Storage
 
-PVE uses two backup-specific NAS contracts:
+PVE uses two read/write NFSv4.1 backup mounts, verified 2026-12-18:
 
-- `PVE_Restic_Backup/.data` at `/mnt/nas-pve-restic-backup`, containing repository `pve-restic-backup`.
-- `Rotom_VM_Backup/.data` as PVE storage `nas-rotom-vm-backup` at `/mnt/pve/nas-rotom-vm-backup`, with content type `backup`.
+- `192.168.1.70:/PVE_Restic_Backup` at `/mnt/nas-pve-restic-backup`, containing repository `pve-restic-backup`.
+- `192.168.1.70:/Rotom_VM_Backup` as PVE storage `nas-rotom-vm-backup` at `/mnt/pve/nas-rotom-vm-backup`, with content type `backup`.
 
-PVE does not mount Rotom guest application shares. [Document 05](05-Backup-and-Restore.md#start-by-task-or-symptom) owns backup scope, retention, verification, and restores; [document 06](06-Maintenance-and-Automation.md#1-current-maintenance-and-automation) owns timer/job schedules and activation behavior.
+The NAS export rules restrict the two PVE shares to PVE and the three guest shares to Rotom. The 2026-12-18 configuration and export checks showed synchronous writes for the three backup shares and asynchronous writes for Cloud and Libraries. Preserve the intended host restrictions and squash settings when restoring the UniFi Drive configuration.
+
+PVE does not mount Rotom guest application shares. The Restic mount is an `/etc/fstab` systemd automount. Proxmox manages `nas-rotom-vm-backup` in `/etc/pve/storage.cfg` with `export /Rotom_VM_Backup` and `options vers=4.1`. [Document 05](05-Backup-and-Restore.md#start-by-task-or-symptom) owns backup scope, retention, verification, and restores; [document 06](06-Maintenance-and-Automation.md#1-current-maintenance-and-automation) owns timer/job schedules and activation behavior.
 
 <a id="4-numeric-identity-and-nas-access"></a>
 
 ## Numeric Identity and NAS Access
 
-NFSv3 `sec=sys` access depends on numeric UID/GID and the NAS export policy. Interpret ownership numerically; a local username displayed for UID or GID `988` does not establish application ownership.
+These NFSv4.1 mounts use `sec=sys`. Verify access as the relevant service identity and interpret ownership numerically; a local username displayed for UID or GID `988` does not establish application ownership.
 
 [Document 07 — Current Identity and Access Model](07-Users-and-Permissions.md#1-current-identity-and-access-model) owns the service UID/GID table, application-specific identity exceptions, group policy, and ACL rules. Use those exact identities when checking the storage contracts above; the NAS root identity does not replace the application identity.
 

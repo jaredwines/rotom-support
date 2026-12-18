@@ -535,7 +535,7 @@ Select and verify an incident-appropriate recovery point before use. A successfu
 | Control | Current value |
 |---|---|
 | Repository | `/mnt/nas-rotom-restic-backup/rotom-restic-backup` |
-| NAS export | `Rotom_Restic_Backup/.data` |
+| NAS export | `192.168.1.70:/Rotom_Restic_Backup` |
 | Manual launcher | `/usr/local/bin/backup-restic-to-nas` |
 | Worker | `/usr/local/sbin/rotom-restic-backup` |
 | Service / timer | `rotom-restic-backup.service` / `rotom-restic-backup.timer` |
@@ -566,14 +566,14 @@ AI agents may inspect the PVE Restic repository read-only, but must not alter th
 | Control | Current value |
 |---|---|
 | Repository | `/mnt/nas-pve-restic-backup/pve-restic-backup` |
-| NAS export | `PVE_Restic_Backup/.data` |
+| NAS export | `192.168.1.70:/PVE_Restic_Backup` |
 | Worker | `/usr/local/sbin/pve-restic-backup` |
 | Service / timer | `pve-restic-backup.service` / `pve-restic-backup.timer` |
 | Schedule / activation | [Document 06 — Current Maintenance and Automation](06-Maintenance-and-Automation.md#1-current-maintenance-and-automation) |
 | Staging | `/var/backups/pve-restic-recovery` |
 | Credential path | `/etc/restic/restic-repository-password` on PVE |
 
-PVE work remains Jared-executed where the RS labels it **PVE — Jared executes**.
+The worker checks the exact NFS source before opening the repository. After the NFSv4.1 cutover, update the expected source when restoring the worker alongside the mount configuration. PVE work remains Jared-executed where the RS labels it **PVE — Jared executes**.
 
 <a id="4-rotom-vm-backup"></a>
 
@@ -629,6 +629,16 @@ The former Game Servers, Smart Home, and Hosted Websites NAS shares were retired
 ## Recovery-Critical Historical Evidence
 
 These records preserve what was demonstrated on their stated dates. They do not establish that a tested snapshot, archive, file, or policy still exists. The 2026-10-20 resets explicitly removed the earlier Rotom/PVE Restic snapshots and retained VM archives; those earlier checks remain evidence of the exercised methods, not usable recovery points. Select and inspect an incident-appropriate source every time.
+
+<a id="nfsv41-backup-verification"></a>
+
+### NFSv4.1 backup verification — 2026-12-18
+
+- **Rotom Restic:** manual snapshot `563083a6` saved at 02:33:03 PST. Retention and prune completed with 12 snapshots retained.
+- **PVE Restic:** manual snapshot `218ae65c` saved at 02:36:12 PST after the exact-source guard correction. Retention and prune completed at 02:36:15 PST with 12 snapshots retained.
+- **VM 100:** PVE finalized `vzdump-qemu-100-2026_12_18-02_36_38.vma.zst` at 02:45:21 PST in 8 minutes 43 seconds. The task ended with `OK` and exit status zero. The finalized archive was confirmed on the NFSv4.1 mount at 39,991,507,470 bytes.
+
+These runs verify snapshot and archive creation after migration. The VM archive has not been restore-tested, and these manual results do not verify the next scheduled runs.
 
 ### Rotom Restic and application recovery
 

@@ -129,13 +129,13 @@ Desktop Commander was retired on 2026-12-17; its service and remote diagnostic a
 
 ## 3. Current Storage Summary
 
-Rotom has three current guest NFSv3 systemd-automount contracts:
+Rotom has three current guest NFSv4.1 systemd-automount contracts:
 
 | NAS export | Guest path | Purpose |
 |---|---|---|
-| `Libraries/.data` | `/mnt/nas-libraries` | Root-level `games/`, `movies/`, `shows/`, `torrents/`, `audiobooks/`, and `documents/paperless/` payload plus the qBittorrent sentinel |
-| `Rotom_Restic_Backup/.data` | `/mnt/nas-rotom-restic-backup` | Rotom Restic repository |
-| `Cloud/.data` | `/mnt/nas-cloud` | Seafile library data and readiness sentinel |
+| `192.168.1.70:/Libraries` | `/mnt/nas-libraries` | Root-level `games/`, `movies/`, `shows/`, `torrents/`, `audiobooks/`, and `documents/paperless/` payload plus the qBittorrent sentinel |
+| `192.168.1.70:/Rotom_Restic_Backup` | `/mnt/nas-rotom-restic-backup` | Rotom Restic repository |
+| `192.168.1.70:/Cloud` | `/mnt/nas-cloud` | Seafile library data and readiness sentinel |
 
 After the 2026-10-20 Libraries-layout reboot, Libraries returned read/write with both generated unit layers active. Its recovery helper validates the exact source and current required layout, re-arms the generated automount after boot-time start-limit failure, and conditionally recovers only eligible NAS-dependent containers. Later that day, Jared-reported deletion of the three unused NAS drives was reconciled on Rotom: their fstab entries, generated units, and empty local mountpoint directories were removed. Before the final Docker reset, both remaining NFS contracts were rechecked read/write; do not infer that state persists across a NAS or mount incident without a fresh check.
 

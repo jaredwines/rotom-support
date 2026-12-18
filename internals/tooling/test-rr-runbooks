@@ -31,6 +31,13 @@ reject_text() {
     fi
 }
 
+for export in Libraries Cloud Rotom_Restic_Backup PVE_Restic_Backup Rotom_VM_Backup; do
+    require_text '04-NAS-and-Storage.md' "192.168.1.70:/${export}"
+done
+require_text '04-NAS-and-Storage.md' 'options vers=4.1'
+require_text 'guide/PVE-and-Rotom-Total-Loss-Recovery.md' 'export /Rotom_VM_Backup'
+require_text 'guide/PVE-and-Rotom-Total-Loss-Recovery.md' 'options vers=4.1'
+
 for n in 00 01 02 03 04 05 06 07 08 09; do
     count=$(find "$REPO_ROOT/runbook" -maxdepth 1 -type f -name "$n-*" | wc -l)
     [[ "$count" -eq 1 ]] && pass "one numbered source for $n" || fail "expected one numbered source for $n; found $count"

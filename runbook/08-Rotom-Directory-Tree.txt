@@ -83,7 +83,7 @@
 #   backup-staging/                       ABSENT at the evidence date
 #
 # /mnt/
-#   nas-libraries/                        Libraries/.data
+#   nas-libraries/                        192.168.1.70:/Libraries
 #     audiobooks/                         authoritative Audiobookshelf media; owner 127:5000
 #     documents/
 #       paperless/                        authoritative Paperless media
@@ -93,9 +93,9 @@
 #     shows/                              authoritative TV library
 #     torrents/                           qBittorrent payload
 #     .rotom-qbt-media-ready/              qBittorrent NFS readiness sentinel
-#   nas-rotom-restic-backup/              Rotom_Restic_Backup/.data
+#   nas-rotom-restic-backup/              192.168.1.70:/Rotom_Restic_Backup
 #     rotom-restic-backup/                current guest Restic repository; select recovery points through document 05
-#   nas-cloud/                            Cloud/.data; Seafile library payload and readiness sentinel
+#   nas-cloud/                            192.168.1.70:/Cloud; Seafile library payload and readiness sentinel
 #
 # /etc/
 #   fstab                                 three current guest NFS automount entries
@@ -154,7 +154,7 @@
 # PVE BACKUP TOPOLOGY
 # /mnt/nas-pve-restic-backup/
 #   pve-restic-backup/                    PVE host-configuration Restic repository; recovery evidence in document 05
-# /mnt/pve/nas-rotom-vm-backup/           PVE-managed Rotom_VM_Backup/.data storage for VMID 100 archives
+# /mnt/pve/nas-rotom-vm-backup/           PVE-managed 192.168.1.70:/Rotom_VM_Backup storage for VMID 100 archives
 # /var/backups/pve-restic-recovery/       PVE recovery staging; current 2026-10-20 worker tree retained locally
 # /etc/restic/restic-repository-password  PVE-local root-only credential
 # /usr/local/sbin/pve-restic-backup

@@ -509,7 +509,8 @@ Recorded storage contract:
 ```text
 nfs: nas-rotom-vm-backup
         server 192.168.1.70
-        export /volume/4d6b927b-3d90-4af3-9bd7-be668266998a/.srv/.unifi-drive/Rotom_VM_Backup/.data
+        export /Rotom_VM_Backup
+        options vers=4.1
         path /mnt/pve/nas-rotom-vm-backup
         content backup
 ```
@@ -519,7 +520,7 @@ nfs: nas-rotom-vm-backup
 | Outcome | PVE storage ID resolves to the exact surviving NFS export |
 | Entry | NAS/export reachable; no conflicting PVE storage ID |
 | Exclusions/impact | **PVE — Jared executes**; do not edit UniFi-managed exports or NAS permissions |
-| Preflight | Discover exports through approved NAS procedure; compare UUID-backed path and address |
+| Preflight | Discover exports through approved NAS procedure; compare the NFSv4.1 client-visible export path and server address |
 | Stop | Export/path mismatch, unexpected contents, read-only/error state, or another cluster uses the same storage unsafely |
 | Smallest action | Add the NFS storage with content type `backup` only |
 | Expected/verification | `pvesm status` is active and `pvesm list ... --vmid 100` shows expected archives |
@@ -663,9 +664,9 @@ Do not continue until application writers are stopped. Also inspect the current 
 
 | Guest target | Recorded NAS export role | Required content |
 |---|---|---|
-| `/mnt/nas-libraries` | `Libraries/.data` | `games/`, `movies/`, `shows/`, `torrents/`, `documents/paperless/`, `audiobooks/`, and `.rotom-qbt-media-ready/` |
-| `/mnt/nas-rotom-restic-backup` | `Rotom_Restic_Backup/.data` | `rotom-restic-backup/` |
-| `/mnt/nas-cloud` | `Cloud/.data` | `seafile-data/` and `.rotom-seafile-ready/`; use Seafile’s separate guarded startup |
+| `/mnt/nas-libraries` | `192.168.1.70:/Libraries` | `games/`, `movies/`, `shows/`, `torrents/`, `documents/paperless/`, `audiobooks/`, and `.rotom-qbt-media-ready/` |
+| `/mnt/nas-rotom-restic-backup` | `192.168.1.70:/Rotom_Restic_Backup` | `rotom-restic-backup/` |
+| `/mnt/nas-cloud` | `192.168.1.70:/Cloud` | `seafile-data/` and `.rotom-seafile-ready`; use Seafile’s separate guarded startup |
 
 **Read-only**
 
@@ -680,10 +681,10 @@ systemctl list-units --type=automount --all --no-pager
 | Outcome | Every needed mount resolves to its exact NFS source; no shadow directory is mistaken for data |
 | Entry | Temporary recovery network permits NAS only; writers remain stopped |
 | Exclusions/impact | Access may activate automounts; no writes, export edits, permission changes, or directory creation |
-| Preflight | Compare fstab, live mount, NAS address, export UUID/name, NFS version/options, and ownership |
+| Preflight | Compare fstab, live mount, NAS address, client-visible export path, NFS version/options, and ownership |
 | Stop | `findmnt` shows only local/autofs when NFS is required, wrong export, missing directory, local shadow files, or unexpected mode |
 | Action | Activate only the exact mount needed, using document 04; verify before listing data |
-| Expected/verification | Exact NFSv3 source and documented required paths are present |
+| Expected/verification | Exact NFSv4.1 source and documented required paths are present |
 | Safe stop | Stop before mounting over local files; preserve both views for reconciliation |
 | Evidence/gate | Configured and live source, options, required-path stats; do not continue until exact-source proof passes |
 

@@ -4,6 +4,13 @@
 
 ## Change History
 
+## 2026-12-18 — Record UNAS recovery and NFSv4.1 cutover
+
+- **Files changed:** Runbook documents 01–05, 07–09, the architecture overview, the PVE and Rotom total-loss guide, and the runbook checks.
+- **Documentation only:** Recorded the verified production cutover for all five shares. Rotom continued using its existing mountpoints and application binds. Updated Seafile and qBittorrent guard expectations and the PVE Restic exact-source check.
+- **Incident evidence:** Snapshot cleanup was pending before the VM backup, and the UNAS logged blocked Btrfs and NFS threads. During the UniFi Drive update from 4.6.4 to 4.6.8, the export table became empty. The first VM backup reached 100% but failed finalization with a permission error. The UNAS rebooted at 02:06:19 PST on firmware 6.0.20. The restored exports and subsequent cutover passed live checks. The original Btrfs stall trigger remains unconfirmed.
+- **Verified:** Both Restic jobs completed snapshot creation, retention, and prune, and the VM 100 archive finalized successfully over NFSv4.1. [Document 05](05-Backup-and-Restore.md#nfsv41-backup-verification) records the post-cutover results and restore limits.
+
 ## 2026-12-17 — Close SSH recovery verification with the live checks
 
 - **Files changed:** `runbook/05-Backup-and-Restore.md`, `runbook/07-Users-and-Permissions.md`, and this history.

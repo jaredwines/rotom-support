@@ -180,7 +180,7 @@ Active Compose files no longer reference the former shared bridges `rotom-proxy`
 
 ## Current NAS and NFS Connectivity
 
-Rotom's three current guest NFSv3 contracts use systemd automounts to `192.168.1.70`:
+Rotom's three current guest NFSv4.1 contracts use systemd automounts to `192.168.1.70`:
 
 - `/mnt/nas-libraries`
 - `/mnt/nas-rotom-restic-backup`
