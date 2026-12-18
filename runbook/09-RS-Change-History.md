@@ -12,6 +12,12 @@
 - **Evidence:** Jared supplied terminal output for his and Fran's aliases and both GitHub authentications; the assistant ran the codex outbound echo tests. Echo output does not independently prove authentication method, host identity, or host trust.
 - **Outstanding:** Fran's separate inbound Rotom key authorization and key-only verification, and previously noted host trust and recovery checks remain outstanding.
 
+## 2026-12-17 — Configure Wartortle personal NAS alias
+
+- **Files changed:** `runbook/07-Users-and-Permissions.md` and this history.
+- **Implemented and verified:** Added Wartortle's `nas` SSH alias for Jared's existing NAS key. Effective SSH settings selected the intended user, address, and identity; a strict host-checking, key-only remote echo returned the expected marker. No NAS authorization or SSH policy changed.
+- **Outstanding:** The recovery copy of the changed Mac SSH config has not been checked or updated; NAS reboot or firmware-update persistence remains unverified.
+
 ## 2026-12-17 — Record Windows SSH alias test
 
 - **Files changed:** `runbook/07-Users-and-Permissions.md`, `runbook/09-RS-Change-History.md`.
