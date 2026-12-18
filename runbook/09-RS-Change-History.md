@@ -4,6 +4,12 @@
 
 ## Change History
 
+## 2026-12-18 — Record UniFi NFS connection rules
+
+- **Files changed:** `runbook/04-NAS-and-Storage.md`, `guide/PVE-and-Rotom-Total-Loss-Recovery.md`, and this history.
+- **Documentation only:** Recorded the three UniFi connection labels, share permissions, write modes, and displayed Isolated squash settings for recovery.
+- **Evidence:** Jared's 2026-12-18 UniFi Drive screenshots; hostname resolution and effective rule matching were not established by the screenshots.
+
 ## 2026-12-18 — Record UNAS recovery and NFSv4.1 cutover
 
 - **Files changed:** Runbook documents 01–05, 07–09, the architecture overview, the PVE and Rotom total-loss guide, and the runbook checks.

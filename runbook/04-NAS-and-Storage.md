@@ -332,7 +332,15 @@ PVE uses two read/write NFSv4.1 backup mounts, verified 2026-12-18:
 - `192.168.1.70:/PVE_Restic_Backup` at `/mnt/nas-pve-restic-backup`, containing repository `pve-restic-backup`.
 - `192.168.1.70:/Rotom_VM_Backup` as PVE storage `nas-rotom-vm-backup` at `/mnt/pve/nas-rotom-vm-backup`, with content type `backup`.
 
-The NAS export rules restrict the two PVE shares to PVE and the three guest shares to Rotom. The 2026-12-18 configuration and export checks showed synchronous writes for the three backup shares and asynchronous writes for Cloud and Libraries. Preserve the intended host restrictions and squash settings when restoring the UniFi Drive configuration.
+The 2026-12-18 UniFi Drive screenshots show the following NFS connection rules. Each listed share has read/write permission and the UI displays squash mode **Isolated**. The configured maximum protocol version is NFSv4.1 and security is `AUTH_SYS`.
+
+| UniFi hostname or IP | Shared drives | NFS write mode |
+|---|---|---|
+| `192.168.1.68` | `PVE_Restic_Backup`, `Rotom_VM_Backup` | sync |
+| `192.168.1.69` | `Cloud`, `Libraries` | async |
+| `rotom.casa` | `Rotom_Restic_Backup` | sync |
+
+These are the UI rule labels observed in the screenshots. Verify hostname resolution and the effective export policy on the NAS before relying on a rule during recovery. Preserve the intended host restrictions and squash settings when restoring UniFi Drive configuration. The screenshots show the displayed configuration, while the client mount checks above establish the negotiated protocol and read/write state.
 
 PVE does not mount Rotom guest application shares. The Restic mount is an `/etc/fstab` systemd automount. Proxmox manages `nas-rotom-vm-backup` in `/etc/pve/storage.cfg` with `export /Rotom_VM_Backup` and `options vers=4.1`. [Document 05](05-Backup-and-Restore.md#start-by-task-or-symptom) owns backup scope, retention, verification, and restores; [document 06](06-Maintenance-and-Automation.md#1-current-maintenance-and-automation) owns timer/job schedules and activation behavior.
 
