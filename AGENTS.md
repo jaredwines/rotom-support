@@ -41,7 +41,7 @@ On Rotom, when the sandbox restricts `.git` or GitHub access, request the needed
 - Use `rs status`, `rs check`, `rs pull`, `rs diff`, `rs log`, `rs commit`, and `rs push` rather than bypassing the helper's guardrails.
 - Do not hard-code Mac or Rotom checkout paths in shared workflow instructions.
 - Do not commit unrelated changes, temporary files, or secrets.
-- If an `rs` safety check fails, stop and report the problem rather than automatically resetting, cleaning, merging, rebasing, force-pushing, or otherwise bypassing the guardrail.
+- If an `rs` safety check fails, stop and report it; for divergence, follow the canonical [recovery workflow](runbook/00-Rotom-Change-Log.md#recover-an-rs-branch-divergence), including any required exception. Do not reset, clean, rebase, force-push, or bypass other guardrails.
 
 When an RS update is authorized, follow `runbook/00-Rotom-Change-Log.md` for the environment-specific completion workflow.
 

@@ -430,6 +430,8 @@ else
 fi
 
 require_text 00-Rotom-Change-Log.md '### Content Placement and Document Layout'
+require_text 00-Rotom-Change-Log.md '### Recover an RS branch divergence'
+require_text 00-Rotom-Change-Log.md 'Verify both recorded parent revisions are ancestors'
 require_text 00-Rotom-Change-Log.md '### Required RS Validation'
 require_file internals/tooling/test-rs-docs
 require_text 06-Maintenance-and-Automation.md 'For a non-Docker application without a supported HTTP(S) endpoint, document the exception'

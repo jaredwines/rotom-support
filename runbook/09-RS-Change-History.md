@@ -4,6 +4,14 @@
 
 ## Change History
 
+## 2026-12-17 — Document RS divergence recovery
+
+- **Files changed:** `AGENTS.md`, `runbook/00-Rotom-Change-Log.md`, `runbook/09-RS-Change-History.md`, `internals/tooling/test-rr-runbooks`.
+- **Status:** Documentation only.
+- **Changes:** Added a scoped, history-preserving divergence recovery workflow and routed repository instructions to it. Existing higher-priority restrictions still require an explicit exception where applicable.
+- **Evidence:** The earlier authorized one-time merge preserved commits `c515d07` and `91600e1` in `6de0a62`; required checks passed and `rs` published the result.
+- **Outstanding:** No standing exception to higher-priority instructions is implied; helper behavior and active instructions are unchanged.
+
 ## 2026-12-17 — Rotom SSH alias test results
 
 - **Files changed:** `07-Users-and-Permissions.md`, `09-RS-Change-History.md`
