@@ -4,6 +4,14 @@
 
 ## Change History
 
+## 2026-12-17 — Record Wartortle macOS SSH key filenames
+
+- **Files changed:** `runbook/01-Rotom-Server-Inventory.md`, `runbook/07-Users-and-Permissions.md`, `runbook/09-RS-Change-History.md`, and `internals/tooling/test-rr-runbooks`.
+- **Status:** Documentation only.
+- **Changes:** Added the Mac key filename inventory and linked it from document 01. Dated the earlier Wartortle alias settings and linked the pending client checks from the recovery guidance.
+- **Evidence:** Jared supplied a Wartortle `/Users/jared/.ssh` directory screenshot showing nine Ed25519 filenames with matching `.pub` filenames.
+- **Outstanding:** Effective alias settings, key-only logins, and recovery copies for the listed filenames still need verification from Wartortle.
+
 ## 2026-12-17 — Record rebuilt Rotom Personal Recovery project
 
 - **Files changed:** `runbook/05-Backup-and-Restore.md`, `runbook/07-Users-and-Permissions.md`, `internals/tooling/test-rr-runbooks`, and this history.

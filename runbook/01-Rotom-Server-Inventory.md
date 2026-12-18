@@ -4,7 +4,7 @@
 **Document role:** Task-first starting page, symptom router, architecture overview, and source map
 **Hosts:** PVE hypervisor `pve` and portable Debian VM `rotom`  
 **Baseline verified:** Mixed evidence dates; see section-level evidence notes  
-**Documentation updated:** 2026-12-17 — Record Seafile shared-folder access
+**Documentation updated:** 2026-12-17 — Route Wartortle SSH key filename lookup
 **Related canonical sources:** `02-Docker-Services.md`, `03-Network-and-Domains.md`, `04-NAS-and-Storage.md`, `05-Backup-and-Restore.md`, `06-Maintenance-and-Automation.md`, `07-Users-and-Permissions.md`, `08-Rotom-Directory-Tree.txt`, `09-RS-Change-History.md`
 **Maintenance rules:** [00 — RS maintenance contract](00-Rotom-Change-Log.md#current-documentation-maintenance-rules)
 
@@ -41,6 +41,7 @@ Choose the row that best matches the work. In the destination, read the current-
 | Timer, scheduled automation, update, or maintenance problem | [06 — automation and maintenance task router](06-Maintenance-and-Automation.md#start-by-task-or-symptom) |
 | Permission, ownership, user, group, identity, or access problem | [07 — identity and access task router](07-Users-and-Permissions.md#start-by-task-or-symptom) |
 | Use or repair Wartortle's or Blastoise's `codex-*` SSH accounts and aliases | [07 — Wartortle Codex SSH administration](07-Users-and-Permissions.md#wartortle-codex-ssh-administration) and [Blastoise Codex SSH administration](07-Users-and-Permissions.md#blastoise-codex-ssh-administration) |
+| Look up Wartortle macOS SSH key filenames and pending client checks | [07 — Wartortle macOS SSH key filenames](07-Users-and-Permissions.md#wartortle-macos-ssh-key-filenames) |
 | Look up Blastoise Windows SSH key filenames or verify alias paths after a rename | [07 — Blastoise Windows SSH key filenames](07-Users-and-Permissions.md#blastoise-windows-ssh-key-filenames) |
 | Use or repair Rotom `codex` SSH access to Gateway, NAS, or PVE | [07 — Rotom Codex outbound SSH administration](07-Users-and-Permissions.md#rotom-codex-outbound-ssh-administration) |
 | Add or verify Jared's `codex-*` SSH client aliases from Rotom | [07 — Rotom-side SSH client and access register](07-Users-and-Permissions.md#rotom-side-ssh-client-and-access-register) |

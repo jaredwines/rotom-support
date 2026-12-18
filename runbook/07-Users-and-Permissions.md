@@ -6,7 +6,7 @@
 **Document role:** Canonical source for Linux accounts, UID/GID identities, groups, privileges, ACLs, and access policy
 **Hosts:** PVE hypervisor `pve`, Debian VM `rotom`, Cloud Gateway Ultra, and UNAS 2
 **Baseline verified:** Current state reconciled through 2026-10-15; SSH client and access evidence updated through 2026-10-24; Command Center exception verified 2026-10-24; Sambee ownership boundary verified 2026-11-09; see outstanding items for remaining verification
-**Documentation updated:** 2026-12-17 — Record rebuilt personal recovery project
+**Documentation updated:** 2026-12-17 — Record Wartortle SSH key filenames
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `02-Docker-Services.md`, `04-NAS-and-Storage.md`, `06-Maintenance-and-Automation.md`  
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
 **Maintenance rules:** [00 — RS maintenance contract](00-Rotom-Change-Log.md#current-documentation-maintenance-rules)
@@ -86,9 +86,27 @@ For new Ed25519 SSH keys managed under Rotom Support, use the private-key basena
 
 ## Wartortle Codex SSH administration
 
-**Current, verified 2026-12-14:** Wartortle's `codex-rotom`, `codex-gateway`, `codex-nas`, and `codex-pve` aliases connect by distinct Ed25519 keys to regular `codex` users. Each account has primary group `codex`, supplementary group `sudo`, a `0700` home, and a `0600` `/home/codex/.ssh/authorized_keys`. Local UID:GID is `1003:1003` on Rotom, `1000:1000` on Cloud Gateway Ultra, `1005:1005` on UNAS 2, and `1002:1002` on PVE. PVE's temporary public-key and setup-script staging files were removed after verification; the setup script was not executed because an unrelated pre-existing sudoers permission error failed its full preflight check.
+### Wartortle macOS SSH key filenames
 
-Wartortle's basenames are `id_ed25519_codex_rotom`, `id_ed25519_codex_gateway`, `id_ed25519_codex_nas`, and `id_ed25519_codex_pve`, with `.pub` companions. Each `codex-*` server alias specifies `User codex`, the exact `IdentityFile`, `IdentitiesOnly yes`, `PasswordAuthentication no`, and `KbdInteractiveAuthentication no`. Existing personal aliases and keys remain unchanged. Blastoise was outside this earlier rollout; its later access is recorded below.
+Jared's macOS directory listing shows nine Ed25519 key pairs in `/Users/jared/.ssh`. Each filename below has a public companion with `.pub` appended. Destination labels reflect the filenames.
+
+| Destination account and host | Private key filename |
+| --- | --- |
+| `codex` on Gateway | `id_ed25519_jared_wartortle_to_codex_gateway` |
+| `codex` on NAS | `id_ed25519_jared_wartortle_to_codex_nas` |
+| `codex` on PVE | `id_ed25519_jared_wartortle_to_codex_pve` |
+| `codex` on Rotom | `id_ed25519_jared_wartortle_to_codex_rotom` |
+| `git` on GitHub | `id_ed25519_jared_wartortle_to_git_github` |
+| `jared` on Gateway | `id_ed25519_jared_wartortle_to_jared_gateway` |
+| `jared` on NAS | `id_ed25519_jared_wartortle_to_jared_nas` |
+| `jared` on PVE | `id_ed25519_jared_wartortle_to_jared_pve` |
+| `jared` on Rotom | `id_ed25519_jared_wartortle_to_jared_rotom` |
+
+**Needs Verification.** On Wartortle, use `ssh -G <alias>` to compare each effective destination, user, and `IdentityFile` with the intended settings. Verify key-only authentication from Wartortle with strict host checking. Compare the copies in [Personal SSH file recovery](#personal-ssh-file-recovery) against the live Mac filenames and bytes, including the SSH config.
+
+### Earlier verified access
+
+**Verified 2026-12-14:** Wartortle's `codex-rotom`, `codex-gateway`, `codex-nas`, and `codex-pve` aliases connected by distinct Ed25519 keys to regular `codex` users. The aliases then selected the `id_ed25519_codex_{rotom,gateway,nas,pve}` basenames with `User codex`, `IdentitiesOnly yes`, `PasswordAuthentication no`, and `KbdInteractiveAuthentication no`. Each account had primary group `codex`, supplementary group `sudo`, a `0700` home, and a `0600` `/home/codex/.ssh/authorized_keys`. Local UID:GID was `1003:1003` on Rotom, `1000:1000` on Cloud Gateway Ultra, `1005:1005` on UNAS 2, and `1002:1002` on PVE. PVE's temporary public-key and setup-script staging files were removed after verification. A pre-existing sudoers permission error blocked the setup script's full preflight, so the script was skipped.
 
 ### Outcome, boundaries, and preflight
 
@@ -116,7 +134,7 @@ Match User codex
     AuthenticationMethods any
 ```
 
-**Current four-server policy, verified 2026-12-14:** Jared authorized password-or-key SSH for the existing `codex` account on Rotom, Gateway, and NAS, and explicitly authorized this one PVE SSH change as an exception to the standing Jared-executes boundary. That boundary remains in force for later PVE work. Each `codex` account already had a password; no password, `authorized_keys`, sudo rule, or client key changed. Each host now offers either the account password or an authorized public key wherever its SSH service is reachable. The Wartortle, Blastoise, and Rotom `codex-*` aliases still disable password authentication and select their dedicated keys; a separately configured phone client may choose password authentication. Root-owned, metadata-matched key-only rollback copies remain at `/etc/ssh/sshd_config.codex-key-only-20261214` on Rotom, Gateway, and PVE and `/etc/ssh/sshd_config.d/20-codex.conf.codex-key-only-20261214` on NAS. For any separately authorized change to this policy, compare the live block and corresponding backup first, keep a working local or administrator session, validate with `sshd -t` and effective `sshd -T -C` output for `codex` and the existing administrator, then reload `ssh`. Verify the intended login methods from their actual clients; if validation or access fails, restore the exact prior file, validate, and reload. The phone's password login, independent off-network reachability, and appliance update persistence were not verified in this session.
+**Current four-server policy, verified 2026-12-14:** Jared authorized password-or-key SSH for the existing `codex` account on Rotom, Gateway, and NAS, and explicitly authorized this one PVE SSH change as an exception to the standing Jared-executes boundary. That boundary remains in force for later PVE work. Each `codex` account already had a password; no password, `authorized_keys`, sudo rule, or client key changed. Each host now offers either the account password or an authorized public key wherever its SSH service is reachable. At that verification, the Wartortle, Blastoise, and Rotom `codex-*` aliases disabled password authentication and selected their dedicated keys. A separately configured phone client may choose password authentication. Root-owned, metadata-matched key-only rollback copies remain at `/etc/ssh/sshd_config.codex-key-only-20261214` on Rotom, Gateway, and PVE and `/etc/ssh/sshd_config.d/20-codex.conf.codex-key-only-20261214` on NAS. For any separately authorized change to this policy, compare the live block and corresponding backup first, keep a working local or administrator session, validate with `sshd -t` and effective `sshd -T -C` output for `codex` and the existing administrator, then reload `ssh`. Verify the intended login methods from their actual clients; if validation or access fails, restore the exact prior file, validate, and reload. The phone's password login, independent off-network reachability, and appliance update persistence were not verified in this session.
 
 Check `sshd -t` and effective `sshd -T -C` settings for `codex` and the existing administrator before `systemctl reload ssh`; on NAS also check the UniFi Drive Match. Then verify `ssh codex-HOST` from Wartortle, reject an unrelated key, confirm personal access still works, run `sudo -v` with a password prompt, and confirm `ssh codex-HOST 'sudo -n id -u'` returns `0` from a separate connection. Clear the test ticket with `sudo -K` and check `systemctl --failed`. If SSH validation or access fails, use the retained administrator session to restore the precise prior SSH file or remove only the new drop-in, validate, and reload; preserve the account for targeted diagnosis rather than recursively changing permissions or deleting unrelated keys.
 
@@ -268,6 +286,8 @@ Replace `ROTOM_EXACT_NAME` with the one requested key. For an authorized create 
 | `/github/apps/ai-rotom` | 1 | AI Rotom GitHub App PEM from Rotom |
 
 The client copies include the synchronized `jared` NAS and Gateway key pairs. The check establishes the bytes from Seafile and does not independently verify the live Mac or Windows directories today. Both clients' Steam Deck pairs and the unused Windows `id_ed25519_rotom_windows` pair were intentionally skipped. Historical copies, packaged `moduli`, and the vendor-managed `ssh_config.d/20-systemd-ssh-proxy.conf` symlink were omitted.
+
+Recovery coverage for [Wartortle's listed key filenames](#wartortle-macos-ssh-key-filenames) still needs verification against the live Mac.
 
 Each leaf contains Base64 of the exact source file bytes. Use the machine and account folder to select the owner, then use the mapping below to identify the original restore location and filename.
 
@@ -465,3 +485,5 @@ Do not recreate a legacy account or home from historical documentation. First id
 ## Maintenance and Revalidation Triggers
 
 Follow the canonical [Runbook-First Maintenance Standard](00-Rotom-Change-Log.md#runbook-first-maintenance-standard). Revalidate after an account, group, UID/GID, home, shell, lock state, sudo rule, Docker membership, ACL, ownership, service process identity, secret boundary, SSH authorization, or NAS permission contract changes.
+
+After Wartortle SSH key or alias changes, repeat the client and recovery checks in [Wartortle macOS SSH key filenames](#wartortle-macos-ssh-key-filenames).
