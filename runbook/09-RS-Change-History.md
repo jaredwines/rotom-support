@@ -4,6 +4,12 @@
 
 ## Change History
 
+## 2026-12-18 — Record NFS rule verification
+
+- **Files changed:** `runbook/04-NAS-and-Storage.md`, `guide/PVE-and-Rotom-Total-Loss-Recovery.md`, and this history.
+- **Documentation only:** Record the UNAS hostname resolution, export-table settings, kernel-cache observation, and client mount checks supplied by the read-only verification in this session.
+- **Evidence and limitation:** `rotom.casa` resolved to `192.168.1.69`, and all five client mounts reported read/write NFSv4.1. The export table listed the expected addresses and modes; PVE Restic was absent from the kernel export cache output.
+
 ## 2026-12-18 — Record UniFi NFS connection rules
 
 - **Files changed:** `runbook/04-NAS-and-Storage.md`, `guide/PVE-and-Rotom-Total-Loss-Recovery.md`, and this history.

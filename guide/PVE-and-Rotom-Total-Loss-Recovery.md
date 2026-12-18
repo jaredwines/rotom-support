@@ -506,7 +506,7 @@ The Proxmox cluster filesystem is database-driven; follow the [pmxcfs recovery m
 
 Recorded storage contract:
 
-The 2026-12-18 UniFi Drive screenshots show `192.168.1.68` with read/write access to `PVE_Restic_Backup` and `Rotom_VM_Backup` using sync and Isolated; `192.168.1.69` has read/write access to `Cloud` and `Libraries` using async and Isolated; `rotom.casa` has read/write access to `Rotom_Restic_Backup` using sync and Isolated. Confirm hostname resolution and the surviving NAS export policy before relying on these recorded rules. Document 04 owns the current storage contract.
+The 2026-12-18 UniFi Drive screenshots show `192.168.1.68` with read/write access to `PVE_Restic_Backup` and `Rotom_VM_Backup` using sync and Isolated; `192.168.1.69` has read/write access to `Cloud` and `Libraries` using async and Isolated; `rotom.casa` has read/write access to `Rotom_Restic_Backup` using sync and Isolated. A same-day read-only UNAS check resolved `rotom.casa` to `192.168.1.69` and listed matching client addresses, modes, `sec=sys`, `no_root_squash`, and `no_all_squash` in the export table. All five client mounts reported read/write NFSv4.1. PVE Restic was not present in the observed kernel export cache; document 04 records the verification limits. Confirm hostname resolution and the surviving NAS export policy before relying on these recorded rules.
 
 ```text
 nfs: nas-rotom-vm-backup

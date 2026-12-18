@@ -340,7 +340,9 @@ The 2026-12-18 UniFi Drive screenshots show the following NFS connection rules. 
 | `192.168.1.69` | `Cloud`, `Libraries` | async |
 | `rotom.casa` | `Rotom_Restic_Backup` | sync |
 
-These are the UI rule labels observed in the screenshots. Verify hostname resolution and the effective export policy on the NAS before relying on a rule during recovery. Preserve the intended host restrictions and squash settings when restoring UniFi Drive configuration. The screenshots show the displayed configuration, while the client mount checks above establish the negotiated protocol and read/write state.
+**Verified 2026-12-18:** On the UNAS, `getent ahostsv4 rotom.casa` returned `192.168.1.69`. The server's `/var/lib/nfs/etab` listed the two PVE backup shares for `192.168.1.68` as read/write, sync, `sec=sys`, `no_root_squash`, and `no_all_squash`. It listed Rotom Restic for `192.168.1.69` with the same settings, and Cloud and Libraries for `192.168.1.69` as read/write, async, `sec=sys`, `no_root_squash`, and `no_all_squash`. The kernel export cache showed entries for both guest application shares, Rotom Restic, and Rotom VM Backup; PVE Restic was absent from that cache output. Both PVE mounts and all three Rotom mounts reported read/write NFSv4.1 with their expected client addresses. This evidence supports the configured mappings but does not establish a live kernel-cache match for PVE Restic.
+
+Verify hostname resolution and the effective export policy on the NAS before relying on a rule during recovery. Preserve the intended host restrictions and squash settings when restoring UniFi Drive configuration.
 
 PVE does not mount Rotom guest application shares. The Restic mount is an `/etc/fstab` systemd automount. Proxmox manages `nas-rotom-vm-backup` in `/etc/pve/storage.cfg` with `export /Rotom_VM_Backup` and `options vers=4.1`. [Document 05](05-Backup-and-Restore.md#start-by-task-or-symptom) owns backup scope, retention, verification, and restores; [document 06](06-Maintenance-and-Automation.md#1-current-maintenance-and-automation) owns timer/job schedules and activation behavior.
 
