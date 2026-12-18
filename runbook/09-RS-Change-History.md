@@ -4,6 +4,11 @@
 
 ## Change History
 
+## 2026-12-17 — Close SSH recovery verification with the live checks
+
+- **Files changed:** `runbook/05-Backup-and-Restore.md`, `runbook/07-Users-and-Permissions.md`, and this history.
+- **Decision:** Jared confirmed that a post-rebuild Restic snapshot check is outside the scope of closing the SSH recovery work. The live Infisical comparisons and Wartortle login results remain the verification evidence. Earlier backup observations remain historical.
+
 ## 2026-12-17 — Record live Wartortle recovery comparison and SSH logins
 
 - **Files changed:** `runbook/01-Rotom-Server-Inventory.md`, `runbook/07-Users-and-Permissions.md`, and this history.
