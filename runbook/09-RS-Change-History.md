@@ -4,6 +4,13 @@
 
 ## Change History
 
+## 2026-12-17 — Record rebuilt Rotom Personal Recovery project
+
+- **Files changed:** `runbook/05-Backup-and-Restore.md`, `runbook/07-Users-and-Permissions.md`, `internals/tooling/test-rr-runbooks`, and this history.
+- **Implemented:** Recreated the separate personal Secrets Management project and uploaded the selected SSH files under lowercase machine and account folders in Production. Stored the AI Rotom GitHub App PEM separately under `/github/apps/ai-rotom`. Jared directed skipping both Steam Deck pairs and the unused Windows Rotom pair.
+- **Verified:** Personal CLI readback matched all 147 SSH files and the App PEM byte for byte. All 51 SSH key pairs matched their public files. A later folder listing confirmed both top-level branches in the replacement project. Mac and Windows comparisons were against synchronized Seafile sources.
+- **Outstanding:** Project membership and machine-identity exclusion, post-rebuild Restic coverage, and an outage recovery rehearsal have not been verified.
+
 ## 2026-12-17 — Record renamed Blastoise Windows SSH key files
 
 - **Files changed:** `runbook/01-Rotom-Server-Inventory.md`, `runbook/07-Users-and-Permissions.md`, `runbook/09-RS-Change-History.md`.
