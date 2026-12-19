@@ -6,7 +6,7 @@
 
 ## Prepare the USB while Rotom and Secrets are available
 
-The USB holds an **unencrypted**, owner-authorized copy of the existing PVE SSH host private keys, their public keys, and the three users' authorized public keys. Anyone able to read the USB can copy those private keys. Keep the USB under Jared's control. Never commit keys, passwords, or the USB bundle to RS. Rotom's client private key remains in its VM or independent recovery source; it is not installed on PVE.
+The prepared USB holds **unencrypted**, owner-authorized copies of the existing PVE SSH host private keys, their public keys, the three users' authorized public keys, and the PVE Restic repository password. Anyone able to read the USB can copy the private keys and password. Keep the USB under Jared's control. Never commit keys, passwords, or the USB bundle to RS. Rotom's client private key remains in its VM or independent recovery source; it is not installed on PVE.
 
 On Rotom as the authorized account with access to **Rotom Personal Recovery** in Infisical, mount the intended USB and verify the exact mountpoint and device. The builder requires a clean RS checkout, a live authorized Infisical session, and the reviewed Debian 13 amd64 `sudo_1.9.16p2-3+deb13u5_amd64.deb`. By default it reads the package from the APT cache; an exact alternate package path may be passed as the second argument. Its pinned SHA-256 is checked before copying. If the package or personal recovery project is unavailable, stop and obtain the reviewed input; do not substitute a package or credentials silently.
 
@@ -19,6 +19,8 @@ python3 "$(rs path)/internals/tooling/pve-recovery-bundle" /media/EXACT-USB-MOUN
 
 Replace the mountpoint with the verified USB directory. The builder displays the destination and filesystem and requires `COPY`; it refuses an existing `pve-recovery` directory and destinations inside the RS checkout. It fetches the exact key files without printing their contents, checks the host key pairs, copies the script, this guide, the pinned package, and a tar archive of the clean tracked RS revision, then compares each written file. It does not generate keys. Record the printed RS revision outside the secrets and safely eject the USB. FAT filesystems may not enforce Unix permissions; the USB is intentionally unencrypted.
 
+The prepared physical USB also has a root-level `START-HERE.txt` with the console sequence.
+
 Layout:
 
 ```text
@@ -27,14 +29,18 @@ pve-recovery/
 ├── README.md
 ├── rotom-support.tar
 ├── packages/sudo_1.9.16p2-3+deb13u5_amd64.deb
-└── keys/
-    ├── pve-host/                  # Existing three SSH host key pairs
-    └── authorized/{jared,fran,codex}/authorized_keys
+├── keys/
+│   ├── pve-host/                  # Existing three SSH host key pairs
+│   └── authorized/{jared,fran,codex}/authorized_keys
+└── pve-host-snapshot/             # Added to the prepared USB separately
+    ├── README.txt
+    ├── pve-restic-staging-c5476883.tar
+    └── credentials/pve-restic-repository-password
 ```
 
 To use the offline RS copy, extract `rotom-support.tar` into a new empty directory and open its `guide/` and `runbook/` paths. Never extract it over an existing checkout.
 
-Rebuild and reverify the USB after SSH key, authorization, script, PVE-version, package, or RS changes. The separate root SSH authorization is not installed by this tool: its existing recovery and unresolved authorization review remain in document 07. PVE Restic passwords, NAS administration credentials, and other private inputs are not included in this USB by the builder.
+Rebuild and reverify the USB after SSH key, authorization, script, PVE-version, package, or RS changes. The separate root SSH authorization is not installed by this tool: its existing recovery and unresolved authorization review remain in document 07. The builder creates the base bundle only; it does not automatically add or refresh `pve-host-snapshot/`. The prepared physical USB was separately supplemented with the verified PVE staging snapshot and PVE Restic password on 2026-12-18. Rotom Restic passwords, NAS administration credentials, Infisical decryption inputs, and other private inputs are not included by this preparation.
 
 ## Run at the replacement PVE console
 
@@ -62,4 +68,4 @@ The 2026-12-18 synthetic test used a disconnected nested PVE 9.2 VM, a test-only
 
 A separate rehearsal fully verified the real NAS archive `vzdump-qemu-100-2026_12_18-11_42_46.vma.zst`, extracted it to temporary USB storage, and booted its restored Rotom disk into a minimal shell on a network isolated from production. The real recovery bundle installed the existing PVE host keys in a nested test PVE; from the restored Rotom copy, the existing `codex-pve` client key and host trust authenticated as `codex` to that test host. This used a test-only copy of the bootstrap with the former-host-offline confirmation removed; the real archive was extracted separately, not restored by the script. Jared and Fran independent-client logins, a normal Rotom service boot, real NAS access by the isolated PVE, replacement hardware, and one complete unmodified script run remain unverified. The source archive and backup jobs were unchanged.
 
-After exact-target checks, the temporary PVE and restored Rotom VMs, their test disks, isolated bridge and temporary storage definition were removed. The 128 GB USB was reformatted as ext4 `PVE_RECOVERY` and its 13-file unencrypted recovery bundle restored and verified; reformatting is not secure erasure. This USB holds the recovery files and is not a PVE installer. Rehearse the full unmodified flow under the current recovery policy before relying on this candidate.
+After exact-target checks, the temporary PVE and restored Rotom VMs, their test disks, isolated bridge and temporary storage definition were removed. The 128 GB USB was reformatted as ext4 `PVE_RECOVERY` and its original 13-file unencrypted recovery bundle restored and verified; reformatting is not secure erasure. Later on 2026-12-18, current PVE Restic snapshot `c5476883` was restored with `--verify` into isolated memory; all 118 recovered regular files matched current local staging. The resulting staging archive and a verified copy of the existing PVE Restic password were added separately to `pve-host-snapshot/` on the USB. All live regular files in `/usr/local/sbin`, `/usr/local/bin`, and `/etc/systemd/system` were represented in the staging tree, and the staged files in those trees matched live. Restore only to a new empty review directory and reconcile hardware-specific files; do not overlay `/` or `/etc/pve`. The snapshot and password copies become stale when their sources change. This USB holds recovery files and is not a PVE installer. Rehearse the full unmodified flow under the current recovery policy before relying on this candidate.

@@ -572,7 +572,7 @@ AI agents may inspect the PVE Restic repository read-only, but must not alter th
 | Service / timer | `pve-restic-backup.service` / `pve-restic-backup.timer` |
 | Schedule / activation | [Document 06 — Current Maintenance and Automation](06-Maintenance-and-Automation.md#1-current-maintenance-and-automation) |
 | Staging | `/var/backups/pve-restic-recovery` |
-| Credential path | `/etc/restic/restic-repository-password` on PVE |
+| Credential path | `/etc/restic/restic-repository-password` on PVE; owner-authorized unencrypted copy on the prepared PVE recovery USB, verified 2026-12-18 |
 
 The worker checks the exact NFS source before opening the repository. After the NFSv4.1 cutover, update the expected source when restoring the worker alongside the mount configuration. PVE work remains Jared-executed where the RS labels it **PVE — Jared executes**.
 

@@ -4,6 +4,13 @@
 
 ## Change History
 
+## 2026-12-18 — Add verified PVE host recovery material to USB
+
+- **Files changed:** `guide/PVE-Bootstrap.md`, `runbook/01-Rotom-Server-Inventory.md`, `runbook/05-Backup-and-Restore.md`, and this history.
+- **Verified:** PVE Restic snapshot `c5476883` from 11:42 PST restored into isolated memory with `--verify`; all 118 regular files matched the current local PVE recovery staging tree byte for byte. All live regular files in `/usr/local/sbin`, `/usr/local/bin`, and `/etc/systemd/system` were present in staging, and the staged regular files in those paths matched their live counterparts. The source repository and backup jobs were not changed.
+- **Implemented:** At Jared’s request, added an archive of the verified staging tree, a byte-checked copy of the existing PVE Restic repository password, and a root-level start-here guide to the unencrypted PVE recovery USB. The archive is for selective review and reconstruction, not direct extraction over the host; the base USB builder does not recreate this supplement. The USB also contains private host keys and must remain under Jared’s control. Rotom Restic and Infisical bootstrap credentials were not added.
+- **Outstanding:** Jared reports a separate bootable PVE 9.2 installer and a 500–512 GB replacement SSD; installer integrity and actual destination allocation remain to be checked. Independent client access and a complete unmodified first run require confirmation. The bootstrap does not automatically reconstruct all PVE workers or backup jobs.
+
 ## 2026-12-18 — Record real-archive recovery rehearsal and prepare USB
 
 - **Files changed:** `guide/PVE-Bootstrap.md`, `runbook/01-Rotom-Server-Inventory.md`, `runbook/05-Backup-and-Restore.md`, `runbook/08-Rotom-Directory-Tree.txt`, and this history.
