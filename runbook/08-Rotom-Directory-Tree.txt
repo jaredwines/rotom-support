@@ -160,6 +160,8 @@
 # /usr/local/sbin/pve-restic-backup
 # /usr/local/sbin/pve-backup-status-api
 # /usr/local/sbin/rotom-vm-vzdump-manual
+# /var/lib/vz/template/iso/proxmox-ve_9.2-1.iso        verified installer retained for the stopped VMID 101 recovery test
+# /var/lib/vz/template/iso/pve-bootstrap-fixture-v18.iso  final synthetic test fixture; not a production backup
 #
 # RETIRED PATH WARNINGS
 #

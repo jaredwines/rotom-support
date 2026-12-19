@@ -1,0 +1,61 @@
+# PVE Bootstrap from Recovery USB
+
+**Artifact class:** Supplementary RS guide; outside the Core Numbered Reference Set
+
+**Status:** Candidate operator-run recovery aid, tested with a synthetic archive on an isolated nested PVE 9.2 installation on 2026-12-18. It has not restored a current Rotom VM archive, exercised replacement physical hardware, or verified an independent client connection end to end. The canonical backup and identity boundaries remain in [05](../runbook/05-Backup-and-Restore.md#backup-preservation-rule) and [07](../runbook/07-Users-and-Permissions.md#personal-ssh-file-recovery); the [total-loss guide](PVE-and-Rotom-Total-Loss-Recovery.md#emergency-recovery-path) owns recovery orchestration. This aid does not replace its incident gates.
+
+## Prepare the USB while Rotom and Secrets are available
+
+The USB holds an **unencrypted**, owner-authorized copy of the existing PVE SSH host private keys, their public keys, and the three users' authorized public keys. Anyone able to read the USB can copy those private keys. Keep the USB under Jared's control. Never commit keys, passwords, or the USB bundle to RS. Rotom's client private key remains in its VM or independent recovery source; it is not installed on PVE.
+
+On Rotom as the authorized account with access to **Rotom Personal Recovery** in Infisical, mount the intended USB and verify the exact mountpoint and device. The builder requires a clean RS checkout, a live authorized Infisical session, and the reviewed Debian 13 amd64 `sudo_1.9.16p2-3+deb13u5_amd64.deb`. By default it reads the package from the APT cache; an exact alternate package path may be passed as the second argument. Its pinned SHA-256 is checked before copying. If the package or personal recovery project is unavailable, stop and obtain the reviewed input; do not substitute a package or credentials silently.
+
+**Credential-sensitive**
+
+```bash
+infisical login --interactive --domain https://secrets.rotom.casa
+python3 "$(rs path)/internals/tooling/pve-recovery-bundle" /media/EXACT-USB-MOUNT
+```
+
+Replace the mountpoint with the verified USB directory. The builder displays the destination and filesystem and requires `COPY`; it refuses an existing `pve-recovery` directory and destinations inside the RS checkout. It fetches the exact key files without printing their contents, checks the host key pairs, copies the script, this guide, the pinned package, and a tar archive of the clean tracked RS revision, then compares each written file. It does not generate keys. Record the printed RS revision outside the secrets and safely eject the USB. FAT filesystems may not enforce Unix permissions; the USB is intentionally unencrypted.
+
+Layout:
+
+```text
+pve-recovery/
+├── pve-bootstrap
+├── README.md
+├── rotom-support.tar
+├── packages/sudo_1.9.16p2-3+deb13u5_amd64.deb
+└── keys/
+    ├── pve-host/                  # Existing three SSH host key pairs
+    └── authorized/{jared,fran,codex}/authorized_keys
+```
+
+To use the offline RS copy, extract `rotom-support.tar` into a new empty directory and open its `guide/` and `runbook/` paths. Never extract it over an existing checkout.
+
+Rebuild and reverify the USB after SSH key, authorization, script, PVE-version, package, or RS changes. The separate root SSH authorization is not installed by this tool: its existing recovery and unresolved authorization review remain in document 07. PVE Restic passwords, NAS administration credentials, and other private inputs are not included in this USB by the builder.
+
+## Run at the replacement PVE console
+
+**PVE — Jared executes**
+
+Use a clean PVE 9.2 amd64 installation, a selected blank destination disk, and an independently verified installer. During the PVE installer, configure `vmbr0` with `192.168.1.68/24`, gateway `192.168.1.1`, and DNS `192.168.1.1` only after confirming the old PVE and Rotom cannot return with conflicting identities. Confirm the NAS export and network on the replacement hardware. The bootstrap checks the address and NAS but does **not** configure the bridge or select a NIC. It refuses a host containing any VM or container.
+
+Mount the recovery USB at a verified location **other than `/mnt`**, so it does not obscure PVE's storage mountpoints. Keep the physical console open. The bundle itself is the directory containing `pve-bootstrap` and `keys/`:
+
+```bash
+bash /media/EXACT-USB-MOUNT/pve-recovery/pve-bootstrap /media/EXACT-USB-MOUNT/pve-recovery
+```
+
+The script checks the empty-host condition, backed-up key pairs, account and SSH-policy conflicts, and the pinned offline sudo package. After `REBUILD`, it creates or verifies `jared`, `fran`, and `codex`, sets missing passwords interactively, restores their public-key authorizations and existing PVE host identity, and creates the documented sudo and PVE Administrator grants for Jared and Fran. New accounts use Bash initially; restore the documented Zsh setup later through [07](../runbook/07-Users-and-Permissions.md#codex-interactive-shell-configuration). It keeps the fresh host keys in a root-only rollback directory and validates SSH. It does not install or activate backup jobs.
+
+Test Jared and `codex` from a separate trusted client and confirm the existing host fingerprint before entering `SSH-VERIFIED`. If access fails, keep the console open; restore the exact saved host-key files from the printed rollback directory, validate `sshd -t`, reload SSH, and investigate before continuing. Do not paste credentials or private keys into a chat or evidence log.
+
+The next stage verifies the PVE address, adds or checks the exact NFS storage definition, checks the live NFS source, protocol and client address, and lists VM 100 archives. Select the exact archive and destination after checking capacity and the incident's recovery point. The script requires the documented single NIC/MAC/bridge; a different configuration stops for manual review. After `RESTORE`, it verifies the full archive stream, restores VM 100 stopped, disables its automatic startup, disconnects its NIC, and verifies those settings. If a restore fails, preserve any partial VM and volumes for inspection; do not rerun over them or delete them blindly.
+
+Before starting Rotom, continue with [total-loss guide phases 8–10](PVE-and-Rotom-Total-Loss-Recovery.md#phase-8---restore-vmid-100-in-isolation): review the selected archive, VM hardware, passthrough and isolation, then verify the guest and network identity. After Codex on Rotom can reach PVE through its restored dedicated key, use the total-loss guide to reconstruct the existing PVE workers, backup jobs, maintenance, and monitoring. The backup preservation rule still reserves backup configuration and activation to Jared; the script does not start, stop, or change existing backup jobs.
+
+## Evidence and limitations
+
+The 2026-12-18 synthetic test used a disconnected nested PVE 9.2 VM, a test-only local NFS export and a 64 MiB synthetic VMA. It checked the three account IDs, groups, home permissions, PVE ACLs, local key-based logins, offline sudo install, missing-NAS stop, existing-guest stop, storage registration, archive verification, and a stopped/disconnected synthetic restore. The USB builder also validated and copied the authorized vault inputs in a temporary memory-backed fixture, which was removed. The independent-client confirmation and the test mount's client address were simulated. The test did not use production PVE private keys in the guest, restore a real Rotom archive, boot Rotom, or test real replacement hardware. The production NAS and backup archives were not changed. The outer test VM is retained stopped; its graceful shutdown timed out after the self-hosted NFS exercise, so the isolated test VM was stopped. Rehearse the actual key bundle and selected restore source under the current recovery policy before relying on this candidate.

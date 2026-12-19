@@ -127,6 +127,11 @@ else
     pass "no secret/private-key material pattern found in guide directory"
 fi
 
+BOOTSTRAP_GUIDE="guide/PVE-Bootstrap.md"
+require_text "$BOOTSTRAP_GUIDE" 'Candidate operator-run recovery aid'
+require_text "$BOOTSTRAP_GUIDE" 'synthetic archive'
+require_text "$BOOTSTRAP_GUIDE" 'does **not** configure the bridge'
+require_text "$BOOTSTRAP_GUIDE" 'The bootstrap checks the address'
 RECOVERY_GUIDE="guide/PVE-and-Rotom-Total-Loss-Recovery.md"
 CHATGPT_GUIDE="guide/ChatGPT-Desktop-Commander.md"
 require_text "$CHATGPT_GUIDE" '../runbook/07-Users-and-Permissions.md#remote-desktop-commander-restricted-ssh-diagnostics'

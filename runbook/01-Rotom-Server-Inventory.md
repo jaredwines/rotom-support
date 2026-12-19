@@ -38,6 +38,7 @@ Choose the row that best matches the work. In the destination, read the current-
 | RomM browser upload, ROM-library write boundary, or metadata-provider health | [02 — RomM upload and metadata-provider contract](02-Docker-Services.md#romm-upload-and-metadata-provider-contract) |
 | Failed scheduled backup timer or service | Read the [05 — Backup Preservation Rule](05-Backup-and-Restore.md#backup-preservation-rule), then use [06 — failed timer diagnosis](06-Maintenance-and-Automation.md#investigate-a-failed-timer-or-automation) |
 | Select backup recovery evidence or plan Jared-executed backup work | [05 — backup and restore task router](05-Backup-and-Restore.md#start-by-task-or-symptom) |
+| Prepare or use a candidate PVE recovery USB | [05 — backup and restore task router](05-Backup-and-Restore.md#start-by-task-or-symptom); [PVE bootstrap guide](../guide/PVE-Bootstrap.md) |
 | Timer, scheduled automation, update, or maintenance problem | [06 — automation and maintenance task router](06-Maintenance-and-Automation.md#start-by-task-or-symptom) |
 | Permission, ownership, user, group, identity, or access problem | [07 — identity and access task router](07-Users-and-Permissions.md#start-by-task-or-symptom) |
 | Use or repair Wartortle's or Blastoise's `codex-*` SSH accounts and aliases | [07 — Wartortle Codex SSH administration](07-Users-and-Permissions.md#wartortle-codex-ssh-administration) and [Blastoise Codex SSH administration](07-Users-and-Permissions.md#blastoise-codex-ssh-administration) |
@@ -102,6 +103,8 @@ Within each subject document, choose the applicable procedure and read its curre
 **Evidence date:** 2026-11-10 unless a row states otherwise.
 
 Rotom is Debian 13 VMID 100 on Proxmox VE host `pve`. The guest uses reserved address `192.168.1.69`; PVE uses `192.168.1.68`; the UniFi NAS uses `192.168.1.70`.
+
+**Temporary recovery test, 2026-12-18:** PVE also retains stopped VMID `101`, `pve-bootstrap-test`, with a 24 GiB virtual disk, a disconnected NIC, and autostart disabled. It contains a synthetic nested PVE recovery fixture, not the Rotom VM or its backups. Its graceful shutdown timed out after the self-hosted test NFS exercise; the test VM was then stopped and VMID `100` remained running. The PVE 9.2 installer and final test fixture ISO remain on local ISO storage. Do not treat this test as production recovery or remove it without exact-target review.
 
 **Current memory (verified 2026-12-16):** PVE recognizes two installed 16 GB modules and reports 31.2 GiB usable memory. Rotom VMID 100 is configured for 22 GiB (`22528` MiB) with ballooning disabled. The previous VM allocation was 12 GiB (`12288` MiB). After the change and guest restart, PVE reported about 7.1 GiB `MemAvailable`, negligible swap use, and no current memory pressure; this is a point-in-time result, not a guaranteed reserve under future load. Jared subsequently reported that direct PVE sign-in from an independent client and authenticated sign-in to one Rotom application both passed after the restart; the exact client and application were not identified. The total-loss recovery guide uses this current VM allocation as its replacement-hardware sizing input.
 

@@ -4,6 +4,7 @@ This directory contains RS tooling: the guarded repository helper, compatibility
 
 ## Commands and checks
 
+- [`pve-bootstrap`](pve-bootstrap) and [`pve-recovery-bundle`](pve-recovery-bundle) are the candidate operator-run PVE recovery and USB preparation tools; use the [PVE bootstrap guide](../../guide/PVE-Bootstrap.md) and its test limitations. [`test-pve-bootstrap`](test-pve-bootstrap) checks offline negative paths without accessing credentials.
 - [`rs`](rs) implements the supported repository workflow, including path resolution, status, lint, synchronization checks, diffs, history, commits, and pushes.
 - [`rr`](rr) is the compatibility wrapper for `rs`.
 - [`test-rs-cli`](test-rs-cli) exercises the helper in an isolated fixture; [`test-rr-cli`](test-rr-cli) delegates to it for compatibility coverage.

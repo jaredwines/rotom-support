@@ -1,0 +1,58 @@
+#!/usr/bin/env python3
+"""Offline negative-path checks; integration recovery evidence is in the guide."""
+from pathlib import Path
+import os
+import shutil
+import subprocess
+import tempfile
+
+SOURCE = Path(__file__).resolve().parents[2]
+
+def run(args, **kwargs):
+    return subprocess.run(args, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, **kwargs)
+
+with tempfile.TemporaryDirectory(prefix='pve-bootstrap-test-') as name:
+    root = Path(name)
+    repo, dest, bin_dir = root / 'repo', root / 'destination', root / 'bin'
+    for path in (repo / 'internals/tooling', repo / 'guide', dest, bin_dir):
+        path.mkdir(parents=True)
+    for path in ('internals/tooling/pve-bootstrap', 'internals/tooling/pve-recovery-bundle',
+                 'guide/PVE-Bootstrap.md', 'guide/PVE-and-Rotom-Total-Loss-Recovery.md'):
+        shutil.copy2(SOURCE / path, repo / path)
+    for args in (['git', 'init', '-q'], ['git', 'add', '.'],
+                 ['git', '-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid',
+                  'commit', '-qm', 'fixture']):
+        assert run(args, cwd=repo).returncode == 0
+    rs = bin_dir / 'rs'
+    rs.write_text('#!/bin/sh\nprintf "Working tree: clean\\n"\n')
+    rs.chmod(0o755)
+    env = os.environ.copy()
+    env['PATH'] = str(bin_dir) + os.pathsep + env['PATH']
+    tool = repo / 'internals/tooling/pve-recovery-bundle'
+    package = root / 'bad-sudo.deb'
+    package.write_bytes(b'not a package')
+
+    result = run(['python3', str(tool), str(dest), str(package)], cwd=repo, env=env)
+    assert result.returncode and 'checksum' in result.stderr and not (dest / 'pve-recovery').exists()
+    print('PASS: invalid package stops before creating a bundle')
+
+    existing = dest / 'pve-recovery'
+    existing.mkdir()
+    marker = existing / 'keep'
+    marker.write_text('preserve')
+    result = run(['python3', str(tool), str(dest), str(package)], cwd=repo, env=env)
+    assert result.returncode and marker.read_text() == 'preserve'
+    print('PASS: an existing bundle is preserved')
+
+    rs.write_text('#!/bin/sh\nprintf "Working tree: DIRTY\\n"\n')
+    other = root / 'other'
+    other.mkdir()
+    result = run(['python3', str(tool), str(other), str(package)], cwd=repo, env=env)
+    assert result.returncode and 'must be clean' in result.stderr and not (other / 'pve-recovery').exists()
+    print('PASS: a dirty RS checkout stops bundle preparation')
+
+    result = run(['bash', str(repo / 'internals/tooling/pve-bootstrap')], cwd=repo, env=env)
+    assert result.returncode and ('Run as root' in result.stderr or 'interactive console' in result.stderr)
+    print('PASS: bootstrap requires root and an interactive console')
+
+print('PVE BOOTSTRAP OFFLINE TESTS: PASS')

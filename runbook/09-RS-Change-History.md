@@ -4,6 +4,13 @@
 
 ## Change History
 
+## 2026-12-18 — Prepare candidate PVE recovery bootstrap
+
+- **Files changed:** `internals/tooling/pve-bootstrap`, `internals/tooling/pve-recovery-bundle`, `internals/tooling/README.md`, `internals/tooling/test-guides`, `internals/tooling/test-rr-runbooks`, `internals/tooling/test-pve-bootstrap`, `guide/PVE-Bootstrap.md`, `guide/README.md`, `guide/PVE-and-Rotom-Total-Loss-Recovery.md`, runbook documents 01, 05, 07, 08, and this history.
+- **Implemented, candidate:** Add an operator-run PVE 9.2 bootstrap and USB builder. Jared authorized unencrypted copies of existing PVE SSH host keys on the PVE recovery USB, outside RS. Existing backup-job and repository boundaries remain unchanged.
+- **Verified with limits:** On a disconnected nested PVE 9.2 test host, an offline sudo package, account/ACL creation, local SSH logins, empty-host stop, and a synthetic NFS/VMA restore were exercised. The restore left the synthetic VM stopped, disconnected and without autostart. Independent-client approval and the synthetic NFS client address were simulated; no real Rotom archive was restored and replacement-hardware behavior remains unverified. Saved PVE host-key pairs and the three user authorization files matched the live files in memory; the USB builder passed a temporary memory-backed fixture and removed that fixture. The outer VMID 101 test host remains stopped with its NIC disconnected and autostart disabled; its graceful shutdown timed out and it was stopped after the exact test target was checked. VMID 100 remained running.
+- **Outstanding:** Prepare and verify the physical USB, validate a real independent-client recovery path, and revalidate the candidate after hardware, SSH, storage, package or PVE-version changes.
+
 ## 2026-12-18 — Record NFS rule verification
 
 - **Files changed:** `runbook/04-NAS-and-Storage.md`, `guide/PVE-and-Rotom-Total-Loss-Recovery.md`, and this history.
