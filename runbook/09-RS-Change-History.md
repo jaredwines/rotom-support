@@ -4,6 +4,13 @@
 
 ## Change History
 
+## 2026-12-18 — Record real-archive recovery rehearsal and prepare USB
+
+- **Files changed:** `guide/PVE-Bootstrap.md`, `runbook/01-Rotom-Server-Inventory.md`, `runbook/05-Backup-and-Restore.md`, `runbook/08-Rotom-Directory-Tree.txt`, and this history.
+- **Verified with limits:** The selected real VM 100 NAS archive passed streamed VMA verification and was extracted to USB. A minimal-shell boot of the restored Rotom disk authenticated as `codex` to isolated nested PVE using the existing `codex-pve` key and the restored original PVE host keys. The script confirmation was removed in the isolated test copy, and archive extraction was separate; real NAS access by the test PVE, normal service boot, Jared/Fran client logins, replacement hardware and a complete unmodified first run remain unverified.
+- **Implemented:** With Jared’s authorization, reformatted the identified 128 GB USB as ext4 `PVE_RECOVERY`, restored and compared all 13 recovery-bundle files, removed temporary VMs 101 and 102 and their test disks, and removed the isolated bridge and temporary PVE storage definition. Production VM 100 remained running; backup archives and jobs were not changed. Formatting does not securely erase residual flash data. The USB is recovery media, not a PVE installer.
+- **Documentation only:** Replace the temporary-VM inventory with the verified cleanup state and correct the guide and recovery router to describe the separate synthetic and real-archive tests without claiming a complete first run.
+
 ## 2026-12-18 — Prepare candidate PVE recovery bootstrap
 
 - **Files changed:** `internals/tooling/pve-bootstrap`, `internals/tooling/pve-recovery-bundle`, `internals/tooling/README.md`, `internals/tooling/test-guides`, `internals/tooling/test-rr-runbooks`, `internals/tooling/test-pve-bootstrap`, `guide/PVE-Bootstrap.md`, `guide/README.md`, `guide/PVE-and-Rotom-Total-Loss-Recovery.md`, runbook documents 01, 05, 07, 08, and this history.

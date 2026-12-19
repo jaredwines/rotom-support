@@ -38,7 +38,7 @@ Existing scheduled jobs must keep running as configured to provide current backu
 | Restore data | Select a known recovery point and restore to an isolated restricted staging location before planning live replacement |
 | PVE Restic or Rotom VM VZDump work | Use the PVE sections in this document; all PVE actions are **PVE — Jared executes** |
 | Rebuild from blank replacement hardware | Use the supplementary [PVE and Rotom Total-Loss Recovery guide](../guide/PVE-and-Rotom-Total-Loss-Recovery.md#emergency-recovery-path) |
-| Prepare or use the candidate PVE bootstrap USB | [PVE Bootstrap from Recovery USB](../guide/PVE-Bootstrap.md); synthetic test only, PVE operator executes |
+| Prepare or use the candidate PVE bootstrap USB | [PVE Bootstrap from Recovery USB](../guide/PVE-Bootstrap.md); real archive and isolated SSH rehearsed; full first run unverified; PVE operator executes |
 | Coordinate blank-hardware recovery with AI | Use the guide's optional [AI-Assisted Recovery Bootstrap](../guide/PVE-and-Rotom-Total-Loss-Recovery.md#ai-assisted-recovery-bootstrap); AI does not replace RS, credentials, human approval, or the manual fallback |
 
 ## Complete Infisical Recovery Plan
