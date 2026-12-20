@@ -4,6 +4,12 @@
 
 ## Change History
 
+## 2026-12-20 — Record Restic password recovery and shell PATH
+
+- **Verified:** A personal Bitwarden Restic item was retrieved by exact ID and privately matched to Rotom's root-only password file. Jared reported that PVE uses the same password; PVE equality was not independently checked. No backup jobs, repositories or credentials were changed.
+- **Verified:** The Rotom `codex` interactive Zsh PATH was corrected to include the existing user-local `bw`; syntax and a minimal-environment fresh interactive shell passed. An existing SSH session had not resolved it; an independent SSH retest and reboot remain unverified. Live Oh My Zsh update mode was `auto`, conflicting with the documented disabled standard; the cause and behavior remain unverified and the setting was not changed.
+- **Documentation only:** `05-Backup-and-Restore.md` records the personal recovery copy and its limits; `07-Users-and-Permissions.md` records the PATH fix and configuration discrepancy; `09-RS-Change-History.md` retains this evidence.
+
 ## 2026-12-20 — Record Bitwarden naming and CLI
 
 - **Verified:** The 149 personal Bitwarden notes were renamed filename-first. Exact-ID readback checks confirmed each new name and unchanged note contents, folder and type; the local reconciliation record maps names and IDs. The split Rotom `known_hosts` retains numbered parts.
