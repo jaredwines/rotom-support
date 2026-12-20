@@ -70,37 +70,51 @@ This example uses the Aloha Millworks website to show how to locate and validate
 
 Follow [Update Rotom Compose Configuration](../runbook/02-Docker-Services.md#update-rotom-compose-configuration) throughout this walkthrough. RC review, validation, commit, and push must complete before a separately authorized service lifecycle action; editing Compose does not itself authorize deployment.
 
-1. **Define the change and impact.** Identify the exact setting, expected result, affected service and potential interruption. Confirm authorization and the current service contract in the [Docker runbook](../runbook/02-Docker-Services.md), and consult the network, storage and permissions runbooks as applicable. Check existing Compose inputs, including overrides, environment files, mounts, project name and working directory. Do not print secret inputs or a rendered configuration that could contain them.
+### 1. Define the change and impact
 
-2. **Inspect and compare.** For this example, identify the existing container and its recorded Compose file, then inspect the file with an editor without exposing protected values. Substitute the exact project and container for another service.
+Identify the exact setting, expected result, affected service and potential interruption. Confirm authorization and the current service contract in the [Docker runbook](../runbook/02-Docker-Services.md), and consult the network, storage and permissions runbooks as applicable. Check existing Compose inputs, including overrides, environment files, mounts, project name and working directory. Do not print secret inputs or a rendered configuration that could contain them.
 
-   **Read-only**
+### 2. Inspect and compare
 
-   ```bash
-   sudo docker inspect alohamillworks.com \
-     --format 'status={{.State.Status}} compose={{index .Config.Labels "com.docker.compose.project.config_files"}}'
-   sudo vim -R /srv/rotom/stacks/hosted-websites/alohamillworks.com/compose.yaml
-   ```
+For this example, identify the existing container and its recorded Compose file, then inspect the file with an editor without exposing protected values. Substitute the exact project and container for another service.
 
-   Compare the actual file, inputs, mounts, image, ports, ownership and service state with the relevant runbooks. Stop and investigate any mismatch or unclear scope; do not change either side simply to make them agree. Do not create a missing NAS bind source as a local directory.
+**Read-only**
 
-3. **Prepare recovery.** Identify and verify an appropriate recovery point for the configuration and any affected persistent data before editing. A copy of Compose alone does not back up application data or guarantee a usable image. Follow [Backup and Restore](../runbook/05-Backup-and-Restore.md) for selecting and verifying recovery points. Record the original state and plan how to restore it without overwriting newer data. Stop if recovery is uncertain.
+```bash
+sudo docker inspect alohamillworks.com \
+  --format 'status={{.State.Status}} compose={{index .Config.Labels "com.docker.compose.project.config_files"}}'
+sudo vim -R /srv/rotom/stacks/hosted-websites/alohamillworks.com/compose.yaml
+```
 
-4. **Make the smallest change.** Edit the confirmed file with `vim`, using the permissions required for that file. Preserve existing service ownership, UID/GID, volumes, networks, paths and protected inputs unless the specific change explicitly requires otherwise. Review the resulting difference without displaying secrets.
+Compare the actual file, inputs, mounts, image, ports, ownership and service state with the relevant runbooks. Stop and investigate any mismatch or unclear scope; do not change either side simply to make them agree. Do not create a missing NAS bind source as a local directory.
 
-5. **Validate before applying.** From the correct project context, use the same Compose files and other inputs as the live project. For this example, only after confirming that this file and its context are the complete inputs:
+### 3. Prepare recovery
 
-   **Read-only**
+Identify and verify an appropriate recovery point for the configuration and any affected persistent data before editing. A copy of Compose alone does not back up application data or guarantee a usable image. Follow [Backup and Restore](../runbook/05-Backup-and-Restore.md) for selecting and verifying recovery points. Record the original state and plan how to restore it without overwriting newer data. Stop if recovery is uncertain.
 
-   ```bash
-   sudo docker compose -f /srv/rotom/stacks/hosted-websites/alohamillworks.com/compose.yaml config --quiet
-   ```
+### 4. Make the smallest change
 
-   A successful exit validates the configuration; it does not prove the application will work. If validation fails, fix or restore the configuration before proceeding. Errors may contain sensitive values; review them privately before sharing.
+Edit the confirmed file with `vim`, using the permissions required for that file. Preserve existing service ownership, UID/GID, volumes, networks, paths and protected inputs unless the specific change explicitly requires otherwise. Review the resulting difference without displaying secrets.
 
-6. **Complete the RC gate, then apply only the authorized change.** Complete the canonical RC validation, reviewed commit, and push from the procedure above before applying. Stop on any RC safety failure. Select the precise service and an appropriate application method after assessing its dependencies and downtime. Compose can recreate containers; do not assume applying a file is interruption-free. The command and recovery steps depend on the project and change, so do not reuse a website recovery command blindly. Avoid `down`, volume removal, image cleanup or broad restarts as routine editing steps.
+### 5. Validate before applying
 
-7. **Verify and recover if needed.** Check the affected container's status and logs, expected listener and service-specific behavior; for this example, use the direct and proxied checks in the [website procedure](../runbook/02-Docker-Services.md#diagnose-and-recover-a-docker-backed-website). Check that unrelated services were not affected and persistent mounts still point to the intended sources. If verification fails, preserve evidence and stop; restore the prior configuration or image only from the verified recovery point and within the confirmed scope. Do not delete containers, volumes or data as an automatic rollback. Document the outcome and any remaining discrepancy.
+From the correct project context, use the same Compose files and other inputs as the live project. For this example, only after confirming that this file and its context are the complete inputs:
+
+**Read-only**
+
+```bash
+sudo docker compose -f /srv/rotom/stacks/hosted-websites/alohamillworks.com/compose.yaml config --quiet
+```
+
+A successful exit validates the configuration; it does not prove the application will work. If validation fails, fix or restore the configuration before proceeding. Errors may contain sensitive values; review them privately before sharing.
+
+### 6. Complete the RC gate, then apply only the authorized change
+
+Complete the canonical RC validation, reviewed commit, and push from the procedure above before applying. Stop on any RC safety failure. Select the precise service and an appropriate application method after assessing its dependencies and downtime. Compose can recreate containers; do not assume applying a file is interruption-free. The command and recovery steps depend on the project and change, so do not reuse a website recovery command blindly. Avoid `down`, volume removal, image cleanup or broad restarts as routine editing steps.
+
+### 7. Verify and recover if needed
+
+Check the affected container's status and logs, expected listener and service-specific behavior; for this example, use the direct and proxied checks in the [website procedure](../runbook/02-Docker-Services.md#diagnose-and-recover-a-docker-backed-website). Check that unrelated services were not affected and persistent mounts still point to the intended sources. If verification fails, preserve evidence and stop; restore the prior configuration or image only from the verified recovery point and within the confirmed scope. Do not delete containers, volumes or data as an automatic rollback. Document the outcome and any remaining discrepancy.
 
 ## Maintenance and Revalidation Triggers
 

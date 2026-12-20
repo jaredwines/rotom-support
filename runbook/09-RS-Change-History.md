@@ -4,6 +4,10 @@
 
 ## Change History
 
+## 2026-12-20 — Organize Compose editing walkthrough
+
+- **Documentation only:** Group the example walkthrough into scannable stages, preserving commands, canonical RC gate, data safeguards, verification and rollback boundaries. Reference tables remain as labeled examples linked to their runbook owners.
+
 ## 2026-12-20 — Improve Compose editing guide navigation
 
 - **Documentation only:** Add a concise start path and maintenance checklist to the Compose guide, retaining the canonical RC workflow, separate lifecycle boundary, walkthrough, and recovery safeguards.
