@@ -9,6 +9,7 @@ This folder contains the candidate operator-run PVE recovery scripts, USB bundle
 - [prepare-bitwarden-inputs.py](prepare-bitwarden-inputs.py) is a candidate that privately stages selected Bitwarden SSH inputs and the Restic password. It does not create a complete bundle or launch recovery; [test-bitwarden-inputs.py](test-bitwarden-inputs.py) uses synthetic items.
 - [assemble-recovery-bundle.py](assemble-recovery-bundle.py) is a candidate assembler for already staged Bitwarden inputs and separately verified assets. It validates keys, package pins and the host archive; [test-recovery-bundle.py](test-recovery-bundle.py) uses synthetic inputs. Trusted asset distribution, automatic retrieval and recovery handoff are not implemented.
 - [verify-source-release.py](verify-source-release.py) is a candidate for staging a source archive after checking a SHA-256 value independently saved by the operator. The verifier itself must already be trusted; a checksum obtained alongside a download does not establish independent trust. [test-source-release.py](test-source-release.py) tests safe staging and rejection cases. This is not a complete online launcher.
+- [prepare-online-bundle.py](prepare-online-bundle.py) connects those candidates: it verifies the source archive, downloads and pins packages, stages Bitwarden inputs, reads selected Restic files from the expected read-only NFS mount, and assembles a bundle in private tmpfs. [test-online-bundle.py](test-online-bundle.py) tests the combined flow using a real isolated synthetic Restic repository and mocked vault, packages and mount. It requires an already trusted source, available `bw` session, mounted NAS and console confirmation; it does not install Bitwarden, configure networking or run the bootstrap. It is not yet an end-to-end-rehearsed recovery method.
 - [build-usb-bundle.py](build-usb-bundle.py) prepares the credential-bearing USB bundle. Its output contains unencrypted private material and must stay outside Git.
 - [test-bootstrap.py](test-bootstrap.py) and [test-restore-host.py](test-restore-host.py) exercise synthetic fixtures and stop conditions.
 
@@ -26,8 +27,9 @@ python3 internals/tooling/pve-recovery/test-restore-host.py
 python3 internals/tooling/pve-recovery/test-bitwarden-inputs.py
 python3 internals/tooling/pve-recovery/test-recovery-bundle.py
 python3 internals/tooling/pve-recovery/test-source-release.py
+python3 internals/tooling/pve-recovery/test-online-bundle.py
 ```
 
-The host test includes synthetic assembly and refusal cases. The candidate assembler also passed a verified isolated restore from snapshot `c5476883` on 2026-12-20; that does not establish an online launcher or its independent trust and credential sources.
+The host test includes synthetic assembly and refusal cases. The candidate assembler also passed a verified isolated restore from snapshot `c5476883` on 2026-12-20; that does not establish an end-to-end online launcher or its independent trust and credential sources. The combined synthetic test requires `restic` and `ssh-keygen` on the test machine; it creates and destroys only its own temporary repository.
 
 Also follow the [RS validation contract](../../../runbook/00-Rotom-Change-Log.md#required-rs-validation). Synthetic tests do not establish real guest health, passthrough, or replacement-hardware recovery. Rebuild and verify the USB after relevant changes using the bootstrap guide; a repository edit does not update the USB.

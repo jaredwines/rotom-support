@@ -1,0 +1,122 @@
+#!/usr/bin/env python3
+"""Exercise combined candidate flow using synthetic vault, downloads and Restic."""
+import base64
+import hashlib
+import json
+import os
+from pathlib import Path
+import runpy
+import shutil
+import subprocess
+import tempfile
+
+m = runpy.run_path(str(Path(__file__).with_name('prepare-online-bundle.py')), run_name='fixture')
+prepare = m['prepare']; scope = prepare.__globals__
+host = scope['host']; bundle = scope['bundle']; inputs = scope['inputs']
+with tempfile.TemporaryDirectory(prefix='pve-online-test-') as temp:
+    root = Path(temp); nas = root / 'nas'; nas.mkdir()
+    repo = nas / 'pve-restic-backup'; repo.mkdir()
+    parent = root / 'out'; parent.mkdir(mode=0o700)
+    real_command = scope['run_checked']
+    mount = {'target': str(nas), 'source': host.RESTIC_SOURCE, 'fstype': 'nfs4', 'options': 'ro,vers=4.1'}
+    scope['run_checked'] = lambda *args, **kwargs: json.dumps({'filesystems': [mount]})
+    scope['check_mount'](nas)
+    mount['options'] = 'rw,vers=4.1'
+    try: scope['check_mount'](nas)
+    except RuntimeError: pass
+    else: raise AssertionError('Writable NAS mount must stop preparation')
+    mount['options'] = 'ro,vers=4.1'; mount['source'] = 'unexpected:/share'
+    try: scope['check_mount'](nas)
+    except RuntimeError: pass
+    else: raise AssertionError('Unexpected NAS export must stop preparation')
+    scope['run_checked'] = real_command
+    keys = {}
+    for kind in ('ecdsa', 'ed25519', 'rsa'):
+        key = root / ('key-' + kind)
+        subprocess.run(['ssh-keygen', '-q', '-t', kind, '-N', '', '-f', str(key)], check=True, capture_output=True)
+        keys[kind] = (key.read_bytes(), Path(str(key) + '.pub').read_bytes())
+    items = []
+    for i, (dest, source) in enumerate(inputs.SSH_FILES.items()):
+        value = b'synthetic config\n'
+        for kind in keys:
+            prefix = 'keys/pve-host/ssh_host_' + kind + '_key'
+            if dest == prefix: value = keys[kind][0]
+            if dest == prefix + '.pub': value = keys[kind][1]
+        if dest == 'ssh-recovery/root/id_rsa': value = keys['rsa'][0]
+        if dest == 'ssh-recovery/root/id_rsa.pub': value = keys['rsa'][1]
+        if dest == 'ssh-recovery/root/authorized_keys': value = keys['rsa'][1]
+        if dest.startswith('keys/authorized/'): value = keys['ed25519'][1]
+        items.append({'id': str(i), 'type': 2, 'notes': 'Source: Rotom Personal Recovery | prod | ' + source + '\nBase64 value follows:\n' + base64.b64encode(value).decode()})
+    items.append({'id': 'pass', 'type': 1, 'name': inputs.PASSWORD_NAME, 'login': {'password': 'synthetic'}})
+    def fake_bw(*args):
+        if args == ('list', 'items'): return items
+        return next(x for x in items if x['id'] == args[-1])
+    scope['bw_json'] = fake_bw
+    scope['check_environment'] = lambda parent, nas: None
+    def fake_verify(archive, checksum, work):
+        source = work / 'source'; source.mkdir(mode=0o700)
+        tools = source / 'internals/tooling/pve-recovery'; tools.parent.mkdir(parents=True)
+        shutil.copytree(Path(__file__).parent, tools, ignore=shutil.ignore_patterns('__pycache__'))
+        guide = source / 'guide'; guide.mkdir(); (guide / 'PVE-Bootstrap.md').write_text('synthetic guide')
+        return source
+    scope['verify'].stage = fake_verify
+    fake_package = b'synthetic package'
+    scope['download'] = lambda url, out: out.write_bytes(fake_package)
+    bundle.SUDO_SHA256 = bundle.RESTIC_SHA256 = host.RESTIC_SHA256 = hashlib.sha256(fake_package).hexdigest()
+    contents = {name: ('synthetic ' + name).encode() for name in host.FILES}
+    digest = host.host_files_digest(contents)
+    host.HOST_FILES_SHA256 = digest
+    original_read = host.read_archive
+    host.read_archive = lambda path, expected=digest: original_read(path, expected)
+    synthetic_files = root / 'synthetic-files'; synthetic_files.mkdir()
+    for name, data in contents.items():
+        path = synthetic_files / name; path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data); path.chmod(host.FILES[name])
+    password = root / 'synthetic-password'; password.write_text('synthetic\n'); password.chmod(0o600)
+    env = dict(os.environ, RESTIC_PASSWORD_FILE=str(password))
+    real_restic = shutil.which('restic')
+    if not real_restic: raise RuntimeError('Test requires restic')
+    def restic(*args):
+        return subprocess.run([real_restic, '-r', str(repo), *args], env=env, check=True, capture_output=True).stdout
+    restic('init')
+    restic('backup', str(synthetic_files))
+    scope['SNAPSHOT'] = json.loads(restic('snapshots', '--json'))[0]['id']
+    scope['RESTORE_PREFIX'] = str(synthetic_files) + '/'
+    locked = [False]
+    real_command = scope['run_checked']
+    def fake_command(command, **kwargs):
+        if command[0] == 'dpkg-deb':
+            destination = Path(command[-1]) / 'usr/bin/restic'
+            destination.parent.mkdir(parents=True); shutil.copyfile(real_restic, destination); destination.chmod(0o700)
+            return b''
+        if command[-2:] == ['list', 'locks'] and locked[0]: return b'lock'
+        return real_command(command, **kwargs)
+    scope['run_checked'] = fake_command
+    os.environ['BW_SESSION'] = 'synthetic-session'
+    target = prepare(parent, 'synthetic-archive', 'synthetic-checksum', nas)
+    assert (target / bundle.PASSWORD).read_bytes() == b'synthetic\n'
+    assert (target / 'keys/pve-host/ssh_host_ed25519_key').read_bytes() == keys['ed25519'][0]
+    assert (target / 'pve-host-snapshot' / host.ARCHIVE).is_file()
+    assert not list(parent.glob('pve-online-*'))
+    try: prepare(parent, 'synthetic-archive', 'synthetic-checksum', nas)
+    except RuntimeError: pass
+    else: raise AssertionError('Existing bundle must be preserved')
+    other = root / 'other'; other.mkdir(mode=0o700); locked[0] = True
+    try: prepare(other, 'synthetic-archive', 'synthetic-checksum', nas)
+    except RuntimeError: pass
+    else: raise AssertionError('Restic locks must stop preparation')
+    assert not list(other.iterdir())
+    locked[0] = False
+    scope['download'] = lambda url, out: out.write_bytes(b'changed package')
+    try: prepare(other, 'synthetic-archive', 'synthetic-checksum', nas)
+    except RuntimeError: pass
+    else: raise AssertionError('Changed package must stop preparation')
+    assert not list(other.iterdir())
+    scope['download'] = lambda url, out: out.write_bytes(fake_package)
+    items.pop(0)
+    try: prepare(other, 'synthetic-archive', 'synthetic-checksum', nas)
+    except RuntimeError: pass
+    else: raise AssertionError('Missing vault item must stop preparation')
+    assert not list(other.iterdir())
+    del os.environ['BW_SESSION']
+print('ONLINE BUNDLE COMBINED SYNTHETIC TEST: PASS')

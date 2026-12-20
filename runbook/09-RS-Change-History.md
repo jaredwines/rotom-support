@@ -4,6 +4,11 @@
 
 ## Change History
 
+## 2026-12-20 — Connect candidate online bundle preparation
+
+- **Candidate:** Connect independently checked source, pinned package downloads, selected Bitwarden items, a read-only NFS Restic restore, pinned host archive and private tmpfs bundle assembly. Require an interactive confirmation that repository writers cannot run; the bootstrap remains separate.
+- **Evidence and limits:** A combined synthetic test uses a real isolated temporary Restic repository with mocked vault, package downloads and mount, and checks locked repository, missing vault input, changed package and existing output stops. Actual integrated NAS and Bitwarden execution, release distribution, installation of Bitwarden, mount preparation and end-to-end recovery remain unverified. The existing USB remains the recovery path.
+
 ## 2026-12-20 — Test candidate source checksum verification
 
 - **Candidate:** Verify a source archive against an independently saved SHA-256 before staging files into a new private directory. Reject unsafe members and existing output; the verifier itself must be trusted independently.
