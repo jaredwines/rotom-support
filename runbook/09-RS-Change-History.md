@@ -4,6 +4,11 @@
 
 ## Change History
 
+## 2026-12-20 — Connect candidate bootstrap handoff
+
+- **Candidate:** After successful online bundle assembly, offer an explicitly confirmed handoff to the existing interactive bootstrap. Verify the bootstrap still matches the trusted candidate, remove Bitwarden and Restic environment variables from the child, and preserve the existing bootstrap checkpoints.
+- **Verification and limit:** An inert synthetic executable tested confirmation, process replacement, argument passing, environment scrubbing and changed-bootstrap rejection. The combined online-to-bootstrap recovery remains unrehearsed; do not treat this as production recovery evidence.
+
 ## 2026-12-20 — Adopt Rotom Oh My Zsh automatic updates
 
 - **Implemented:** Jared intentionally adopted the already configured `auto` update mode for Rotom `codex`; no live shell file or PVE setting was changed. PVE retains its separately documented disabled-update standard.

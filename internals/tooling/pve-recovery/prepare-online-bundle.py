@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Candidate online bundle preparation; never runs the PVE bootstrap."""
+"""Candidate online bundle preparation and explicitly confirmed bootstrap handoff."""
 import importlib.machinery
 import json
 import os
@@ -138,6 +138,25 @@ def prepare(parent, source_archive, expected_sha, nas_mount):
         return bundle.assemble(parent, staged, assets)
 
 
+def offer_bootstrap(target, read_input=input):
+    target = Path(target)
+    script = target / 'pve-bootstrap'
+    if target.is_symlink() or not target.is_dir() or script.is_symlink() or not script.is_file():
+        raise RuntimeError('Prepared bootstrap path is missing or unsafe')
+    if script.read_bytes() != (HERE / 'bootstrap.sh').read_bytes():
+        raise RuntimeError('Prepared bootstrap differs from the verified candidate')
+    print('The bootstrap changes PVE users, SSH, storage and guest configuration.')
+    print('For production, the original PVE and Rotom must be offline; review the recovery gates first.')
+    if read_input('Type RUN-BOOTSTRAP to continue, or anything else to defer: ') != 'RUN-BOOTSTRAP':
+        print('Bootstrap deferred. The bundle remains available while this recovery shell is open.')
+        return
+    env = {key: value for key, value in os.environ.items()
+           if not key.startswith(('BW_', 'BITWARDENCLI_', 'RESTIC_'))}
+    env['PATH'] = '/usr/sbin:/usr/bin:/sbin:/bin'
+    print('Starting the interactive bootstrap; its existing checkpoints still apply.', flush=True)
+    os.execve(str(script), [str(script), str(target)], env)
+
+
 def main():
     if len(sys.argv) != 5:
         raise RuntimeError('Usage: prepare-online-bundle.py PRIVATE-TMPFS SOURCE-TAR-GZ INDEPENDENT-SHA256 READONLY-NAS-MOUNT')
@@ -150,7 +169,8 @@ def main():
         raise RuntimeError('Repository writer confirmation is required')
     target = prepare(*sys.argv[1:])
     print('Candidate bundle prepared:', target)
-    print('No bootstrap was run. This candidate requires full isolated rehearsal before recovery use.')
+    print('Candidate only: complete the isolated rehearsal before using this for recovery.')
+    offer_bootstrap(target)
 
 
 if __name__ == '__main__':

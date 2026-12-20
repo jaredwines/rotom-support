@@ -115,7 +115,7 @@ def setup(source_archive, expected, confirm=True):
         args = ['python3', str(tools / 'prepare-online-bundle.py'), str(parent), str(source_archive), expected, str(mountpoint)]
         print(shlex.join(args))
         print('The prepared bundle remains in the temporary workspace only while this shell is open.')
-        print('Do not run the bootstrap until the candidate has completed its isolated rehearsal.')
+        print('The preparer offers an explicit bootstrap handoff; defer it until the candidate has been rehearsed.')
         print('Exit the shell to lock the CLI, unmount the NAS and remove the temporary workspace.\n', flush=True)
         rc = subprocess.run(['/bin/bash', '--noprofile', '--norc', '-i'], env=env).returncode
         if rc:
