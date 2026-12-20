@@ -4,6 +4,11 @@
 
 ## Change History
 
+## 2026-12-20 — Repeat isolated online preparation rehearsal
+
+- **Verified with limits:** On a fresh nested PVE 9.2 installation using the authorized T-FORCE test SSD and a bridge without a production uplink, the corrected candidate created its private executable tmpfs, verified the staged Bitwarden CLI, mounted a synthetic NFS export read-only, restored selected files from a synthetic Restic repository, assembled a synthetic bundle and cleaned up its mounts and workspace. The first attempts exposed `/run` noexec and incompatible cleanup options; both were corrected and the preparation and cleanup repeated successfully.
+- **Fixture boundaries:** A test harness substituted synthetic vault items, local verified download files and test-only snapshot and host-data pins, and bypassed the interactive shell. It did not test live Bitwarden authentication, internet access from the fresh PVE, the real NAS or the bootstrap. The temporary VM, bridge and fixture storage were removed; the new SSD contains a disposable test installation and must be freshly installed for replacement. Production PVE and Rotom remained online and production backups were unchanged.
+
 ## 2026-12-20 — Correct candidate workspace cleanup check
 
 - **Finding and candidate fix:** An isolated fresh-PVE synthetic run prepared a bundle over a real read-only NFS mount and Restic repository, then stopped safely with its workspace preserved because the cleanup command combined incompatible `findmnt` options. Correct the command and add a test using the real local `findmnt`; repeat the full cleanup rehearsal.
