@@ -4,6 +4,10 @@
 
 ## Change History
 
+## 2026-12-20 — Simplify total-loss guide navigation
+
+- **Documentation only:** Replace the duplicate numeric phase-link list with links to the existing task router and phase gate summary, and make the independent client and offline-instructions prerequisite explicit. The descriptive filename, existing headings, recovery steps, and safety gates are retained.
+
 ## 2026-12-20 — Clarify tooling command examples
 
 - **Documentation only:** Show common read-only RS commands and link directly to the guarded PVE console sequence. The Compose credential test command remains documented; the configured Git workflow invokes the bridge.

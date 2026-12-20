@@ -87,11 +87,11 @@ Credentials and private material are deliberately excluded from this guide. The 
 
 For recovery of everything hosted at `secrets.rotom.casa`, use [document 05 — Complete Infisical Recovery Plan](../runbook/05-Backup-and-Restore.md#complete-infisical-recovery-plan). This guide still covers the PVE/Rotom loss scenario with the NAS surviving; the Infisical recovery record contains locators and evidence, not credential values. The separately authorized PVE SSH-key USB is described in the bootstrap guide. A whole-site Infisical recovery claim additionally requires independently surviving protected data and bootstrap credentials and is not established by the accepted on-site backup scope.
 
-Detailed phases: [0](#phase-0---declare-the-incident-and-preserve-recovery-sources), [1](#phase-1---inventory-snapshots-archives-nas-data-and-timestamps), [2](#phase-2---install-proxmox-ve), [3](#phase-3---establish-minimal-conflict-free-networking), [4](#phase-4---validate-pve-restic), [5](#phase-5---selectively-reconstruct-pve), [6](#phase-6---configure-rotom-vm-backup-storage), [7](#phase-7---verify-the-chosen-vzdump-archive), [8](#phase-8---restore-vmid-100-in-isolation), [9](#phase-9---inspect-rotom-before-activation), [10](#phase-10---verify-exact-nas-exports), [11](#phase-11---compare-vzdump-state-with-rotom-restic), [12](#phase-12---selectively-restore-guest-local-state), [13](#phase-13---recover-nas-resident-data), [14](#phase-14---validate-identities-and-permissions), [15](#phase-15---adapt-hardware-specific-configuration), [16](#phase-16---return-services-in-dependency-order), [17](#phase-17---validate-databases-applications-proxying-dns-and-tls), [18](#phase-18---restore-backup-and-maintenance-automation), [19](#phase-19---final-reboot-and-acceptance), and [20](#phase-20---create-and-verify-fresh-backups).
+Use the [operator navigation](#operator-navigation-and-incident-control) to find a task and the [phase gate summary](#phase-gate-summary) to check its prerequisites. The numbered phases contain the full manual sequence; keep the recovery record alongside it.
 
 ## Operator Navigation and Incident Control
 
-Use the phases in order. A link is navigation, not permission to skip a gate. Keep the recovery record on a separate trusted device or on paper so it survives a failed replacement host.
+Use the phases in order. A link is navigation, not permission to skip a gate. Keep the recovery record on a separate trusted device or on paper so it survives a failed replacement host. Codex runs on Rotom and is unavailable while Rotom is down: before shutdown, verify a separate trusted SSH client and keep the recovery USB instructions and offline RS copy accessible.
 
 | Need | Go directly to |
 |---|---|
