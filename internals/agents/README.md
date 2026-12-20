@@ -10,4 +10,6 @@ This directory stores agent-facing support material for working on Rotom.
 
 ## Validation and maintenance
 
-This tracked material is an agent-support RS component, not an authoritative runbook. Operational facts and procedures must link to their numbered owner in [`runbook/`](../../runbook/README.md). When the active global instructions are intentionally changed, review this backup for the corresponding update and follow the root [`AGENTS.md`](../../AGENTS.md) plus the [RS maintenance contract](../../runbook/00-Rotom-Change-Log.md#current-documentation-maintenance-rules) if RS behavior or ownership changes. The checkout resolved by `rs path` is the working source for RS content.
+The active global Codex instructions live outside this repository. The tracked copy is a backup, not a replacement for those instructions. When the active instructions change, compare the backup and update it only when authorized.
+
+Operational facts and procedures belong in the [numbered runbooks](../../runbook/README.md). Follow the root [repository instructions](../../AGENTS.md) and the [RS maintenance contract](../../runbook/00-Rotom-Change-Log.md#current-documentation-maintenance-rules); use the checkout resolved by `rs path`.

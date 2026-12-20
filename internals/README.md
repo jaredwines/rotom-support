@@ -10,6 +10,8 @@ Internals are optimized for both AI assistants and humans maintaining RS tooling
 - [`tooling/`](tooling/README.md) provides the guarded repository helper and validation scripts.
 - [`publisher/`](publisher/README.md) contains the repository mirror implementation and its checks.
 
+For repository commands and checks, start with [tooling](tooling/README.md). For the support-site implementation, start with [publisher](publisher/README.md).
+
 ## Validation and maintenance
 
 Use the root [repository instructions](../AGENTS.md) before changing internal repository material. If an internal change alters an RS-owned procedure, fact, publication contract, or source map, also follow the [canonical maintenance contract](../runbook/00-Rotom-Change-Log.md#current-documentation-maintenance-rules). Validate the affected area with the scripts described in the tooling README.

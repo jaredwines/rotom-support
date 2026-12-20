@@ -4,6 +4,10 @@
 
 ## Change History
 
+## 2026-12-20 — Improve internals overview usability
+
+- **Documentation only:** Simplified parent navigation and agent-instruction guidance; added task-specific validation commands to tooling overviews. The canonical validation contract and live tools remain unchanged.
+
 ## 2026-12-20 — Standardize internals folder overviews
 
 - **Documentation only:** Add overviews for each tracked tooling subfolder and align the internals READMEs around contents and validation. Preserve existing operational ownership and installed-tool boundaries.

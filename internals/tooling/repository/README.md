@@ -10,4 +10,6 @@ This folder contains the Rotom Support repository helper, its compatibility wrap
 
 ## Validation and maintenance
 
-Follow the [required RS validation](../../../runbook/00-Rotom-Change-Log.md#required-rs-validation), including the CLI fixture for helper changes and the document checker's self-test when that checker changes. Use `rs` for routine Git operations and do not bypass its safety failures. Changing source here does not install or update a system command.
+Start with the [required RS validation](../../../runbook/00-Rotom-Change-Log.md#required-rs-validation), including the CLI fixture for helper changes and the document checker's self-test when that checker changes. Use `rs` for routine Git operations and do not bypass its safety failures. For guide changes, run `bash internals/tooling/repository/test-guides`; for helper or CLI changes, run `bash internals/tooling/repository/test-rs-cli`. Run `python3 internals/tooling/repository/test-rs-docs --self-test` when the document checker changes. The canonical checklist specifies all required checks.
+
+Changing source here does not install or update a system command.

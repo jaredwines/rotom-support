@@ -10,4 +10,11 @@ This folder contains the candidate operator-run PVE recovery scripts, USB bundle
 
 ## Validation and maintenance
 
-Run both tests with `python3` and follow the [RS validation contract](../../../runbook/00-Rotom-Change-Log.md#required-rs-validation). Synthetic tests do not establish real guest health, passthrough, or replacement-hardware recovery. Rebuild and verify the USB after relevant changes using the bootstrap guide; a repository edit does not update the USB.
+From the RS checkout, run:
+
+```bash
+python3 internals/tooling/pve-recovery/test-bootstrap.py
+python3 internals/tooling/pve-recovery/test-restore-host.py
+```
+
+Also follow the [RS validation contract](../../../runbook/00-Rotom-Change-Log.md#required-rs-validation). Synthetic tests do not establish real guest health, passthrough, or replacement-hardware recovery. Rebuild and verify the USB after relevant changes using the bootstrap guide; a repository edit does not update the USB.

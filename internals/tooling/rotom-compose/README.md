@@ -9,4 +9,10 @@ This folder contains the source and isolated rejection test for the restricted R
 
 ## Validation and maintenance
 
-Run the rejection test with `bash` and follow the [RS validation contract](../../../runbook/00-Rotom-Change-Log.md#required-rs-validation). Preserve the installed ownership, sudo and credential boundaries. A repository edit does not install or change the live helper.
+From the RS checkout, run:
+
+```bash
+bash internals/tooling/rotom-compose/test-ai-rotom-rc-credential
+```
+
+Also follow the [RS validation contract](../../../runbook/00-Rotom-Change-Log.md#required-rs-validation). Preserve the installed ownership, sudo and credential boundaries. A repository edit does not install or change the live helper.
