@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+"""Synthetic setup tests: never mount or access the real NAS or vault."""
+import hashlib
+import io
+from pathlib import Path
+import runpy
+import shutil
+import tempfile
+import zipfile
+
+m = runpy.run_path(str(Path(__file__).with_name('setup-online-recovery.py')), run_name='fixture')
+scope = m['setup'].__globals__
+
+def archive(name='bw', data=b'synthetic cli'):
+    result = io.BytesIO()
+    with zipfile.ZipFile(result, 'w') as z: z.writestr(name, data)
+    return result.getvalue()
+
+class Response:
+    def __init__(self, data): self.data = data
+    def __enter__(self): return self
+    def __exit__(self, *args): pass
+    def geturl(self): return 'https://example.invalid/cli.zip'
+    def read(self, size): return self.data[:size]
+
+data = archive()
+scope['urllib'].request.urlopen = lambda *args, **kwargs: Response(data)
+assert m['get_cli']('https://example.invalid', hashlib.sha256(data).hexdigest()) == b'synthetic cli'
+try: m['get_cli']('https://example.invalid', '0' * 64)
+except RuntimeError: pass
+else: raise AssertionError('Changed CLI archive was accepted')
+bad = archive('../bad')
+scope['urllib'].request.urlopen = lambda *args, **kwargs: Response(bad)
+try: m['get_cli']('https://example.invalid', hashlib.sha256(bad).hexdigest())
+except RuntimeError: pass
+else: raise AssertionError('Unexpected ZIP member was accepted')
+
+class Result:
+    def __init__(self, code=0, stdout=''): self.returncode = code; self.stdout = stdout
+
+with tempfile.TemporaryDirectory(prefix='pve-setup-test-') as temp:
+    root = Path(temp); original_mkdtemp = tempfile.mkdtemp
+    scope['preflight'] = lambda: None
+    scope['tempfile'].mkdtemp = lambda prefix, dir: original_mkdtemp(prefix=prefix, dir=root)
+    def fake_stage(archive, checksum, work):
+        source = work / 'verified-source'; tools = source / 'internals/tooling/pve-recovery'; tools.parent.mkdir(parents=True)
+        shutil.copytree(Path(__file__).parent, tools, ignore=shutil.ignore_patterns('__pycache__'))
+        return source
+    scope['online'].verify.stage = fake_stage
+    scope['online'].check_mount = lambda path: None
+    scope['get_cli'] = lambda: b'synthetic executable'
+    def command(args, **kwargs):
+        if args[-1] == '--version': return '2026.11.2\n'
+        if args[0] == 'mount':
+            if state['mount_error']: raise RuntimeError('synthetic mount failure')
+            return b''
+        raise AssertionError('Unexpected command')
+    scope['command'] = command
+    state = {'unmount_fails': False, 'mounted': True, 'mount_error': False}
+    def run(args, **kwargs):
+        if args[0] == 'findmnt' and '-M' in args: return Result(0 if state['mounted'] else 1)
+        if args[0] == 'umount':
+            if state['unmount_fails']: return Result(1)
+            state['mounted'] = False; return Result()
+        if args[0] == 'findmnt': return Result(stdout='')
+        if args[0] == '/bin/bash' or args[-1] == 'lock': return Result()
+        raise AssertionError('Unexpected subprocess')
+    scope['subprocess'].run = run
+    m['setup']('synthetic-source', 'synthetic-sha', confirm=False)
+    assert not list(root.iterdir()), 'clean setup must remove workspace'
+    state.update(mounted=True, mount_error=True)
+    try: m['setup']('synthetic-source', 'synthetic-sha', confirm=False)
+    except RuntimeError: pass
+    else: raise AssertionError('Mount failure must stop')
+    assert not state['mounted'] and not list(root.iterdir()), 'a partially successful mount must be unmounted'
+    state['mount_error'] = False
+    state.update(mounted=True, unmount_fails=True)
+    try: m['setup']('synthetic-source', 'synthetic-sha', confirm=False)
+    except RuntimeError: pass
+    else: raise AssertionError('Failed unmount must stop')
+    remaining = list(root.iterdir())
+    assert len(remaining) == 1 and (remaining[0] / 'nas').is_dir(), 'failed unmount must preserve workspace'
+print('ONLINE SETUP SYNTHETIC TESTS: PASS')

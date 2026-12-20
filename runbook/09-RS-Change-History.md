@@ -4,6 +4,11 @@
 
 ## Change History
 
+## 2026-12-20 — Prepare candidate online recovery setup
+
+- **Candidate:** Add an interactive fresh-PVE setup that verifies the source release, downloads a checksum-pinned temporary Bitwarden CLI, mounts the expected NAS export read-only and offers the bundle preparer in a private shell. The shell and bundle are temporary; it does not run bootstrap. Unmount or mount-verification failures preserve the workspace rather than recursively removing a mount.
+- **Evidence and limits:** The candidate fetched the official pinned Bitwarden CLI, verified its checksum and version, and synthetic tests exercised setup, unsafe CLI archives and unmount failure. The shell, Bitwarden authentication and NFS mounting were mocked in tests; no complete setup or end-to-end recovery has been rehearsed on fresh PVE. Network setup, an independent final release checksum and offline USB remain necessary.
+
 ## 2026-12-20 — Connect candidate online bundle preparation
 
 - **Candidate:** Connect independently checked source, pinned package downloads, selected Bitwarden items, a read-only NFS Restic restore, pinned host archive and private tmpfs bundle assembly. Require an interactive confirmation that repository writers cannot run; the bootstrap remains separate.

@@ -1,0 +1,147 @@
+#!/usr/bin/env python3
+"""Candidate setup for a temporary Bitwarden CLI and read-only NAS mount.
+
+Run only from an independently checksum-verified source release.
+"""
+import hashlib
+import importlib.machinery
+import io
+import os
+from pathlib import Path
+import shlex
+import shutil
+import subprocess
+import sys
+import tempfile
+import urllib.request
+import zipfile
+
+sys.dont_write_bytecode = True
+HERE = Path(__file__).resolve().parent
+online = importlib.machinery.SourceFileLoader('online_recovery', str(HERE / 'prepare-online-bundle.py')).load_module()
+CLI_URL = 'https://github.com/bitwarden/clients/releases/download/cli-v2026.11.2/bw-bit-linux-2026.11.2.zip'
+CLI_SHA256 = '977bd4e52e0164285cd0567fc1767d5ce768eb325ca3cf6fde07ae0782f480c1'
+CLI_SIZE_LIMIT = 128 * 1024 * 1024
+CLI_EXPANDED_LIMIT = 192 * 1024 * 1024
+
+
+def get_cli(url=CLI_URL, expected=CLI_SHA256):
+    with urllib.request.urlopen(url, timeout=90) as response:
+        if not response.geturl().startswith('https://'):
+            raise RuntimeError('Bitwarden download redirected away from HTTPS')
+        data = response.read(CLI_SIZE_LIMIT + 1)
+    if not data or len(data) > CLI_SIZE_LIMIT or hashlib.sha256(data).hexdigest() != expected:
+        raise RuntimeError('Bitwarden archive failed its pinned checksum or size limit')
+    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        members = archive.infolist()
+        if len(members) != 1 or members[0].filename != 'bw' or members[0].is_dir() or members[0].file_size > CLI_EXPANDED_LIMIT:
+            raise RuntimeError('Unexpected Bitwarden archive contents')
+        binary = archive.read(members[0])
+    if not binary or len(binary) > CLI_EXPANDED_LIMIT:
+        raise RuntimeError('Unexpected Bitwarden executable size')
+    return binary
+
+
+def command(args, **kwargs):
+    p = subprocess.run(args, capture_output=True, timeout=180, **kwargs)
+    if p.returncode:
+        raise RuntimeError('Required command failed: ' + Path(args[0]).name)
+    return p.stdout
+
+
+def preflight():
+    if os.geteuid() != 0 or not sys.stdin.isatty() or not sys.stdout.isatty():
+        raise RuntimeError('Run as root at the interactive PVE console')
+    if not shutil.which('mount.nfs'):
+        raise RuntimeError('NFS client tools are not available')
+    if not shutil.which('pveversion') or not command(['pveversion'], text=True).startswith('pve-manager/9.2.'):
+        raise RuntimeError('This candidate requires PVE 9.2')
+    import json
+    resources = json.loads(command(['pvesh', 'get', '/cluster/resources', '--type', 'vm', '--output-format', 'json'], text=True))
+    if resources != []:
+        raise RuntimeError('PVE guest inventory must be empty')
+    fstype = command(['findmnt', '-n', '-T', '/run', '-o', 'FSTYPE'], text=True).strip()
+    if fstype != 'tmpfs':
+        raise RuntimeError('/run must be tmpfs')
+
+
+def setup(source_archive, expected, confirm=True):
+    preflight()
+    if confirm:
+        print('Confirm the original PVE and Rotom are offline before using their production network identities.')
+        print('For a rehearsal, confirm the NAS and network are isolated and synthetic.')
+        if input('Type ISOLATED-OR-OFFLINE after checking, or anything else to stop: ') != 'ISOLATED-OR-OFFLINE':
+            raise RuntimeError('Isolation or offline confirmation is required')
+    work = Path(tempfile.mkdtemp(prefix='pve-online-setup-', dir='/run'))
+    mount_attempted = False
+    try:
+        source = online.verify.stage(source_archive, expected, work)
+        tools = source / 'internals/tooling/pve-recovery'
+        for name in ('setup-online-recovery.py', 'prepare-online-bundle.py', 'verify-source-release.py',
+                     'prepare-bitwarden-inputs.py', 'assemble-host-archive.py', 'assemble-recovery-bundle.py',
+                     'restore-host.py', 'restore-ssh.py', 'bootstrap.sh'):
+            if (tools / name).read_bytes() != (HERE / name).read_bytes():
+                raise RuntimeError('Running tools differ from verified release: ' + name)
+        bin_dir = work / 'bin'; bin_dir.mkdir(mode=0o700)
+        cli = bin_dir / 'bw'; cli.write_bytes(get_cli()); cli.chmod(0o700)
+        version = command([str(cli), '--version'], text=True).strip()
+        if version != '2026.11.2':
+            raise RuntimeError('Bitwarden CLI version differs')
+        mountpoint = work / 'nas'; mountpoint.mkdir(mode=0o700)
+        # The private mountpoint was created above; never unmount a pre-existing mount.
+        mount_attempted = True
+        command(['mount', '-t', 'nfs', '-o', 'ro,nosuid,nodev,noexec,vers=4.1', online.host.RESTIC_SOURCE, str(mountpoint)])
+        online.check_mount(mountpoint)
+        env = {key: value for key, value in os.environ.items() if not key.startswith(('BW_', 'RESTIC_', 'BITWARDENCLI_'))}
+        env['BITWARDENCLI_APPDATA_DIR'] = str(work / 'bitwarden-data')
+        env['PATH'] = str(bin_dir) + ':' + env.get('PATH', '/usr/sbin:/usr/bin:/sbin:/bin')
+        env['HISTFILE'] = '/dev/null'
+        appdata = Path(env['BITWARDENCLI_APPDATA_DIR']); appdata.mkdir(mode=0o700)
+        parent = work / 'private'; parent.mkdir(mode=0o700)
+        print('\nTemporary CLI and read-only NAS mount are ready.')
+        print('In the temporary shell, run bw login and complete any authentication prompts.')
+        print("Enter its session key privately with: read -rs -p 'Session key: ' BW_SESSION; echo; export BW_SESSION")
+        print('Then run the following command. Do not type passwords or session keys into command history:')
+        args = ['python3', str(tools / 'prepare-online-bundle.py'), str(parent), str(source_archive), expected, str(mountpoint)]
+        print(shlex.join(args))
+        print('The prepared bundle remains in the temporary workspace only while this shell is open.')
+        print('Do not run the bootstrap until the candidate has completed its isolated rehearsal.')
+        print('Exit the shell to lock the CLI, unmount the NAS and remove the temporary workspace.\n', flush=True)
+        rc = subprocess.run(['/bin/bash', '--noprofile', '--norc', '-i'], env=env).returncode
+        if rc:
+            raise RuntimeError('Temporary shell exited with an error')
+    finally:
+        try:
+            if 'env' in locals() and 'appdata' in locals() and appdata.is_dir():
+                subprocess.run([str(cli), 'lock'], env=env, capture_output=True, timeout=30)
+        except (OSError, subprocess.SubprocessError):
+            print('Warning: could not lock the temporary Bitwarden CLI.', file=sys.stderr)
+        if mount_attempted:
+            found = subprocess.run(['findmnt', '-rn', '-M', str(mountpoint)], capture_output=True, timeout=30)
+            if found.returncode == 0:
+                result = subprocess.run(['umount', str(mountpoint)], capture_output=True, timeout=60)
+                if result.returncode:
+                    print('STOP: NAS unmount failed; temporary workspace preserved at ' + str(work), file=sys.stderr)
+                    raise RuntimeError('Unmount the NAS before removing the temporary workspace')
+            elif found.returncode != 1:
+                raise RuntimeError('Cannot check NAS mount; workspace preserved at ' + str(work))
+        mounts = subprocess.run(['findmnt', '-rn', '--list', '-o', 'TARGET'], capture_output=True, text=True, timeout=30)
+        if mounts.returncode or any(line == str(work) or line.startswith(str(work) + '/') for line in mounts.stdout.splitlines()):
+            raise RuntimeError('Cannot verify workspace is unmounted; workspace preserved at ' + str(work))
+        shutil.rmtree(work)
+
+
+def main():
+    if len(sys.argv) != 3:
+        raise RuntimeError('Usage: setup-online-recovery.py SOURCE-TAR-GZ INDEPENDENT-SHA256')
+    setup(sys.argv[1], sys.argv[2])
+    print('Temporary recovery setup removed.')
+
+
+if __name__ == '__main__':
+    os.umask(0o077)
+    try:
+        main()
+    except (OSError, ValueError, RuntimeError, subprocess.SubprocessError, zipfile.BadZipFile) as exc:
+        print('STOP:', str(exc), file=sys.stderr)
+        sys.exit(1)
