@@ -4,6 +4,12 @@
 
 ## Change History
 
+## 2026-12-20 — Adopt Rotom Oh My Zsh automatic updates
+
+- **Implemented:** Jared intentionally adopted the already configured `auto` update mode for Rotom `codex`; no live shell file or PVE setting was changed. PVE retains its separately documented disabled-update standard.
+- **Verified:** Rotom `.zshrc` specifies `auto`; the installed update code describes automatic updates when due in eligible terminal sessions. The Oh My Zsh checkout remained at the documented December 14 revision and its reflog showed no later update. No automatic update was triggered or observed during this review; the origin of the earlier setting change remains unknown.
+- **Documentation only:** `07-Users-and-Permissions.md` updates host-specific configuration, procedure and evidence; `internals/tooling/repository/test-rr-runbooks` checks the host distinction; `09-RS-Change-History.md` records the decision.
+
 ## 2026-12-20 — Repeat isolated online preparation rehearsal
 
 - **Verified with limits:** On a fresh nested PVE 9.2 installation using the authorized T-FORCE test SSD and a bridge without a production uplink, the corrected candidate created its private executable tmpfs, verified the staged Bitwarden CLI, mounted a synthetic NFS export read-only, restored selected files from a synthetic Restic repository, assembled a synthetic bundle and cleaned up its mounts and workspace. The first attempts exposed `/run` noexec and incompatible cleanup options; both were corrected and the preparation and cleanup repeated successfully.

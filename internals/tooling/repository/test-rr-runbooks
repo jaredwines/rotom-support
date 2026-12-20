@@ -232,6 +232,7 @@ require_text 02-Docker-Services.md 'ROTOM_AUDIOBOOKSHELF_CREDENTIALS'
 require_text 07-Users-and-Permissions.md 'Windows workstation Blastoise'
 reject_text 'Blastiorse' "$REPO_ROOT/runbook/07-Users-and-Permissions.md"
 require_text 05-Backup-and-Restore.md 'were not found on the guest root filesystem in the December 9 read-only audit'
+require_text 07-Users-and-Permissions.md 'Rotom uses automatic update mode `auto`; PVE retains `disabled`.'
 require_text 07-Users-and-Permissions.md "### Rotom-side SSH client and access register"
 require_text 07-Users-and-Permissions.md '`id_ed25519_jared_github`'
 require_text 07-Users-and-Permissions.md 'Never use `chmod 777`'
