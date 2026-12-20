@@ -48,6 +48,45 @@ with tempfile.TemporaryDirectory(prefix='pve-host-recovery-test-') as name:
     assert all((host / path).read_bytes() == value for path, value in data.items())
     print('PASS: selected files stage and repeat without overwriting')
 
+    # Assemble the archive from an isolated restored tree and enforce its pin.
+    assembler = runpy.run_path(str(SOURCE / 'internals/tooling/pve-recovery/assemble-host-archive.py'), run_name='fixture')
+    isolated = root / 'isolated'
+    for path, mode in files.items():
+        f = isolated / path
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_bytes(contents[path])
+        f.chmod(mode)
+    assembled = root / 'assembled.tar'
+    assembler['assemble'](isolated, assembled, digest)
+    assert read_archive(assembled, digest) == contents
+    try:
+        assembler['assemble'](isolated, assembled, digest)
+    except FileExistsError:
+        pass
+    else:
+        raise AssertionError('existing archive must not be overwritten')
+    changed = isolated / next(iter(files))
+    changed.write_bytes(b'different')
+    try:
+        assembler['assemble'](isolated, root / 'bad.tar', digest)
+    except RuntimeError:
+        pass
+    else:
+        raise AssertionError('modified restored files must not be packaged')
+    assert not (root / 'bad.tar').exists()
+    changed.write_bytes(contents[next(iter(files))])
+    bad_link = isolated / next(iter(files))
+    bad_link.unlink()
+    bad_link.symlink_to(root / 'elsewhere')
+    try:
+        assembler['assemble'](isolated, root / 'symlink.tar', digest)
+    except RuntimeError:
+        pass
+    else:
+        raise AssertionError('symlinked restore file must stop')
+    assert not (root / 'symlink.tar').exists()
+    print('PASS: isolated archive assembly checks the pin, symlinks and existing output')
+
     conflict = root / 'conflict'
     for path in files:
         (conflict / path).parent.mkdir(parents=True, exist_ok=True)

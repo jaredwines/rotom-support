@@ -5,6 +5,7 @@ This folder contains the candidate operator-run PVE recovery scripts, USB bundle
 ## Contents
 
 - [bootstrap.sh](bootstrap.sh) runs the interactive recovery flow; [restore-ssh.py](restore-ssh.py) and [restore-host.py](restore-host.py) handle selected SSH and host recovery stages.
+- [assemble-host-archive.py](assemble-host-archive.py) builds the pinned host archive from an already isolated restore; it does not access the NAS or Bitwarden. It is a candidate component, not a complete online recovery path.
 - [build-usb-bundle.py](build-usb-bundle.py) prepares the credential-bearing USB bundle. Its output contains unencrypted private material and must stay outside Git.
 - [test-bootstrap.py](test-bootstrap.py) and [test-restore-host.py](test-restore-host.py) exercise synthetic fixtures and stop conditions.
 
@@ -20,5 +21,7 @@ From the RS checkout, run:
 python3 internals/tooling/pve-recovery/test-bootstrap.py
 python3 internals/tooling/pve-recovery/test-restore-host.py
 ```
+
+The host test includes synthetic assembly and refusal cases. The candidate assembler also passed a verified isolated restore from snapshot `c5476883` on 2026-12-20; that does not establish an online launcher or its independent trust and credential sources.
 
 Also follow the [RS validation contract](../../../runbook/00-Rotom-Change-Log.md#required-rs-validation). Synthetic tests do not establish real guest health, passthrough, or replacement-hardware recovery. Rebuild and verify the USB after relevant changes using the bootstrap guide; a repository edit does not update the USB.

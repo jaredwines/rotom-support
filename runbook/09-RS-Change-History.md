@@ -4,6 +4,11 @@
 
 ## Change History
 
+## 2026-12-20 — Prepare candidate host-archive assembly
+
+- **Candidate:** Add a helper to assemble the existing pinned host archive from an already isolated restore; it refuses unexpected file content, modes, unsafe paths, and existing output. It does not access a repository or activate recovery.
+- **Verified with limits:** Synthetic assembly and refusal tests passed. A verified isolated NAS restore of snapshot `c5476883` supplied the 15 selected files, and the resulting archive passed the existing helper validation. Production backup sources and jobs were unchanged. Bitwarden retrieval, trusted distribution, launcher integration, and full online recovery remain unimplemented.
+
 ## 2026-12-20 — Record Restic password recovery and shell PATH
 
 - **Verified:** A personal Bitwarden Restic item was retrieved by exact ID and privately matched to Rotom's root-only password file. Jared reported that PVE uses the same password; PVE equality was not independently checked. No backup jobs, repositories or credentials were changed.
