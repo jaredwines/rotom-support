@@ -4,6 +4,10 @@
 
 ## Change History
 
+## 2026-12-20 — Clarify recovery-guide maintenance
+
+- **Documentation only:** Replace the dense revalidation paragraph with an editor checklist covering ownership, existing triggers, recovery gates, validation, and the offline USB copy.
+
 ## 2026-12-20 — Add surviving-NAS recovery start path
 
 - **Documentation only:** Add a concise operator route for replacement PVE with surviving NAS, retaining manual phases, isolation and activation gates, the limited operator-run backup exception, and rehearsal limits. No production backup or service changed.
