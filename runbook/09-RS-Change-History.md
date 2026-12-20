@@ -4,6 +4,12 @@
 
 ## Change History
 
+## 2026-12-20 — Record Bitwarden naming and CLI
+
+- **Verified:** The 149 personal Bitwarden notes were renamed filename-first. Exact-ID readback checks confirmed each new name and unchanged note contents, folder and type; the local reconciliation record maps names and IDs. The split Rotom `known_hosts` retains numbered parts.
+- **Verified:** The checksum-verified official standalone Bitwarden CLI `2026.11.2` is user-local; `bw` resolved from fresh Zsh and Bash shells through the `codex` link. Both reside on the persistent root filesystem; reboot behavior was not tested. It is not APT-managed.
+- **Documentation only:** `07-Users-and-Permissions.md` corrects the current naming and records the CLI installation, update and session safeguards; `09-RS-Change-History.md` records this evidence. No additional vault or service change was made by this documentation update.
+
 ## 2026-12-20 — Record personal Bitwarden recovery copy
 
 - **Verified:** Private exact-ID readback and decoded-byte comparisons passed for 148 listed Infisical entries copied into 149 personal Bitwarden notes. Import and personal-override listings showed no differences; inaccessible scopes remain unverified. Jared reported independent Bitwarden and MFA access and a representative independent-device public-key recovery test. Some restore metadata remains unverified. No Infisical source, live SSH authorization, backup, service or PVE USB change was part of this copy.
