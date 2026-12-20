@@ -4,6 +4,11 @@
 
 ## Change History
 
+## 2026-12-20 — Test candidate source checksum verification
+
+- **Candidate:** Verify a source archive against an independently saved SHA-256 before staging files into a new private directory. Reject unsafe members and existing output; the verifier itself must be trusted independently.
+- **Evidence and limits:** Synthetic tests cover a changed checksum, symbolic links, traversal, duplicate paths and existing output. A downloaded candidate archive at `1f3c292eff3189970f633f0bd5e0d7ef384140ee` was checked against all tracked source files. The online recovery launcher, retrieval, handoff and end-to-end rehearsal remain incomplete; this is not a production release.
+
 ## 2026-12-20 — Prepare candidate recovery bundle integration
 
 - **Candidate:** Assemble privately staged Bitwarden inputs with separately supplied assets into the existing bootstrap layout, checking SSH pairs and authorization, package pins and host-archive content. Refuse existing output and clean partial output on errors.
