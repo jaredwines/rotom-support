@@ -4,6 +4,10 @@
 
 ## Change History
 
+## 2026-12-20 — Standardize internals folder overviews
+
+- **Documentation only:** Add overviews for each tracked tooling subfolder and align the internals READMEs around contents and validation. Preserve existing operational ownership and installed-tool boundaries.
+
 ## 2026-12-20 — Group repository maintenance tools
 
 - **Repository organization:** Moved the RS and RR source commands and validation tests together under `internals/tooling/repository/`; updated current references and test root discovery. Installed commands were not changed.
