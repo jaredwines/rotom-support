@@ -40,6 +40,7 @@ class Result:
 
 with tempfile.TemporaryDirectory(prefix='pve-setup-test-') as temp:
     root = Path(temp); original_mkdtemp = tempfile.mkdtemp
+    m['require_no_child_mounts'](root)
     scope['preflight'] = lambda: None
     scope['tempfile'].mkdtemp = lambda prefix, dir: original_mkdtemp(prefix=prefix, dir=root)
     def fake_stage(archive, checksum, work):

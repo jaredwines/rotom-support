@@ -49,6 +49,12 @@ def command(args, **kwargs):
     return p.stdout
 
 
+def require_no_child_mounts(work):
+    mounts = subprocess.run(['findmnt', '-rn', '-o', 'TARGET'], capture_output=True, text=True, timeout=30)
+    if mounts.returncode or any(line.startswith(str(work) + '/') for line in mounts.stdout.splitlines()):
+        raise RuntimeError('Cannot verify workspace is unmounted; workspace preserved at ' + str(work))
+
+
 def preflight():
     if os.geteuid() != 0 or not sys.stdin.isatty() or not sys.stdout.isatty():
         raise RuntimeError('Run as root at the interactive PVE console')
@@ -129,9 +135,7 @@ def setup(source_archive, expected, confirm=True):
                     raise RuntimeError('Unmount the NAS before removing the temporary workspace')
             elif found.returncode != 1:
                 raise RuntimeError('Cannot check NAS mount; workspace preserved at ' + str(work))
-        mounts = subprocess.run(['findmnt', '-rn', '--list', '-o', 'TARGET'], capture_output=True, text=True, timeout=30)
-        if mounts.returncode or any(line.startswith(str(work) + '/') for line in mounts.stdout.splitlines()):
-            raise RuntimeError('Cannot verify workspace is unmounted; workspace preserved at ' + str(work))
+        require_no_child_mounts(work)
         if workspace_attempted:
             workspace = subprocess.run(['findmnt', '-rn', '-M', str(work)], capture_output=True, timeout=30)
             if workspace.returncode == 0:

@@ -4,6 +4,11 @@
 
 ## Change History
 
+## 2026-12-20 — Correct candidate workspace cleanup check
+
+- **Finding and candidate fix:** An isolated fresh-PVE synthetic run prepared a bundle over a real read-only NFS mount and Restic repository, then stopped safely with its workspace preserved because the cleanup command combined incompatible `findmnt` options. Correct the command and add a test using the real local `findmnt`; repeat the full cleanup rehearsal.
+- **Limit:** The fixture used synthetic vault data, locally staged packages and test-only snapshot pins; it did not authenticate to real Bitwarden or run the recovery bootstrap.
+
 ## 2026-12-20 — Account for fresh PVE noexec workspace
 
 - **Finding and candidate fix:** The first isolated PVE 9.2 rehearsal found `/run` mounted `noexec`, preventing the temporary Restic executable from starting. Use a private executable tmpfs mount beneath `/run` and reject a noexec bundle workspace; preserve the workspace if mount verification or unmount fails.
