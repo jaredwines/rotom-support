@@ -75,13 +75,26 @@ Mount the recovery USB at a verified location **other than `/mnt`**, so it does 
 bash /media/EXACT-USB-MOUNT/pve-recovery/pve-bootstrap /media/EXACT-USB-MOUNT/pve-recovery
 ```
 
+### REBUILD — create accounts and restore SSH identity
+
 The script checks the empty-host condition, backed-up key pairs, account and SSH-policy conflicts, and the pinned offline sudo package. After `REBUILD`, it creates or verifies `jared`, `fran`, and `codex`, sets missing passwords interactively, restores their public-key authorizations and existing PVE host identity, and creates the documented sudo and PVE Administrator grants for Jared and Fran. New accounts use Bash initially; restore the documented Zsh setup later through [07](../runbook/07-Users-and-Permissions.md#codex-interactive-shell-configuration). The helper refuses a cluster, preserves the fresh root authorization, and restores selected root identity and trust files. It saves original files and a metadata manifest in the root-only host-key rollback directory under `root-ssh/`. It attempts rollback if its own write fails. An interruption or later bootstrap failure can leave partial changes: keep the console open and inspect that backup and the PVE-managed files before retrying. It stages selected host and backup files after the VM restore and offers a separate activation checkpoint described below.
+
+### SSH-VERIFIED — test access from separate clients
 
 Test Jared, Fran, `codex`, and intended root access from appropriate separate trusted clients and confirm the existing host fingerprint before entering `SSH-VERIFIED`. If access fails, keep the console open; restore the exact saved host-key files from the printed rollback directory, validate `sshd -t`, reload SSH, and investigate the `root-ssh/` backup and its manifest before continuing. The host-key rollback alone does not undo root SSH changes. Do not paste credentials or private keys into a chat or evidence log.
 
-The next stage verifies the PVE address, adds or checks the exact NFS storage definition, checks the live NFS source, protocol and client address, and lists VM 100 archives. Select the exact archive and destination after checking capacity and the incident's recovery point. The script requires the documented single NIC/MAC/bridge; a different configuration stops for manual review. After `RESTORE`, it verifies the full archive stream, restores VM 100 stopped, disables its automatic startup, disconnects its NIC, and verifies those settings. If a restore fails, preserve any partial VM and volumes for inspection; do not rerun over them or delete them blindly.
+### ADD-STORAGE — verify NAS storage
+
+The next stage verifies the PVE address, adds or checks the exact NFS storage definition, checks the live NFS source, protocol and client address, and lists VM 100 archives. The `ADD-STORAGE` prompt appears if the storage definition needs to be added.
+
+### Select the archive and destination; confirm RESTORE
+ Select the exact archive and destination after checking capacity and the incident's recovery point. The script requires the documented single NIC/MAC/bridge; a different configuration stops for manual review. After `RESTORE`, it verifies the full archive stream, restores VM 100 stopped, disables its automatic startup, disconnects its NIC, and verifies those settings. If a restore fails, preserve any partial VM and volumes for inspection; do not rerun over them or delete them blindly.
+
+### Review the stopped VM and staged host files
 
 The helper validates the pinned selected host files in the saved archive, installs the offline Restic package, configures the PVE Restic mount and password, and checks the repository read-only. It stages services and leaves timers stopped. Review the VM disks, NIC, passthrough and IOMMU, source identity, host files, and backup settings. If a reboot is needed while VM 100 remains stopped and disconnected, the guarded `--resume` mode repeats the review; inspect partial state before resuming.
+
+### START-AND-ACTIVATE — start Rotom and activate reviewed schedules
 
 After completing the total-loss guide's isolation and activation gates through Phase 15, at `START-AND-ACTIVATE`, Jared may authorize starting VM 100 on the production network and activating the reviewed PVE host services, daily 04:00 Restic timer, and daily 05:00 VM backup job with 7 daily, 4 weekly and 6 monthly retention. Persistent timers can run immediately: Restic retention can prune old backups and weekly maintenance can upgrade packages. This is Jared's limited exception for this operator-run recovery script; it does not authorize AI to change production backups. The exception advances replacement PVE backup activation before the ordinary total-loss Phase 20 gate. Recheck that the original PVE and Rotom are offline and NAS sources correct. If a checkpoint fails, preserve and inspect partial state; do not blindly retry. The CPU governor may be deferred if the new hardware exposes no compatible policy. A running VM or guest-agent response does not prove Rotom services or SSH are healthy; verify them separately, including `codex-pve` from restored Rotom.
 

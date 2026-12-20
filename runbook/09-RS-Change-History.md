@@ -4,6 +4,10 @@
 
 ## Change History
 
+## 2026-12-20 — Organize PVE bootstrap console prompts
+
+- **Documentation only:** Group the console sequence by the actual script prompts and stopped-VM review, preserving commands, checks, rollback, and activation warnings.
+
 ## 2026-12-20 — Simplify PVE bootstrap guide
 
 - **Documentation only:** Add a concise operator start path and maintenance checklist; explicitly link activation to the total-loss gates. Preserve commands, recovery evidence, manual fallback, backup boundaries, and rehearsal limits.
