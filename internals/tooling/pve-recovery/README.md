@@ -10,7 +10,7 @@ This folder contains the candidate operator-run PVE recovery scripts, USB bundle
 
 ## How to use
 
-Follow [Prepare the USB](../../../guide/PVE-Bootstrap.md#prepare-the-usb-while-rotom-and-secrets-are-available) to verify inputs and build the recovery bundle, then use the guide's console sequence during recovery. The USB holds unencrypted credentials; keep it under the owner's control. The helper scripts are invoked by the bootstrap and are not general installation commands.
+Follow [Prepare the USB](../../../guide/PVE-Bootstrap.md#prepare-the-usb-while-rotom-and-secrets-are-available) to verify inputs and build the recovery bundle, then follow [Run at the replacement PVE console](../../../guide/PVE-Bootstrap.md#run-at-the-replacement-pve-console) for the bootstrap command and recovery checkpoints. The USB holds unencrypted credentials; keep it under the owner's control. The helper scripts are invoked by the bootstrap and are not general installation commands.
 
 ## Validation and maintenance
 

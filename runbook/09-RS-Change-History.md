@@ -4,6 +4,10 @@
 
 ## Change History
 
+## 2026-12-20 — Clarify tooling command examples
+
+- **Documentation only:** Show common read-only RS commands and link directly to the guarded PVE console sequence. The Compose credential test command remains documented; the configured Git workflow invokes the bridge.
+
 ## 2026-12-20 — Add tooling usage guidance
 
 - **Documentation only:** Add concise usage and installed-copy boundaries to the three tooling overviews, linking to the owning recovery, repository, and Compose procedures. No installed tool or service changed.

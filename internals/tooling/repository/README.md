@@ -10,7 +10,16 @@ This folder contains the Rotom Support repository helper, its compatibility wrap
 
 ## How to use
 
-From the RS checkout, `rs status` shows local state, `rs diff` shows uncommitted changes, and `rs check` validates the checkout and checks GitHub. Use `rs help` for the supported workflow and [document 06](../../../runbook/06-Maintenance-and-Automation.md#6-documentation-and-synchronization-workflow) for the installed commands and recovery guidance.
+From the RS checkout:
+
+```bash
+rs status  # Show local repository state without contacting GitHub
+rs diff    # Show uncommitted changes
+rs check   # Validate the checkout and compare it with GitHub
+rs help    # Show supported commands and safeguards
+```
+
+See [document 06](../../../runbook/06-Maintenance-and-Automation.md#6-documentation-and-synchronization-workflow) for the installed commands and recovery guidance.
 
 The installed `rs` and `rr` commands are separate from these source files. Review their documented configuration before any separately authorized installation or update.
 
