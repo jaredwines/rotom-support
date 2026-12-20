@@ -6,6 +6,8 @@ import shutil
 import subprocess
 import tempfile
 import runpy
+import io
+from types import SimpleNamespace
 from unittest.mock import patch
 
 SOURCE = Path(__file__).resolve().parents[2]
@@ -19,6 +21,7 @@ with tempfile.TemporaryDirectory(prefix='pve-bootstrap-test-') as name:
     for path in (repo / 'internals/tooling', repo / 'guide', dest, bin_dir):
         path.mkdir(parents=True)
     for path in ('internals/tooling/pve-bootstrap', 'internals/tooling/pve-recovery-bundle',
+                 'internals/tooling/pve-ssh-recovery',
                  'guide/PVE-Bootstrap.md', 'guide/PVE-and-Rotom-Total-Loss-Recovery.md'):
         shutil.copy2(SOURCE / path, repo / path)
     for args in (['git', 'init', '-q'], ['git', 'add', '.'],
@@ -143,5 +146,123 @@ with tempfile.TemporaryDirectory(prefix='pve-bootstrap-test-') as name:
             raise AssertionError('unauthorized root key must stop bundle preparation')
     assert not (dest5 / 'pve-recovery').exists()
     print('PASS: missing root authorization stops before creating the bundle')
+
+    # Test the SSH restore helper against an isolated filesystem, never the host.
+    helper = runpy.run_path(str(repo / 'internals/tooling/pve-ssh-recovery'), run_name='ssh_fixture')
+    restore = helper['restore']
+    helper_scope = restore.__globals__
+    host = root / 'synthetic-pve'
+    (host / 'root/.ssh').mkdir(parents=True)
+    (host / 'home/jared/.ssh').mkdir(parents=True)
+    (host / 'etc/pve/priv').mkdir(parents=True)
+    (host / 'root/.ssh/authorized_keys').symlink_to('/etc/pve/priv/authorized_keys')
+    fresh = root / 'fresh-root'
+    assert run(['ssh-keygen', '-q', '-t', 'rsa', '-N', '', '-f', str(fresh)]).returncode == 0
+    (host / 'root/.ssh/id_rsa').write_bytes(fresh.read_bytes())
+    (host / 'root/.ssh/id_rsa.pub').write_bytes(fresh.with_suffix('.pub').read_bytes())
+    (host / 'root/.ssh/config').write_bytes(b'fresh config\n')
+    (host / 'root/.ssh/known_hosts').write_bytes(b'fresh-host ssh-ed25519 AAAA\n')
+    (host / 'etc/pve/priv/authorized_keys').write_bytes(fresh.with_suffix('.pub').read_bytes())
+    backup = host / 'root/backup'
+    restore(bundle, host, backup, os.getuid(), os.getgid(), os.getuid(), os.getgid())
+    restored_auth = (host / 'etc/pve/priv/authorized_keys').read_bytes().splitlines()
+    assert fresh.with_suffix('.pub').read_bytes().strip() in restored_auth
+    assert keys['rsa'][1].strip() in restored_auth and auth_line.strip() in restored_auth
+    assert (host / 'root/.ssh/id_rsa').read_bytes() == keys['rsa'][0]
+    assert (backup / 'file-0').read_bytes() == fresh.read_bytes()
+    assert (backup / 'root-authorized-keys').read_bytes() == fresh.with_suffix('.pub').read_bytes()
+    assert (host / 'home/jared/.ssh/known_hosts').read_bytes() == b'synthetic fixture\n'
+    assert (host / 'root/.ssh/authorized_keys').is_symlink()
+    assert (host / 'root/.ssh/authorized_keys.backup').is_symlink()
+    print('PASS: synthetic SSH restore retains fresh authorization and restores saved files')
+
+    # Inject a write failure and ensure previous files and authorization survive.
+    before = {p: p.read_bytes() for p in (host / 'root/.ssh/id_rsa',
+              host / 'root/.ssh/id_rsa.pub', host / 'etc/pve/priv/authorized_keys')}
+    original_replace = helper_scope['replace_local']
+    calls = [0]
+    def fail_second(*args):
+        calls[0] += 1
+        if calls[0] == 2:
+            raise OSError('synthetic failure')
+        return original_replace(*args)
+    helper_scope['replace_local'] = fail_second
+    try:
+        restore(bundle, host, host / 'root/failure-backup', os.getuid(), os.getgid(), os.getuid(), os.getgid())
+    except OSError:
+        pass
+    else:
+        raise AssertionError('synthetic write failure must stop')
+    finally:
+        helper_scope['replace_local'] = original_replace
+    assert all(p.read_bytes() == value for p, value in before.items())
+    print('PASS: synthetic SSH restore rolls back after a write failure')
+
+    # Simulate a partial pmxcfs write and verify the original authorization returns.
+    original_write = helper_scope['write_pve_authorization']
+    writes = [0]
+    def fail_first_auth(path, data):
+        writes[0] += 1
+        if writes[0] == 1:
+            path.write_bytes(b'partial')
+            raise OSError('synthetic pmxcfs failure')
+        return original_write(path, data)
+    helper_scope['write_pve_authorization'] = fail_first_auth
+    try:
+        restore(bundle, host, host / 'root/auth-failure-backup', os.getuid(), os.getgid(), os.getuid(), os.getgid())
+    except OSError:
+        pass
+    else:
+        raise AssertionError('synthetic authorization failure must stop')
+    finally:
+        helper_scope['write_pve_authorization'] = original_write
+    assert all(p.read_bytes() == value for p, value in before.items())
+    print('PASS: partial authorization write is rolled back in the synthetic fixture')
+
+    (host / 'etc/pve/corosync.conf').write_text('fixture cluster\n')
+    try:
+        restore(bundle, host, host / 'root/cluster-backup', os.getuid(), os.getgid(), os.getuid(), os.getgid())
+    except RuntimeError as exc:
+        assert 'Clustered PVE' in str(exc)
+    else:
+        raise AssertionError('clustered PVE must require separate review')
+    assert not (host / 'root/cluster-backup').exists()
+    print('PASS: clustered PVE stops before SSH changes')
+
+    # The CLI must refuse active PVE guests even when called directly as root.
+    helper_main = helper['main']
+    fake_tty = type('FakeTTY', (io.StringIO,), {'isatty': lambda self: True})
+    executions = []
+    def fake_command(args, **kwargs):
+        return SimpleNamespace(returncode=0, stdout=('pve-manager/9.2.1\n' if args[0] == 'pveversion'
+                                                    else '[{"vmid":100}]'))
+    with patch.object(helper_scope['os'], 'geteuid', return_value=0), \
+         patch.dict(os.environ, {'PVE_SSH_BOOTSTRAP_CONFIRMED': '1'}), \
+         patch('sys.argv', ['helper', '/bundle', '/backup']), \
+         patch('sys.stdin', fake_tty()), patch('sys.stdout', fake_tty()), \
+         patch.object(helper_scope['subprocess'], 'run', side_effect=fake_command), \
+         patch.dict(helper_scope, {'restore': lambda *a, **k: executions.append(True)}):
+        try:
+            helper_main()
+        except RuntimeError as exc:
+            assert 'empty PVE guest inventory' in str(exc)
+        else:
+            raise AssertionError('existing guest must stop SSH recovery')
+    assert not executions
+    print('PASS: SSH helper refuses an active PVE guest inventory')
+
+    def empty_host_command(args, **kwargs):
+        return SimpleNamespace(returncode=0, stdout=('pve-manager/9.2.1\n' if args[0] == 'pveversion'
+                                                    else '[]'))
+    with patch.object(helper_scope['os'], 'geteuid', return_value=0), \
+         patch.dict(os.environ, {'PVE_SSH_BOOTSTRAP_CONFIRMED': '1'}), \
+         patch('sys.argv', ['helper', '/bundle', '/backup']), \
+         patch('sys.stdin', fake_tty()), patch('sys.stdout', fake_tty()), \
+         patch.object(helper_scope['subprocess'], 'run', side_effect=empty_host_command), \
+         patch.object(helper_scope['pwd'], 'getpwnam', return_value=SimpleNamespace(pw_uid=1000, pw_gid=1000)), \
+         patch.dict(helper_scope, {'restore': lambda *a, **k: executions.append((a, k))}):
+        helper_main()
+    assert len(executions) == 1 and executions[0][1]['scratch_dir'] == '/run'
+    print('PASS: guarded empty PVE dispatches SSH restore with temporary keys in /run')
 
 print('PVE BOOTSTRAP OFFLINE TESTS: PASS')

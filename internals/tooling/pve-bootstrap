@@ -8,6 +8,7 @@ fail() { printf 'STOP: %s\n' "$*" >&2; exit 1; }
 [[ $# -eq 1 ]] || fail 'Usage: pve-bootstrap /path/to/recovery-usb'
 bundle=$(realpath -e -- "$1")
 [[ -d "$bundle/keys/pve-host" && -d "$bundle/keys/authorized" ]] || fail 'Missing recovery key folders.'
+[[ -f "$bundle/pve-ssh-recovery" && ! -L "$bundle/pve-ssh-recovery" ]] || fail 'Missing SSH recovery helper; prepare an updated bundle.'
 command -v pveversion >/dev/null || fail 'This is not a Proxmox VE installation.'
 pveversion | grep -q '^pve-manager/9\.2\.' || fail 'This draft is limited to tested PVE 9.2 installations'
 for cmd in ssh-keygen sshd pveum pvesm pvesh qmrestore python3; do command -v "$cmd" >/dev/null || fail "Missing command $cmd"; done
@@ -71,7 +72,7 @@ if [[ -e /etc/sudoers.d/codex || -L /etc/sudoers.d/codex ]]; then
  cmp -s /etc/sudoers.d/codex <(printf 'Defaults:codex timestamp_type=global\nDefaults:codex timestamp_timeout=120\n') || fail 'Existing codex sudo policy differs'
  [[ $(stat -c '%u:%g:%a' /etc/sudoers.d/codex) == 0:0:440 ]] || fail 'Existing codex sudo policy ownership or mode differs'
 fi
-for user in jared fran codex; do
+for user in root jared fran codex; do
  policy=$(sshd -T -C "user=$user,host=localhost,addr=127.0.0.1") || fail "Cannot evaluate SSH policy for $user"
  grep -Fxq 'pubkeyauthentication yes' <<<"$policy" || fail "Public-key SSH is disabled for $user"
  awk '$1=="authorizedkeysfile" {for (i=2;i<=NF;i++) if ($i==".ssh/authorized_keys" || $i=="%h/.ssh/authorized_keys") ok=1} END {exit !ok}' <<<"$policy" || fail "Unexpected SSH authorization path for $user"
@@ -79,6 +80,9 @@ for user in jared fran codex; do
   grep -Fxq 'passwordauthentication yes' <<<"$policy" || fail 'codex password SSH policy differs'
   grep -Fxq 'kbdinteractiveauthentication no' <<<"$policy" || fail 'codex keyboard-interactive policy differs'
   grep -Fxq 'authenticationmethods any' <<<"$policy" || fail 'codex authentication methods differ'
+ fi
+ if [[ $user == root ]]; then
+  grep -Fxq 'permitrootlogin yes' <<<"$policy" || fail 'Root SSH login policy differs; review before continuing'
  fi
 done
 if ! command -v visudo >/dev/null; then
@@ -132,6 +136,7 @@ for typ in ecdsa ed25519 rsa; do
   cp -a -- "$f" "$backup/"
  done
 done
+PVE_SSH_BOOTSTRAP_CONFIRMED=1 python3 "$bundle/pve-ssh-recovery" "$bundle" "$backup/root-ssh" || fail "Root SSH recovery stopped; inspect $backup/root-ssh before retrying"
 host_keys_changing=1
 for typ in ecdsa ed25519 rsa; do
  install -o root -g root -m 0600 -- "$key_stage/ssh_host_${typ}_key" "/etc/ssh/ssh_host_${typ}_key"
@@ -145,7 +150,7 @@ systemctl reload ssh
 host_keys_changing=0
 printf 'SSH host keys installed; previous fresh keys saved in %s.\n' "$backup"
 printf 'Verify SSH access from a separate client before closing this console.\n'
-read -r -p 'Type SSH-VERIFIED after testing Jared and codex access: ' ack
+read -r -p 'Type SSH-VERIFIED after testing Jared, Fran, codex and intended root access: ' ack
 [[ $ack == SSH-VERIFIED ]] || fail 'SSH verification is still required.'
 printf '\nNext: connect to the NAS and select an archive.\n'
 ip -brief address

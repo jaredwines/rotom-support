@@ -4,6 +4,13 @@
 
 ## Change History
 
+## 2026-12-20 — Add candidate PVE root SSH restoration
+
+- **Files changed:** `internals/tooling/pve-ssh-recovery`, `internals/tooling/pve-bootstrap`, `internals/tooling/pve-recovery-bundle`, `internals/tooling/test-pve-bootstrap`, `guide/PVE-Bootstrap.md`, `runbook/01-Rotom-Server-Inventory.md`, `runbook/07-Users-and-Permissions.md`, and this history.
+- **Implemented in source:** The guarded candidate helper preserves fresh PVE root authorization, merges saved root authorization and selected trusted-host records, restores the saved root identity, and saves a root-only rollback set. It refuses clustered PVE, checks the saved key, and attempts rollback on failure. PVE-managed node trust and system SSH configuration are not automatically restored.
+- **Verified with limits:** Synthetic filesystem tests exercised normal restoration, failure rollback, a partial authorization write, and cluster/guest stop conditions. On a disposable disconnected PVE 9.2 VM, the restoration logic using synthetic keys successfully updated pmxcfs; both the saved test key and fresh PVE key authenticated to localhost, including after reboot. The test VM and temporary storage were removed; VM 100 remained running. The final standalone helper guard and rollback refinement were added after that rehearsal; the complete unmodified bootstrap was not exercised end-to-end.
+- **Outstanding:** Rehearse the final unmodified bootstrap and external user SSH paths, reconstruct remaining PVE services and approved backup stages, and refresh/verify the physical recovery USB. The current USB still contains the older bootstrap.
+
 ## 2026-12-20 — Stage expanded PVE SSH recovery inputs
 
 - **Files changed:** `internals/tooling/pve-recovery-bundle`, `internals/tooling/test-pve-bootstrap`, `guide/PVE-Bootstrap.md`, `runbook/07-Users-and-Permissions.md`, and this history.

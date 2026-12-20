@@ -78,10 +78,12 @@ def main():
     archive = subprocess.run(['git', 'archive', '--format=tar', 'HEAD'], cwd=source_root, capture_output=True, check=True).stdout
     with tarfile.open(fileobj=io.BytesIO(archive), mode='r:') as tar:
         names = set(tar.getnames())
-        required = {'internals/tooling/pve-bootstrap', 'guide/PVE-Bootstrap.md', 'guide/PVE-and-Rotom-Total-Loss-Recovery.md'}
+        required = {'internals/tooling/pve-bootstrap', 'internals/tooling/pve-ssh-recovery',
+                    'guide/PVE-Bootstrap.md', 'guide/PVE-and-Rotom-Total-Loss-Recovery.md'}
         if not required.issubset(names):
             fail('Committed RS revision lacks required bootstrap files')
     bootstrap = (source_root / 'internals/tooling/pve-bootstrap').read_bytes()
+    ssh_helper = (source_root / 'internals/tooling/pve-ssh-recovery').read_bytes()
     guide = (source_root / 'guide/PVE-Bootstrap.md').read_bytes()
     package_source = Path(sys.argv[2]) if len(sys.argv) == 3 else PACKAGE
     package = package_source.read_bytes()
@@ -155,6 +157,7 @@ def main():
     for destination, data in ssh_recovery.items():
         put(target / 'ssh-recovery' / destination, data, 0o600)
     put(target / 'pve-bootstrap', bootstrap, 0o700)
+    put(target / 'pve-ssh-recovery', ssh_helper, 0o700)
     put(target / 'README.md', guide, 0o600)
     put(target / 'rotom-support.tar', archive, 0o600)
     put(target / 'packages' / PACKAGE.name, package, 0o600)
