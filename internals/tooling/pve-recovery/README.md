@@ -7,6 +7,7 @@ This folder contains the candidate operator-run PVE recovery scripts, USB bundle
 - [bootstrap.sh](bootstrap.sh) runs the interactive recovery flow; [restore-ssh.py](restore-ssh.py) and [restore-host.py](restore-host.py) handle selected SSH and host recovery stages.
 - [assemble-host-archive.py](assemble-host-archive.py) builds the pinned host archive from an already isolated restore; it does not access the NAS or Bitwarden. It is a candidate component, not a complete online recovery path.
 - [prepare-bitwarden-inputs.py](prepare-bitwarden-inputs.py) is a candidate that privately stages selected Bitwarden SSH inputs and the Restic password. It does not create a complete bundle or launch recovery; [test-bitwarden-inputs.py](test-bitwarden-inputs.py) uses synthetic items.
+- [assemble-recovery-bundle.py](assemble-recovery-bundle.py) is a candidate assembler for already staged Bitwarden inputs and separately verified assets. It validates keys, package pins and the host archive; [test-recovery-bundle.py](test-recovery-bundle.py) uses synthetic inputs. Trusted asset distribution, automatic retrieval and recovery handoff are not implemented.
 - [build-usb-bundle.py](build-usb-bundle.py) prepares the credential-bearing USB bundle. Its output contains unencrypted private material and must stay outside Git.
 - [test-bootstrap.py](test-bootstrap.py) and [test-restore-host.py](test-restore-host.py) exercise synthetic fixtures and stop conditions.
 
@@ -22,6 +23,7 @@ From the RS checkout, run:
 python3 internals/tooling/pve-recovery/test-bootstrap.py
 python3 internals/tooling/pve-recovery/test-restore-host.py
 python3 internals/tooling/pve-recovery/test-bitwarden-inputs.py
+python3 internals/tooling/pve-recovery/test-recovery-bundle.py
 ```
 
 The host test includes synthetic assembly and refusal cases. The candidate assembler also passed a verified isolated restore from snapshot `c5476883` on 2026-12-20; that does not establish an online launcher or its independent trust and credential sources.

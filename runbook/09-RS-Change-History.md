@@ -4,6 +4,11 @@
 
 ## Change History
 
+## 2026-12-20 — Prepare candidate recovery bundle integration
+
+- **Candidate:** Assemble privately staged Bitwarden inputs with separately supplied assets into the existing bootstrap layout, checking SSH pairs and authorization, package pins and host-archive content. Refuse existing output and clean partial output on errors.
+- **Verification and limits:** Synthetic integration tests cover successful assembly and refusal of changed packages or bootstrap, symbolic links, invalid root authorization and existing output. Asset provenance, online retrieval, launcher, actual recovery handoff and full end-to-end rehearsal remain unimplemented; do not rely on this candidate as a complete online recovery path.
+
 ## 2026-12-20 — Prepare candidate Bitwarden recovery inputs
 
 - **Candidate:** Add private exact-source-path selection, exact-ID readback and staging for the PVE SSH files and Restic password. This does not build a complete bundle or launch recovery.
