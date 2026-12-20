@@ -6,6 +6,7 @@ This directory contains RS tooling: the guarded repository helper, compatibility
 
 - [`bootstrap.sh`](pve-recovery/bootstrap.sh) is the candidate operator-run recovery flow. It invokes [`restore-ssh.py`](pve-recovery/restore-ssh.py) for selected SSH identity and trust, and [`restore-host.py`](pve-recovery/restore-host.py) for selected host files, services, and reviewed backup settings. [`build-usb-bundle.py`](pve-recovery/build-usb-bundle.py) prepares the credential-bearing USB bundle. Use the [PVE bootstrap guide](../../guide/PVE-Bootstrap.md) for instructions and limitations.
 - [`test-bootstrap.py`](pve-recovery/test-bootstrap.py) tests the bundle builder and SSH recovery with synthetic credentials; [`test-restore-host.py`](pve-recovery/test-restore-host.py) tests selected host-file staging and synthetic activation. Run each with `python3`. These offline tests do not replace a full isolated rehearsal or prove recovery on replacement hardware.
+
 ## Repository workflow and validation
 
 - [`rs`](rs) implements the supported repository workflow, including path resolution, status, lint, synchronization checks, diffs, history, commits, and pushes.
@@ -17,7 +18,7 @@ This directory contains RS tooling: the guarded repository helper, compatibility
 
 ## Rotom Compose credential bridge
 
-- [`ai-rotom-rc-credential`](ai-rotom-rc-credential) is the restricted credential bridge source; [`test-ai-rotom-rc-credential`](test-ai-rotom-rc-credential) checks rejected requests. The installed copy and access contract are owned by [document 02](../../runbook/02-Docker-Services.md). Repository edits do not install it.
+- [`ai-rotom-rc-credential`](rotom-compose/ai-rotom-rc-credential) is the restricted credential bridge source; [`test-ai-rotom-rc-credential`](rotom-compose/test-ai-rotom-rc-credential) checks rejected requests. The installed copy and access contract are owned by [document 02](../../runbook/02-Docker-Services.md). Repository edits do not install it.
 
 The [Required RS Validation](../../runbook/00-Rotom-Change-Log.md#required-rs-validation) checklist determines which checks are required for a change. These checks do not prove factual accuracy or preservation of operational meaning; compare affected guidance and walk through its tasks as the contract requires.
 

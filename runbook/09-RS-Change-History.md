@@ -4,6 +4,10 @@
 
 ## Change History
 
+## 2026-12-20 — Group Rotom Compose credential tooling
+
+- **Repository organization:** Moved the Rotom Compose credential-bridge source and its test into `internals/tooling/rotom-compose/`; updated the current source reference and tooling navigation. The installed helper, sudo policy, and credentials were not changed. Other repository and publisher entry points retain their established paths.
+
 ## 2026-12-20 — Remove retired Desktop Commander artifacts
 
 - **Repository maintenance:** Removed the retired diagnostics guide and dispatcher source and their test assertions. The canonical retirement evidence and retained-account facts remain in document 07; no live service or account changed. Reviewed the internals areas and retained compatibility paths used by installed tools and publication.
