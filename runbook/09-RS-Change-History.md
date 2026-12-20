@@ -4,6 +4,11 @@
 
 ## Change History
 
+## 2026-12-20 — Clarify PVE recovery tooling
+
+- **Documentation only:** Describe the recovery helpers, bundle builder, and synthetic test suites in the tooling overview; clarify which rehearsal used a real archive in the bootstrap guide. No recovery program or production setting changed.
+- **Outstanding:** The real archive and replacement hardware have not completed the full unmodified recovery flow; verify the USB and review the plan before use.
+
 ## 2026-12-20 — Rehearse expanded PVE recovery bootstrap
 
 - **Candidate:** Restore selected PVE host programs and services, stage the PVE Restic mount and credential, and offer Jared a final confirmation to start the recovered VM and activate reviewed replacement PVE backup and maintenance schedules. Jared authorized this limited operator-run exception before the ordinary Phase 20 gate; the AI production-backup prohibition remains. Persistent timers may run immediately.

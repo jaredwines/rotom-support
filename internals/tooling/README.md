@@ -4,7 +4,8 @@ This directory contains RS tooling: the guarded repository helper, compatibility
 
 ## Commands and checks
 
-- [`pve-bootstrap`](pve-bootstrap) and [`pve-recovery-bundle`](pve-recovery-bundle) are the candidate operator-run PVE recovery and USB preparation tools; use the [PVE bootstrap guide](../../guide/PVE-Bootstrap.md) and its test limitations. [`test-pve-bootstrap`](test-pve-bootstrap) checks offline negative paths without accessing credentials.
+- [`pve-bootstrap`](pve-bootstrap) is the candidate operator-run recovery flow. It invokes [`pve-ssh-recovery`](pve-ssh-recovery) for selected SSH identity and trust, and [`pve-host-recovery`](pve-host-recovery) for selected host files, services, and reviewed backup settings. [`pve-recovery-bundle`](pve-recovery-bundle) prepares the credential-bearing USB bundle. Use the [PVE bootstrap guide](../../guide/PVE-Bootstrap.md) for instructions and limitations.
+- [`test-pve-bootstrap`](test-pve-bootstrap) tests the bundle builder and SSH recovery with synthetic credentials; [`test-pve-host-recovery`](test-pve-host-recovery) tests selected host-file staging and synthetic activation. Run each with `python3`. These offline tests do not replace a full isolated rehearsal or prove recovery on replacement hardware.
 - [`rs`](rs) implements the supported repository workflow, including path resolution, status, lint, synchronization checks, diffs, history, commits, and pushes.
 - [`rr`](rr) is the compatibility wrapper for `rs`.
 - [`test-rs-cli`](test-rs-cli) exercises the helper in an isolated fixture; [`test-rr-cli`](test-rr-cli) delegates to it for compatibility coverage.
