@@ -52,16 +52,23 @@ with tempfile.TemporaryDirectory(prefix='pve-setup-test-') as temp:
     def command(args, **kwargs):
         if args[-1] == '--version': return '2026.11.2\n'
         if args[0] == 'mount':
-            if state['mount_error']: raise RuntimeError('synthetic mount failure')
+            if args[2] == 'tmpfs':
+                state['workspace_mounted'] = True
+            elif state['mount_error']: raise RuntimeError('synthetic mount failure')
             return b''
         raise AssertionError('Unexpected command')
     scope['command'] = command
-    state = {'unmount_fails': False, 'mounted': True, 'mount_error': False}
+    state = {'unmount_fails': False, 'mounted': True, 'mount_error': False, 'workspace_mounted': False}
     def run(args, **kwargs):
-        if args[0] == 'findmnt' and '-M' in args: return Result(0 if state['mounted'] else 1)
+        if args[0] == 'findmnt' and '-M' in args:
+            flag = 'mounted' if args[-1].endswith('/nas') else 'workspace_mounted'
+            return Result(0 if state[flag] else 1)
         if args[0] == 'umount':
-            if state['unmount_fails']: return Result(1)
-            state['mounted'] = False; return Result()
+            if args[-1].endswith('/nas'):
+                if state['unmount_fails']: return Result(1)
+                state['mounted'] = False
+            else: state['workspace_mounted'] = False
+            return Result()
         if args[0] == 'findmnt': return Result(stdout='')
         if args[0] == '/bin/bash' or args[-1] == 'lock': return Result()
         raise AssertionError('Unexpected subprocess')

@@ -76,6 +76,9 @@ def check_environment(parent, nas_mount):
     fstype = run_checked(['findmnt', '-n', '-T', str(parent), '-o', 'FSTYPE'], text=True).strip()
     if fstype != 'tmpfs':
         raise RuntimeError('Use a private tmpfs directory for temporary credentials')
+    options = run_checked(['findmnt', '-n', '-T', str(parent), '-o', 'OPTIONS'], text=True).strip().split(',')
+    if 'noexec' in options:
+        raise RuntimeError('Private tmpfs must permit execution of the verified temporary tools')
     if nas_mount.is_symlink() or not nas_mount.is_dir():
         raise RuntimeError('NAS mount path is missing or unsafe')
     check_mount(nas_mount)

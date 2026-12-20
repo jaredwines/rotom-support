@@ -74,7 +74,11 @@ def setup(source_archive, expected, confirm=True):
             raise RuntimeError('Isolation or offline confirmation is required')
     work = Path(tempfile.mkdtemp(prefix='pve-online-setup-', dir='/run'))
     mount_attempted = False
+    workspace_attempted = False
     try:
+        # Fresh PVE 9.2 mounts /run noexec; use a separate private executable tmpfs.
+        workspace_attempted = True
+        command(['mount', '-t', 'tmpfs', '-o', 'rw,exec,nosuid,nodev,mode=0700,size=1G', 'tmpfs', str(work)])
         source = online.verify.stage(source_archive, expected, work)
         tools = source / 'internals/tooling/pve-recovery'
         for name in ('setup-online-recovery.py', 'prepare-online-bundle.py', 'verify-source-release.py',
@@ -126,8 +130,16 @@ def setup(source_archive, expected, confirm=True):
             elif found.returncode != 1:
                 raise RuntimeError('Cannot check NAS mount; workspace preserved at ' + str(work))
         mounts = subprocess.run(['findmnt', '-rn', '--list', '-o', 'TARGET'], capture_output=True, text=True, timeout=30)
-        if mounts.returncode or any(line == str(work) or line.startswith(str(work) + '/') for line in mounts.stdout.splitlines()):
+        if mounts.returncode or any(line.startswith(str(work) + '/') for line in mounts.stdout.splitlines()):
             raise RuntimeError('Cannot verify workspace is unmounted; workspace preserved at ' + str(work))
+        if workspace_attempted:
+            workspace = subprocess.run(['findmnt', '-rn', '-M', str(work)], capture_output=True, timeout=30)
+            if workspace.returncode == 0:
+                result = subprocess.run(['umount', str(work)], capture_output=True, timeout=60)
+                if result.returncode:
+                    raise RuntimeError('Temporary workspace unmount failed; workspace preserved at ' + str(work))
+            elif workspace.returncode != 1:
+                raise RuntimeError('Cannot verify workspace mount; workspace preserved at ' + str(work))
         shutil.rmtree(work)
 
 

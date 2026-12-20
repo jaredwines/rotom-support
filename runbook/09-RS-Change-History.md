@@ -4,6 +4,11 @@
 
 ## Change History
 
+## 2026-12-20 — Account for fresh PVE noexec workspace
+
+- **Finding and candidate fix:** The first isolated PVE 9.2 rehearsal found `/run` mounted `noexec`, preventing the temporary Restic executable from starting. Use a private executable tmpfs mount beneath `/run` and reject a noexec bundle workspace; preserve the workspace if mount verification or unmount fails.
+- **Limit:** This corrects the observed setup failure but does not establish an end-to-end recovery result; repeat the isolated rehearsal.
+
 ## 2026-12-20 — Prepare candidate online recovery setup
 
 - **Candidate:** Add an interactive fresh-PVE setup that verifies the source release, downloads a checksum-pinned temporary Bitwarden CLI, mounts the expected NAS export read-only and offers the bundle preparer in a private shell. The shell and bundle are temporary; it does not run bootstrap. Unmount or mount-verification failures preserve the workspace rather than recursively removing a mount.
