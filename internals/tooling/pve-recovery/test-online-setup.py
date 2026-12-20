@@ -51,7 +51,12 @@ with tempfile.TemporaryDirectory(prefix='pve-setup-test-') as temp:
     scope['online'].check_mount = lambda path: None
     scope['get_cli'] = lambda: b'synthetic executable'
     def command(args, **kwargs):
-        if args[-1] == '--version': return '2026.11.2\n'
+        if args[-1] == '--version':
+            env = kwargs.get('env', {})
+            appdata = Path(env.get('BITWARDENCLI_APPDATA_DIR', '/'))
+            assert appdata.name == 'bitwarden-data' and appdata.is_dir()
+            assert 'BW_SESSION' not in env
+            return '2026.11.2\n'
         if args[0] == 'mount':
             if args[2] == 'tmpfs':
                 state['workspace_mounted'] = True

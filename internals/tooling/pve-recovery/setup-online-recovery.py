@@ -94,7 +94,12 @@ def setup(source_archive, expected, confirm=True):
                 raise RuntimeError('Running tools differ from verified release: ' + name)
         bin_dir = work / 'bin'; bin_dir.mkdir(mode=0o700)
         cli = bin_dir / 'bw'; cli.write_bytes(get_cli()); cli.chmod(0o700)
-        version = command([str(cli), '--version'], text=True).strip()
+        env = {key: value for key, value in os.environ.items() if not key.startswith(('BW_', 'RESTIC_', 'BITWARDENCLI_'))}
+        env['BITWARDENCLI_APPDATA_DIR'] = str(work / 'bitwarden-data')
+        env['PATH'] = str(bin_dir) + ':' + env.get('PATH', '/usr/sbin:/usr/bin:/sbin:/bin')
+        env['HISTFILE'] = '/dev/null'
+        appdata = Path(env['BITWARDENCLI_APPDATA_DIR']); appdata.mkdir(mode=0o700)
+        version = command([str(cli), '--version'], text=True, env=env).strip()
         if version != '2026.11.2':
             raise RuntimeError('Bitwarden CLI version differs')
         mountpoint = work / 'nas'; mountpoint.mkdir(mode=0o700)
@@ -102,11 +107,6 @@ def setup(source_archive, expected, confirm=True):
         mount_attempted = True
         command(['mount', '-t', 'nfs', '-o', 'ro,nosuid,nodev,noexec,vers=4.1', online.host.RESTIC_SOURCE, str(mountpoint)])
         online.check_mount(mountpoint)
-        env = {key: value for key, value in os.environ.items() if not key.startswith(('BW_', 'RESTIC_', 'BITWARDENCLI_'))}
-        env['BITWARDENCLI_APPDATA_DIR'] = str(work / 'bitwarden-data')
-        env['PATH'] = str(bin_dir) + ':' + env.get('PATH', '/usr/sbin:/usr/bin:/sbin:/bin')
-        env['HISTFILE'] = '/dev/null'
-        appdata = Path(env['BITWARDENCLI_APPDATA_DIR']); appdata.mkdir(mode=0o700)
         parent = work / 'private'; parent.mkdir(mode=0o700)
         print('\nTemporary CLI and read-only NAS mount are ready.')
         print('In the temporary shell, run bw login and complete any authentication prompts.')

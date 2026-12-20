@@ -4,6 +4,11 @@
 
 ## Change History
 
+## 2026-12-20 — Isolate the temporary Bitwarden version check
+
+- **Finding and candidate fix:** A fresh PVE online-download test showed that running the Bitwarden CLI version check before setting its app-data directory created an empty default configuration on the test disk. Set the private tmpfs app-data directory before invoking the CLI and test the version-check environment. The fresh test had not authenticated or stored vault data.
+- **Limit:** Repeat the online check with the corrected candidate and verify private authentication separately; this is not a complete real recovery rehearsal.
+
 ## 2026-12-20 — Rehearse combined synthetic online recovery
 
 - **Verified with limits:** On a disposable nested PVE with no production uplink, online preparation handed off to the unchanged bootstrap. Four synthetic SSH accounts authenticated from a separate network namespace on the same test host. The bootstrap verified and restored a synthetic VM stopped with its NIC disconnected and autostart off, staged synthetic host files, then started the synthetic VM and activated synthetic schedules after the final checkpoint. The CPU governor was deferred because the virtual host had no frequency policies; the synthetic guest had no operating system or guest agent.
