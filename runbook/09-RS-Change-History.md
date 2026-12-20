@@ -4,6 +4,11 @@
 
 ## Change History
 
+## 2026-12-20 — Prepare candidate Bitwarden recovery inputs
+
+- **Candidate:** Add private exact-source-path selection, exact-ID readback and staging for the PVE SSH files and Restic password. This does not build a complete bundle or launch recovery.
+- **Verification:** Synthetic tests cover staging and refusal cases. The candidate selection retrieved 20 real inputs privately and each matched the existing recovery USB byte for byte. The USB was mounted read-only and unmounted; the Bitwarden CLI was locked and its temporary session removed. Trusted distribution, package and archive integration, and full online recovery remain unimplemented.
+
 ## 2026-12-20 — Prepare candidate host-archive assembly
 
 - **Candidate:** Add a helper to assemble the existing pinned host archive from an already isolated restore; it refuses unexpected file content, modes, unsafe paths, and existing output. It does not access a repository or activate recovery.
