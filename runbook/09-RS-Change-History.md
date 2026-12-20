@@ -4,6 +4,11 @@
 
 ## Change History
 
+## 2026-12-20 — Rehearse candidate bootstrap handoff
+
+- **Verified with limits:** An isolated disposable PVE prepared a synthetic bundle, handed execution to the actual bootstrap and stopped when its first `REBUILD` confirmation was declined. The fixture substituted synthetic vault items, packages and host pins; the test did not continue through host changes, VM restoration or activation. A separate inert process test checked handoff confirmation, environment scrubbing and changed-bootstrap rejection.
+- **Cleanup:** Removed the test VM, isolated bridge and temporary fixture storage. The T-FORCE SSD retains its disposable PVE test installation; production Rotom remained running. The complete online-to-bootstrap recovery remains unrehearsed.
+
 ## 2026-12-20 — Connect candidate bootstrap handoff
 
 - **Candidate:** After successful online bundle assembly, offer an explicitly confirmed handoff to the existing interactive bootstrap. Verify the bootstrap still matches the trusted candidate, remove Bitwarden and Restic environment variables from the child, and preserve the existing bootstrap checkpoints.

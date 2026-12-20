@@ -37,4 +37,6 @@ The host test includes synthetic assembly and refusal cases. The candidate assem
 
 On 2026-12-20, an isolated fresh PVE 9.2 test prepared a synthetic bundle over a real read-only NFS mount and synthetic Restic repository, then successfully unmounted and cleaned its workspace. The harness supplied synthetic vault items, local copies of verified downloads and test-only snapshot and host-data pins, and bypassed the interactive shell; it did not test real Bitwarden authentication, fresh-PVE internet downloads, the production NAS, the recovery bootstrap or real hardware recovery. The online path remains a candidate.
 
+A separate isolated handoff test on the disposable PVE prepared a synthetic bundle using fixture substitutions, launched the actual bootstrap from that bundle and declined its first `REBUILD` prompt. This tests the handoff and initial stop; it does not establish an end-to-end online restore or activation.
+
 Also follow the [RS validation contract](../../../runbook/00-Rotom-Change-Log.md#required-rs-validation). Synthetic tests do not establish real guest health, passthrough, or replacement-hardware recovery. Rebuild and verify the USB after relevant changes using the bootstrap guide; a repository edit does not update the USB.
