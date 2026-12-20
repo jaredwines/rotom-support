@@ -133,11 +133,6 @@ require_text "$BOOTSTRAP_GUIDE" 'synthetic archive'
 require_text "$BOOTSTRAP_GUIDE" 'does **not** configure the bridge'
 require_text "$BOOTSTRAP_GUIDE" 'The bootstrap checks the address'
 RECOVERY_GUIDE="guide/PVE-and-Rotom-Total-Loss-Recovery.md"
-CHATGPT_GUIDE="guide/ChatGPT-Desktop-Commander.md"
-require_text "$CHATGPT_GUIDE" '../runbook/07-Users-and-Permissions.md#remote-desktop-commander-restricted-ssh-diagnostics'
-require_text "$CHATGPT_GUIDE" 'Desktop Commander was removed from Rotom'
-require_text 'guide/README.md' 'ChatGPT-Desktop-Commander.md'
-require_text 'runbook/01-Rotom-Server-Inventory.md' '07-Users-and-Permissions.md#remote-desktop-commander-restricted-ssh-diagnostics'
 require_text "$RECOVERY_GUIDE" '../runbook/05-Backup-and-Restore.md#complete-infisical-recovery-plan'
 if [[ -f "$REPO_ROOT/$RECOVERY_GUIDE" ]]; then
     require_text "$RECOVERY_GUIDE" "## Emergency Recovery Path"

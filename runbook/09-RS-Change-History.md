@@ -4,6 +4,10 @@
 
 ## Change History
 
+## 2026-12-20 — Remove retired Desktop Commander artifacts
+
+- **Repository maintenance:** Removed the retired diagnostics guide and dispatcher source and their test assertions. The canonical retirement evidence and retained-account facts remain in document 07; no live service or account changed. Reviewed the internals areas and retained compatibility paths used by installed tools and publication.
+
 ## 2026-12-20 — Organize PVE recovery tooling
 
 - **Candidate:** Group the PVE recovery source and tests under `internals/tooling/pve-recovery/` with descriptive filenames; preserve the recovery USB runtime layout. Validate and rebuild the USB before relying on the reorganized source.

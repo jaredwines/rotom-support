@@ -8,7 +8,6 @@ Guides are optimized for both AI assistants and humans. Preserve their task guid
 
 ## Contents
 
-- [ChatGPT Desktop Commander diagnostics for Rotom and its servers](ChatGPT-Desktop-Commander.md) records the retirement of the former diagnostics. Document 07 owns the remaining-state evidence.
 - [Editing Docker Compose on Rotom](Editing-Docker-Compose.md) maps Compose paths, workloads, and website addresses and provides an editing walkthrough linked to the authoritative runbooks.
 - [PVE Bootstrap from Recovery USB](PVE-Bootstrap.md) describes the operator-run candidate, its unencrypted SSH-key bundle, synthetic test limits, and handoff to total-loss recovery.
 - [PVE and Rotom Total-Loss Recovery](PVE-and-Rotom-Total-Loss-Recovery.md) coordinates blank-hardware disaster recovery across the authoritative subject runbooks. Start with its emergency path and incident-control sheet, follow the preparation and numbered recovery phases, and use the optional AI bootstrap after the manual workflow when useful. The guide preserves human execution boundaries for backup changes and a complete manual fallback. It is also included in the public Rotom Support portal after the RS revision is pushed.

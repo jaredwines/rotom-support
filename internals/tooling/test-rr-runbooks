@@ -204,20 +204,6 @@ require_text 01-Rotom-Server-Inventory.md '07-Users-and-Permissions.md#remote-de
 require_text 07-Users-and-Permissions.md '## Remote Desktop Commander restricted SSH diagnostics'
 require_text 07-Users-and-Permissions.md '**Retired 2026-12-17:** Jared requested removal.'
 require_text 07-Users-and-Permissions.md 'Do not use or reconstruct this retired interface without separate authorization.'
-require_file internals/tooling/desktopcmd-diagnostics
-if sh -n "$REPO_ROOT/internals/tooling/desktopcmd-diagnostics"; then
-    pass "Desktop Commander dispatcher parses as POSIX shell"
-else
-    fail "Desktop Commander dispatcher shell syntax"
-fi
-for request in unexpected 'identity extra' ''; do
-    if SSH_ORIGINAL_COMMAND="$request" sh "$REPO_ROOT/internals/tooling/desktopcmd-diagnostics" >/dev/null 2>&1; then
-        fail "Desktop Commander dispatcher accepted a non-allowlisted request"
-    else
-        status=$?
-        [[ "$status" -eq 126 ]] && pass "Desktop Commander dispatcher denied a non-allowlisted request" || fail "Desktop Commander dispatcher returned $status instead of 126"
-    fi
-done
 require_text 07-Users-and-Permissions.md "Current four-server policy, verified 2026-12-14"
 require_text 07-Users-and-Permissions.md 'preserve the separate `/etc/ssh/sshd_config.d/20-codex.conf` and its `AllowGroups codex` line'
 require_text 01-Rotom-Server-Inventory.md "Choose Infisical or a local secret file"
