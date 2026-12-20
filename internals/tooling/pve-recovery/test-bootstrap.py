@@ -10,7 +10,7 @@ import io
 from types import SimpleNamespace
 from unittest.mock import patch
 
-SOURCE = Path(__file__).resolve().parents[2]
+SOURCE = Path(__file__).resolve().parents[3]
 
 def run(args, **kwargs):
     return subprocess.run(args, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, **kwargs)
@@ -18,11 +18,11 @@ def run(args, **kwargs):
 with tempfile.TemporaryDirectory(prefix='pve-bootstrap-test-') as name:
     root = Path(name)
     repo, dest, bin_dir = root / 'repo', root / 'destination', root / 'bin'
-    for path in (repo / 'internals/tooling', repo / 'guide', dest, bin_dir):
+    for path in (repo / 'internals/tooling/pve-recovery', repo / 'guide', dest, bin_dir):
         path.mkdir(parents=True)
-    for path in ('internals/tooling/pve-bootstrap', 'internals/tooling/pve-recovery-bundle',
-                 'internals/tooling/pve-ssh-recovery',
-                 'internals/tooling/pve-host-recovery',
+    for path in ('internals/tooling/pve-recovery/bootstrap.sh', 'internals/tooling/pve-recovery/build-usb-bundle.py',
+                 'internals/tooling/pve-recovery/restore-ssh.py',
+                 'internals/tooling/pve-recovery/restore-host.py',
                  'guide/PVE-Bootstrap.md', 'guide/PVE-and-Rotom-Total-Loss-Recovery.md'):
         shutil.copy2(SOURCE / path, repo / path)
     for args in (['git', 'init', '-q'], ['git', 'add', '.'],
@@ -34,7 +34,7 @@ with tempfile.TemporaryDirectory(prefix='pve-bootstrap-test-') as name:
     rs.chmod(0o755)
     env = os.environ.copy()
     env['PATH'] = str(bin_dir) + os.pathsep + env['PATH']
-    tool = repo / 'internals/tooling/pve-recovery-bundle'
+    tool = repo / 'internals/tooling/pve-recovery/build-usb-bundle.py'
     package = root / 'bad-sudo.deb'
     package.write_bytes(b'not a package')
 
@@ -57,7 +57,7 @@ with tempfile.TemporaryDirectory(prefix='pve-bootstrap-test-') as name:
     assert result.returncode and 'must be clean' in result.stderr and not (other / 'pve-recovery').exists()
     print('PASS: a dirty RS checkout stops bundle preparation')
 
-    result = run(['bash', str(repo / 'internals/tooling/pve-bootstrap')], cwd=repo, env=env)
+    result = run(['bash', str(repo / 'internals/tooling/pve-recovery/bootstrap.sh')], cwd=repo, env=env)
     assert result.returncode and ('Run as root' in result.stderr or 'interactive console' in result.stderr)
     print('PASS: bootstrap requires root and an interactive console')
 
@@ -169,7 +169,7 @@ with tempfile.TemporaryDirectory(prefix='pve-bootstrap-test-') as name:
     print('PASS: missing root authorization stops before creating the bundle')
 
     # Test the SSH restore helper against an isolated filesystem, never the host.
-    helper = runpy.run_path(str(repo / 'internals/tooling/pve-ssh-recovery'), run_name='ssh_fixture')
+    helper = runpy.run_path(str(repo / 'internals/tooling/pve-recovery/restore-ssh.py'), run_name='ssh_fixture')
     restore = helper['restore']
     helper_scope = restore.__globals__
     host = root / 'synthetic-pve'

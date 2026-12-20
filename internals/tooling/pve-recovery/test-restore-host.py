@@ -9,8 +9,8 @@ import tempfile
 from types import SimpleNamespace
 from unittest.mock import patch
 
-SOURCE = Path(__file__).resolve().parents[2]
-module = runpy.run_path(str(SOURCE / 'internals/tooling/pve-host-recovery'), run_name='fixture')
+SOURCE = Path(__file__).resolve().parents[3]
+module = runpy.run_path(str(SOURCE / 'internals/tooling/pve-recovery/restore-host.py'), run_name='fixture')
 files = module['FILES']
 read_archive = module['read_archive']
 stage_files = module['stage_files']

@@ -16,7 +16,7 @@ On Rotom as the authorized account with access to **Rotom Personal Recovery** in
 
 ```bash
 infisical login --interactive --domain https://secrets.rotom.casa
-python3 "$(rs path)/internals/tooling/pve-recovery-bundle" /media/EXACT-USB-MOUNT
+python3 "$(rs path)/internals/tooling/pve-recovery/build-usb-bundle.py" /media/EXACT-USB-MOUNT
 ```
 
 Replace the mountpoint with the verified USB directory. The builder displays the destination and filesystem and requires `COPY`; it refuses an existing `pve-recovery` directory and destinations inside the RS checkout. It fetches the exact key files without printing their contents, checks the host key pairs, copies the script, this guide, the pinned package, and a tar archive of the clean tracked RS revision, then compares each written file. It does not generate keys. Record the printed RS revision outside the secrets and safely eject the USB. FAT filesystems may not enforce Unix permissions; the USB is intentionally unencrypted.

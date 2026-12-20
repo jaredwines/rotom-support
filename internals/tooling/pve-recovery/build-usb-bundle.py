@@ -67,7 +67,7 @@ def main():
     parent = Path(sys.argv[1]).resolve(strict=True)
     if not parent.is_dir():
         fail('Destination must be an existing directory')
-    source_root = Path(__file__).resolve().parents[2]
+    source_root = Path(__file__).resolve().parents[3]
     if parent == source_root or source_root in parent.parents:
         fail('Destination must be outside the Rotom Support checkout')
     target = parent / 'pve-recovery'
@@ -80,14 +80,14 @@ def main():
     archive = subprocess.run(['git', 'archive', '--format=tar', 'HEAD'], cwd=source_root, capture_output=True, check=True).stdout
     with tarfile.open(fileobj=io.BytesIO(archive), mode='r:') as tar:
         names = set(tar.getnames())
-        required = {'internals/tooling/pve-bootstrap', 'internals/tooling/pve-ssh-recovery',
-                    'internals/tooling/pve-host-recovery',
+        required = {'internals/tooling/pve-recovery/bootstrap.sh', 'internals/tooling/pve-recovery/restore-ssh.py',
+                    'internals/tooling/pve-recovery/restore-host.py',
                     'guide/PVE-Bootstrap.md', 'guide/PVE-and-Rotom-Total-Loss-Recovery.md'}
         if not required.issubset(names):
             fail('Committed RS revision lacks required bootstrap files')
-    bootstrap = (source_root / 'internals/tooling/pve-bootstrap').read_bytes()
-    ssh_helper = (source_root / 'internals/tooling/pve-ssh-recovery').read_bytes()
-    host_helper = (source_root / 'internals/tooling/pve-host-recovery').read_bytes()
+    bootstrap = (source_root / 'internals/tooling/pve-recovery/bootstrap.sh').read_bytes()
+    ssh_helper = (source_root / 'internals/tooling/pve-recovery/restore-ssh.py').read_bytes()
+    host_helper = (source_root / 'internals/tooling/pve-recovery/restore-host.py').read_bytes()
     guide = (source_root / 'guide/PVE-Bootstrap.md').read_bytes()
     package_source = Path(sys.argv[2]) if len(sys.argv) >= 3 else PACKAGE
     package = package_source.read_bytes()

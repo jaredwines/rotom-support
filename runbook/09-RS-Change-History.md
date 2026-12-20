@@ -4,6 +4,10 @@
 
 ## Change History
 
+## 2026-12-20 — Organize PVE recovery tooling
+
+- **Candidate:** Group the PVE recovery source and tests under `internals/tooling/pve-recovery/` with descriptive filenames; preserve the recovery USB runtime layout. Validate and rebuild the USB before relying on the reorganized source.
+
 ## 2026-12-20 — Accept empty fresh PVE root authorization
 
 - **Candidate:** An isolated fresh PVE installation had an existing but empty `/etc/pve/priv/authorized_keys`, causing the SSH recovery helper to stop. The helper now backs up that state and restores validated saved authorizations; it still preserves any existing entries and retains its other guards.
