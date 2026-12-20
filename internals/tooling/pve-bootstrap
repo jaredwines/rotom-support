@@ -3,23 +3,91 @@
 set -euo pipefail
 umask 077
 fail() { printf 'STOP: %s\n' "$*" >&2; exit 1; }
+finish_recovery() {
+ local restored line bdf ack agent_ready attempt resources inventory_ready
+ restored=$(qm config 100) || fail 'Cannot inspect restored VM configuration.'
+ printf '\nVM 100 is restored and stopped. Review its disks, network and hardware passthrough before starting it.\n'
+ printf '%s\n' "$restored"
+ PVE_HOST_BOOTSTRAP_CONFIRMED=1 python3 "$bundle/pve-host-recovery" stage "$bundle" || fail 'PVE host staging stopped; inspect partial state before retrying.'
+ while IFS= read -r line; do
+  [[ -n $line ]] || continue
+  if [[ $line =~ ^hostpci[0-9]+:[[:space:]]*([0-9a-fA-F]{4}:[0-9a-fA-F]{2}:[0-9a-fA-F]{2}\.[0-7])([,]|$) ]]; then
+   bdf=${BASH_REMATCH[1],,}
+   [[ -L "/sys/bus/pci/devices/$bdf/iommu_group" && -d "/sys/bus/pci/devices/$bdf/iommu_group" ]] || fail "PCI device $bdf lacks a verified IOMMU group; VM remains stopped."
+  else
+   fail 'A PCI passthrough setting requires manual hardware review; VM remains stopped.'
+  fi
+ done < <(printf '%s\n' "$restored" | grep -E '^hostpci[0-9]+:' || true)
+ printf '\nReview VM hardware, passthrough, identity, the PVE host files, and the backup settings.\n'
+ printf 'Host services: PVE CPU temperature API, backup status API, CPU governor, weekly maintenance.\n'
+ printf 'PVE Restic: 192.168.1.70:/PVE_Restic_Backup, daily 04:00; VM backup: NAS storage, daily 05:00.\n'
+ printf 'VM backup retention: 7 daily, 4 weekly, 6 monthly; mode snapshot, compression zstd.\n'
+ printf 'Activation starts Rotom with its production network and enables those reviewed schedules.\n'
+ printf 'The persistent Restic timer may run immediately; existing retention may remove older backups.\n'
+ printf 'The persistent weekly maintenance timer may also run immediately and apply package upgrades.\n'
+ printf 'Production: confirm the original PVE and Rotom remain offline and the NAS sources are correct.\n'
+ printf 'Synthetic rehearsal: confirm isolated networking and synthetic credentials and backup sources.\n'
+ read -r -p 'Type START-AND-ACTIVATE after review, or anything else to stop: ' ack
+ [[ $ack == START-AND-ACTIVATE ]] || fail 'Activation deferred; VM remains stopped and disconnected.'
+ qm set 100 --onboot 1 --net0 virtio=BC:24:11:97:10:47,bridge=vmbr0
+ qm start 100
+ inventory_ready=0
+ for ((attempt=0; attempt<30; attempt++)); do
+  resources=$(pvesh get /cluster/resources --type vm --output-format json) || fail 'Cannot inspect VM inventory after start.'
+  if printf '%s' "$resources" | python3 -c 'import json,sys; x=json.load(sys.stdin); sys.exit(not(isinstance(x,list) and len(x)==1 and int(x[0].get("vmid",-1))==100 and x[0].get("status")=="running"))'; then inventory_ready=1; break; fi
+  sleep 2
+ done
+ [[ $inventory_ready == 1 ]] || fail 'VM 100 is not reported running; backup activation has not started.'
+ if grep -Eq '^agent: (1|enabled=1)(,|$)' <<<"$restored"; then
+  agent_ready=0
+  for ((attempt=0; attempt<60; attempt++)); do
+   if timeout 5 qm agent 100 ping >/dev/null 2>&1; then agent_ready=1; break; fi
+   sleep 5
+  done
+  [[ $agent_ready == 1 ]] || fail 'Rotom guest agent did not respond; backup activation has not started.'
+ fi
+ PVE_HOST_BOOTSTRAP_CONFIRMED=1 python3 "$bundle/pve-host-recovery" activate "$bundle" || fail 'PVE host activation stopped; inspect the reported partial state before retrying.'
+ printf 'Core recovery stages finished. Review any deferred items; verify Rotom services and SSH from Rotom to PVE.\n'
+}
 [[ $(id -u) -eq 0 ]] || fail 'Run as root at the PVE console.'
 [[ -t 0 && -t 1 ]] || fail 'An interactive console is required.'
-[[ $# -eq 1 ]] || fail 'Usage: pve-bootstrap /path/to/recovery-usb'
+mode=initial
+if [[ $# -eq 2 && $1 == --resume ]]; then mode=resume; shift; fi
+[[ $# -eq 1 ]] || fail 'Usage: pve-bootstrap [--resume] /path/to/recovery-usb'
 bundle=$(realpath -e -- "$1")
 [[ -d "$bundle/keys/pve-host" && -d "$bundle/keys/authorized" ]] || fail 'Missing recovery key folders.'
 [[ -f "$bundle/pve-ssh-recovery" && ! -L "$bundle/pve-ssh-recovery" ]] || fail 'Missing SSH recovery helper; prepare an updated bundle.'
+[[ -f "$bundle/pve-host-recovery" && ! -L "$bundle/pve-host-recovery" ]] || fail 'Missing PVE host recovery helper; prepare an updated bundle.'
 command -v pveversion >/dev/null || fail 'This is not a Proxmox VE installation.'
 pveversion | grep -q '^pve-manager/9\.2\.' || fail 'This draft is limited to tested PVE 9.2 installations'
-for cmd in ssh-keygen sshd pveum pvesm pvesh qmrestore python3; do command -v "$cmd" >/dev/null || fail "Missing command $cmd"; done
+for cmd in ssh-keygen sshd pveum pvesm pvesh qmrestore python3 timedatectl; do command -v "$cmd" >/dev/null || fail "Missing command $cmd"; done
+[[ $(timedatectl show --property=Timezone --value) == America/Los_Angeles ]] || fail 'PVE timezone must be reviewed before restoring the scheduled jobs.'
 resources=$(pvesh get /cluster/resources --type vm --output-format json) || fail 'Cannot inspect existing guests'
-printf '%s' "$resources" | python3 -c 'import json,sys; sys.exit(bool(json.load(sys.stdin)))' || fail 'Existing guests detected; this bootstrap requires an empty host'
+if [[ $mode == initial ]]; then
+ printf '%s' "$resources" | python3 -c 'import json,sys; sys.exit(bool(json.load(sys.stdin)))' || fail 'Existing guests detected; this bootstrap requires an empty host'
+else
+ printf '%s' "$resources" | python3 -c 'import json,sys; x=json.load(sys.stdin); sys.exit(not(isinstance(x,list) and len(x)==1 and int(x[0].get("vmid",-1))==100 and x[0].get("status")=="stopped"))' || fail 'Resume requires only VM 100, stopped.'
+fi
 printf '\nDRAFT. This tool changes local users, SSH and PVE storage. Never run against an active production host.\n'
 printf 'Hostname: '; hostname -f
 ip -brief address
-printf 'The former PVE host and VM must be permanently offline before reusing their identities.\n'
+printf 'For production, the former PVE host and VM must be offline before reusing their identities.\n'
+printf 'A synthetic rehearsal must be isolated from production and use no production credentials or backup sources.\n'
 read -r -p 'Type REBUILD to continue: ' ack
 [[ "$ack" == REBUILD ]] || fail 'Cancelled.'
+if [[ $mode == resume ]]; then
+ PVE_HOST_BOOTSTRAP_CONFIRMED=1 python3 "$bundle/pve-host-recovery" preflight-resume "$bundle" || fail 'PVE host recovery inputs need review.'
+ ip -o -4 address show dev vmbr0 | grep -qE '(^|[[:space:]])192\.168\.1\.68/' || fail 'PVE address differs.'
+ pvesm status --storage nas-rotom-vm-backup >/dev/null || fail 'VM backup storage is unavailable.'
+ source=$(findmnt -rn -M /mnt/pve/nas-rotom-vm-backup -o SOURCE) || fail 'VM backup mount is unavailable.'
+ options=$(findmnt -rn -M /mnt/pve/nas-rotom-vm-backup -o OPTIONS) || fail 'Cannot inspect VM backup mount.'
+ [[ $source == '192.168.1.70:/Rotom_VM_Backup' && ,$options, == *,vers=4.1,* && ,$options, == *,clientaddr=192.168.1.68,* ]] || fail 'VM backup mount differs.'
+ read -r -p 'Type SSH-VERIFIED after testing intended SSH access from separate clients: ' ack
+ [[ $ack == SSH-VERIFIED ]] || fail 'SSH verification is still required.'
+ finish_recovery
+ exit 0
+fi
+PVE_HOST_BOOTSTRAP_CONFIRMED=1 python3 "$bundle/pve-host-recovery" preflight "$bundle" || fail 'PVE host recovery inputs need review.'
 for user in jared fran codex; do
  f="$bundle/keys/authorized/$user/authorized_keys"
  [[ -f $f && ! -L $f && -s $f ]] || fail "Missing $f"
@@ -217,5 +285,4 @@ qm set 100 --net0 virtio=BC:24:11:97:10:47,bridge=vmbr0,link_down=1
 restored=$(qm config 100)
 grep -Fxq 'onboot: 0' <<<"$restored" || fail 'Cannot verify VM autostart is disabled'
 grep -Fxq 'net0: virtio=BC:24:11:97:10:47,bridge=vmbr0,link_down=1' <<<"$restored" || fail 'Cannot verify VM network isolation'
-printf '\nVM 100 is restored and stopped. Review its disks, network and hardware passthrough before starting it.\n'
-qm config 100
+finish_recovery

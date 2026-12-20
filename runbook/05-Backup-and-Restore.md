@@ -15,6 +15,8 @@
 
 AI agents must leave all Rotom and PVE Restic and VM backups and their settings alone. Never delete, edit, overwrite, move, forget, prune, or otherwise alter backups; change backup settings, retention, or schedules; or enable, disable, start, or stop backup jobs. This rule has no AI authorization exception. Read-only inspection and isolated restores that leave the backup source unchanged are allowed.
 
+**Limited operator-run exception, 2026-12-20:** Jared authorized the candidate [PVE recovery bootstrap](../guide/PVE-Bootstrap.md) to reconstruct and activate the reviewed replacement PVE Restic and VM backup schedules at its explicit final confirmation, before the ordinary Phase 20 gate. Jared executes and reviews it; persistent timers may run immediately and retention may prune backups. This does not authorize AI to operate or change production backup jobs, repositories, credentials, or settings. Isolated synthetic fixtures may exercise the script without production sources.
+
 Existing scheduled jobs must keep running as configured to provide current backups. Their retention settings can automatically prune older backups: Rotom Restic runs `forget --prune`, PVE Restic applies repository retention, and the Proxmox VM job has retention configured. AI agents must not manually launch, stop, or change these jobs. Report schedule or retention concerns to Jared; do not change the backup system.
 
 ## Navigation and Authority
@@ -38,7 +40,7 @@ Existing scheduled jobs must keep running as configured to provide current backu
 | Restore data | Select a known recovery point and restore to an isolated restricted staging location before planning live replacement |
 | PVE Restic or Rotom VM VZDump work | Use the PVE sections in this document; all PVE actions are **PVE — Jared executes** |
 | Rebuild from blank replacement hardware | Use the supplementary [PVE and Rotom Total-Loss Recovery guide](../guide/PVE-and-Rotom-Total-Loss-Recovery.md#emergency-recovery-path) |
-| Prepare or use the candidate PVE bootstrap USB | [PVE Bootstrap from Recovery USB](../guide/PVE-Bootstrap.md); real archive and isolated SSH rehearsed; full first run unverified; PVE operator executes |
+| Prepare or use the candidate PVE bootstrap USB | [PVE Bootstrap from Recovery USB](../guide/PVE-Bootstrap.md); synthetic full flow and separate real archive/SSH rehearsed; replacement hardware unverified; PVE operator executes |
 | Coordinate blank-hardware recovery with AI | Use the guide's optional [AI-Assisted Recovery Bootstrap](../guide/PVE-and-Rotom-Total-Loss-Recovery.md#ai-assisted-recovery-bootstrap); AI does not replace RS, credentials, human approval, or the manual fallback |
 
 ## Complete Infisical Recovery Plan

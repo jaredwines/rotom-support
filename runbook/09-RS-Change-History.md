@@ -4,6 +4,12 @@
 
 ## Change History
 
+## 2026-12-20 — Rehearse expanded PVE recovery bootstrap
+
+- **Candidate:** Restore selected PVE host programs and services, stage the PVE Restic mount and credential, and offer Jared a final confirmation to start the recovered VM and activate reviewed replacement PVE backup and maintenance schedules. Jared authorized this limited operator-run exception before the ordinary Phase 20 gate; the AI production-backup prohibition remains. Persistent timers may run immediately.
+- **Verification:** The unmodified bootstrap completed on isolated nested PVE 9.2 with a synthetic NAS, repository, credentials, and archive. Synthetic external SSH passed for all four accounts, the VM was restored stopped and disconnected, and synthetic activation completed. CPU governor was deferred because the test host exposed no policies. This does not prove actual Rotom boot, guest agent, passthrough, real NAS, or replacement hardware. Production backup sources and jobs were not changed. Disposable VMs and bridge were removed; the authorized replacement SSD test filesystem signature was cleared.
+- **Outstanding:** Refresh and verify the physical USB from this committed revision, independently verify the production clients and prerequisites, and review the replacement plan before shutdown.
+
 ## 2026-12-20 — Add candidate PVE root SSH restoration
 
 - **Files changed:** `internals/tooling/pve-ssh-recovery`, `internals/tooling/pve-bootstrap`, `internals/tooling/pve-recovery-bundle`, `internals/tooling/test-pve-bootstrap`, `guide/PVE-Bootstrap.md`, `runbook/01-Rotom-Server-Inventory.md`, `runbook/07-Users-and-Permissions.md`, and this history.

@@ -16,6 +16,8 @@ PROJECT = 'aa4a508c-7126-44be-bca4-f1a5a386034e'
 DOMAIN = 'https://secrets.rotom.casa'
 PACKAGE = Path('/var/cache/apt/archives/sudo_1.9.16p2-3+deb13u5_amd64.deb')
 PACKAGE_SHA256 = 'fadefd6a81efae46d0fc5ba4299738a7335e53fd19e0c7bff1265b76c04efd50'
+RESTIC_PACKAGE = Path('/var/cache/apt/archives/restic_0.18.0-1+b4_amd64.deb')
+RESTIC_SHA256 = '4888fb20b272a28b84ac39171b7d7f0d9a58c2aeae51ec28e54684648d66e12c'
 HOST_TYPES = ('ecdsa', 'ed25519', 'rsa')
 USERS = ('jared', 'fran', 'codex')
 SSH_RECOVERY = {
@@ -60,8 +62,8 @@ def put(path, data, mode):
         fail('Verification failed for ' + str(path))
 
 def main():
-    if len(sys.argv) not in (2, 3):
-        fail('Usage: pve-recovery-bundle EXISTING-USB-DIRECTORY [SUDO-DEB]')
+    if len(sys.argv) not in (2, 3, 4):
+        fail('Usage: pve-recovery-bundle EXISTING-USB-DIRECTORY [SUDO-DEB [RESTIC-DEB]]')
     parent = Path(sys.argv[1]).resolve(strict=True)
     if not parent.is_dir():
         fail('Destination must be an existing directory')
@@ -79,16 +81,22 @@ def main():
     with tarfile.open(fileobj=io.BytesIO(archive), mode='r:') as tar:
         names = set(tar.getnames())
         required = {'internals/tooling/pve-bootstrap', 'internals/tooling/pve-ssh-recovery',
+                    'internals/tooling/pve-host-recovery',
                     'guide/PVE-Bootstrap.md', 'guide/PVE-and-Rotom-Total-Loss-Recovery.md'}
         if not required.issubset(names):
             fail('Committed RS revision lacks required bootstrap files')
     bootstrap = (source_root / 'internals/tooling/pve-bootstrap').read_bytes()
     ssh_helper = (source_root / 'internals/tooling/pve-ssh-recovery').read_bytes()
+    host_helper = (source_root / 'internals/tooling/pve-host-recovery').read_bytes()
     guide = (source_root / 'guide/PVE-Bootstrap.md').read_bytes()
-    package_source = Path(sys.argv[2]) if len(sys.argv) == 3 else PACKAGE
+    package_source = Path(sys.argv[2]) if len(sys.argv) >= 3 else PACKAGE
     package = package_source.read_bytes()
     if hashlib.sha256(package).hexdigest() != PACKAGE_SHA256:
         fail('Cached sudo package does not match the reviewed checksum')
+    restic_source = Path(sys.argv[3]) if len(sys.argv) == 4 else RESTIC_PACKAGE
+    restic_package = restic_source.read_bytes()
+    if hashlib.sha256(restic_package).hexdigest() != RESTIC_SHA256:
+        fail('Restic package does not match the reviewed checksum')
     print('Destination:', target, flush=True)
     print('Rotom Support revision:', revision, flush=True)
     subprocess.run(['findmnt', '-T', str(parent), '-o', 'TARGET,SOURCE,FSTYPE'], check=True)
@@ -158,9 +166,11 @@ def main():
         put(target / 'ssh-recovery' / destination, data, 0o600)
     put(target / 'pve-bootstrap', bootstrap, 0o700)
     put(target / 'pve-ssh-recovery', ssh_helper, 0o700)
+    put(target / 'pve-host-recovery', host_helper, 0o700)
     put(target / 'README.md', guide, 0o600)
     put(target / 'rotom-support.tar', archive, 0o600)
     put(target / 'packages' / PACKAGE.name, package, 0o600)
+    put(target / 'packages' / RESTIC_PACKAGE.name, restic_package, 0o600)
     print('Bundle created and each written file compared:', target)
     print('The bundle is unencrypted. Safely eject the USB and keep it available for recovery.')
 
