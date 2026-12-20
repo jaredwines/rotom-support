@@ -4,6 +4,11 @@
 
 ## Change History
 
+## 2026-12-20 — Rehearse combined synthetic online recovery
+
+- **Verified with limits:** On a disposable nested PVE with no production uplink, online preparation handed off to the unchanged bootstrap. Four synthetic SSH accounts authenticated from a separate network namespace on the same test host. The bootstrap verified and restored a synthetic VM stopped with its NIC disconnected and autostart off, staged synthetic host files, then started the synthetic VM and activated synthetic schedules after the final checkpoint. The CPU governor was deferred because the virtual host had no frequency policies; the synthetic guest had no operating system or guest agent.
+- **Fixture and cleanup:** The fixture substituted synthetic vault items and service scripts, a test-only host-helper data pin and snapshot, locally staged verified downloads and an automated shell handoff. It did not test live Bitwarden login, internet downloads from fresh PVE, the real NAS or real Rotom health and passthrough. The test VM, isolated bridge and fixture storage were removed. The T-FORCE SSD retains the disposable test installation and synthetic schedules; perform the planned fresh installation before production use. Production PVE and Rotom remained online and production backups were unchanged.
+
 ## 2026-12-20 — Rehearse candidate bootstrap handoff
 
 - **Verified with limits:** An isolated disposable PVE prepared a synthetic bundle, handed execution to the actual bootstrap and stopped when its first `REBUILD` confirmation was declined. The fixture substituted synthetic vault items, packages and host pins; the test did not continue through host changes, VM restoration or activation. A separate inert process test checked handoff confirmation, environment scrubbing and changed-bootstrap rejection.
