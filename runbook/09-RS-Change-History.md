@@ -4,6 +4,10 @@
 
 ## Change History
 
+## 2026-12-20 — Add tooling usage guidance
+
+- **Documentation only:** Add concise usage and installed-copy boundaries to the three tooling overviews, linking to the owning recovery, repository, and Compose procedures. No installed tool or service changed.
+
 ## 2026-12-20 — Improve internals overview usability
 
 - **Documentation only:** Simplified parent navigation and agent-instruction guidance; added task-specific validation commands to tooling overviews. The canonical validation contract and live tools remain unchanged.

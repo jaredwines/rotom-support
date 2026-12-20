@@ -8,6 +8,10 @@ This folder contains the candidate operator-run PVE recovery scripts, USB bundle
 - [build-usb-bundle.py](build-usb-bundle.py) prepares the credential-bearing USB bundle. Its output contains unencrypted private material and must stay outside Git.
 - [test-bootstrap.py](test-bootstrap.py) and [test-restore-host.py](test-restore-host.py) exercise synthetic fixtures and stop conditions.
 
+## How to use
+
+Follow [Prepare the USB](../../../guide/PVE-Bootstrap.md#prepare-the-usb-while-rotom-and-secrets-are-available) to verify inputs and build the recovery bundle, then use the guide's console sequence during recovery. The USB holds unencrypted credentials; keep it under the owner's control. The helper scripts are invoked by the bootstrap and are not general installation commands.
+
 ## Validation and maintenance
 
 From the RS checkout, run:
