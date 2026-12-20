@@ -4,6 +4,10 @@
 
 ## Change History
 
+## 2026-12-20 — Simplify PVE bootstrap guide
+
+- **Documentation only:** Add a concise operator start path and maintenance checklist; explicitly link activation to the total-loss gates. Preserve commands, recovery evidence, manual fallback, backup boundaries, and rehearsal limits.
+
 ## 2026-12-20 — Clarify recovery-guide maintenance
 
 - **Documentation only:** Replace the dense revalidation paragraph with an editor checklist covering ownership, existing triggers, recovery gates, validation, and the offline USB copy.

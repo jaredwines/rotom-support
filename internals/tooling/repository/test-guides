@@ -129,6 +129,8 @@ fi
 
 BOOTSTRAP_GUIDE="guide/PVE-Bootstrap.md"
 require_text "$BOOTSTRAP_GUIDE" 'Candidate operator-run recovery aid'
+require_text "$BOOTSTRAP_GUIDE" '## Start here'
+require_text "$BOOTSTRAP_GUIDE" '## Maintenance and Revalidation Triggers'
 require_text "$BOOTSTRAP_GUIDE" 'synthetic archive'
 require_text "$BOOTSTRAP_GUIDE" 'does **not** configure the bridge'
 require_text "$BOOTSTRAP_GUIDE" 'The bootstrap checks the address'
