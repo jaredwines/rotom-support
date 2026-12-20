@@ -4,6 +4,11 @@
 
 ## Change History
 
+## 2026-12-20 — Record personal Bitwarden recovery copy
+
+- **Verified:** Private exact-ID readback and decoded-byte comparisons passed for 148 listed Infisical entries copied into 149 personal Bitwarden notes. Import and personal-override listings showed no differences; inaccessible scopes remain unverified. Jared reported independent Bitwarden and MFA access and a representative independent-device public-key recovery test. Some restore metadata remains unverified. No Infisical source, live SSH authorization, backup, service or PVE USB change was part of this copy.
+- **Documentation only:** `07-Users-and-Permissions.md` records the personal recovery route, split-note reconstruction and maintenance safeguards; `05-Backup-and-Restore.md` distinguishes it from complete Infisical recovery. `01-Rotom-Server-Inventory.md` routes personal recovery to that procedure, `internals/tooling/repository/test-rr-runbooks` checks the updated route, and `09-RS-Change-History.md` retains this evidence.
+
 ## 2026-12-20 — Organize Compose editing walkthrough
 
 - **Documentation only:** Group the example walkthrough into scannable stages, preserving commands, canonical RC gate, data safeguards, verification and rollback boundaries. Reference tables remain as labeled examples linked to their runbook owners.

@@ -219,7 +219,7 @@ require_text 07-Users-and-Permissions.md 'ROTOM_SECONDARY_CREDENTIALS'
 require_text 07-Users-and-Permissions.md 'ROTOM_TERTIARY_CREDENTIALS'
 require_text 07-Users-and-Permissions.md 'If all three are unsuitable, stop for a service-specific compatible credential decision'
 require_text 07-Users-and-Permissions.md 'Changing a shared tier later requires identifying every dependent per-app entry'
-require_text 01-Rotom-Server-Inventory.md "Inspect or recover client and server SSH files in the separate personal Infisical project"
+require_text 01-Rotom-Server-Inventory.md "Inspect or recover personal SSH files using Bitwarden or the separate Infisical project"
 require_text 01-Rotom-Server-Inventory.md '07-Users-and-Permissions.md#wartortle-macos-ssh-key-filenames'
 require_text 07-Users-and-Permissions.md 'retrieved and byte-compared 147 SSH files plus the GitHub App PEM'
 require_text 07-Users-and-Permissions.md "### Personal SSH file recovery"

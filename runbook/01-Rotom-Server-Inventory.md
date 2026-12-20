@@ -49,7 +49,7 @@ Choose the row that best matches the work. In the destination, read the current-
 | Review retired Desktop Commander diagnostics and remaining cleanup | [07 — retired Desktop Commander](07-Users-and-Permissions.md#remote-desktop-commander-restricted-ssh-diagnostics) |
 | Configure or recover a server `codex` login shell and Oh My Zsh | [07 — Codex interactive shell configuration](07-Users-and-Permissions.md#codex-interactive-shell-configuration) |
 | Choose Infisical or a local secret file; add or retrieve a Rotom credential | [07 — credential source decision and Infisical workflow](07-Users-and-Permissions.md#choose-infisical-or-a-local-secret-file) |
-| Inspect or recover client and server SSH files in the separate personal Infisical project | [07 — personal SSH file recovery](07-Users-and-Permissions.md#personal-ssh-file-recovery) |
+| Inspect or recover personal SSH files using Bitwarden or the separate Infisical project | [07 — personal SSH file recovery](07-Users-and-Permissions.md#personal-ssh-file-recovery) |
 | Plan or verify recovery of everything hosted at `secrets.rotom.casa` | [05 — complete Infisical recovery plan](05-Backup-and-Restore.md#complete-infisical-recovery-plan); use the [total-loss guide](../guide/PVE-and-Rotom-Total-Loss-Recovery.md#emergency-recovery-path) if PVE and Rotom are lost |
 | SSH alias, target account, authentication method, or access-policy lookup | [07 — current SSH client and access register](07-Users-and-Permissions.md#rotom-side-ssh-client-and-access-register) |
 | Name a new SSH key managed under RS | [07 — new SSH key naming](07-Users-and-Permissions.md#new-ssh-key-naming) |
