@@ -4,6 +4,11 @@
 
 ## Change History
 
+## 2026-12-20 — Accept empty fresh PVE root authorization
+
+- **Candidate:** An isolated fresh PVE installation had an existing but empty `/etc/pve/priv/authorized_keys`, causing the SSH recovery helper to stop. The helper now backs up that state and restores validated saved authorizations; it still preserves any existing entries and retains its other guards.
+- **Verification:** Synthetic tests cover restoration from an empty original and rollback to an empty original after a failed write. The complete revised script then passed on fresh isolated PVE 9.2 with synthetic SSH clients, NAS, repository, and VM archive, including schedule activation. The CPU governor was deferred because the test host exposed no policies. The test PVE web proxy initially failed during startup, then systemd restarted it successfully. The real guest, NAS, and replacement hardware remain unverified by this run.
+
 ## 2026-12-20 — Clarify PVE recovery tooling
 
 - **Documentation only:** Describe the recovery helpers, bundle builder, and synthetic test suites in the tooling overview; clarify which rehearsal used a real archive in the bootstrap guide. No recovery program or production setting changed.

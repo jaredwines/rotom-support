@@ -240,6 +240,29 @@ with tempfile.TemporaryDirectory(prefix='pve-bootstrap-test-') as name:
     assert all(p.read_bytes() == value for p, value in before.items())
     print('PASS: partial authorization write is rolled back in the synthetic fixture')
 
+    # A fresh PVE may have an existing but empty pmxcfs authorization file.
+    auth_path = host / 'etc/pve/priv/authorized_keys'
+    auth_path.write_bytes(b'')
+    restore(bundle, host, host / 'root/empty-auth-backup', os.getuid(), os.getgid(), os.getuid(), os.getgid())
+    assert (host / 'root/empty-auth-backup/root-authorized-keys').read_bytes() == b''
+    assert keys['rsa'][1].strip() in auth_path.read_bytes().splitlines()
+    print('PASS: empty fresh root authorization is backed up and saved keys are restored')
+
+    # A failed pmxcfs write must restore even an empty original file.
+    auth_path.write_bytes(b'')
+    writes[0] = 0
+    helper_scope['write_pve_authorization'] = fail_first_auth
+    try:
+        restore(bundle, host, host / 'root/empty-auth-failure', os.getuid(), os.getgid(), os.getuid(), os.getgid())
+    except OSError:
+        pass
+    else:
+        raise AssertionError('synthetic empty authorization write failure must stop')
+    finally:
+        helper_scope['write_pve_authorization'] = original_write
+    assert auth_path.read_bytes() == b''
+    print('PASS: empty original authorization is restored after a write failure')
+
     (host / 'etc/pve/corosync.conf').write_text('fixture cluster\n')
     try:
         restore(bundle, host, host / 'root/cluster-backup', os.getuid(), os.getgid(), os.getuid(), os.getgid())

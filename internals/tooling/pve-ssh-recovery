@@ -135,8 +135,6 @@ def restore(bundle, root, backup, jared_uid, jared_gid, root_uid=0, root_gid=0, 
         originals[path] = (path.read_bytes(), stat.S_IMODE(path.stat().st_mode),
                            path.stat().st_uid, path.stat().st_gid) if exists else None
     old_auth = auth_path.read_bytes()
-    if not old_auth:
-        fail('Fresh PVE root authorization is empty')
     with tempfile.TemporaryDirectory(prefix='pve-ssh-validate-', dir=scratch_dir) as tmp:
         check_key_pair(data['root/id_rsa'], data['root/id_rsa.pub'], data['root/authorized_keys'], Path(tmp))
         check_authorizations(old_auth, Path(tmp))
