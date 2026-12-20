@@ -2,7 +2,7 @@
 
 set -euo pipefail
 
-REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 FAILURES=0
 
 pass() { printf 'PASS  %s\n' "$*"; }
@@ -75,7 +75,7 @@ require_text 00-Rotom-Change-Log.md "preserve accuracy, completeness, safety req
 require_text 00-Rotom-Change-Log.md "flag repeated content or bloat that makes retrieval harder"
 require_text 00-Rotom-Change-Log.md "Keep evidence dates beside live-status claims"
 require_text 00-Rotom-Change-Log.md "An RS update is incomplete if it changes how Rotom is operated, diagnosed, maintained, or recovered"
-require_text 00-Rotom-Change-Log.md "internals/tooling/test-rr-runbooks"
+require_text 00-Rotom-Change-Log.md "internals/tooling/repository/test-rr-runbooks"
 require_text 00-Rotom-Change-Log.md 'The sole canonical documentation-update command is **`Update the RS`**'
 require_text 00-Rotom-Change-Log.md 'runbook/09-RS-Change-History.md'
 require_text 09-RS-Change-History.md '## Change History'
@@ -123,11 +123,11 @@ require_text 01-Rotom-Server-Inventory.md 'If another RS component conflicts wit
 require_text 01-Rotom-Server-Inventory.md '| Start or resume work from a Linear ticket | [00 — Linear Ticket Activation Contract]'
 require_text internals/agents/rotom-global-AGENTS.md 'follow the canonical **Linear Ticket Activation Contract**'
 require_text internals/agents/rotom-global-AGENTS.md '## Rotom Compose terminology'
-require_file internals/tooling/rs
-require_file internals/tooling/rr
-require_file internals/tooling/test-rs-cli
-require_file internals/tooling/test-rr-cli
-require_file internals/tooling/test-guides
+require_file internals/tooling/repository/rs
+require_file internals/tooling/repository/rr
+require_file internals/tooling/repository/test-rs-cli
+require_file internals/tooling/repository/test-rr-cli
+require_file internals/tooling/repository/test-guides
 require_file internals/publisher/build-input.py
 require_file internals/publisher/sync
 require_file internals/publisher/test-publisher.py
@@ -431,7 +431,7 @@ require_text 00-Rotom-Change-Log.md '### Content Placement and Document Layout'
 require_text 00-Rotom-Change-Log.md '### Recover an RS branch divergence'
 require_text 00-Rotom-Change-Log.md 'Verify both recorded parent revisions are ancestors'
 require_text 00-Rotom-Change-Log.md '### Required RS Validation'
-require_file internals/tooling/test-rs-docs
+require_file internals/tooling/repository/test-rs-docs
 require_text 06-Maintenance-and-Automation.md 'For a non-Docker application without a supported HTTP(S) endpoint, document the exception'
 require_text 06-Maintenance-and-Automation.md "Seerr's Docker-only check below"
 require_text 05-Backup-and-Restore.md '## Repository Assurance Procedure Status'

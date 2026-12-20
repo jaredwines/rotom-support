@@ -210,7 +210,7 @@ On both hosts, `/etc/pam.d/sshd` uses `pam_mail.so standard noenv nopen` (verifi
 
 Resolve the active checkout with `rs path`. On Rotom, `/usr/local/bin/rs` is the canonical implementation and `/usr/local/bin/rr` delegates to it for compatibility. The Mac `rs` helper and `rr` wrapper were independently installed and verified, as recorded in [09 — RS change history](09-RS-Change-History.md#change-history). Other compatibility dependencies require separate verification. A 2026-10-16 history entry identifies a Mac `rr` recovery copy at `/usr/local/bin/rr.pre-rs-20261016`; its current availability has not been rechecked. Repository `AGENTS.md` and [document 00](00-Rotom-Change-Log.md#current-documentation-maintenance-rules) govern RS changes.
 
-**Verified 2026-12-13:** The installed Rotom `rs` helper matches the tracked `internals/tooling/rs` implementation and checks the complete `00`–`09` Core Numbered Reference Set. Jared's Mac Terminal output shows its checkout fast-forwarded cleanly to `d553193`, the tracked helper installed at `/usr/local/bin/rs`, no reported `cmp` difference, and the installed helper's `rs check` passing with all `00`–`09` files tracked and `main` matching `origin/main`.
+**Verified 2026-12-13:** The installed Rotom `rs` helper matches the tracked `internals/tooling/repository/rs` implementation and checks the complete `00`–`09` Core Numbered Reference Set. Jared's Mac Terminal output shows its checkout fast-forwarded cleanly to `d553193`, the tracked helper installed at `/usr/local/bin/rs`, no reported `cmp` difference, and the installed helper's `rs check` passing with all `00`–`09` files tracked and `main` matching `origin/main`.
 
 Supported helper commands are `path`, `status`, `check`, `lint`, `pull`, `diff`, `log`, `commit`, `push`, and `help`. Do not bypass a helper safety failure with reset, clean, merge, rebase, force-push, or ad-hoc publication.
 
@@ -244,7 +244,7 @@ Use the checkout resolved by `rs path` as the working source for Rotom Support. 
 
 ## RS Validation
 
-The tracked `internals/tooling/rs` owns offline lint. The legacy test filename `test-rr-runbooks` remains in use; `test-rr-cli` delegates to `test-rs-cli`. Follow the sole required-validation checklist in the [RS maintenance contract](00-Rotom-Change-Log.md#required-rs-validation); the [tooling overview](../internals/tooling/README.md) explains the available checks.
+The tracked `internals/tooling/repository/rs` owns offline lint. The legacy test filename `test-rr-runbooks` remains in use; `test-rr-cli` delegates to `test-rs-cli`. Follow the sole required-validation checklist in the [RS maintenance contract](00-Rotom-Change-Log.md#required-rs-validation); the [tooling overview](../internals/tooling/README.md) explains the available checks.
 
 `rs check` performs a network comparison and requires explicit authorization when the task withholds it.
 

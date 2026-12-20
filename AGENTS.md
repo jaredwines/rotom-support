@@ -18,7 +18,7 @@ The current numbered runbook files `00`–`09` live under `runbook/` in the chec
 Other tracked repository areas are RS components with narrower roles:
 
 - `architecture/` explains system relationships and orientation; it does not replace current runbook facts or procedures.
-- `guide/` contains supplementary task and recovery guidance; it is outside the Core Numbered Reference Set and does not become a canonical operational fact owner. Validate it with `internals/tooling/test-guides`.
+- `guide/` contains supplementary task and recovery guidance; it is outside the Core Numbered Reference Set and does not become a canonical operational fact owner. Validate it with `internals/tooling/repository/test-guides`.
 - `internals/` contains agent support, repository tooling, validation, and publication implementation; it is not an operational runbook collection.
 - Optimize `runbook/` for AI assistants, with human readability supporting oversight. Optimize every other RS area, including future additions, for both AI assistants and humans. Preserve accuracy, completeness, safety, evidence, useful context, and authority boundaries when improving RS content.
 - Root-level tracked files provide repository governance, navigation, and Git metadata or configuration appropriate to their individual purpose.

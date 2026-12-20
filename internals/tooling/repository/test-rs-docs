@@ -176,7 +176,7 @@ def main():
     if args.self_test:
         self_test()
         return 0
-    root = Path(__file__).resolve().parents[2]
+    root = Path(__file__).resolve().parents[3]
     output = subprocess.check_output(['git', '-C', str(root), 'ls-files', '-z'])
     members = set(filter(None, output.decode().split('\0')))
     for candidate in args.include:

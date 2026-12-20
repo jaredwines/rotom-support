@@ -4,6 +4,10 @@
 
 ## Change History
 
+## 2026-12-20 — Group repository maintenance tools
+
+- **Repository organization:** Moved the RS and RR source commands and validation tests together under `internals/tooling/repository/`; updated current references and test root discovery. Installed commands were not changed.
+
 ## 2026-12-20 — Group Rotom Compose credential tooling
 
 - **Repository organization:** Moved the Rotom Compose credential-bridge source and its test into `internals/tooling/rotom-compose/`; updated the current source reference and tooling navigation. The installed helper, sudo policy, and credentials were not changed. Other repository and publisher entry points retain their established paths.
