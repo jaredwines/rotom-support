@@ -4,6 +4,13 @@
 
 ## Change History
 
+## 2026-12-20 — Stage expanded PVE SSH recovery inputs
+
+- **Files changed:** `internals/tooling/pve-recovery-bundle`, `internals/tooling/test-pve-bootstrap`, `guide/PVE-Bootstrap.md`, `runbook/07-Users-and-Permissions.md`, and this history.
+- **Implemented in source:** Extend the bundle builder to stage saved PVE root SSH identity, root authorization, selected SSH configurations and trusted-host records, with root key-pair and authorization validation. The new data includes an unencrypted private key; no private data belongs in RS. The bootstrap does not install these inputs.
+- **Verified with limits:** The saved inputs matched the live PVE on 2026-12-20 without disclosing their contents. Synthetic builder fixtures passed for successful preparation and rejection of a missing root key, mismatched pair, or absent root authorization. In an isolated disposable PVE 9.2 VM, a synthetic additional root key and the fresh root key each authenticated to localhost. This does not verify automated restoration, external SSH, or reboot persistence.
+- **Outstanding:** Implement and test SSH reconstruction and remaining PVE service stages, then refresh and verify the physical USB. The original bootstrap and physical USB do not yet provide full reconstruction.
+
 ## 2026-12-18 — Add verified PVE host recovery material to USB
 
 - **Files changed:** `guide/PVE-Bootstrap.md`, `runbook/01-Rotom-Server-Inventory.md`, `runbook/05-Backup-and-Restore.md`, and this history.

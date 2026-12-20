@@ -18,6 +18,18 @@ PACKAGE = Path('/var/cache/apt/archives/sudo_1.9.16p2-3+deb13u5_amd64.deb')
 PACKAGE_SHA256 = 'fadefd6a81efae46d0fc5ba4299738a7335e53fd19e0c7bff1265b76c04efd50'
 HOST_TYPES = ('ecdsa', 'ed25519', 'rsa')
 USERS = ('jared', 'fran', 'codex')
+SSH_RECOVERY = {
+    'root/id_rsa': ('/ssh/pve/users/root/keys/private', 'id_rsa'),
+    'root/id_rsa.pub': ('/ssh/pve/users/root/keys/public', 'id_rsa.pub'),
+    'root/config': ('/ssh/pve/users/root/config', 'config'),
+    'root/known_hosts': ('/ssh/pve/users/root/known_hosts', 'known_hosts'),
+    'root/authorized_keys': ('/ssh/pve/users/root/authorized_keys', 'authorized_keys'),
+    'jared/known_hosts': ('/ssh/pve/users/jared/known_hosts', 'known_hosts'),
+    'system/ssh_config': ('/ssh/pve/system/config', 'ssh_config'),
+    'system/sshd_config': ('/ssh/pve/system/config', 'sshd_config'),
+    'proxmox/pve/ssh_known_hosts': ('/ssh/pve/system/proxmox/nodes/pve', 'ssh_known_hosts'),
+    'proxmox/proxmox/ssh_known_hosts': ('/ssh/pve/system/proxmox/nodes/proxmox', 'ssh_known_hosts'),
+}
 
 def fail(message):
     raise RuntimeError(message)
@@ -78,12 +90,19 @@ def main():
     print('Destination:', target, flush=True)
     print('Rotom Support revision:', revision, flush=True)
     subprocess.run(['findmnt', '-T', str(parent), '-o', 'TARGET,SOURCE,FSTYPE'], check=True)
-    print('This writes unencrypted PVE host private keys to the selected destination.')
+    print('This writes unencrypted PVE host and root SSH private keys to the selected destination.')
     if input('Type COPY after confirming this is the intended USB: ') != 'COPY':
         fail('Cancelled')
     private = fetch('/ssh/pve/system/host-keys/private')
     public = fetch('/ssh/pve/system/host-keys/public')
     auth = {u: fetch('/ssh/pve/users/' + u + '/authorized_keys') for u in USERS}
+    folders = {folder: fetch(folder) for folder in {item[0] for item in SSH_RECOVERY.values()}}
+    ssh_recovery = {}
+    for destination, (folder, name) in SSH_RECOVERY.items():
+        data = folders[folder].get(name)
+        if not data:
+            fail('Missing PVE SSH recovery input: ' + destination)
+        ssh_recovery[destination] = data
     with tempfile.TemporaryDirectory(prefix='pve-key-check-', dir='/dev/shm') as scratch:
         checkdir = Path(scratch)
         for kind in HOST_TYPES:
@@ -103,6 +122,22 @@ def main():
             put(checkfile, data, 0o600)
             if subprocess.run(['ssh-keygen', '-lf', str(checkfile)], capture_output=True).returncode:
                 fail('Invalid authorized_keys for ' + user)
+        root_key = checkdir / 'root-id-rsa'
+        put(root_key, ssh_recovery['root/id_rsa'], 0o600)
+        derived = subprocess.run(['ssh-keygen', '-y', '-f', str(root_key)], capture_output=True, check=False)
+        if derived.returncode or derived.stdout.split()[:2] != ssh_recovery['root/id_rsa.pub'].split()[:2]:
+            fail('Invalid or mismatched PVE root SSH key pair')
+        root_auth = checkdir / 'root-authorized-keys'
+        put(root_auth, ssh_recovery['root/authorized_keys'], 0o600)
+        root_public = checkdir / 'root-id-rsa.pub'
+        put(root_public, ssh_recovery['root/id_rsa.pub'], 0o600)
+        auth_fingerprints = subprocess.run(['ssh-keygen', '-lf', str(root_auth)], capture_output=True)
+        public_fingerprint = subprocess.run(['ssh-keygen', '-lf', str(root_public)], capture_output=True)
+        if auth_fingerprints.returncode or public_fingerprint.returncode:
+            fail('Invalid PVE root authorized_keys')
+        fingerprints = [line.split()[1] for line in auth_fingerprints.stdout.splitlines() if len(line.split()) >= 2]
+        if public_fingerprint.stdout.split()[1] not in fingerprints:
+            fail('PVE root SSH key is not in saved root authorization')
     os.mkdir(target, 0o700)
     for folder in ('keys', 'keys/pve-host', 'keys/authorized', 'packages'):
         os.mkdir(target / folder, 0o700)
@@ -113,6 +148,12 @@ def main():
         name = 'ssh_host_' + kind + '_key'
         put(target / 'keys/pve-host' / name, private[name], 0o600)
         put(target / 'keys/pve-host' / (name + '.pub'), public[name + '.pub'], 0o644)
+    for directory in ('ssh-recovery', 'ssh-recovery/root', 'ssh-recovery/jared',
+                      'ssh-recovery/system', 'ssh-recovery/proxmox',
+                      'ssh-recovery/proxmox/pve', 'ssh-recovery/proxmox/proxmox'):
+        os.mkdir(target / directory, 0o700)
+    for destination, data in ssh_recovery.items():
+        put(target / 'ssh-recovery' / destination, data, 0o600)
     put(target / 'pve-bootstrap', bootstrap, 0o700)
     put(target / 'README.md', guide, 0o600)
     put(target / 'rotom-support.tar', archive, 0o600)

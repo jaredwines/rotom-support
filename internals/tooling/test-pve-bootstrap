@@ -5,6 +5,8 @@ import os
 import shutil
 import subprocess
 import tempfile
+import runpy
+from unittest.mock import patch
 
 SOURCE = Path(__file__).resolve().parents[2]
 
@@ -54,5 +56,92 @@ with tempfile.TemporaryDirectory(prefix='pve-bootstrap-test-') as name:
     result = run(['bash', str(repo / 'internals/tooling/pve-bootstrap')], cwd=repo, env=env)
     assert result.returncode and ('Run as root' in result.stderr or 'interactive console' in result.stderr)
     print('PASS: bootstrap requires root and an interactive console')
+
+    # Exercise the real bundle builder with synthetic SSH identities only.
+    import hashlib
+    fixture = runpy.run_path(str(tool), run_name='bundle_fixture')
+    main = fixture['main']
+    scope = main.__globals__
+    keys = {}
+    for kind in ('ecdsa', 'ed25519', 'rsa'):
+        key = root / ('fixture-' + kind)
+        assert run(['ssh-keygen', '-q', '-t', kind, '-N', '', '-f', str(key)]).returncode == 0
+        keys[kind] = (key.read_bytes(), key.with_suffix('.pub').read_bytes())
+    auth_line = keys['ed25519'][1]
+    recovery = {}
+    for destination, (folder, entry) in scope['SSH_RECOVERY'].items():
+        data = b'synthetic fixture\n'
+        if destination == 'root/id_rsa': data = keys['rsa'][0]
+        if destination == 'root/id_rsa.pub': data = keys['rsa'][1]
+        if destination == 'root/authorized_keys': data = keys['rsa'][1] + auth_line
+        recovery.setdefault(folder, {})[entry] = data
+    recovery['/ssh/pve/system/host-keys/private'] = {
+        'ssh_host_' + kind + '_key': value[0] for kind, value in keys.items()}
+    recovery['/ssh/pve/system/host-keys/public'] = {
+        'ssh_host_' + kind + '_key.pub': value[1] for kind, value in keys.items()}
+    for user in scope['USERS']:
+        recovery['/ssh/pve/users/' + user + '/authorized_keys'] = {'authorized_keys': auth_line}
+    rs.write_text('#!/bin/sh\nprintf "Working tree: clean\\n"\n')
+    package.write_bytes(b'synthetic package')
+    scope['PACKAGE_SHA256'] = hashlib.sha256(package.read_bytes()).hexdigest()
+    scope['fetch'] = lambda folder: recovery[folder]
+    dest2 = root / 'complete'
+    dest2.mkdir()
+    with patch.dict(os.environ, {'PATH': str(bin_dir) + os.pathsep + os.environ['PATH']}), \
+         patch('builtins.input', return_value='COPY'), \
+         patch('sys.argv', [str(tool), str(dest2), str(package)]):
+        main()
+    bundle = dest2 / 'pve-recovery'
+    assert (bundle / 'ssh-recovery/root/id_rsa').read_bytes() == keys['rsa'][0]
+    assert (bundle / 'ssh-recovery/root/authorized_keys').read_bytes() == keys['rsa'][1] + auth_line
+    assert (bundle / 'ssh-recovery/root/id_rsa').stat().st_mode & 0o777 == 0o600
+    print('PASS: complete bundle contains verified synthetic root SSH recovery inputs')
+
+    dest3 = root / 'missing-root'
+    dest3.mkdir()
+    del recovery['/ssh/pve/users/root/keys/private']['id_rsa']
+    with patch.dict(os.environ, {'PATH': str(bin_dir) + os.pathsep + os.environ['PATH']}), \
+         patch('builtins.input', return_value='COPY'), \
+         patch('sys.argv', [str(tool), str(dest3), str(package)]):
+        try:
+            main()
+        except RuntimeError as exc:
+            assert 'Missing PVE SSH recovery input' in str(exc)
+        else:
+            raise AssertionError('missing root key must stop bundle preparation')
+    assert not (dest3 / 'pve-recovery').exists()
+    print('PASS: missing root SSH input stops before creating the bundle')
+
+    recovery['/ssh/pve/users/root/keys/private']['id_rsa'] = keys['rsa'][0]
+    recovery['/ssh/pve/users/root/keys/public']['id_rsa.pub'] = keys['ed25519'][1]
+    dest4 = root / 'mismatched-root'
+    dest4.mkdir()
+    with patch.dict(os.environ, {'PATH': str(bin_dir) + os.pathsep + os.environ['PATH']}), \
+         patch('builtins.input', return_value='COPY'), \
+         patch('sys.argv', [str(tool), str(dest4), str(package)]):
+        try:
+            main()
+        except RuntimeError as exc:
+            assert 'mismatched PVE root SSH key pair' in str(exc)
+        else:
+            raise AssertionError('mismatched root key pair must stop bundle preparation')
+    assert not (dest4 / 'pve-recovery').exists()
+    print('PASS: mismatched root SSH pair stops before creating the bundle')
+
+    recovery['/ssh/pve/users/root/keys/public']['id_rsa.pub'] = keys['rsa'][1]
+    recovery['/ssh/pve/users/root/authorized_keys']['authorized_keys'] = auth_line
+    dest5 = root / 'unlisted-root'
+    dest5.mkdir()
+    with patch.dict(os.environ, {'PATH': str(bin_dir) + os.pathsep + os.environ['PATH']}), \
+         patch('builtins.input', return_value='COPY'), \
+         patch('sys.argv', [str(tool), str(dest5), str(package)]):
+        try:
+            main()
+        except RuntimeError as exc:
+            assert 'not in saved root authorization' in str(exc)
+        else:
+            raise AssertionError('unauthorized root key must stop bundle preparation')
+    assert not (dest5 / 'pve-recovery').exists()
+    print('PASS: missing root authorization stops before creating the bundle')
 
 print('PVE BOOTSTRAP OFFLINE TESTS: PASS')

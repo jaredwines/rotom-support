@@ -4,9 +4,11 @@
 
 **Status:** Candidate operator-run recovery aid. On 2026-12-18 its synthetic archive restore path and a separate real-archive restore plus isolated Rotom-to-PVE SSH connection were rehearsed. The unmodified script has not completed a single first run against the real NAS archive on replacement hardware. The canonical backup and identity boundaries remain in [05](../runbook/05-Backup-and-Restore.md#backup-preservation-rule) and [07](../runbook/07-Users-and-Permissions.md#personal-ssh-file-recovery); the [total-loss guide](PVE-and-Rotom-Total-Loss-Recovery.md#emergency-recovery-path) owns recovery orchestration. This aid does not replace its incident gates.
 
+**SSH expansion in progress, 2026-12-20:** The bundle builder additionally stages the saved root SSH key pair, root authorization and client configuration, selected known-host files, and SSH system configuration under `ssh-recovery/`. These files include an unencrypted root private key. The existing physical USB has not been refreshed with this addition, and `pve-bootstrap` does **not** install or activate the staged files. Do not describe the bundle or bootstrap as a full SSH reconstruction. The builder checks the root key pair and root authorization syntax, but the operator must compare the recovery inputs with their current live sources before relying on them. PVE-managed files and root authorization must be reconciled through the authorized PVE recovery procedure; do not overwrite `/etc/pve` from the staging tree.
+
 ## Prepare the USB while Rotom and Secrets are available
 
-The prepared USB holds **unencrypted**, owner-authorized copies of the existing PVE SSH host private keys, their public keys, the three users' authorized public keys, and the PVE Restic repository password. Anyone able to read the USB can copy the private keys and password. Keep the USB under Jared's control. Never commit keys, passwords, or the USB bundle to RS. Rotom's client private key remains in its VM or independent recovery source; it is not installed on PVE.
+The prepared USB holds **unencrypted**, owner-authorized copies of the existing PVE SSH host private keys, their public keys, the three users' authorized public keys, and the PVE Restic repository password. A future bundle produced by the expanded builder also includes the PVE root SSH private key and additional SSH recovery files. Anyone able to read the USB can copy the private keys and password. Keep the USB under Jared's control. Never commit keys, passwords, or the USB bundle to RS. Rotom's client private key remains in its VM or independent recovery source; it is not installed on PVE.
 
 On Rotom as the authorized account with access to **Rotom Personal Recovery** in Infisical, mount the intended USB and verify the exact mountpoint and device. The builder requires a clean RS checkout, a live authorized Infisical session, and the reviewed Debian 13 amd64 `sudo_1.9.16p2-3+deb13u5_amd64.deb`. By default it reads the package from the APT cache; an exact alternate package path may be passed as the second argument. Its pinned SHA-256 is checked before copying. If the package or personal recovery project is unavailable, stop and obtain the reviewed input; do not substitute a package or credentials silently.
 
@@ -32,6 +34,11 @@ pve-recovery/
 ├── keys/
 │   ├── pve-host/                  # Existing three SSH host key pairs
 │   └── authorized/{jared,fran,codex}/authorized_keys
+├── ssh-recovery/                  # Expanded builder only; bootstrap does not install these
+│   ├── root/                      # Includes unencrypted root private key
+│   ├── jared/                     # Saved client known_hosts
+│   ├── system/                    # Saved SSH system configurations
+│   └── proxmox/                   # Saved PVE-managed node trust records
 └── pve-host-snapshot/             # Added to the prepared USB separately
     ├── README.txt
     ├── pve-restic-staging-c5476883.tar

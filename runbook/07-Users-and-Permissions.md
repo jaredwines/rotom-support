@@ -30,7 +30,7 @@
 - Choose a credential source, retrieve a requested Rotom login, or explicitly add/update a credential: use [Choose Infisical or a local secret file](#choose-infisical-or-a-local-secret-file).
 - Install a new Docker or non-Docker application with an authenticated Web UI: use [Provision a new authenticated Web UI](#provision-a-new-authenticated-web-ui) before enabling its route.
 - Recover Jared's Blastoise or Wartortle SSH client files: use [Personal SSH file recovery](#personal-ssh-file-recovery).
-- Prepare existing PVE SSH identities for the candidate bootstrap USB: see [PVE Bootstrap](../guide/PVE-Bootstrap.md); Jared authorized unencrypted host-key copies on that USB, not in RS.
+- Prepare existing PVE SSH identities for the candidate bootstrap USB: see [PVE Bootstrap](../guide/PVE-Bootstrap.md). Jared authorized unencrypted host and root SSH-key recovery copies on that USB, not in RS. The expanded builder and automated restoration have separate verification and deployment status in that guide.
 - Recover everything hosted at `secrets.rotom.casa`: use [document 05 — Complete Infisical Recovery Plan](05-Backup-and-Restore.md#complete-infisical-recovery-plan). This document owns the separate project and credential access boundaries.
 - Use or repair dedicated `codex` SSH access from Wartortle or Blastoise: use [Wartortle Codex SSH administration](#wartortle-codex-ssh-administration) and [Blastoise Codex SSH administration](#blastoise-codex-ssh-administration).
 - Use or repair dedicated `codex` SSH access from Rotom to Gateway, NAS, or PVE: use [Rotom Codex outbound SSH administration](#rotom-codex-outbound-ssh-administration).
