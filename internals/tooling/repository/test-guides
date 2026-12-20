@@ -127,6 +127,11 @@ else
     pass "no secret/private-key material pattern found in guide directory"
 fi
 
+COMPOSE_GUIDE="guide/Editing-Docker-Compose.md"
+require_text "$COMPOSE_GUIDE" '## Start here'
+require_text "$COMPOSE_GUIDE" '## Maintenance and Revalidation Triggers'
+require_text "$COMPOSE_GUIDE" 'does not itself authorize a container lifecycle change or an RS update'
+
 BOOTSTRAP_GUIDE="guide/PVE-Bootstrap.md"
 require_text "$BOOTSTRAP_GUIDE" 'Candidate operator-run recovery aid'
 require_text "$BOOTSTRAP_GUIDE" '## Start here'

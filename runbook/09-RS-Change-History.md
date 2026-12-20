@@ -4,6 +4,10 @@
 
 ## Change History
 
+## 2026-12-20 — Improve Compose editing guide navigation
+
+- **Documentation only:** Add a concise start path and maintenance checklist to the Compose guide, retaining the canonical RC workflow, separate lifecycle boundary, walkthrough, and recovery safeguards.
+
 ## 2026-12-20 — Organize PVE bootstrap console prompts
 
 - **Documentation only:** Group the console sequence by the actual script prompts and stopped-VM review, preserving commands, checks, rollback, and activation warnings.

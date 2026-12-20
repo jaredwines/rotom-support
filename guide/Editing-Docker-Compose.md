@@ -4,6 +4,18 @@
 
 A Compose file describes how Docker runs an application. Use this map and walkthrough to plan a focused change; the [Docker runbook](../runbook/02-Docker-Services.md) and live state remain authoritative. Commands below are examples, not authorization to change a service.
 
+## Start here
+
+Use this path for a targeted Compose configuration change. The [canonical RC procedure](../runbook/02-Docker-Services.md#update-rotom-compose-configuration) owns the required review and Git workflow; this guide is a map and example.
+
+1. **Identify the project and scope.** Find the current service contract, exact Compose file, inputs, mounts and intended change. Check live state against the runbooks; stop on discrepancies or unclear authorization.
+2. **Protect the recovery path.** Verify suitable recovery points for configuration and affected persistent data. Never expose secret inputs or create a missing NAS bind source locally.
+3. **Edit and validate.** Make the smallest authorized change, preserve ownership and storage contracts, and validate using the project's actual Compose inputs. See the [editing walkthrough](#editing-walkthrough) for a concrete example.
+4. **Complete the RC gate.** Follow the canonical review, validation, commit and push procedure. That workflow does not itself authorize a container lifecycle change or an RS update.
+5. **Apply only if separately intended and authorized.** Use the project-specific procedure, then verify the affected service, mounts and unrelated services. On failure, preserve evidence and follow the reviewed recovery path.
+
+See [Where things live](#where-things-live) for paths and [current service contracts](../runbook/02-Docker-Services.md#2-current-service-contracts) for authoritative service details.
+
 ## Where things live
 
 | Purpose | Path |
@@ -89,3 +101,13 @@ Follow [Update Rotom Compose Configuration](../runbook/02-Docker-Services.md#upd
 6. **Complete the RC gate, then apply only the authorized change.** Complete the canonical RC validation, reviewed commit, and push from the procedure above before applying. Stop on any RC safety failure. Select the precise service and an appropriate application method after assessing its dependencies and downtime. Compose can recreate containers; do not assume applying a file is interruption-free. The command and recovery steps depend on the project and change, so do not reuse a website recovery command blindly. Avoid `down`, volume removal, image cleanup or broad restarts as routine editing steps.
 
 7. **Verify and recover if needed.** Check the affected container's status and logs, expected listener and service-specific behavior; for this example, use the direct and proxied checks in the [website procedure](../runbook/02-Docker-Services.md#diagnose-and-recover-a-docker-backed-website). Check that unrelated services were not affected and persistent mounts still point to the intended sources. If verification fails, preserve evidence and stop; restore the prior configuration or image only from the verified recovery point and within the confirmed scope. Do not delete containers, volumes or data as an automatic rollback. Document the outcome and any remaining discrepancy.
+
+## Maintenance and Revalidation Triggers
+
+This supplementary guide illustrates the canonical workflow; the numbered runbooks own operational facts and procedures. When updating it:
+
+1. **Choose the right home.** Put changed operational facts and procedures in their owning runbook. Keep this guide's start path short and examples focused; follow the [RS maintenance contract](../runbook/00-Rotom-Change-Log.md#current-documentation-maintenance-rules).
+2. **Revalidate affected details.** Review after changes to Compose paths, projects, workloads, mounts, protected inputs, service ownership, networking, website routes, the RC workflow, validation, deployment, or recovery procedures. Compare documented examples with live state without exposing secrets.
+3. **Preserve the gates.** Keep the scope and authorization checks, persistent-data recovery, secret and NAS safeguards, RC review and push, separately intended lifecycle action, verification, and rollback boundaries. Do not present example commands as authorization.
+4. **Validate the update.** Follow [required RS validation](../runbook/00-Rotom-Change-Log.md#required-rs-validation), including guide checks and the site preview when applicable. Update affected links and preserve useful anchors.
+5. **Refresh offline material.** After relevant changes, update and verify the recovery USB's offline RS copy using the [PVE bootstrap guide](PVE-Bootstrap.md). Repository changes alone do not update that copy.
