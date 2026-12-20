@@ -8,6 +8,7 @@ import stat
 import sys
 import tarfile
 
+sys.dont_write_bytecode = True
 host = importlib.machinery.SourceFileLoader('pve_host', str(Path(__file__).with_name('restore-host.py'))).load_module()
 
 
