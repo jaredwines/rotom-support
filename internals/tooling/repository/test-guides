@@ -133,6 +133,8 @@ require_text "$BOOTSTRAP_GUIDE" 'synthetic archive'
 require_text "$BOOTSTRAP_GUIDE" 'does **not** configure the bridge'
 require_text "$BOOTSTRAP_GUIDE" 'The bootstrap checks the address'
 RECOVERY_GUIDE="guide/PVE-and-Rotom-Total-Loss-Recovery.md"
+require_text "$RECOVERY_GUIDE" '## Start here: replacement PVE with a surviving NAS'
+require_text "$RECOVERY_GUIDE" 'do not use `START-AND-ACTIVATE` as an inspection step'
 require_text "$RECOVERY_GUIDE" '../runbook/05-Backup-and-Restore.md#complete-infisical-recovery-plan'
 if [[ -f "$REPO_ROOT/$RECOVERY_GUIDE" ]]; then
     require_text "$RECOVERY_GUIDE" "## Emergency Recovery Path"

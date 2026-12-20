@@ -13,6 +13,19 @@ This supplementary RS guide provides **total-loss recovery orchestration** witho
 
 **Backup boundary:** AI must not alter Restic/VM backups or their settings, retention, schedules, credentials, or job state, and must not launch, stop, enable, or disable backup jobs. There is no AI authorization exception. Jared separately authorized his operator-run PVE bootstrap to activate the reviewed replacement PVE backup schedules before Phase 20 after its explicit final confirmation; see [document 05](../runbook/05-Backup-and-Restore.md#backup-preservation-rule). Existing schedules on surviving systems keep running as configured. Jared performs necessary backup-system reconstruction or manual backup actions; AI may inspect read-only, coordinate, and perform separately authorized isolated restores that leave sources unchanged. Follow the [Backup Preservation Rule](../runbook/05-Backup-and-Restore.md#backup-preservation-rule).
 
+## Start here: replacement PVE with a surviving NAS
+
+Use this route when the NAS and its backups survive and you are rebuilding PVE on a verified replacement disk. If the NAS, credentials, or a suitable archive are unavailable, stop and use the [source decision tree](#recovery-source-decision-tree) and [fallback paths](#30-troubleshooting-and-fallback-paths). Keep the original SSD and backup sources unchanged.
+
+1. **Prepare before shutdown.** Review the recovery plan, verify a separate trusted SSH client, the installer, replacement disk, NAS exports, credentials, selected recovery points, and target capacity. Keep the recovery USB's `START-HERE.txt` and offline RS copy available. Codex runs on Rotom and will be unavailable while Rotom is down.
+2. **Fence and install.** Shut down and prevent the original PVE and Rotom from returning. Install PVE on the verified replacement disk. Reuse the recorded production network identity only after the originals cannot conflict. See [Phase 2](#phase-2---install-proxmox-ve) and [Phase 3](#phase-3---establish-minimal-conflict-free-networking).
+3. **Restore access and select a backup.** At the physical console, follow the [PVE bootstrap guide](PVE-Bootstrap.md#run-at-the-replacement-pve-console), including its input and SSH verification prompts. Verify the NAS source, exact archive, recovery point, and destination capacity before `RESTORE`. If the USB or bootstrap cannot be used, follow the manual phases beginning at [Phase 4](#phase-4---validate-pve-restic); do not improvise credentials or overwrite a partial restore.
+4. **Review before activation.** The bootstrap restores VM 100 stopped, with its NIC disconnected and autostart disabled. Review disks, VM identity, network, hardware passthrough and IOMMU, selected host files, and backup settings. Complete the [isolation and activation gate](#isolation-and-activation-gate), including reconciliation and hardware checks through Phase 15. If those checks require an isolated guest inspection, stop at the prompt and follow the manual phases; do not use `START-AND-ACTIVATE` as an inspection step.
+5. **Choose whether to activate.** Only after the gates pass and the original PVE and Rotom remain offline, Jared may enter `START-AND-ACTIVATE`. It starts Rotom on the production network and enables the reviewed PVE services and backup schedules. Persistent timers may run immediately: retention can remove older backups, and weekly maintenance can upgrade packages. Jared authorized this operator-run PVE backup activation before the usual Phase 20 gate; AI must not operate or change production backup jobs. Otherwise leave activation deferred and inspect the partial state.
+6. **Verify and finish.** Verify actual Rotom guest and service health and its existing `codex-pve` SSH access, then continue the applicable [service validation](#phase-17---validate-databases-applications-proxying-dns-and-tls), [acceptance](#phase-19---final-reboot-and-acceptance), and [fresh backup](#phase-20---create-and-verify-fresh-backups) steps. A running VM or guest-agent response alone is not proof of recovery.
+
+This is a navigation aid, not a complete restore procedure. The real archive and SSH identity passed separate rehearsals, and the full bootstrap passed a synthetic isolated rehearsal; the complete flow on replacement hardware with the real archive remains unverified.
+
 ## Emergency Recovery Path
 
 ### Recovery order
@@ -91,7 +104,7 @@ Use the [operator navigation](#operator-navigation-and-incident-control) to find
 
 ## Operator Navigation and Incident Control
 
-Use the phases in order. A link is navigation, not permission to skip a gate. Keep the recovery record on a separate trusted device or on paper so it survives a failed replacement host. Codex runs on Rotom and is unavailable while Rotom is down: before shutdown, verify a separate trusted SSH client and keep the recovery USB instructions and offline RS copy accessible.
+Use the phases in order. A link is navigation, not permission to skip a gate. Keep the recovery record on a separate trusted device or on paper so it survives a failed replacement host.
 
 | Need | Go directly to |
 |---|---|
