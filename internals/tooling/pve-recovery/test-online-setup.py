@@ -64,7 +64,8 @@ with tempfile.TemporaryDirectory(prefix='pve-setup-test-') as temp:
             return b''
         raise AssertionError('Unexpected command')
     scope['command'] = command
-    state = {'unmount_fails': False, 'mounted': True, 'mount_error': False, 'workspace_mounted': False}
+    state = {'unmount_fails': False, 'mounted': True, 'mount_error': False,
+             'workspace_mounted': False, 'login_output': 'A' * 43 + '='}
     def run(args, **kwargs):
         if args[0] == 'findmnt' and '-M' in args:
             flag = 'mounted' if args[-1].endswith('/nas') else 'workspace_mounted'
@@ -76,11 +77,25 @@ with tempfile.TemporaryDirectory(prefix='pve-setup-test-') as temp:
             else: state['workspace_mounted'] = False
             return Result()
         if args[0] == 'findmnt': return Result(stdout='')
-        if args[0] == '/bin/bash' or args[-1] == 'lock': return Result()
+        if args[-2:] == ['login', '--raw']:
+            assert kwargs.get('stdout') == scope['subprocess'].PIPE
+            assert 'BW_SESSION' not in kwargs['env']
+            return Result(stdout=state['login_output'])
+        if args[0] == 'python3':
+            assert kwargs['env']['BW_SESSION'] == 'A' * 43 + '='
+            assert 'prepare-online-bundle.py' in args[1]
+            return Result()
+        if args[-1] == 'logout': return Result()
         raise AssertionError('Unexpected subprocess')
     scope['subprocess'].run = run
     m['setup']('synthetic-source', 'synthetic-sha', confirm=False)
     assert not list(root.iterdir()), 'clean setup must remove workspace'
+    state.update(mounted=True, login_output='bad session output')
+    try: m['setup']('synthetic-source', 'synthetic-sha', confirm=False)
+    except RuntimeError: pass
+    else: raise AssertionError('Invalid Bitwarden session must stop')
+    assert not state['mounted'] and not list(root.iterdir()), 'failed login must clean the workspace'
+    state['login_output'] = 'A' * 43 + '='
     state.update(mounted=True, mount_error=True)
     try: m['setup']('synthetic-source', 'synthetic-sha', confirm=False)
     except RuntimeError: pass

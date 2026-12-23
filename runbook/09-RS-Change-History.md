@@ -4,6 +4,11 @@
 
 ## Change History
 
+## 2026-12-22 — Prepare a checksum-verified online recovery command
+
+- **Candidate:** Render one console command pinned to an exact RS commit and independently verified archive SHA-256. Change the temporary online setup to prompt for Bitwarden login and pass the private session directly to the existing bundle preparer without printing it; preserve the bootstrap's existing checkpoints and the operator-run backup boundary.
+- **Limits:** The command's first trust decision still depends on independently saving and checking the correct release checksum and command. Synthetic tests do not establish real Bitwarden behavior, a complete online restore, safe production activation, or replacement-hardware recovery.
+
 ## 2026-12-22 — Simplify the PVE recovery checklist
 
 - **Documentation:** Added a concise before-shutdown, install, restore, and acceptance checklist and a prompt-by-prompt guide to the existing PVE bootstrap guide, plus a tracked source for the USB's short `START-HERE.txt`. The recovery script and its activation gates remain unchanged.

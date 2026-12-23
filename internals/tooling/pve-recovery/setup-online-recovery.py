@@ -8,7 +8,7 @@ import importlib.machinery
 import io
 import os
 from pathlib import Path
-import shlex
+import re
 import shutil
 import subprocess
 import sys
@@ -47,6 +47,17 @@ def command(args, **kwargs):
     if p.returncode:
         raise RuntimeError('Required command failed: ' + Path(args[0]).name)
     return p.stdout
+
+
+def login_cli(cli, env):
+    """Keep the session key out of the console, arguments and shell history."""
+    print('Sign in to Bitwarden privately; complete any verification prompts.', flush=True)
+    result = subprocess.run([str(cli), 'login', '--raw'], stdout=subprocess.PIPE,
+                            text=True, env=env, timeout=600)
+    session = result.stdout.strip() if result.stdout else ''
+    if result.returncode or not re.fullmatch(r'[A-Za-z0-9+/]{32,4094}={0,2}', session):
+        raise RuntimeError('Bitwarden login did not return a valid private session')
+    return session
 
 
 def require_no_child_mounts(work):
@@ -109,23 +120,23 @@ def setup(source_archive, expected, confirm=True):
         online.check_mount(mountpoint)
         parent = work / 'private'; parent.mkdir(mode=0o700)
         print('\nTemporary CLI and read-only NAS mount are ready.')
-        print('In the temporary shell, run bw login and complete any authentication prompts.')
-        print("Enter its session key privately with: read -rs -p 'Session key: ' BW_SESSION; echo; export BW_SESSION")
-        print('Then run the following command. Do not type passwords or session keys into command history:')
+        env['BW_SESSION'] = login_cli(cli, env)
         args = ['python3', str(tools / 'prepare-online-bundle.py'), str(parent), str(source_archive), expected, str(mountpoint)]
-        print(shlex.join(args))
-        print('The prepared bundle remains in the temporary workspace only while this shell is open.')
-        print('The preparer offers an explicit bootstrap handoff; defer it until the candidate has been rehearsed.')
-        print('Exit the shell to lock the CLI, unmount the NAS and remove the temporary workspace.\n', flush=True)
-        rc = subprocess.run(['/bin/bash', '--noprofile', '--norc', '-i'], env=env).returncode
+        print('The temporary bundle is available during the interactive recovery only.')
+        print('The preparer offers an explicit bootstrap handoff; its existing checkpoints still apply.', flush=True)
+        rc = subprocess.run(args, env=env).returncode
         if rc:
-            raise RuntimeError('Temporary shell exited with an error')
+            raise RuntimeError('Online recovery preparation stopped; inspect the reported state')
     finally:
         try:
             if 'env' in locals() and 'appdata' in locals() and appdata.is_dir():
-                subprocess.run([str(cli), 'lock'], env=env, capture_output=True, timeout=30)
+                result = subprocess.run([str(cli), 'logout'], env=env, capture_output=True, timeout=30)
+                if result.returncode:
+                    print('Warning: temporary Bitwarden logout did not succeed.', file=sys.stderr)
         except (OSError, subprocess.SubprocessError):
-            print('Warning: could not lock the temporary Bitwarden CLI.', file=sys.stderr)
+            print('Warning: could not log out the temporary Bitwarden CLI.', file=sys.stderr)
+        if 'env' in locals():
+            env.pop('BW_SESSION', None)
         if mount_attempted:
             found = subprocess.run(['findmnt', '-rn', '-M', str(mountpoint)], capture_output=True, timeout=30)
             if found.returncode == 0:
