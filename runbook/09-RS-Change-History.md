@@ -4,6 +4,12 @@
 
 ## Change History
 
+## 2026-12-22 — Align PVE recovery names
+
+- **Documentation only:** Use **PVE Recovery** for the overall process and **USB Recovery** and **Online Recovery** for its methods across the guide, task routes, and recovery-tooling README. Keep `START-HERE.txt` and `ONLINE-COMMAND.txt` as the visible entry-point filenames; retain existing script names and the guide path to preserve working references.
+- **Files:** `guide/PVE-Bootstrap.md`, `guide/README.md`, `guide/Editing-Docker-Compose.md`, `guide/PVE-and-Rotom-Total-Loss-Recovery.md`, `internals/tooling/pve-recovery/README.md`, `internals/tooling/pve-recovery/START-HERE.txt`, `internals/tooling/pve-recovery/ONLINE-COMMAND.txt`, `runbook/01-Rotom-Server-Inventory.md`, `runbook/05-Backup-and-Restore.md`, `runbook/06-Maintenance-and-Automation.md`, `runbook/07-Users-and-Permissions.md`.
+- **Verification and limitation:** Links and terminology were reviewed in the working RS. The physical recovery USB was not connected, so its root `START-HERE.txt` and offline RS copy still need refreshing after this change is committed.
+
 ## 2026-12-22 — Rehearse checksum-pinned online recovery
 
 - **Verified with boundaries:** A fresh isolated PVE test used the independently checked `dba75e6` source archive and actual Bitwarden login to assemble recovery inputs from verified read-only copies of the PVE Restic repository and the December 22 Rotom VM archive. Its temporary internet interface was removed before the real PVE SSH identity was installed. The unchanged bootstrap verified and restored VM 100 stopped and disconnected and staged selected host files, then stopped because the virtual test host lacked the restored PCI device's IOMMU group.

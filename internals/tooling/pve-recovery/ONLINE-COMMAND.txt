@@ -1,4 +1,4 @@
-PVE ONLINE RECOVERY COMMAND - CANDIDATE
+PVE RECOVERY — ONLINE RECOVERY COMMAND (CANDIDATE)
 
 Save this complete file on a separate trusted device before the outage. This
 command is pinned to an exact source release and the independently checked

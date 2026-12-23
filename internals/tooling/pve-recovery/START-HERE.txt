@@ -1,4 +1,4 @@
-PVE RECOVERY USB - QUICK CHECKLIST
+PVE RECOVERY — USB RECOVERY QUICK CHECKLIST
 
 Keep this USB private: it contains unencrypted credentials. It is not the
 PVE installer. Keep the original SSD and all backup sources unchanged.
@@ -53,6 +53,6 @@ message, and inspect partial state. Do not guess, blindly retry, overwrite a
 backup, or share passwords or private keys. The full real-input recovery on
 replacement hardware has not yet been rehearsed.
 
-The complete guide is pve-recovery/README.md. The offline RS copy is
+The complete PVE Recovery guide is pve-recovery/README.md. The offline RS copy is
 pve-recovery/rotom-support.tar: extract it into a new empty directory to read
 guide/PVE-and-Rotom-Total-Loss-Recovery.md and the numbered runbooks.

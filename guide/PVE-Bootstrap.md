@@ -1,4 +1,4 @@
-# PVE Bootstrap from Recovery USB
+# PVE Recovery: USB and Online Methods
 
 **Artifact class:** Supplementary RS guide; outside the Core Numbered Reference Set
 
@@ -11,7 +11,7 @@
 Use this operator-run candidate for a fresh PVE 9.2 replacement with the NAS and a suitable Rotom VM backup available. For the full recovery gates and manual fallback, start with the [surviving-NAS recovery path](PVE-and-Rotom-Total-Loss-Recovery.md#start-here-replacement-pve-with-a-surviving-nas). The recovery USB contains unencrypted credentials; keep it under Jared's control.
 
 1. **Before shutdown:** verify a separate trusted SSH client, installer, exact replacement disk, NAS, backup, capacity, credentials, and offline instructions. Codex runs on Rotom and will be unavailable while it is down. Preserve the original SSD and backup sources.
-2. **Install and start:** ensure the original PVE and Rotom cannot return or conflict; install PVE on the verified replacement disk. Follow [Run at the replacement PVE console](#run-at-the-replacement-pve-console) with the physical console open.
+2. **Install and start:** ensure the original PVE and Rotom cannot return or conflict; install PVE on the verified replacement disk. Follow [Run the recovery bootstrap at the replacement PVE console](#run-the-recovery-bootstrap-at-the-replacement-pve-console) with the physical console open.
 3. **Restore and review:** verify access for the intended users at `SSH-VERIFIED`, select the reviewed NAS archive and target, and confirm `RESTORE`. VM 100 is restored stopped, disconnected, and with autostart disabled. Review its disk, NIC, identity, passthrough, IOMMU, host files, and backup settings.
 4. **Activate only after the recovery gates pass:** if isolated guest inspection or other Phase 15 checks remain, stop at the prompt and follow the manual guide. `START-AND-ACTIVATE` starts the VM on the production network and enables reviewed PVE services and backup schedules. Persistent Restic and weekly maintenance timers may run immediately; retention can remove older backups and maintenance can upgrade packages. Jared's operator-run exception allows the reviewed PVE backup schedules before Phase 20; AI must not change production backup jobs.
 5. **Verify:** check real Rotom guest and service health and its existing `codex-pve` SSH connection, then follow the total-loss guide's acceptance steps. A running VM or guest-agent reply alone does not establish recovery.
@@ -32,7 +32,7 @@ Use the checkboxes to keep your place. Keep this guide and the [total-loss guide
 ### Install and restore
 
 - [ ] Install PVE 9.2 on the verified replacement SSD. Set timezone `America/Los_Angeles`. Only after the originals cannot conflict, configure `vmbr0` with PVE's recorded address, gateway, and DNS as described below.
-- [ ] At the replacement PVE's physical root console, mount the recovery USB and run the [console command](#run-at-the-replacement-pve-console). Keep that console open.
+- [ ] At the replacement PVE's physical root console, mount the recovery USB and run the [USB Recovery console command](#run-the-recovery-bootstrap-at-the-replacement-pve-console). Keep that console open.
 - [ ] Follow the prompts in the table below. Confirm the NAS source, the exact archive and the destination's free capacity before restoring.
 - [ ] Leave Rotom stopped and disconnected. Review its disks, NIC and identity, PCI/USB passthrough and IOMMU, staged host files, and backup settings. Complete the total-loss guide's isolation and activation checks through Phase 15.
 - [ ] Only after those checks pass, decide whether to activate. Starting Rotom and enabling schedules can run persistent timers immediately; Restic retention can remove old backups and weekly maintenance can upgrade packages.
@@ -51,7 +51,7 @@ Use the checkboxes to keep your place. Keep this guide and the [total-loss guide
 
 **Stop if anything differs or fails.** Keep the console open, record the message, and inspect the partial state using the detailed steps below and the total-loss guide. Do not guess, rerun over a partial VM, overwrite a recovery source, or share passwords and private keys. If isolated guest inspection is still needed, defer activation and follow the manual guide.
 
-## Online alternative
+## Online Recovery
 
 The offline RS copy contains a checksum-pinned candidate command in `internals/tooling/pve-recovery/ONLINE-COMMAND.txt`. Save that complete file on a separate trusted device before the outage. Its source archive and checksum must be independently checked before use; a checksum obtained only alongside the download is not an independent trust source. Keep the recovery USB as the fallback.
 
@@ -59,7 +59,7 @@ On the fresh PVE 9.2 replacement, with the original PVE and Rotom offline and ne
 
 The command was rehearsed with real Bitwarden inputs and verified read-only copies of the PVE Restic repository and Rotom VM archive. It restored the VM stopped and disconnected; the virtual test host then correctly stopped at the missing physical PCI/IOMMU guard. A separate minimal boot of that restored VM authenticated to the isolated test PVE using its existing `codex-pve` key. Jared approved a test-only exception to the earlier separate-client SSH checkpoint; Jared's, Fran's, and intended root client logins were not established on that test host. Production activation, normal Rotom service health, the real NAS as the test host's direct source, and the complete flow on replacement hardware remain unverified.
 
-## Prepare the USB while Rotom and Secrets are available
+## USB Recovery: Prepare the USB while Rotom and Secrets are available
 
 The prepared USB holds **unencrypted**, owner-authorized copies of the existing PVE SSH host private keys, their public keys, the three users' authorized public keys, and the PVE Restic repository password. The expanded bundle also includes the PVE root SSH private key and additional SSH recovery files. Anyone able to read the USB can copy the private keys and password. Keep the USB under Jared's control. Never commit keys, passwords, or the USB bundle to RS. Rotom's client private key remains in its VM or independent recovery source; it is not installed on PVE.
 
@@ -104,7 +104,7 @@ To use the offline RS copy, extract `rotom-support.tar` into a new empty directo
 
 Rebuild and reverify the USB after SSH key, authorization, script, PVE-version, package, or RS changes. Jared requested restoration of the current root authorization, including its previously flagged entry; identify and verify the intended clients during recovery. The builder creates the base bundle only; it does not automatically add or refresh `pve-host-snapshot/`. The prepared physical USB was separately supplemented with the verified PVE staging snapshot and PVE Restic password on 2026-12-18. The saved PVE Restic password was separately verified to match Rotom’s password at the time of preparation. NAS administration credentials, Infisical decryption inputs, and other private inputs are not included by this preparation.
 
-## Run at the replacement PVE console
+## Run the recovery bootstrap at the replacement PVE console
 
 **PVE — Jared executes**
 

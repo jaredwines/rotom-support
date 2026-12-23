@@ -1,6 +1,6 @@
 # PVE Recovery Tooling
 
-This folder contains the candidate operator-run PVE recovery scripts, USB bundle builder, and synthetic tests. The [PVE bootstrap guide](../../../guide/PVE-Bootstrap.md) owns the operator sequence, safety checkpoints, and rehearsal limits.
+This folder contains the candidate operator-run PVE recovery scripts, USB bundle builder, and synthetic tests. The [PVE Recovery guide](../../../guide/PVE-Bootstrap.md) owns the operator sequence, safety checkpoints, and rehearsal limits.
 
 ## Contents
 
@@ -18,7 +18,7 @@ This folder contains the candidate operator-run PVE recovery scripts, USB bundle
 
 ## How to use
 
-Follow [Prepare the USB](../../../guide/PVE-Bootstrap.md#prepare-the-usb-while-rotom-and-secrets-are-available) to verify inputs and build the recovery bundle, then follow [Run at the replacement PVE console](../../../guide/PVE-Bootstrap.md#run-at-the-replacement-pve-console) for the bootstrap command and recovery checkpoints. The USB holds unencrypted credentials; keep it under the owner's control. The helper scripts are invoked by the bootstrap and are not general installation commands.
+Follow [USB Recovery: Prepare the USB](../../../guide/PVE-Bootstrap.md#usb-recovery-prepare-the-usb-while-rotom-and-secrets-are-available) to verify inputs and build the recovery bundle, then follow [Run the recovery bootstrap at the replacement PVE console](../../../guide/PVE-Bootstrap.md#run-the-recovery-bootstrap-at-the-replacement-pve-console) for the bootstrap command and recovery checkpoints. The USB holds unencrypted credentials; keep it under the owner's control. The helper scripts are invoked by the bootstrap and are not general installation commands.
 
 ## Validation and maintenance
 
@@ -46,4 +46,4 @@ A later isolated test on 2026-12-20 continued the combined flow through syntheti
 
 On 2026-12-22, the pinned command in `ONLINE-COMMAND.txt` downloaded and checked its source on fresh test PVE, prompted for actual Bitwarden authentication, and assembled a bundle using verified read-only copies of the PVE Restic repository and Rotom VM archive. The external network interface was removed before installing the real SSH identity. Jared authorized a test-only exception at the separate-client SSH checkpoint. The unmodified bootstrap verified and restored VM 100 stopped and disconnected, staged host files, then stopped at the absent virtual PCI/IOMMU guard. After removing test-incompatible passthrough and booting a minimal isolated shell, the restored Rotom authenticated to the test PVE with its existing `codex-pve` key. The actual Mac, Windows, Fran and intended root clients were not independently tested on that host. The copied sources stayed read-only; no production backup job was changed. Normal guest service health, production activation, direct NAS access and replacement-hardware recovery remain unverified.
 
-Also follow the [RS validation contract](../../../runbook/00-Rotom-Change-Log.md#required-rs-validation). Synthetic tests do not establish real guest health, passthrough, or replacement-hardware recovery. Rebuild and verify the USB after relevant changes using the bootstrap guide; a repository edit does not update the USB.
+Also follow the [RS validation contract](../../../runbook/00-Rotom-Change-Log.md#required-rs-validation). Synthetic tests do not establish real guest health, passthrough, or replacement-hardware recovery. Rebuild and verify the USB after relevant changes using the PVE Recovery guide; a repository edit does not update the USB.
