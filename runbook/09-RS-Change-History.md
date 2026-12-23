@@ -4,6 +4,14 @@
 
 ## Change History
 
+## 2026-12-22 — Record local PVE archive-path rehearsal
+
+- **Files changed:** `guide/PVE-Bootstrap.md`, `internals/tooling/pve-recovery/README.md`, `internals/tooling/pve-recovery/ONLINE-COMMAND.txt`, and this history.
+- **Status:** Verified rehearsal and documentation update.
+- **Changes:** Record that the local VM archive path passed on the current PVE with a synthetic 64 MiB VMA, while preserving the limit that a full online recovery and real Rotom archive restore have not been repeated.
+- **Evidence:** The current USB host snapshot passed the local-source checker while mounted read-only. The synthetic archive restored to temporary VMID 101 on the T-FORCE test SSD; it was confirmed stopped and disconnected with autostart disabled, then removed with its temporary storage definition and test files. Production VM 100 remained running. No production backup or job was changed.
+- **Outstanding:** Refresh and verify the physical recovery USB. A fresh-install recovery with the real Rotom archive and a repeat of the full Bitwarden online path remain unverified.
+
 ## 2026-12-22 — Clarify local PVE recovery drive preparation
 
 - **Documentation:** Add short console steps to identify an external backup drive by model and serial, mount its prepared ext4 partition read-only with journal loading disabled, verify the mount, and find the exact Rotom VM archive. Clarify that the USB quick-start uses the same read-only mount options and that missing local archives should stop for another source.
