@@ -14,10 +14,10 @@ def render(revision, digest):
            + '/internals/tooling/pve-recovery/online-recovery-launcher.sh')
     script = '''set -euo pipefail
 umask 077
-work=$(mktemp -d "${TMPDIR:-/tmp}/pve-online-launcher.XXXXXXXX")
+work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
-curl --fail --location --silent --show-error --proto '=https' --proto-redir '=https' --output "$work/launcher.sh" URL
-printf '%s  %s\\n' SHA256 "$work/launcher.sh" | sha256sum --check --status || { echo "Launcher checksum mismatch" >&2; exit 1; }
+curl -fsSL --proto =https --proto-redir =https -o "$work/launcher.sh" URL
+printf '%s  %s\\n' SHA256 "$work/launcher.sh" | sha256sum -c --status || { echo "Launcher checksum mismatch" >&2; exit 1; }
 bash "$work/launcher.sh"
 '''.replace('URL', shlex.quote(url)).replace('SHA256', shlex.quote(digest))
     return 'bash -c ' + shlex.quote(script)

@@ -22,7 +22,7 @@ with tempfile.TemporaryDirectory(prefix='pve-command-test-') as temp:
     bin_dir = root / 'bin'; bin_dir.mkdir()
     (bin_dir / 'curl').write_text('''#!/bin/sh
 while [ "$#" -gt 0 ]; do
-  if [ "$1" = --output ]; then shift; out=$1; fi
+  if [ "$1" = -o ]; then shift; out=$1; fi
   shift
 done
 cp "$PVE_TEST_LAUNCHER" "$out"

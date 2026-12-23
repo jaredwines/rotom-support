@@ -26,9 +26,9 @@ COMMAND (copy the whole block, including the opening and closing quote):
 
 bash -c 'set -euo pipefail
 umask 077
-work=$(mktemp -d "${TMPDIR:-/tmp}/pve-online-launcher.XXXXXXXX")
+work=$(mktemp -d)
 trap '"'"'rm -rf -- "$work"'"'"' EXIT
-curl --fail --location --silent --show-error --proto '"'"'=https'"'"' --proto-redir '"'"'=https'"'"' --output "$work/launcher.sh" https://raw.githubusercontent.com/jaredwines/rotom-support/96718ca14527843780dccbdb502f01d82b337302/internals/tooling/pve-recovery/online-recovery-launcher.sh
-printf '"'"'%s  %s\n'"'"' 3408b99e039cde21273cf5f65a6669d511ed742f04440a8442f137f816b5c982 "$work/launcher.sh" | sha256sum --check --status || { echo "Launcher checksum mismatch" >&2; exit 1; }
+curl -fsSL --proto =https --proto-redir =https -o "$work/launcher.sh" https://raw.githubusercontent.com/jaredwines/rotom-support/96718ca14527843780dccbdb502f01d82b337302/internals/tooling/pve-recovery/online-recovery-launcher.sh
+printf '"'"'%s  %s\n'"'"' 3408b99e039cde21273cf5f65a6669d511ed742f04440a8442f137f816b5c982 "$work/launcher.sh" | sha256sum -c --status || { echo "Launcher checksum mismatch" >&2; exit 1; }
 bash "$work/launcher.sh"
 '

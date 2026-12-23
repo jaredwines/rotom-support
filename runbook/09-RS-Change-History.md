@@ -6,9 +6,9 @@
 
 ## 2026-12-22 — Publish the compact online recovery command
 
-- **Implemented:** Replace the long copy-and-paste command with a shorter command pinned to launcher commit `96718ca14527843780dccbdb502f01d82b337302` and its independently checked SHA-256. The launcher retains the pinned source archive and its checksum checks.
-- **Files:** `guide/PVE-Bootstrap.md`, `internals/tooling/pve-recovery/ONLINE-COMMAND.txt`, `internals/tooling/pve-recovery/README.md`, `internals/tooling/pve-recovery/START-HERE.txt`, and this change history.
-- **Verified:** The short command rejected a checksum-mismatched launcher; the launcher accepted a matching synthetic source archive and rejected a corrupt archive before setup. The published launcher bytes matched the local file. The earlier full command passed the real-input isolated restore and `codex-pve` check; the shortened launcher has not repeated that real-input flow. Production activation and replacement-hardware recovery remain unverified.
+- **Implemented:** Replace the long copy-and-paste command with a shorter command pinned to launcher commit `96718ca14527843780dccbdb502f01d82b337302` and its independently checked SHA-256. Use concise curl options and the private default `mktemp` directory; preserve both checksum gates and the launcher's pinned source archive.
+- **Files:** `guide/PVE-Bootstrap.md`, `internals/tooling/pve-recovery/ONLINE-COMMAND.txt`, `internals/tooling/pve-recovery/README.md`, `internals/tooling/pve-recovery/START-HERE.txt`, `internals/tooling/pve-recovery/render-online-command.py`, `internals/tooling/pve-recovery/test-online-command.py`, and this change history.
+- **Verified:** The command rejected a checksum-mismatched launcher; the launcher accepted a matching synthetic source archive and rejected a corrupt archive before setup. The published launcher bytes matched the local file, and the saved 537-character command matches the renderer. The earlier full command passed the real-input isolated restore and `codex-pve` check; the shortened launcher has not repeated that real-input flow. Production activation and replacement-hardware recovery remain unverified.
 
 ## 2026-12-22 — Build a compact online recovery launcher
 
