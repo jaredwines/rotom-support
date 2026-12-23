@@ -4,6 +4,12 @@
 
 ## Change History
 
+## 2026-12-22 — Rehearse checksum-pinned online recovery
+
+- **Verified with boundaries:** A fresh isolated PVE test used the independently checked `dba75e6` source archive and actual Bitwarden login to assemble recovery inputs from verified read-only copies of the PVE Restic repository and the December 22 Rotom VM archive. Its temporary internet interface was removed before the real PVE SSH identity was installed. The unchanged bootstrap verified and restored VM 100 stopped and disconnected and staged selected host files, then stopped because the virtual test host lacked the restored PCI device's IOMMU group.
+- **SSH and exception:** Jared approved proceeding past the separate-client `SSH-VERIFIED` checkpoint for this test only; those client logins were not established on this host. After adapting the isolated VM's hardware and booting it into a minimal shell, the restored Rotom used its existing `codex-pve` key to authenticate to the test PVE. This did not test a normal Rotom service boot or production activation.
+- **Preservation:** The production PVE and Rotom remained online; original NAS backups and production jobs were unchanged. The copied sources were read-only, the disposable VMs and bridge were removed, and the T-FORCE test SSD was unmounted. Deleting test files is not secure erasure. The saved online command remains a candidate, and the replacement SSD requires a fresh PVE install before production use.
+
 ## 2026-12-22 — Clarify isolated online rehearsal confirmation
 
 - **Candidate:** Distinguish a separately authorized rehearsal using verified read-only recovery copies from a synthetic-only test. The operator must isolate the private network and disconnect external access before installing the real host SSH identity or starting a recovered guest. The production-offline requirement remains in place.

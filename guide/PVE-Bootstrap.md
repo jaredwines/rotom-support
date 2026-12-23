@@ -51,6 +51,14 @@ Use the checkboxes to keep your place. Keep this guide and the [total-loss guide
 
 **Stop if anything differs or fails.** Keep the console open, record the message, and inspect the partial state using the detailed steps below and the total-loss guide. Do not guess, rerun over a partial VM, overwrite a recovery source, or share passwords and private keys. If isolated guest inspection is still needed, defer activation and follow the manual guide.
 
+## Online alternative
+
+The offline RS copy contains a checksum-pinned candidate command in `internals/tooling/pve-recovery/ONLINE-COMMAND.txt`. Save that complete file on a separate trusted device before the outage. Its source archive and checksum must be independently checked before use; a checksum obtained only alongside the download is not an independent trust source. Keep the recovery USB as the fallback.
+
+On the fresh PVE 9.2 replacement, with the original PVE and Rotom offline and network and NAS access established, run the saved command as root at the console. It downloads and checks the pinned source, prompts for Bitwarden login without displaying the session key, reads the PVE Restic source, and offers a handoff to the same interactive bootstrap. Confirm no backup writer can run during the read-only, no-lock Restic operation. The bootstrap's prompts and all recovery and activation gates above still apply.
+
+The command was rehearsed with real Bitwarden inputs and verified read-only copies of the PVE Restic repository and Rotom VM archive. It restored the VM stopped and disconnected; the virtual test host then correctly stopped at the missing physical PCI/IOMMU guard. A separate minimal boot of that restored VM authenticated to the isolated test PVE using its existing `codex-pve` key. Jared approved a test-only exception to the earlier separate-client SSH checkpoint; Jared's, Fran's, and intended root client logins were not established on that test host. Production activation, normal Rotom service health, the real NAS as the test host's direct source, and the complete flow on replacement hardware remain unverified.
+
 ## Prepare the USB while Rotom and Secrets are available
 
 The prepared USB holds **unencrypted**, owner-authorized copies of the existing PVE SSH host private keys, their public keys, the three users' authorized public keys, and the PVE Restic repository password. The expanded bundle also includes the PVE root SSH private key and additional SSH recovery files. Anyone able to read the USB can copy the private keys and password. Keep the USB under Jared's control. Never commit keys, passwords, or the USB bundle to RS. Rotom's client private key remains in its VM or independent recovery source; it is not installed on PVE.
