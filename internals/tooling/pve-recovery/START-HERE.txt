@@ -1,12 +1,18 @@
-PVE RECOVERY — USB RECOVERY QUICK CHECKLIST
+PVE RECOVERY — USB RECOVERY OFFLINE FALLBACK CHECKLIST
 
 Keep this USB private: it contains unencrypted credentials. It is not the
 PVE installer. Keep the original SSD and all backup sources unchanged.
 Codex runs on Rotom and will be unavailable while Rotom is offline.
+Online Recovery is preferred when internet and private Bitwarden access are
+available. Save the complete root-level ONLINE-COMMAND.txt and its launcher
+checksum on a separate trusted device. Use this USB checklist if either online
+prerequisite is unavailable. Both routes use the same candidate bootstrap and
+recovery gates; neither has completed a full first run on replacement hardware.
 
 BEFORE SHUTDOWN
 [ ] Review the full plan. Verify a separate trusted SSH client, NAS access,
-    credentials, offline instructions, both USB drives, and the exact SSDs.
+    credentials, the saved Online Recovery command and checksum, internet and
+    Bitwarden access, both USB drives, and the exact SSDs.
 [ ] Select a recent Rotom VM backup; verify zstd and VMA. Confirm that the
     replacement storage has room for the VM and headroom.
 [ ] After approval, shut down Rotom and the old PVE. Make sure neither can
@@ -16,13 +22,14 @@ INSTALL AND RUN
 [ ] Install PVE 9.2 on the verified replacement SSD; choose timezone
     America/Los_Angeles. Only when the originals cannot conflict, set vmbr0
     to 192.168.1.68/24, gateway 192.168.1.1, DNS 192.168.1.1.
-[ ] On the replacement PVE physical root console, find and mount this USB:
+[ ] If internet or Bitwarden is unavailable, on the replacement PVE physical
+    root console find and mount this USB:
 
     lsblk -f
     mkdir -p /media/pve-recovery
     mount -t ext4 -o ro,noload,nosuid,nodev,noexec /dev/disk/by-label/PVE_RECOVERY /media/pve-recovery
 
-[ ] Read /media/pve-recovery/pve-recovery/README.md, then run:
+[ ] Read /media/pve-recovery/pve-recovery/README.md, then run the USB fallback:
 
     bash /media/pve-recovery/pve-recovery/pve-bootstrap /media/pve-recovery/pve-recovery
 
@@ -59,7 +66,8 @@ replacement hardware has not yet been rehearsed.
 The complete PVE Recovery guide is pve-recovery/README.md. The offline RS copy is
 pve-recovery/rotom-support.tar: extract it into a new empty directory to read
 guide/PVE-and-Rotom-Total-Loss-Recovery.md and the numbered runbooks.
-For Online Recovery, use the root-level ONLINE-COMMAND.txt and keep a separate
-trusted copy available before the outage; independently save its launcher
-checksum with the command. It offers the NAS PVE Restic repository or the
-prepared PVE host snapshot archive on a read-only local drive.
+For the preferred Online Recovery route, use the separately saved
+ONLINE-COMMAND.txt when internet and private Bitwarden access are available.
+It offers the NAS PVE Restic repository or the prepared PVE host snapshot
+archive on a read-only local drive. Use this USB path when either online
+prerequisite is unavailable.
