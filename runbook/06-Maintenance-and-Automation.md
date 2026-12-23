@@ -22,7 +22,7 @@
 - Treat retired automation and preserved historical evidence as context, not as active scheduling or execution instructions. Review **Outstanding / Needs Verification** before relying on an unverified behavior.
 - AI assistants must leave all Restic and VM backups and their settings alone. Preserve the [Backup Preservation Rule](05-Backup-and-Restore.md#backup-preservation-rule), existing schedules, and the action-point safeguards below.
 
-**Replacement PVE exception:** Jared's operator-run [PVE Recovery bootstrap](../guide/PVE-Bootstrap.md) may activate the specifically reviewed backup schedules and PVE services at its final confirmation. Persistent Restic and weekly maintenance timers can run immediately. This does not permit AI to change live production backup jobs; see [document 05](05-Backup-and-Restore.md#backup-preservation-rule).
+**Replacement PVE exception:** Jared's operator-run [PVE Recovery bootstrap](../guide/PVE-Recovery-Online-and-USB-Methods.md) may activate the specifically reviewed backup schedules and PVE services at its final confirmation. Persistent Restic and weekly maintenance timers can run immediately. This does not permit AI to change live production backup jobs; see [document 05](05-Backup-and-Restore.md#backup-preservation-rule).
 
 ## Start by Task or Symptom
 

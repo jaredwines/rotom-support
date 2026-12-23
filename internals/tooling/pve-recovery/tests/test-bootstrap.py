@@ -23,7 +23,7 @@ with tempfile.TemporaryDirectory(prefix='pve-bootstrap-test-') as name:
     for path in ('internals/tooling/pve-recovery/bootstrap.sh', 'internals/tooling/pve-recovery/build-usb-bundle.py',
                  'internals/tooling/pve-recovery/restore-ssh.py',
                  'internals/tooling/pve-recovery/restore-host.py',
-                 'guide/PVE-Bootstrap.md', 'guide/PVE-and-Rotom-Total-Loss-Recovery.md'):
+                 'guide/PVE-Recovery-Online-and-USB-Methods.md', 'guide/PVE-and-Rotom-Total-Loss-Recovery.md'):
         shutil.copy2(SOURCE / path, repo / path)
     for args in (['git', 'init', '-q'], ['git', 'add', '.'],
                  ['git', '-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid',

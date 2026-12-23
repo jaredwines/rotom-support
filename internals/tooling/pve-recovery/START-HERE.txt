@@ -41,7 +41,7 @@ WHAT TO ENTER
 [ ] Choose NAS or LOCAL for the VM archive. NAS uses the reviewed NFS source;
     ADD-STORAGE appears only if its correct definition is missing. LOCAL needs
     an exact VM 100 archive on a read-only local Linux partition. Identify the
-    drive by model and serial; follow guide/PVE-Bootstrap.md to mount and check
+    drive by model and serial; follow guide/PVE-Recovery-Online-and-USB-Methods.md to mount and check
     it. Do not use the old PVE SSD or this credential-bearing USB for VM data.
 [ ] Select the exact archive and reviewed destination storage ID. Confirm the
     recovery point and available space.

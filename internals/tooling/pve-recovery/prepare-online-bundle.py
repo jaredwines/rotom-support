@@ -126,7 +126,7 @@ def prepare(parent, source_archive, expected_sha, nas_mount=None, local_host_arc
         assets = work / 'assets'; assets.mkdir(mode=0o700)
         for output, source_name in (('pve-bootstrap', 'bootstrap.sh'), ('pve-ssh-recovery', 'restore-ssh.py'), ('pve-host-recovery', 'restore-host.py')):
             shutil.copyfile(source_tools / source_name, assets / output)
-        shutil.copyfile(source / 'guide/PVE-Bootstrap.md', assets / 'README.md')
+        shutil.copyfile(source / 'guide/PVE-Recovery-Online-and-USB-Methods.md', assets / 'README.md')
         with tarfile.open(assets / 'rotom-support.tar', 'w') as archive:
             for path in sorted(source.rglob('*')):
                 if path.is_symlink():

@@ -60,7 +60,7 @@ with tempfile.TemporaryDirectory(prefix='pve-online-test-') as temp:
         source = work / 'source'; source.mkdir(mode=0o700)
         tools = source / 'internals/tooling/pve-recovery'; tools.parent.mkdir(parents=True)
         shutil.copytree(TOOLING, tools, ignore=shutil.ignore_patterns('__pycache__', 'tests'))
-        guide = source / 'guide'; guide.mkdir(); (guide / 'PVE-Bootstrap.md').write_text('synthetic guide')
+        guide = source / 'guide'; guide.mkdir(); (guide / 'PVE-Recovery-Online-and-USB-Methods.md').write_text('synthetic guide')
         return source
     scope['verify'].stage = fake_verify
     fake_package = b'synthetic package'

@@ -132,13 +132,25 @@ require_text "$COMPOSE_GUIDE" '## Start here'
 require_text "$COMPOSE_GUIDE" '## Maintenance and Revalidation Triggers'
 require_text "$COMPOSE_GUIDE" 'does not itself authorize a container lifecycle change or an RS update'
 
-BOOTSTRAP_GUIDE="guide/PVE-Bootstrap.md"
+BOOTSTRAP_GUIDE="guide/PVE-Recovery-Online-and-USB-Methods.md"
 require_text "$BOOTSTRAP_GUIDE" 'Candidate operator-run recovery aid'
 require_text "$BOOTSTRAP_GUIDE" '## Start here'
 require_text "$BOOTSTRAP_GUIDE" '## Maintenance and Revalidation Triggers'
+require_text "$BOOTSTRAP_GUIDE" '# PVE Recovery: Online and USB Methods'
 require_text "$BOOTSTRAP_GUIDE" 'synthetic archive'
 require_text "$BOOTSTRAP_GUIDE" 'does **not** configure the bridge'
 require_text "$BOOTSTRAP_GUIDE" 'The bootstrap checks the address'
+python3 - "$REPO_ROOT/$BOOTSTRAP_GUIDE" <<'PY_CHECK'
+from pathlib import Path
+import re
+import sys
+text = Path(sys.argv[1]).read_text()
+expected = r'\[ONLINE-COMMAND\.txt\]\(\.\./internals/tooling/pve-recovery/ONLINE-COMMAND\.txt\)'
+links = re.findall(expected, text)
+assert len(links) == 6, f'expected six Online Recovery command links; found {len(links)}'
+assert text.count('ONLINE-COMMAND.txt') == 2 * len(links), 'an ONLINE-COMMAND.txt reference is not a direct link'
+assert Path(sys.argv[1]).name == 'PVE-Recovery-Online-and-USB-Methods.md'
+PY_CHECK
 RECOVERY_GUIDE="guide/PVE-and-Rotom-Total-Loss-Recovery.md"
 require_text "$RECOVERY_GUIDE" '## Start here: replacement PVE with a surviving NAS'
 require_text "$RECOVERY_GUIDE" 'do not use `START-AND-ACTIVATE` as an inspection step'

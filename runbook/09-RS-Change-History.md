@@ -4,6 +4,14 @@
 
 ## Change History
 
+## 2026-12-23 — Rename PVE Recovery guide and link Online Recovery command
+
+- **Files changed:** `guide/PVE-Bootstrap.md` → `guide/PVE-Recovery-Online-and-USB-Methods.md`; affected guide and runbook links; PVE recovery bundle inputs and tests; publisher compatibility route; and this history.
+- **Status:** Documentation only.
+- **Changes:** Matched the guide filename to its title, updated current references and recovery bundle validators, and linked every command reference in the guide directly to `ONLINE-COMMAND.txt`. Kept the command file and its pinned launcher/source releases unchanged; preserved the existing public site route with a redirect.
+- **Evidence:** Guide checks, RS lint, publisher source tests and shell syntax, whitespace checks, and all ten PVE recovery synthetic test files passed in the working tree. Tracked-document and runbook checks will be repeated after the committed rename.
+- **Outstanding:** Refresh the physical recovery USB's root instructions, bundled guide, and offline RS archive after the repository update; no full replacement-hardware recovery claim is changed.
+
 ## 2026-12-23 — Clarify PVE Recovery first-run status
 
 - **Files changed:** `runbook/05-Backup-and-Restore.md` and this history.

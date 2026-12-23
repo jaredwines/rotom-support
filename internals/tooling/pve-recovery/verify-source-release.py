@@ -22,7 +22,7 @@ REQUIRED = {
     'internals/tooling/pve-recovery/prepare-bitwarden-inputs.py',
     'internals/tooling/pve-recovery/assemble-host-archive.py',
     'internals/tooling/pve-recovery/assemble-recovery-bundle.py',
-    'guide/PVE-Bootstrap.md',
+    'guide/PVE-Recovery-Online-and-USB-Methods.md',
     'guide/PVE-and-Rotom-Total-Loss-Recovery.md',
 }
 

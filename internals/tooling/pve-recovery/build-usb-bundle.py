@@ -82,13 +82,13 @@ def main():
         names = set(tar.getnames())
         required = {'internals/tooling/pve-recovery/bootstrap.sh', 'internals/tooling/pve-recovery/restore-ssh.py',
                     'internals/tooling/pve-recovery/restore-host.py',
-                    'guide/PVE-Bootstrap.md', 'guide/PVE-and-Rotom-Total-Loss-Recovery.md'}
+                    'guide/PVE-Recovery-Online-and-USB-Methods.md', 'guide/PVE-and-Rotom-Total-Loss-Recovery.md'}
         if not required.issubset(names):
             fail('Committed RS revision lacks required bootstrap files')
     bootstrap = (source_root / 'internals/tooling/pve-recovery/bootstrap.sh').read_bytes()
     ssh_helper = (source_root / 'internals/tooling/pve-recovery/restore-ssh.py').read_bytes()
     host_helper = (source_root / 'internals/tooling/pve-recovery/restore-host.py').read_bytes()
-    guide = (source_root / 'guide/PVE-Bootstrap.md').read_bytes()
+    guide = (source_root / 'guide/PVE-Recovery-Online-and-USB-Methods.md').read_bytes()
     package_source = Path(sys.argv[2]) if len(sys.argv) >= 3 else PACKAGE
     package = package_source.read_bytes()
     if hashlib.sha256(package).hexdigest() != PACKAGE_SHA256:

@@ -185,9 +185,9 @@ require_text 04-NAS-and-Storage.md 'The retired `nginx-proxy-manager` container 
 require_text 01-Rotom-Server-Inventory.md 'for Caddy stopped by a recorded Libraries NAS mount error'
 require_text 05-Backup-and-Restore.md "## Run and Verify Rotom Restic Backup"
 require_text 05-Backup-and-Restore.md "## Complete Infisical Recovery Plan"
-require_text 05-Backup-and-Restore.md "PVE-Bootstrap.md"
-require_text 07-Users-and-Permissions.md "PVE-Bootstrap.md"
-require_text 01-Rotom-Server-Inventory.md "PVE-Bootstrap.md"
+require_text 05-Backup-and-Restore.md "PVE-Recovery-Online-and-USB-Methods.md"
+require_text 07-Users-and-Permissions.md "PVE-Recovery-Online-and-USB-Methods.md"
+require_text 01-Rotom-Server-Inventory.md "PVE-Recovery-Online-and-USB-Methods.md"
 require_text 05-Backup-and-Restore.md "authenticated human sign-in and MFA"
 require_text 01-Rotom-Server-Inventory.md '05-Backup-and-Restore.md#complete-infisical-recovery-plan'
 require_text 02-Docker-Services.md '05-Backup-and-Restore.md#complete-infisical-recovery-plan'
