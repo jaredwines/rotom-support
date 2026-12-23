@@ -20,7 +20,7 @@ INSTALL AND RUN
 
     lsblk -f
     mkdir -p /media/pve-recovery
-    mount -o ro /dev/disk/by-label/PVE_RECOVERY /media/pve-recovery
+    mount -t ext4 -o ro,noload,nosuid,nodev,noexec /dev/disk/by-label/PVE_RECOVERY /media/pve-recovery
 
 [ ] Read /media/pve-recovery/pve-recovery/README.md, then run:
 
@@ -33,8 +33,9 @@ WHAT TO ENTER
     separate trusted clients and verify the existing PVE host fingerprint.
 [ ] Choose NAS or LOCAL for the VM archive. NAS uses the reviewed NFS source;
     ADD-STORAGE appears only if its correct definition is missing. LOCAL needs
-    an exact VM 100 archive on a read-only local Linux drive. Do not use the
-    old PVE SSD or this credential-bearing USB for guest backup data.
+    an exact VM 100 archive on a read-only local Linux partition. Identify the
+    drive by model and serial; follow guide/PVE-Bootstrap.md to mount and check
+    it. Do not use the old PVE SSD or this credential-bearing USB for VM data.
 [ ] Select the exact archive and reviewed destination storage ID. Confirm the
     recovery point and available space.
 [ ] RESTORE: after reviewing the selection, confirm. The script verifies the

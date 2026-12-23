@@ -4,6 +4,13 @@
 
 ## Change History
 
+## 2026-12-22 — Clarify local PVE recovery drive preparation
+
+- **Documentation:** Add short console steps to identify an external backup drive by model and serial, mount its prepared ext4 partition read-only with journal loading disabled, verify the mount, and find the exact Rotom VM archive. Clarify that the USB quick-start uses the same read-only mount options and that missing local archives should stop for another source.
+- **Files:** `guide/PVE-Bootstrap.md`, `internals/tooling/pve-recovery/START-HERE.txt`, and this history.
+- **Evidence and limits:** The active host exposes only its 100 GiB QEMU system disk; `vma` and `qmrestore` are unavailable here. No disposable PVE disk or recovery USB is connected, so neither local restore rehearsal nor physical USB refresh could be done in this pass. No production backup or disk was touched.
+- **Outstanding:** Complete isolated local-host-snapshot and local-VM restore rehearsals, then refresh and verify the physical USB and its offline copy when the test disk and USB are connected.
+
 ## 2026-12-22 — Add local sources to PVE Recovery
 
 - **Candidate implemented:** Offer NAS or a read-only local host snapshot for Online Recovery, and NAS or a read-only local VM archive in the shared bootstrap. Validate local files, device-backed filesystem, read-only mount state, expected names and host archive contents. Preserve the Restic no-lock and no-writer checks for NAS access. Document source selection and keep guest backup data separate from the credential-bearing recovery USB.

@@ -24,7 +24,7 @@ Use the checkboxes to keep your place. Keep this guide and the [total-loss guide
 
 ### Before shutdown
 
-- [ ] Review the full plan. Verify a separate trusted SSH client, NAS access, credentials, and offline instructions.
+- [ ] Review the full plan. Verify a separate trusted SSH client, credentials and offline instructions, and confirm NAS access or the verified local source drives and archive paths.
 - [ ] Verify the installer and recovery USB. Identify the original SSD and the replacement SSD by model and serial number; preserve the original unchanged.
 - [ ] Select a recent Rotom VM backup from NAS or a separate data-only drive; verify its zstd and VMA streams. Confirm the replacement's planned VM storage has enough capacity and headroom. Keep any local source drive read-only and do not use the original PVE SSD.
 - [ ] Shut down Rotom and the original PVE only after the plan is approved. Prevent both from returning before reusing their network identities.
@@ -124,9 +124,32 @@ The script checks the empty-host condition, backed-up key pairs, account and SSH
 
 Test Jared, Fran, `codex`, and intended root access from appropriate separate trusted clients and confirm the existing host fingerprint before entering `SSH-VERIFIED`. If access fails, keep the console open; restore the exact saved host-key files from the printed rollback directory, validate `sshd -t`, reload SSH, and investigate the `root-ssh/` backup and its manifest before continuing. The host-key rollback alone does not undo root SSH changes. Do not paste credentials or private keys into a chat or evidence log.
 
-### ADD-STORAGE — verify NAS storage
+### Choose the VM archive source
 
 Choose `NAS` or `LOCAL` after `SSH-VERIFIED`. NAS verifies the PVE address, adds or checks the exact NFS storage definition, checks its live source, protocol and client address, and lists VM 100 archives. The `ADD-STORAGE` prompt appears if the definition needs to be added. LOCAL asks for the full path to an exact VM 100 `.vma.zst` archive on a read-only local Linux partition. It does not mount, format, or change the drive. Never select the original PVE SSD or the credential-bearing recovery USB as a guest backup drive. The script rejects writable, network, symlinked, LVM and unexpected filesystem sources. Both sources are fully checked before restore.
+
+#### Prepare a local VM backup drive
+
+Use an already prepared ext4 data partition. Keep the original PVE SSD disconnected. At the PVE console, identify the backup drive by model, serial number, size, and partition before mounting it. Never select a device from its `/dev/sdX` name alone or use a PVE LVM volume.
+
+**PVE — Jared executes**
+
+```bash
+lsblk -e7 -o NAME,PATH,SIZE,MODEL,SERIAL,TRAN,TYPE,FSTYPE,LABEL,RO,MOUNTPOINTS
+```
+
+After matching the device and partition to the external drive, substitute its exact `/dev/disk/by-id/...-partN` path below. The mount is read-only and disables ext4 journal loading. If the mount path already exists, stop and inspect it before proceeding.
+
+**PVE — Jared executes**
+
+```bash
+mkdir -m 0755 /mnt/pve-recovery-source
+mount -t ext4 -o ro,noload,nosuid,nodev,noexec /dev/disk/by-id/EXACT-DRIVE-PARTITION /mnt/pve-recovery-source
+findmnt -T /mnt/pve-recovery-source -o TARGET,SOURCE,FSTYPE,OPTIONS
+find /mnt/pve-recovery-source -type f -name 'vzdump-qemu-100-*.vma.zst' -print
+```
+
+Check that `findmnt` shows the intended partition, `ext4`, and `ro`. Choose the exact archive path from the `find` output and enter that full path when the bootstrap asks for the local archive. If no archive appears, stop and choose NAS or inspect the source drive. The bootstrap checks the file and archive streams again. It does not mount or unmount the drive. Keep the drive connected until restore completes.
 
 ### Select the archive and destination; confirm RESTORE
  Select the exact archive and destination after checking capacity and the incident's recovery point. The script requires the documented single NIC/MAC/bridge; a different configuration stops for manual review. After `RESTORE`, it verifies the full archive stream, restores VM 100 stopped, disables its automatic startup, disconnects its NIC, and verifies those settings. If a restore fails, preserve any partial VM and volumes for inspection; do not rerun over them or delete them blindly.
