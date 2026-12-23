@@ -4,6 +4,12 @@
 
 ## Change History
 
+## 2026-12-22 — Build a compact online recovery launcher
+
+- **Candidate implemented:** Add a small online launcher with its source commit and archive checksum pinned internally. Change the command renderer to download and verify the launcher before running it; keep the previously rehearsed full command as the current `ONLINE-COMMAND.txt` until the shortened form is separately pinned and tested.
+- **Files:** `internals/tooling/pve-recovery/online-recovery-launcher.sh`, `internals/tooling/pve-recovery/render-online-command.py`, `internals/tooling/pve-recovery/test-online-command.py`, `internals/tooling/pve-recovery/test-online-launcher.py`, and `internals/tooling/pve-recovery/README.md`.
+- **Verified with synthetic fixtures:** `test-online-command.py` confirmed that a mismatched launcher checksum blocks execution; `test-online-launcher.py` confirmed that a valid pinned source reaches the fixture setup and a corrupt source is rejected before setup. Real credentials and production recovery were not exercised.
+
 ## 2026-12-22 — Align PVE recovery names
 
 - **Documentation only:** Use **PVE Recovery** for the overall process and **USB Recovery** and **Online Recovery** for its methods across the guide, task routes, and recovery-tooling README. Keep `START-HERE.txt` and `ONLINE-COMMAND.txt` as the visible entry-point filenames; retain existing script names and the guide path to preserve working references.
