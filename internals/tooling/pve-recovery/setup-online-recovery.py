@@ -86,7 +86,8 @@ def setup(source_archive, expected, confirm=True):
     preflight()
     if confirm:
         print('Confirm the original PVE and Rotom are offline before using their production network identities.')
-        print('For a rehearsal, confirm the NAS and network are isolated and synthetic.')
+        print('For a separately authorized rehearsal, isolate the private network and use synthetic sources or verified read-only copies.')
+        print('Disconnect external access before installing the real host SSH identity or starting a recovered guest.')
         if input('Type ISOLATED-OR-OFFLINE after checking, or anything else to stop: ') != 'ISOLATED-OR-OFFLINE':
             raise RuntimeError('Isolation or offline confirmation is required')
     work = Path(tempfile.mkdtemp(prefix='pve-online-setup-', dir='/run'))

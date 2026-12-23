@@ -4,6 +4,11 @@
 
 ## Change History
 
+## 2026-12-22 — Clarify isolated online rehearsal confirmation
+
+- **Candidate:** Distinguish a separately authorized rehearsal using verified read-only recovery copies from a synthetic-only test. The operator must isolate the private network and disconnect external access before installing the real host SSH identity or starting a recovered guest. The production-offline requirement remains in place.
+- **Limit:** The rehearsal confirmation is operator-supplied; the prompt alone does not establish network isolation, source immutability or recovery success.
+
 ## 2026-12-22 — Prepare a checksum-verified online recovery command
 
 - **Candidate:** Render one console command pinned to an exact RS commit and independently verified archive SHA-256. Change the temporary online setup to prompt for Bitwarden login and pass the private session directly to the existing bundle preparer without printing it; preserve the bootstrap's existing checkpoints and the operator-run backup boundary.
