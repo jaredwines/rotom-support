@@ -7,10 +7,10 @@
 ## 2026-12-23 — Set PVE Recovery method order
 
 - **Files changed:** `guide/PVE-Bootstrap.md`, `guide/PVE-and-Rotom-Total-Loss-Recovery.md`, `guide/README.md`, `runbook/05-Backup-and-Restore.md`, `internals/tooling/pve-recovery/README.md`, `internals/tooling/pve-recovery/START-HERE.txt`, `internals/tooling/pve-recovery/ONLINE-COMMAND.txt`, and this history.
-- **Status:** Documentation only; the physical USB copies require refresh after publication.
+- **Status:** Published; physical USB instructions and offline RS archive refreshed and verified.
 - **Changes:** Set Online Recovery as the preferred method when internet and private Bitwarden access are available, with USB Recovery as the offline fallback. Kept both routes' shared bootstrap, prompts, activation gates, and fresh-hardware test limits explicit.
-- **Evidence:** Started from clean commit `8e030a2`; inspected the current source files and affected recovery paths. Runbook, document-link, guide, recovery, publisher, and rendered-preview checks passed. No bootstrap code, pinned command block, credentials, or recovery data changed.
-- **Outstanding:** Refresh and verify the physical USB's two root instructions, bundled guide, and offline RS archive after publication. The full current Online Recovery and USB bootstrap runs on fresh replacement hardware remain unverified.
+- **Evidence:** Started from clean commit `8e030a2`; inspected the current source files and affected recovery paths. Runbook, document-link, guide, recovery, publisher, and rendered-preview checks passed. After publication, refreshed and verified the physical USB's two root instructions, bundled guide, and offline RS archive; all 290 other USB files, including the prepared host snapshot and credential entries, matched their pre-update SHA-256 manifest. No bootstrap code, pinned command block, credentials, or recovery data changed.
+- **Outstanding:** The full current Online Recovery and USB bootstrap runs on fresh replacement hardware remain unverified.
 
 ## 2026-12-22 — Group PVE Recovery tests
 
