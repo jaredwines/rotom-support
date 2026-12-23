@@ -4,6 +4,14 @@
 
 ## Change History
 
+## 2026-12-22 — Reorganize PVE Recovery tooling index
+
+- **Files changed:** `internals/tooling/pve-recovery/README.md` and this history.
+- **Status:** Documentation only.
+- **Changes:** Reorganized the README into operator entry points, recovery and online components, tests, and rehearsal evidence. Kept script names and paths unchanged so the pinned launcher and USB layout remain stable.
+- **Evidence:** Started from clean RS commit `6527c6e`; no recovery code, command pins, or runtime paths changed.
+- **Outstanding:** Refresh the USB's embedded Rotom Support archive after this commit so its offline tooling index matches RS.
+
 ## 2026-12-22 — Rehearse real local PVE restore and SSH
 
 - **Files changed:** `guide/PVE-Bootstrap.md`, `internals/tooling/pve-recovery/README.md`, `internals/tooling/pve-recovery/ONLINE-COMMAND.txt`, and this history.
