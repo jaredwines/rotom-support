@@ -4,6 +4,14 @@
 
 ## Change History
 
+## 2026-12-22 — Rehearse real local PVE restore and SSH
+
+- **Files changed:** `guide/PVE-Bootstrap.md`, `internals/tooling/pve-recovery/README.md`, `internals/tooling/pve-recovery/ONLINE-COMMAND.txt`, and this history.
+- **Status:** Verified isolated rehearsal and documentation update.
+- **Changes:** Record the real Rotom archive restore and existing `codex-pve` key check over an isolated private bridge, while preserving the distinction from a full fresh-PVE bootstrap and current Online Recovery run.
+- **Evidence:** Copied the exact 2026-12-22 NAS archive to the T-FORCE test SSD; the NAS source size and timestamp stayed unchanged. Zstandard and VMA checks passed. Direct `qmrestore` restored temporary VMID 101. After reviewing hardware, removed passthrough from the test copy, disabled autostart, and attached its NIC only to an ephemeral bridge with no physical uplink. The existing `codex-pve` key authenticated to the current PVE SSH service with strict checking of the saved PVE host key. Removed the test VM, copied archive, temporary storage, bridge, and mount. Production VM 100 remained running and no backup job was changed.
+- **Outstanding:** The bootstrap's local-source prompts, the full online flow with the current release, and a fresh replacement-PVE bootstrap remain unverified; production activation is not authorized by this rehearsal.
+
 ## 2026-12-22 — Record local PVE archive-path rehearsal
 
 - **Files changed:** `guide/PVE-Bootstrap.md`, `internals/tooling/pve-recovery/README.md`, `internals/tooling/pve-recovery/ONLINE-COMMAND.txt`, and this history.

@@ -18,12 +18,13 @@ review hardware and complete the isolation gates before activation.
 
 The short command and launcher passed synthetic checksum tests. The earlier
 full command using an older source release passed an isolated real-input
-restore and Rotom-to-PVE SSH check. The local VM archive path also passed a
-current-PVE rehearsal using a synthetic 64 MiB VMA; its temporary VM was
-stopped, disconnected, and removed. The real Rotom archive has not been
-restored through this local path, and the full online flow has not been
-repeated with the real archive. Production activation and replacement-hardware
-recovery remain unverified.
+restore and Rotom-to-PVE SSH check. The local restore path passed a
+current-PVE rehearsal using the real 2026-12-22 Rotom archive: the archive
+passed Zstandard and VMA checks, restored to a temporary VM, and its existing
+`codex-pve` key authenticated to PVE over an isolated bridge after passthrough
+was removed from the test copy. The test VM and copied archive were removed.
+The full online flow has not been repeated with the current source release or
+on a fresh replacement PVE. Production activation remains unverified.
 
 COMMAND (copy the whole block, including the opening and closing quote):
 
