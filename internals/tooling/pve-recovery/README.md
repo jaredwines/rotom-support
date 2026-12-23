@@ -1,6 +1,6 @@
 # PVE Recovery: Tools and Validation
 
-This folder contains the PVE recovery implementation, USB bundle builder, and tests. The [PVE Recovery guide](../../../guide/PVE-Recovery-Online-and-USB-Methods.md) owns the operator sequence, safety gates, and rehearsal limits. The scripts are recovery components, not general installation commands. The USB bundle contains unencrypted credentials and must stay under the owner's control.
+This folder contains the PVE recovery implementation, USB bundle builder, and tests. The [PVE Recovery guide's start path](../../../guide/PVE-Recovery-Online-and-USB-Methods.md#start-here) owns the operator sequence, safety gates, and rehearsal limits. The scripts are recovery components, not general installation commands. The USB bundle contains unencrypted credentials and must stay under the owner's control.
 
 ## Operator entry points
 
@@ -10,7 +10,7 @@ This folder contains the PVE recovery implementation, USB bundle builder, and te
 | [START-HERE.txt](START-HERE.txt) | USB Recovery offline-fallback checklist for the replacement PVE console. |
 | [bootstrap.sh](bootstrap.sh) | Interactive recovery flow shared by USB and Online Recovery. Follow the guide and prompts; do not run it as a general PVE installer. |
 
-Keep these filenames and locations easy to find. The Online Recovery launcher path and checksum are pinned in `ONLINE-COMMAND.txt`.
+Keep these filenames and locations easy to find. The Online Recovery launcher path and checksum are pinned in [ONLINE-COMMAND.txt](ONLINE-COMMAND.txt).
 
 ## Recovery and bundle components
 
@@ -33,7 +33,7 @@ Keep these filenames and locations easy to find. The Online Recovery launcher pa
 | [setup-online-recovery.py](setup-online-recovery.py) | Sets up temporary tools in executable tmpfs, obtains the pinned temporary Bitwarden CLI, privately captures login, and starts bundle preparation. A fresh PVE 9.2 rehearsal found `/run` mounted `noexec`, so these tools cannot run directly there. The setup still requires a trusted source, internet, operator authentication, and the existing isolation checks. |
 | [prepare-online-bundle.py](prepare-online-bundle.py) | Verifies source and packages, stages inputs, and assembles the bundle. It offers either the expected read-only NAS Restic repository or the prepared host archive on a read-only local partition. The NAS path uses Restic without a lock and requires confirming that no repository writer can run. LVM sources are rejected to avoid duplicate PVE volume-group conflicts. |
 
-`ONLINE-COMMAND.txt` holds the current launcher and source pins. Online Recovery is preferred when internet and private Bitwarden access are available; USB Recovery is its offline fallback. Synthetic checksum tests pass. A direct local restore of the real archive and an existing `codex-pve` SSH check passed on current PVE. The earlier full online preparation used an older source release; neither the current full Online Recovery flow nor the USB bootstrap has completed a full first run on fresh replacement hardware.
+[ONLINE-COMMAND.txt](ONLINE-COMMAND.txt) holds the current launcher and source pins. Online Recovery is preferred when internet and private Bitwarden access are available; USB Recovery is its offline fallback. Synthetic checksum tests pass. A direct local restore of the real archive and an existing `codex-pve` SSH check passed on current PVE. The earlier full online preparation used an older source release; neither the current full Online Recovery flow nor the USB bootstrap has completed a full first run on fresh replacement hardware.
 
 ## Tests
 
@@ -54,4 +54,4 @@ The host test includes synthetic assembly and refusal cases. The combined synthe
 - On 2026-12-22, the earlier full command used actual Bitwarden authentication and verified read-only copies of the PVE Restic repository and Rotom VM archive on a fresh test PVE. The unmodified bootstrap restored VM 100 stopped and disconnected and staged host files, then stopped at the absent virtual PCI/IOMMU guard. After test-incompatible passthrough was removed and a minimal isolated shell booted, the existing `codex-pve` key authenticated to the test PVE. The actual Mac, Windows, Fran, and intended root clients were not independently tested on that host; normal guest health, activation, direct NAS access, and replacement hardware remain unverified.
 - Also on 2026-12-22, the actual prepared host snapshot on the recovery USB passed its local-source check while mounted read-only. The real Rotom VM archive passed Zstandard and VMA checks, was restored with direct `qmrestore` to a temporary VM on the T-FORCE, and its existing `codex-pve` key authenticated to current PVE over a private bridge with no physical uplink. The test copy's PCI and USB passthrough were removed first; the temporary VM and copied archive were removed afterward. This did not exercise the bootstrap's local-source prompts or the current full Online Recovery flow on fresh PVE.
 
-For the complete operator sequence and current recovery limits, use the [PVE Recovery guide](../../../guide/PVE-Recovery-Online-and-USB-Methods.md). For required repository checks, use the [RS maintenance contract](../../../runbook/00-Rotom-Change-Log.md#required-rs-validation). Repository changes do not automatically update the recovery USB; refresh and verify it when an affected recovery file changes.
+For the complete operator sequence and current recovery limits, use the [PVE Recovery guide's start path](../../../guide/PVE-Recovery-Online-and-USB-Methods.md#start-here). For required repository checks, use the [RS maintenance contract](../../../runbook/00-Rotom-Change-Log.md#required-rs-validation). Repository changes do not automatically update the recovery USB; refresh and verify it when an affected recovery file changes.

@@ -4,6 +4,14 @@
 
 ## Change History
 
+## 2026-12-23 — Audit PVE Recovery links
+
+- **Files changed:** `guide/PVE-Recovery-Online-and-USB-Methods.md`, `guide/PVE-and-Rotom-Total-Loss-Recovery.md`, `guide/Editing-Docker-Compose.md`, `internals/tooling/pve-recovery/README.md`, `runbook/01-Rotom-Server-Inventory.md`, `runbook/05-Backup-and-Restore.md`, `runbook/06-Maintenance-and-Automation.md`, `runbook/07-Users-and-Permissions.md`, and this history.
+- **Status:** Documentation only.
+- **Changes:** Added direct links to the online command, USB checklist source, recovery preparation steps, and the relevant total-loss phase gates. Tightened task-router links to land at the applicable guide section.
+- **Evidence:** `test-rs-docs` checked 31 documents and 535 local links; guide and runbook suites, `rs lint`, and `git diff --check` passed. The recovery guide preview passed before the final runbook-only link adjustment.
+- **Outstanding:** Refresh the USB bundle's guide and offline RS archive after publication. Full Online Recovery and USB bootstrap runs on fresh replacement hardware remain unverified.
+
 ## 2026-12-23 — Rename PVE Recovery guide and link Online Recovery command
 
 - **Files changed:** `guide/PVE-Bootstrap.md` → `guide/PVE-Recovery-Online-and-USB-Methods.md`; `guide/README.md`, `guide/Editing-Docker-Compose.md`, `guide/PVE-and-Rotom-Total-Loss-Recovery.md`; `internals/publisher/sync`, `internals/publisher/test-publisher.py`; `internals/tooling/pve-recovery/README.md`, `START-HERE.txt`, `build-usb-bundle.py`, `prepare-online-bundle.py`, `verify-source-release.py`, `tests/test-bootstrap.py`, `tests/test-online-bundle.py`; `internals/tooling/repository/test-guides`, `test-rr-runbooks`; `runbook/01-Rotom-Server-Inventory.md`, `05-Backup-and-Restore.md`, `06-Maintenance-and-Automation.md`, `07-Users-and-Permissions.md`; and this history.
