@@ -4,6 +4,12 @@
 
 ## Change History
 
+## 2026-12-22 — Publish the compact online recovery command
+
+- **Implemented:** Replace the long copy-and-paste command with a shorter command pinned to launcher commit `96718ca14527843780dccbdb502f01d82b337302` and its independently checked SHA-256. The launcher retains the pinned source archive and its checksum checks.
+- **Files:** `guide/PVE-Bootstrap.md`, `internals/tooling/pve-recovery/ONLINE-COMMAND.txt`, `internals/tooling/pve-recovery/README.md`, `internals/tooling/pve-recovery/START-HERE.txt`, and this change history.
+- **Verified:** The short command rejected a checksum-mismatched launcher; the launcher accepted a matching synthetic source archive and rejected a corrupt archive before setup. The published launcher bytes matched the local file. The earlier full command passed the real-input isolated restore and `codex-pve` check; the shortened launcher has not repeated that real-input flow. Production activation and replacement-hardware recovery remain unverified.
+
 ## 2026-12-22 — Build a compact online recovery launcher
 
 - **Candidate implemented:** Add a small online launcher with its source commit and archive checksum pinned internally. Change the command renderer to download and verify the launcher before running it; keep the previously rehearsed full command as the current `ONLINE-COMMAND.txt` until the shortened form is separately pinned and tested.

@@ -1,33 +1,34 @@
-PVE RECOVERY — ONLINE RECOVERY COMMAND (CANDIDATE)
+PVE RECOVERY — ONLINE RECOVERY COMMAND (SHORT LAUNCHER)
 
-Save this complete file on a separate trusted device before the outage. This
-command is pinned to an exact source release and the independently checked
-SHA-256 below. Do not obtain the command and checksum only from the same
-untrusted download during recovery.
+Save this complete file on a separate trusted device before the outage. The
+command verifies the launcher SHA-256 below before running it. The launcher
+then downloads and verifies its separately pinned recovery-source archive.
+Keep this command and checksum independent of the download source.
 
-Release: dba75e65f3956fcc8939f0da18ee28290cae746e
-Archive SHA-256: ac4950ac5d62a6c7b3e3a0f60d16793720b5b31698822ad45538b891f5ea7d45
+Launcher commit: 96718ca14527843780dccbdb502f01d82b337302
+Launcher SHA-256: 3408b99e039cde21273cf5f65a6669d511ed742f04440a8442f137f816b5c982
+Recovery-source commit: dba75e65f3956fcc8939f0da18ee28290cae746e
+Recovery-source SHA-256: ac4950ac5d62a6c7b3e3a0f60d16793720b5b31698822ad45538b891f5ea7d45
 
 Use only on the fresh, empty PVE 9.2 replacement after the original PVE and
 Rotom are offline and cannot conflict. Configure network and NAS access first;
 keep the physical console open and the recovery USB available as a fallback.
-Run the entire command below as root. Follow the prompts and the full recovery
-guides; review hardware and complete the isolation gates before activation.
+Run the entire command below as root. Follow the prompts and recovery guides;
+review hardware and complete the isolation gates before activation.
 
-The candidate passed an isolated real-copy restore and Rotom-to-PVE SSH check,
-with a test-only SSH-checkpoint exception and a missing virtual IOMMU device.
-Production activation and full replacement-hardware recovery remain untested.
+The short command and launcher passed synthetic checksum tests. The earlier
+full command using the same recovery-source release passed an isolated real-
+input restore and Rotom-to-PVE SSH check. The shortened launcher has not
+repeated that real-input flow. Production activation and replacement-hardware
+recovery remain unverified.
 
-COMMAND (copy the entire bash command, including its opening and closing quote):
+COMMAND (copy the whole block, including the opening and closing quote):
 
 bash -c 'set -euo pipefail
 umask 077
-test "$(id -u)" -eq 0 || { echo "Run at the fresh PVE root console" >&2; exit 1; }
-work=$(mktemp -d /tmp/pve-online-source.XXXXXXXX)
+work=$(mktemp -d "${TMPDIR:-/tmp}/pve-online-launcher.XXXXXXXX")
 trap '"'"'rm -rf -- "$work"'"'"' EXIT
-curl --fail --location --silent --show-error --proto '"'"'=https'"'"' --proto-redir '"'"'=https'"'"' --output "$work/source.tar.gz" https://github.com/jaredwines/rotom-support/archive/dba75e65f3956fcc8939f0da18ee28290cae746e.tar.gz
-printf '"'"'%s  %s\n'"'"' ac4950ac5d62a6c7b3e3a0f60d16793720b5b31698822ad45538b891f5ea7d45 "$work/source.tar.gz" | sha256sum --check --status || { echo "Source checksum mismatch" >&2; exit 1; }
-mkdir -m 700 "$work/source"
-tar -xzf "$work/source.tar.gz" --strip-components=1 -C "$work/source"
-python3 "$work/source/internals/tooling/pve-recovery/setup-online-recovery.py" "$work/source.tar.gz" ac4950ac5d62a6c7b3e3a0f60d16793720b5b31698822ad45538b891f5ea7d45
+curl --fail --location --silent --show-error --proto '"'"'=https'"'"' --proto-redir '"'"'=https'"'"' --output "$work/launcher.sh" https://raw.githubusercontent.com/jaredwines/rotom-support/96718ca14527843780dccbdb502f01d82b337302/internals/tooling/pve-recovery/online-recovery-launcher.sh
+printf '"'"'%s  %s\n'"'"' 3408b99e039cde21273cf5f65a6669d511ed742f04440a8442f137f816b5c982 "$work/launcher.sh" | sha256sum --check --status || { echo "Launcher checksum mismatch" >&2; exit 1; }
+bash "$work/launcher.sh"
 '

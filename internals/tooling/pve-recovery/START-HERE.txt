@@ -56,3 +56,6 @@ replacement hardware has not yet been rehearsed.
 The complete PVE Recovery guide is pve-recovery/README.md. The offline RS copy is
 pve-recovery/rotom-support.tar: extract it into a new empty directory to read
 guide/PVE-and-Rotom-Total-Loss-Recovery.md and the numbered runbooks.
+For Online Recovery, use the root-level ONLINE-COMMAND.txt and keep a separate
+trusted copy available before the outage; independently save its launcher
+checksum with the command.
