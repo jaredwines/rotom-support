@@ -69,8 +69,6 @@ def require_no_child_mounts(work):
 def preflight():
     if os.geteuid() != 0 or not sys.stdin.isatty() or not sys.stdout.isatty():
         raise RuntimeError('Run as root at the interactive PVE console')
-    if not shutil.which('mount.nfs'):
-        raise RuntimeError('NFS client tools are not available')
     if not shutil.which('pveversion') or not command(['pveversion'], text=True).startswith('pve-manager/9.2.'):
         raise RuntimeError('This candidate requires PVE 9.2')
     import json
@@ -82,7 +80,7 @@ def preflight():
         raise RuntimeError('/run must be tmpfs')
 
 
-def setup(source_archive, expected, confirm=True):
+def setup(source_archive, expected, confirm=True, source_mode=None, local_host_archive=None):
     preflight()
     if confirm:
         print('Confirm the original PVE and Rotom are offline before using their production network identities.')
@@ -114,15 +112,36 @@ def setup(source_archive, expected, confirm=True):
         version = command([str(cli), '--version'], text=True, env=env).strip()
         if version != '2026.11.2':
             raise RuntimeError('Bitwarden CLI version differs')
-        mountpoint = work / 'nas'; mountpoint.mkdir(mode=0o700)
-        # The private mountpoint was created above; never unmount a pre-existing mount.
-        mount_attempted = True
-        command(['mount', '-t', 'nfs', '-o', 'ro,nosuid,nodev,noexec,vers=4.1', online.host.RESTIC_SOURCE, str(mountpoint)])
-        online.check_mount(mountpoint)
+        if source_mode is None:
+            print('\nChoose PVE host recovery source:')
+            print('1. NAS PVE Restic repository (read-only; confirm no writers)')
+            print('2. Existing PVE host snapshot archive on a read-only local drive')
+            source_mode = input('Enter 1 or 2: ').strip()
+        if source_mode == '1':
+            if not shutil.which('mount.nfs'):
+                raise RuntimeError('NFS client tools are not available for the NAS source')
+            mountpoint = work / 'nas'; mountpoint.mkdir(mode=0o700)
+            # The private mountpoint was created above; never unmount a pre-existing mount.
+            mount_attempted = True
+            command(['mount', '-t', 'nfs', '-o', 'ro,nosuid,nodev,noexec,vers=4.1', online.host.RESTIC_SOURCE, str(mountpoint)])
+            online.check_mount(mountpoint)
+        elif source_mode == '2':
+            if local_host_archive is None:
+                print('Mount the data drive read-only before continuing. Do not connect the old PVE SSD.')
+                local_host_archive = input('Full path to pve-restic-staging-c5476883.tar: ').strip()
+            # Validate now, before the vault login; the preparer validates it again.
+            online.check_local_host_archive(local_host_archive)
+            mountpoint = None
+        else:
+            raise RuntimeError('Choose 1 for NAS or 2 for a local host snapshot')
         parent = work / 'private'; parent.mkdir(mode=0o700)
-        print('\nTemporary CLI and read-only NAS mount are ready.')
+        print('\nTemporary CLI and selected read-only host source are ready.')
         env['BW_SESSION'] = login_cli(cli, env)
-        args = ['python3', str(tools / 'prepare-online-bundle.py'), str(parent), str(source_archive), expected, str(mountpoint)]
+        args = ['python3', str(tools / 'prepare-online-bundle.py'), str(parent), str(source_archive), expected]
+        if source_mode == '1':
+            args.extend(['--nas', str(mountpoint)])
+        else:
+            args.extend(['--local-host-archive', str(local_host_archive)])
         print('The temporary bundle is available during the interactive recovery only.')
         print('The preparer offers an explicit bootstrap handoff; its existing checkpoints still apply.', flush=True)
         rc = subprocess.run(args, env=env).returncode

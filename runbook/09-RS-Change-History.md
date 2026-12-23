@@ -4,6 +4,13 @@
 
 ## Change History
 
+## 2026-12-22 — Add local sources to PVE Recovery
+
+- **Candidate implemented:** Offer NAS or a read-only local host snapshot for Online Recovery, and NAS or a read-only local VM archive in the shared bootstrap. Validate local files, device-backed filesystem, read-only mount state, expected names and host archive contents. Preserve the Restic no-lock and no-writer checks for NAS access. Document source selection and keep guest backup data separate from the credential-bearing recovery USB.
+- **Files:** `guide/PVE-Bootstrap.md`, `internals/tooling/pve-recovery/bootstrap.sh`, `internals/tooling/pve-recovery/prepare-online-bundle.py`, `internals/tooling/pve-recovery/setup-online-recovery.py`, their focused tests and README, `START-HERE.txt`, and this history.
+- **Verified:** Online setup and bundle tests pass with synthetic sources; read-only host archive validation rejects writable mounts; bootstrap passes `bash -n`. The local VM archive branch has not yet run on PVE, and the physical USB is not connected. Online command pins and offline USB materials require a follow-up refresh after this candidate is committed.
+- **Outstanding:** Rehearse both local-source restore paths on disposable isolated PVE with verified read-only copies, publish and pin the tested source release, and refresh and verify the physical recovery USB when connected.
+
 ## 2026-12-22 — Publish the compact online recovery command
 
 - **Implemented:** Replace the long copy-and-paste command with a shorter command pinned to launcher commit `96718ca14527843780dccbdb502f01d82b337302` and its independently checked SHA-256. Use concise curl options and the private default `mktemp` directory; preserve both checksum gates and the launcher's pinned source archive.

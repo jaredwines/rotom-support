@@ -42,6 +42,7 @@ with tempfile.TemporaryDirectory(prefix='pve-setup-test-') as temp:
     root = Path(temp); original_mkdtemp = tempfile.mkdtemp
     m['require_no_child_mounts'](root)
     scope['preflight'] = lambda: None
+    scope['shutil'].which = lambda name: '/usr/bin/' + name
     scope['tempfile'].mkdtemp = lambda prefix, dir: original_mkdtemp(prefix=prefix, dir=root)
     def fake_stage(archive, checksum, work):
         source = work / 'verified-source'; tools = source / 'internals/tooling/pve-recovery'; tools.parent.mkdir(parents=True)
@@ -49,6 +50,7 @@ with tempfile.TemporaryDirectory(prefix='pve-setup-test-') as temp:
         return source
     scope['online'].verify.stage = fake_stage
     scope['online'].check_mount = lambda path: None
+    scope['online'].check_local_host_archive = lambda path: Path(path)
     scope['get_cli'] = lambda: b'synthetic executable'
     def command(args, **kwargs):
         if args[-1] == '--version':
@@ -65,7 +67,7 @@ with tempfile.TemporaryDirectory(prefix='pve-setup-test-') as temp:
         raise AssertionError('Unexpected command')
     scope['command'] = command
     state = {'unmount_fails': False, 'mounted': True, 'mount_error': False,
-             'workspace_mounted': False, 'login_output': 'A' * 43 + '='}
+             'workspace_mounted': False, 'login_output': 'A' * 43 + '=', 'local_preparer_called': False}
     def run(args, **kwargs):
         if args[0] == 'findmnt' and '-M' in args:
             flag = 'mounted' if args[-1].endswith('/nas') else 'workspace_mounted'
@@ -84,26 +86,31 @@ with tempfile.TemporaryDirectory(prefix='pve-setup-test-') as temp:
         if args[0] == 'python3':
             assert kwargs['env']['BW_SESSION'] == 'A' * 43 + '='
             assert 'prepare-online-bundle.py' in args[1]
+            assert '--nas' in args or '--local-host-archive' in args
+            if '--local-host-archive' in args: state['local_preparer_called'] = True
             return Result()
         if args[-1] == 'logout': return Result()
         raise AssertionError('Unexpected subprocess')
     scope['subprocess'].run = run
-    m['setup']('synthetic-source', 'synthetic-sha', confirm=False)
+    m['setup']('synthetic-source', 'synthetic-sha', confirm=False, source_mode='1')
     assert not list(root.iterdir()), 'clean setup must remove workspace'
+    m['setup']('synthetic-source', 'synthetic-sha', confirm=False, source_mode='2', local_host_archive='/mnt/test/pve-restic-staging-c5476883.tar')
+    assert state['local_preparer_called'], 'local snapshot must reach the bundle preparer'
+    assert not list(root.iterdir()), 'local source setup must remove only its own workspace'
     state.update(mounted=True, login_output='bad session output')
-    try: m['setup']('synthetic-source', 'synthetic-sha', confirm=False)
+    try: m['setup']('synthetic-source', 'synthetic-sha', confirm=False, source_mode='1')
     except RuntimeError: pass
     else: raise AssertionError('Invalid Bitwarden session must stop')
     assert not state['mounted'] and not list(root.iterdir()), 'failed login must clean the workspace'
     state['login_output'] = 'A' * 43 + '='
     state.update(mounted=True, mount_error=True)
-    try: m['setup']('synthetic-source', 'synthetic-sha', confirm=False)
+    try: m['setup']('synthetic-source', 'synthetic-sha', confirm=False, source_mode='1')
     except RuntimeError: pass
     else: raise AssertionError('Mount failure must stop')
     assert not state['mounted'] and not list(root.iterdir()), 'a partially successful mount must be unmounted'
     state['mount_error'] = False
     state.update(mounted=True, unmount_fails=True)
-    try: m['setup']('synthetic-source', 'synthetic-sha', confirm=False)
+    try: m['setup']('synthetic-source', 'synthetic-sha', confirm=False, source_mode='1')
     except RuntimeError: pass
     else: raise AssertionError('Failed unmount must stop')
     remaining = list(root.iterdir())

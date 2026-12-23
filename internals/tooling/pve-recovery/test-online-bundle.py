@@ -29,7 +29,9 @@ with tempfile.TemporaryDirectory(prefix='pve-online-test-') as temp:
     try: scope['check_mount'](nas)
     except RuntimeError: pass
     else: raise AssertionError('Unexpected NAS export must stop preparation')
-    scope['run_checked'] = real_command
+    mount['source'] = host.RESTIC_SOURCE
+    mount['options'] = 'ro,vers=4.1'
+    scope['run_checked'] = lambda command, _base=real_command, **kwargs: (json.dumps({'filesystems': [mount]}) if command[0] == 'findmnt' else _base(command, **kwargs))
     keys = {}
     for kind in ('ecdsa', 'ed25519', 'rsa'):
         key = root / ('key-' + kind)
@@ -52,7 +54,7 @@ with tempfile.TemporaryDirectory(prefix='pve-online-test-') as temp:
         if args == ('list', 'items'): return items
         return next(x for x in items if x['id'] == args[-1])
     scope['bw_json'] = fake_bw
-    scope['check_environment'] = lambda parent, nas: None
+    scope['check_environment'] = lambda parent: None
     def fake_verify(archive, checksum, work):
         source = work / 'source'; source.mkdir(mode=0o700)
         tools = source / 'internals/tooling/pve-recovery'; tools.parent.mkdir(parents=True)
@@ -98,6 +100,27 @@ with tempfile.TemporaryDirectory(prefix='pve-online-test-') as temp:
     assert (target / 'keys/pve-host/ssh_host_ed25519_key').read_bytes() == keys['ed25519'][0]
     assert (target / 'pve-host-snapshot' / host.ARCHIVE).is_file()
     assert not list(parent.glob('pve-online-*'))
+    local_archive = target / 'pve-host-snapshot' / host.ARCHIVE
+    real_local_check = scope['check_local_host_archive']
+    real_checked = scope['run_checked']
+    scope['run_checked'] = lambda command, **kwargs: (json.dumps({'filesystems': [{'target': str(local_archive.parent), 'source': '/dev/test', 'fstype': 'ext4', 'options': 'ro,relatime'}]}) if command[0] == 'findmnt' else real_checked(command, **kwargs))
+    assert real_local_check(local_archive) == local_archive
+    try:
+        scope['run_checked'] = lambda command, **kwargs: (json.dumps({'filesystems': [{'target': str(local_archive.parent), 'source': '/dev/test', 'fstype': 'ext4', 'options': 'rw,relatime'}]}) if command[0] == 'findmnt' else real_checked(command, **kwargs))
+        real_local_check(local_archive)
+    except RuntimeError: pass
+    else: raise AssertionError('Writable local host source must stop preparation')
+    try:
+        scope['run_checked'] = lambda command, **kwargs: (json.dumps({'filesystems': [{'target': str(local_archive.parent), 'source': '/dev/mapper/pve-root', 'fstype': 'ext4', 'options': 'ro,relatime'}]}) if command[0] == 'findmnt' else real_checked(command, **kwargs))
+        real_local_check(local_archive)
+    except RuntimeError: pass
+    else: raise AssertionError('LVM source must stop to avoid a duplicate PVE volume group')
+    scope['run_checked'] = lambda command, **kwargs: (json.dumps({'filesystems': [{'target': str(local_archive.parent), 'source': '/dev/test', 'fstype': 'ext4', 'options': 'ro,relatime'}]}) if command[0] == 'findmnt' else real_checked(command, **kwargs))
+    local_parent = root / 'local-out'; local_parent.mkdir(mode=0o700)
+    local_target = prepare(local_parent, 'synthetic-archive', 'synthetic-checksum', local_host_archive=local_archive)
+    assert (local_target / 'pve-host-snapshot' / host.ARCHIVE).is_file(), 'local host snapshot must assemble into the bundle'
+    assert not list(local_parent.glob('pve-online-*'))
+    scope['run_checked'] = real_checked
     try: prepare(parent, 'synthetic-archive', 'synthetic-checksum', nas)
     except RuntimeError: pass
     else: raise AssertionError('Existing bundle must be preserved')

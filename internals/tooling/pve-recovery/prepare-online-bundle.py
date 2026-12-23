@@ -66,7 +66,7 @@ def check_mount(path):
         raise RuntimeError('NAS must be the expected NFSv4.1 export mounted read-only at the specified path')
 
 
-def check_environment(parent, nas_mount):
+def check_environment(parent):
     if os.geteuid() != 0:
         raise RuntimeError('Run as root in an isolated recovery environment')
     if not os.environ.get('BW_SESSION'):
@@ -79,14 +79,39 @@ def check_environment(parent, nas_mount):
     options = run_checked(['findmnt', '-n', '-T', str(parent), '-o', 'OPTIONS'], text=True).strip().split(',')
     if 'noexec' in options:
         raise RuntimeError('Private tmpfs must permit execution of the verified temporary tools')
-    if nas_mount.is_symlink() or not nas_mount.is_dir():
-        raise RuntimeError('NAS mount path is missing or unsafe')
-    check_mount(nas_mount)
+def check_local_host_archive(path):
+    path = Path(path)
+    if not path.is_absolute() or path.is_symlink() or not path.is_file() or path.name != host.ARCHIVE:
+        raise RuntimeError('Select the exact regular PVE host snapshot archive')
+    if path.resolve(strict=True) != path:
+        raise RuntimeError('Local host snapshot path must not traverse symlinks or aliases')
+    result = json.loads(run_checked(['findmnt', '-J', '-T', str(path), '-o', 'TARGET,SOURCE,FSTYPE,OPTIONS'], text=True))
+    mounts = result.get('filesystems') or []
+    if len(mounts) != 1:
+        raise RuntimeError('Cannot identify local snapshot drive')
+    mount = mounts[0]
+    device = str(mount.get('source', ''))
+    if (not device.startswith('/dev/') or device.startswith(('/dev/mapper/', '/dev/dm-'))
+            or not path.is_relative_to(Path(mount.get('target', '/')))
+            or 'ro' not in mount.get('options', '').split(',')
+            or mount.get('fstype') not in ('ext2', 'ext3', 'ext4', 'xfs', 'btrfs')):
+        raise RuntimeError('Local snapshot must be on a read-only local Linux filesystem')
+    host.read_archive(path, host.HOST_FILES_SHA256)
+    return path
 
 
-def prepare(parent, source_archive, expected_sha, nas_mount):
-    parent, nas_mount = Path(parent), Path(nas_mount)
-    check_environment(parent, nas_mount)
+def prepare(parent, source_archive, expected_sha, nas_mount=None, local_host_archive=None):
+    parent = Path(parent)
+    check_environment(parent)
+    if (nas_mount is None) == (local_host_archive is None):
+        raise RuntimeError('Choose exactly one host snapshot source')
+    if nas_mount is not None:
+        nas_mount = Path(nas_mount)
+        if nas_mount.is_symlink() or not nas_mount.is_dir():
+            raise RuntimeError('NAS mount path is missing or unsafe')
+        check_mount(nas_mount)
+    else:
+        local_host_archive = check_local_host_archive(local_host_archive)
     if (parent / 'pve-recovery').exists() or (parent / 'pve-recovery').is_symlink():
         raise RuntimeError('Existing recovery bundle will not be overwritten')
     with tempfile.TemporaryDirectory(prefix='pve-online-', dir=parent) as temp:
@@ -115,26 +140,30 @@ def prepare(parent, source_archive, expected_sha, nas_mount):
             if hashlib.sha256((packages / name).read_bytes()).hexdigest() != expected:
                 raise RuntimeError('Downloaded package checksum differs: ' + name)
         staged = inputs.stage_inputs(work, inputs.select_inputs(bw_json('list', 'items'), lambda item_id: bw_json('get', 'item', item_id)))
-        extracted = work / 'restic-bin'; extracted.mkdir(mode=0o700)
-        run_checked(['dpkg-deb', '-x', str(packages / host.RESTIC_DEB), str(extracted)])
-        restic = extracted / 'usr/bin/restic'
-        repo = nas_mount / 'pve-restic-backup'
-        if repo.is_symlink() or not repo.is_dir():
-            raise RuntimeError('Expected Restic repository is unavailable')
-        env = {key: value for key, value in os.environ.items()
-               if not key.startswith(('RESTIC_', 'BW_'))}
-        env['RESTIC_PASSWORD_FILE'] = str(staged / bundle.PASSWORD)
-        common = [str(restic), '--no-lock', '--no-cache', '-r', str(repo)]
-        if run_checked(common + ['list', 'locks'], env=env).strip():
-            raise RuntimeError('Restic locks exist; retry after confirming backup activity has stopped')
-        restore = work / 'restore'; restore.mkdir(mode=0o700)
-        prefix = RESTORE_PREFIX
-        command = common + ['restore', SNAPSHOT, '--verify', '--target', str(restore)]
-        for name in host.FILES:
-            command += ['--include', prefix + name]
-        run_checked(command, env=env, timeout=1800)
         snapshots = assets / 'pve-host-snapshot'; snapshots.mkdir(mode=0o700)
-        host_archive.assemble(restore / prefix.lstrip('/'), snapshots / host.ARCHIVE, host.HOST_FILES_SHA256)
+        if local_host_archive is not None:
+            shutil.copyfile(local_host_archive, snapshots / host.ARCHIVE)
+            host.read_archive(snapshots / host.ARCHIVE, host.HOST_FILES_SHA256)
+        else:
+            extracted = work / 'restic-bin'; extracted.mkdir(mode=0o700)
+            run_checked(['dpkg-deb', '-x', str(packages / host.RESTIC_DEB), str(extracted)])
+            restic = extracted / 'usr/bin/restic'
+            repo = nas_mount / 'pve-restic-backup'
+            if repo.is_symlink() or not repo.is_dir():
+                raise RuntimeError('Expected Restic repository is unavailable')
+            env = {key: value for key, value in os.environ.items()
+                   if not key.startswith(('RESTIC_', 'BW_'))}
+            env['RESTIC_PASSWORD_FILE'] = str(staged / bundle.PASSWORD)
+            common = [str(restic), '--no-lock', '--no-cache', '-r', str(repo)]
+            if run_checked(common + ['list', 'locks'], env=env).strip():
+                raise RuntimeError('Restic locks exist; retry after confirming backup activity has stopped')
+            restore = work / 'restore'; restore.mkdir(mode=0o700)
+            prefix = RESTORE_PREFIX
+            command = common + ['restore', SNAPSHOT, '--verify', '--target', str(restore)]
+            for name in host.FILES:
+                command += ['--include', prefix + name]
+            run_checked(command, env=env, timeout=1800)
+            host_archive.assemble(restore / prefix.lstrip('/'), snapshots / host.ARCHIVE, host.HOST_FILES_SHA256)
         return bundle.assemble(parent, staged, assets)
 
 
@@ -158,16 +187,25 @@ def offer_bootstrap(target, read_input=input):
 
 
 def main():
-    if len(sys.argv) != 5:
-        raise RuntimeError('Usage: prepare-online-bundle.py PRIVATE-TMPFS SOURCE-TAR-GZ INDEPENDENT-SHA256 READONLY-NAS-MOUNT')
+    if len(sys.argv) != 6 or sys.argv[4] not in ('--nas', '--local-host-archive'):
+        raise RuntimeError('Usage: prepare-online-bundle.py PRIVATE-TMPFS SOURCE-TAR-GZ INDEPENDENT-SHA256 --nas READONLY-NAS-MOUNT | --local-host-archive READONLY-LOCAL-HOST-ARCHIVE')
     if not sys.stdin.isatty() or not sys.stdout.isatty():
         raise RuntimeError('An interactive console is required')
-    print('This reads the NAS repository without creating a Restic lock.')
-    print('Confirm no backup, retention, prune or other repository writer can run during preparation.')
+    local_source = sys.argv[4] == '--local-host-archive'
+    if local_source:
+        print('The selected local host snapshot must be on a read-only local drive.')
+    else:
+        print('This reads the NAS repository without creating a Restic lock.')
+        print('Confirm no backup, retention, prune or other repository writer can run during preparation.')
     print('For production recovery, the original PVE and Rotom must be offline before reusing their network identities.')
-    if input('Type NO-BACKUP-WRITERS after checking, or anything else to stop: ') != 'NO-BACKUP-WRITERS':
+    if local_source:
+        pass
+    elif input('Type NO-BACKUP-WRITERS after checking, or anything else to stop: ') != 'NO-BACKUP-WRITERS':
         raise RuntimeError('Repository writer confirmation is required')
-    target = prepare(*sys.argv[1:])
+    if sys.argv[4] == '--local-host-archive':
+        target = prepare(*sys.argv[1:4], local_host_archive=sys.argv[5])
+    else:
+        target = prepare(*sys.argv[1:4], nas_mount=sys.argv[5])
     print('Candidate bundle prepared:', target)
     print('Candidate only: complete the isolated rehearsal before using this for recovery.')
     offer_bootstrap(target)

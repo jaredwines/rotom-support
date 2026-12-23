@@ -31,10 +31,12 @@ WHAT TO ENTER
     passwords privately when asked.
 [ ] SSH-VERIFIED: first test Jared, Fran, codex, and intended root access from
     separate trusted clients and verify the existing PVE host fingerprint.
-[ ] ADD-STORAGE: if asked, check the NAS source and confirm. This prompt is
-    skipped when the correct storage already exists.
-[ ] Select the exact listed VM 100 archive and the reviewed destination
-    storage ID. Confirm the recovery point and available space.
+[ ] Choose NAS or LOCAL for the VM archive. NAS uses the reviewed NFS source;
+    ADD-STORAGE appears only if its correct definition is missing. LOCAL needs
+    an exact VM 100 archive on a read-only local Linux drive. Do not use the
+    old PVE SSD or this credential-bearing USB for guest backup data.
+[ ] Select the exact archive and reviewed destination storage ID. Confirm the
+    recovery point and available space.
 [ ] RESTORE: after reviewing the selection, confirm. The script verifies the
     archive and restores Rotom stopped, disconnected, and without autostart.
 [ ] Review disks, NIC and identity, PCI/USB passthrough and IOMMU, staged host
@@ -58,4 +60,5 @@ pve-recovery/rotom-support.tar: extract it into a new empty directory to read
 guide/PVE-and-Rotom-Total-Loss-Recovery.md and the numbered runbooks.
 For Online Recovery, use the root-level ONLINE-COMMAND.txt and keep a separate
 trusted copy available before the outage; independently save its launcher
-checksum with the command.
+checksum with the command. It offers the NAS PVE Restic repository or the
+prepared PVE host snapshot archive on a read-only local drive.

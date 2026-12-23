@@ -8,11 +8,11 @@
 
 ## Start here
 
-Use this operator-run candidate for a fresh PVE 9.2 replacement with the NAS and a suitable Rotom VM backup available. For the full recovery gates and manual fallback, start with the [surviving-NAS recovery path](PVE-and-Rotom-Total-Loss-Recovery.md#start-here-replacement-pve-with-a-surviving-nas). The recovery USB contains unencrypted credentials; keep it under Jared's control.
+Use this operator-run candidate for a fresh PVE 9.2 replacement. NAS remains supported; Online Recovery also accepts the prepared PVE host snapshot from the recovery USB or another local drive. VM archives can come from NAS or a separate data-only drive. Mount local backup media read-only before selecting it; never use the original PVE SSD or put guest backup data on the credential-bearing recovery USB. For the full recovery gates and manual fallback, start with the [surviving-NAS recovery path](PVE-and-Rotom-Total-Loss-Recovery.md#start-here-replacement-pve-with-a-surviving-nas). The recovery USB contains unencrypted credentials; keep it under Jared's control.
 
 1. **Before shutdown:** verify a separate trusted SSH client, installer, exact replacement disk, NAS, backup, capacity, credentials, and offline instructions. Codex runs on Rotom and will be unavailable while it is down. Preserve the original SSD and backup sources.
 2. **Install and start:** ensure the original PVE and Rotom cannot return or conflict; install PVE on the verified replacement disk. Follow [Run the recovery bootstrap at the replacement PVE console](#run-the-recovery-bootstrap-at-the-replacement-pve-console) with the physical console open.
-3. **Restore and review:** verify access for the intended users at `SSH-VERIFIED`, select the reviewed NAS archive and target, and confirm `RESTORE`. VM 100 is restored stopped, disconnected, and with autostart disabled. Review its disk, NIC, identity, passthrough, IOMMU, host files, and backup settings.
+3. **Restore and review:** verify access for the intended users at `SSH-VERIFIED`, choose `NAS` or `LOCAL` for the VM archive, select the reviewed archive and target, and confirm `RESTORE`. VM 100 is restored stopped, disconnected, and with autostart disabled. Review its disk, NIC, identity, passthrough, IOMMU, host files, and backup settings.
 4. **Activate only after the recovery gates pass:** if isolated guest inspection or other Phase 15 checks remain, stop at the prompt and follow the manual guide. `START-AND-ACTIVATE` starts the VM on the production network and enables reviewed PVE services and backup schedules. Persistent Restic and weekly maintenance timers may run immediately; retention can remove older backups and maintenance can upgrade packages. Jared's operator-run exception allows the reviewed PVE backup schedules before Phase 20; AI must not change production backup jobs.
 5. **Verify:** check real Rotom guest and service health and its existing `codex-pve` SSH connection, then follow the total-loss guide's acceptance steps. A running VM or guest-agent reply alone does not establish recovery.
 
@@ -26,14 +26,14 @@ Use the checkboxes to keep your place. Keep this guide and the [total-loss guide
 
 - [ ] Review the full plan. Verify a separate trusted SSH client, NAS access, credentials, and offline instructions.
 - [ ] Verify the installer and recovery USB. Identify the original SSD and the replacement SSD by model and serial number; preserve the original unchanged.
-- [ ] Select a recent Rotom VM backup and verify its zstd and VMA streams. Confirm the replacement's planned VM storage has enough capacity and headroom.
+- [ ] Select a recent Rotom VM backup from NAS or a separate data-only drive; verify its zstd and VMA streams. Confirm the replacement's planned VM storage has enough capacity and headroom. Keep any local source drive read-only and do not use the original PVE SSD.
 - [ ] Shut down Rotom and the original PVE only after the plan is approved. Prevent both from returning before reusing their network identities.
 
 ### Install and restore
 
 - [ ] Install PVE 9.2 on the verified replacement SSD. Set timezone `America/Los_Angeles`. Only after the originals cannot conflict, configure `vmbr0` with PVE's recorded address, gateway, and DNS as described below.
 - [ ] At the replacement PVE's physical root console, mount the recovery USB and run the [USB Recovery console command](#run-the-recovery-bootstrap-at-the-replacement-pve-console). Keep that console open.
-- [ ] Follow the prompts in the table below. Confirm the NAS source, the exact archive and the destination's free capacity before restoring.
+- [ ] Follow the prompts in the table below. Confirm the selected source, exact archive and destination's free capacity before restoring.
 - [ ] Leave Rotom stopped and disconnected. Review its disks, NIC and identity, PCI/USB passthrough and IOMMU, staged host files, and backup settings. Complete the total-loss guide's isolation and activation checks through Phase 15.
 - [ ] Only after those checks pass, decide whether to activate. Starting Rotom and enabling schedules can run persistent timers immediately; Restic retention can remove old backups and weekly maintenance can upgrade packages.
 - [ ] Verify Rotom's guest and services and its existing `codex-pve` SSH connection. Complete the remaining total-loss acceptance checks.
@@ -44,8 +44,8 @@ Use the checkboxes to keep your place. Keep this guide and the [total-loss guide
 |---|---|
 | `REBUILD` | Confirm this is the fresh replacement and the original PVE and Rotom cannot conflict. Enter `REBUILD`; set missing account passwords privately when asked. |
 | `SSH-VERIFIED` | From separate trusted clients, test Jared, Fran, `codex`, and intended root access and verify the host fingerprint. Enter `SSH-VERIFIED` only after the tests pass. |
-| `ADD-STORAGE` | If asked, confirm the displayed NAS storage is the reviewed source, then enter `ADD-STORAGE`. The prompt may not appear if the correct storage already exists. |
-| Archive and destination | Enter the exact VM 100 archive volume ID from the list, then the reviewed destination storage ID. Check the recovery point and free capacity; do not use the NAS backup storage as the destination. |
+| Source and `ADD-STORAGE` | Enter `NAS` or `LOCAL`. For NAS, if asked, confirm the displayed storage is the reviewed source, then enter `ADD-STORAGE`. For LOCAL, connect a data-only drive mounted read-only and enter the full path to the exact `vzdump-qemu-100-*.vma.zst` file. The script rejects writable, network, symlinked, or unexpected filesystem sources. |
+| Archive and destination | For NAS, enter the exact VM 100 archive volume ID from the list. For LOCAL, confirm the exact file path. Then enter the reviewed destination storage ID. Check the recovery point and free capacity; do not use backup storage as the destination. |
 | `RESTORE` | After reviewing the archive and destination, enter `RESTORE`. The script verifies the archive and restores VM 100 stopped, with its NIC disconnected and autostart off. |
 | `START-AND-ACTIVATE` | Enter this only after the full review and isolation gates pass. It starts Rotom on the production network and enables reviewed schedules. Enter anything else to defer activation. |
 
@@ -55,7 +55,7 @@ Use the checkboxes to keep your place. Keep this guide and the [total-loss guide
 
 The offline RS copy contains a short checksum-pinned command in `internals/tooling/pve-recovery/ONLINE-COMMAND.txt`. Save that complete file on a separate trusted device before the outage. It checks the launcher's independently saved SHA-256 before running it; the launcher then checks its pinned recovery-source archive before setup. Keep the recovery USB as the fallback.
 
-On the fresh PVE 9.2 replacement, with the original PVE and Rotom offline and network and NAS access established, run the saved command as root at the console. It downloads and checks the pinned source, prompts for Bitwarden login without displaying the session key, reads the PVE Restic source, and offers a handoff to the same interactive bootstrap. Confirm no backup writer can run during the read-only, no-lock Restic operation. The bootstrap's prompts and all recovery and activation gates above still apply.
+On the fresh PVE 9.2 replacement, with the original PVE and Rotom offline and internet access established, run the saved command as root at the console. It downloads and checks the pinned source and prompts for Bitwarden login without displaying the session key. Then choose the PVE host source: the NAS Restic repository (read-only and without a Restic lock; first confirm no backup writer can run) or the already prepared `pve-restic-staging-c5476883.tar` on the recovery USB or another read-only local Linux drive. For the local choice, mount that drive read-only yourself and enter the archive path. The bootstrap later lets you choose the NAS or a separate read-only local drive for Rotom's VM archive. The online route still needs internet for the pinned source and packages. Its prompts and all recovery and activation gates above still apply.
 
 The earlier full command using this same recovery-source archive was rehearsed with real Bitwarden inputs and verified read-only copies of the PVE Restic repository and Rotom VM archive. It restored the VM stopped and disconnected; the virtual test host then correctly stopped at the missing physical PCI/IOMMU guard. A separate minimal boot of that restored VM authenticated to the isolated test PVE using its existing `codex-pve` key. Jared approved a test-only exception to the earlier separate-client SSH checkpoint; Jared's, Fran's, and intended root client logins were not established on that test host. The shortened launcher passed synthetic checksum and rejection tests but has not repeated the real-input flow. Production activation, normal Rotom service health, the real NAS as the test host's direct source, and the complete flow on replacement hardware remain unverified.
 
@@ -126,7 +126,7 @@ Test Jared, Fran, `codex`, and intended root access from appropriate separate tr
 
 ### ADD-STORAGE — verify NAS storage
 
-The next stage verifies the PVE address, adds or checks the exact NFS storage definition, checks the live NFS source, protocol and client address, and lists VM 100 archives. The `ADD-STORAGE` prompt appears if the storage definition needs to be added.
+Choose `NAS` or `LOCAL` after `SSH-VERIFIED`. NAS verifies the PVE address, adds or checks the exact NFS storage definition, checks its live source, protocol and client address, and lists VM 100 archives. The `ADD-STORAGE` prompt appears if the definition needs to be added. LOCAL asks for the full path to an exact VM 100 `.vma.zst` archive on a read-only local Linux partition. It does not mount, format, or change the drive. Never select the original PVE SSD or the credential-bearing recovery USB as a guest backup drive. The script rejects writable, network, symlinked, LVM and unexpected filesystem sources. Both sources are fully checked before restore.
 
 ### Select the archive and destination; confirm RESTORE
  Select the exact archive and destination after checking capacity and the incident's recovery point. The script requires the documented single NIC/MAC/bridge; a different configuration stops for manual review. After `RESTORE`, it verifies the full archive stream, restores VM 100 stopped, disables its automatic startup, disconnects its NIC, and verifies those settings. If a restore fails, preserve any partial VM and volumes for inspection; do not rerun over them or delete them blindly.

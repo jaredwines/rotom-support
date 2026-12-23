@@ -220,47 +220,65 @@ printf 'SSH host keys installed; previous fresh keys saved in %s.\n' "$backup"
 printf 'Verify SSH access from a separate client before closing this console.\n'
 read -r -p 'Type SSH-VERIFIED after testing Jared, Fran, codex and intended root access: ' ack
 [[ $ack == SSH-VERIFIED ]] || fail 'SSH verification is still required.'
-printf '\nNext: connect to the NAS and select an archive.\n'
+printf '\nChoose the Rotom VM archive source.\n'
 ip -brief address
 ip -o -4 address show dev vmbr0 | grep -qE '(^|[[:space:]])192\.168\.1\.68/' || fail 'PVE must first have the documented NAS-authorized address 192.168.1.68'
-timeout 10 ping -c 1 -W 3 192.168.1.70 >/dev/null || fail 'NAS is not reachable; check networking and export access'
-storage_inventory=$(pvesh get /storage --output-format json) || fail 'Cannot inspect PVE storage configuration'
-if printf '%s' "$storage_inventory" | python3 -c 'import json,sys; sys.exit(not any(x.get("storage")=="nas-rotom-vm-backup" for x in json.load(sys.stdin)))'; then
- pvesh get /storage/nas-rotom-vm-backup --output-format json | python3 -c 'import json,sys; x=json.load(sys.stdin); sys.exit(not(x.get("type")=="nfs" and x.get("server")=="192.168.1.70" and x.get("export")=="/Rotom_VM_Backup" and x.get("options")=="vers=4.1" and x.get("content")=="backup"))' || fail 'Existing storage differs from the documented NAS contract'
-else
- printf 'The next step adds the documented NFS storage definition.\n'
- read -r -p 'Type ADD-STORAGE to add it: ' ack
- [[ $ack == ADD-STORAGE ]] || fail 'Storage setup deferred.'
- mountdir=/mnt/pve/nas-rotom-vm-backup
- [[ ! -L $mountdir ]] || fail 'NAS mountpoint is a symlink'
- if [[ -e $mountdir ]]; then
-  [[ -d $mountdir ]] || fail 'NAS mountpoint is not a directory'
-  mountpoint -q "$mountdir" && fail 'Unexpected existing mount at NAS mountpoint'
-  [[ -z $(find "$mountdir" -mindepth 1 -maxdepth 1 -print -quit) ]] || fail 'NAS mountpoint contains local files; preserve and inspect them'
+read -r -p 'Enter NAS or LOCAL: ' archive_source
+restore_arg=''
+if [[ $archive_source == NAS ]]; then
+ timeout 10 ping -c 1 -W 3 192.168.1.70 >/dev/null || fail 'NAS is not reachable; choose LOCAL only if a verified archive is available'
+ storage_inventory=$(pvesh get /storage --output-format json) || fail 'Cannot inspect PVE storage configuration'
+ if printf '%s' "$storage_inventory" | python3 -c 'import json,sys; sys.exit(not any(x.get("storage")=="nas-rotom-vm-backup" for x in json.load(sys.stdin)))'; then
+  pvesh get /storage/nas-rotom-vm-backup --output-format json | python3 -c 'import json,sys; x=json.load(sys.stdin); sys.exit(not(x.get("type")=="nfs" and x.get("server")=="192.168.1.70" and x.get("export")=="/Rotom_VM_Backup" and x.get("options")=="vers=4.1" and x.get("content")=="backup"))' || fail 'Existing storage differs from the documented NAS contract'
  else
-  install -d -m 0755 "$mountdir"
+  printf 'The next step adds the documented NFS storage definition.\n'
+  read -r -p 'Type ADD-STORAGE to add it: ' ack
+  [[ $ack == ADD-STORAGE ]] || fail 'Storage setup deferred.'
+  mountdir=/mnt/pve/nas-rotom-vm-backup
+  [[ ! -L $mountdir ]] || fail 'NAS mountpoint is a symlink'
+  if [[ -e $mountdir ]]; then
+   [[ -d $mountdir ]] || fail 'NAS mountpoint is not a directory'
+   mountpoint -q "$mountdir" && fail 'Unexpected existing mount at NAS mountpoint'
+   [[ -z $(find "$mountdir" -mindepth 1 -maxdepth 1 -print -quit) ]] || fail 'NAS mountpoint contains local files; preserve and inspect them'
+  else
+   install -d -m 0755 "$mountdir"
+  fi
+  pvesm add nfs nas-rotom-vm-backup --server 192.168.1.70 --export /Rotom_VM_Backup --content backup --options vers=4.1 --create-base-path 0 --create-subdirs 0
  fi
- pvesm add nfs nas-rotom-vm-backup --server 192.168.1.70 --export /Rotom_VM_Backup --content backup --options vers=4.1 --create-base-path 0 --create-subdirs 0
+ timeout 60 pvesm status --storage nas-rotom-vm-backup >/dev/null || fail 'Cannot activate the documented NAS storage'
+ mountdir=/mnt/pve/nas-rotom-vm-backup
+ source=$(findmnt -rn -M "$mountdir" -o SOURCE) || fail 'NAS mount is not active at the expected path'
+ fstype=$(findmnt -rn -M "$mountdir" -o FSTYPE) || fail 'Cannot inspect NAS filesystem type'
+ options=$(findmnt -rn -M "$mountdir" -o OPTIONS) || fail 'Cannot inspect NAS mount options'
+ [[ $source == '192.168.1.70:/Rotom_VM_Backup' && $fstype == nfs4 ]] || fail 'NAS mount source or filesystem differs'
+ [[ ,$options, == *,vers=4.1,* ]] || fail 'NAS mount is not NFSv4.1'
+ [[ ,$options, == *,clientaddr=192.168.1.68,* ]] || fail 'NAS mount uses an unexpected client address'
+ printf '\nAvailable VM backup archives:\n'
+ timeout 60 pvesm list nas-rotom-vm-backup --content backup --vmid 100 || fail 'Cannot list the NAS backup storage'
+ read -r -p 'Enter the exact storage volume ID to restore (or leave empty to stop): ' archive
+ [[ $archive == nas-rotom-vm-backup:backup/vzdump-qemu-100-*.vma.zst ]] || fail 'Not an expected VM 100 archive'
+ timeout 60 pvesm list nas-rotom-vm-backup --content backup --vmid 100 | awk '{print $1}' | grep -Fxq -- "$archive" || fail 'Archive not listed by the expected PVE storage'
+ path=$(pvesm path "$archive")
+ case "$path" in /mnt/pve/nas-rotom-vm-backup/dump/vzdump-qemu-100-*.vma.zst) ;; *) fail 'Unexpected archive path' ;; esac
+ [[ -f $path && ! -L $path ]] || fail 'Archive is not an ordinary file'
+ restore_arg=$archive
+elif [[ $archive_source == LOCAL ]]; then
+ read -r -p 'Full path to the local vzdump-qemu-100-*.vma.zst file: ' path
+ [[ $path == /* && $path == */vzdump-qemu-100-*.vma.zst && -f $path && ! -L $path ]] || fail 'Select an exact regular VM 100 .vma.zst archive'
+ mount_info=$(findmnt -J -T "$path" -o TARGET,SOURCE,FSTYPE,OPTIONS) || fail 'Cannot identify the local backup drive'
+ printf '%s' "$mount_info" | python3 -c 'import json,os,sys; x=json.load(sys.stdin)["filesystems"]; p=os.path.abspath(sys.argv[1]); s=x[0].get("source","") if len(x)==1 else ""; sys.exit(not(len(x)==1 and os.path.realpath(p)==p and os.path.commonpath((p,x[0].get("target","/")))==x[0].get("target","/") and s.startswith("/dev/") and not s.startswith(("/dev/mapper/","/dev/dm-")) and x[0].get("fstype") in ("ext2","ext3","ext4","xfs","btrfs") and "ro" in x[0].get("options","").split(",")))' "$path" || fail 'Local VM archive must be on a read-only local Linux partition, not an LVM volume'
+ archive=$path
+ restore_arg=$path
+else
+ fail 'Enter NAS or LOCAL.'
 fi
-timeout 60 pvesm status --storage nas-rotom-vm-backup >/dev/null || fail 'Cannot activate the documented NAS storage'
-mountdir=/mnt/pve/nas-rotom-vm-backup
-source=$(findmnt -rn -M "$mountdir" -o SOURCE) || fail 'NAS mount is not active at the expected path'
-fstype=$(findmnt -rn -M "$mountdir" -o FSTYPE) || fail 'Cannot inspect NAS filesystem type'
-options=$(findmnt -rn -M "$mountdir" -o OPTIONS) || fail 'Cannot inspect NAS mount options'
-[[ $source == '192.168.1.70:/Rotom_VM_Backup' && $fstype == nfs4 ]] || fail 'NAS mount source or filesystem differs'
-[[ ,$options, == *,vers=4.1,* ]] || fail 'NAS mount is not NFSv4.1'
-[[ ,$options, == *,clientaddr=192.168.1.68,* ]] || fail 'NAS mount uses an unexpected client address'
-printf '\nAvailable VM backup archives:\n'
-timeout 60 pvesm list nas-rotom-vm-backup --content backup --vmid 100 || fail 'Cannot list the NAS backup storage'
-read -r -p 'Enter the exact storage volume ID to restore (or leave empty to stop): ' archive
-[[ $archive == nas-rotom-vm-backup:backup/vzdump-qemu-100-*.vma.zst ]] || fail 'Not an expected VM 100 archive'
-timeout 60 pvesm list nas-rotom-vm-backup --content backup --vmid 100 | awk '{print $1}' | grep -Fxq -- "$archive" || fail 'Archive not listed by the expected PVE storage'
-path=$(pvesm path "$archive")
-case "$path" in /mnt/pve/nas-rotom-vm-backup/dump/vzdump-qemu-100-*.vma.zst) ;; *) fail 'Unexpected archive path' ;; esac
-[[ -f $path && ! -L $path ]] || fail 'Archive is not an ordinary file'
 resources=$(pvesh get /cluster/resources --type vm --output-format json) || fail 'Cannot inspect guest inventory'
 printf '%s' "$resources" | python3 -c 'import json,sys; sys.exit(any(int(x.get("vmid",-1))==100 for x in json.load(sys.stdin)))' || fail 'VMID 100 already exists; preserve and inspect it'
-config=$(pvesm extractconfig "$archive") || fail 'Cannot read archived VM configuration'
+if [[ $archive_source == NAS ]]; then
+ config=$(pvesm extractconfig "$archive") || fail 'Cannot read archived VM configuration'
+else
+ config=$(zstd -dc -- "$path" | vma config -) || fail 'Cannot read local archived VM configuration'
+fi
 netlines=$(printf '%s\n' "$config" | grep -E '^net[0-9]+:' || true)
 [[ $netlines == 'net0: virtio=BC:24:11:97:10:47,bridge=vmbr0' ]] || fail 'Archived NIC differs from the documented isolation command; inspect manually'
 printf '%s\n' "$config" | grep -E '^(scsi[0-9]+|efidisk[0-9]+|memory|onboot|net[0-9]+):'
@@ -278,7 +296,7 @@ read -r -p 'Type RESTORE to verify and restore: ' ack
 [[ $ack == RESTORE ]] || fail 'Restore deferred.'
 command -v zstd >/dev/null && command -v vma >/dev/null || fail 'Missing archive verification tools'
 zstd -dc -- "$path" | vma verify -
-qmrestore "$archive" 100 --storage "$target" --start 0
+qmrestore "$restore_arg" 100 --storage "$target" --start 0
 qm set 100 --onboot 0
 qm set 100 --net0 virtio=BC:24:11:97:10:47,bridge=vmbr0,link_down=1
 [[ $(qm status 100) == "status: stopped" ]] || fail 'Restored VM is unexpectedly running'
