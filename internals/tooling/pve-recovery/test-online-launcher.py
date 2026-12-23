@@ -4,6 +4,7 @@ import hashlib
 import io
 import os
 from pathlib import Path
+import re
 import subprocess
 import tarfile
 import tempfile
@@ -43,9 +44,12 @@ fi
         command.chmod(0o700)
 
     digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+    release = re.search(r"^release='([0-9a-f]{7,40})'$", launcher_source, re.M)
+    source_digest = re.search(r"^archive_sha='([0-9a-f]{64})'$", launcher_source, re.M)
+    assert release and source_digest, 'launcher source pin is missing'
     fixture = (launcher_source
-               .replace('dba75e65f3956fcc8939f0da18ee28290cae746e', 'a' * 40)
-               .replace('ac4950ac5d62a6c7b3e3a0f60d16793720b5b31698822ad45538b891f5ea7d45', digest)
+               .replace(release.group(1), 'a' * 40)
+               .replace(source_digest.group(1), digest)
                .replace('https://github.com/jaredwines/rotom-support/archive/', 'https://fixture.invalid/archive/'))
     script = root / 'launcher.sh'
     script.write_text(fixture)

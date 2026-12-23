@@ -11,6 +11,13 @@
 - **Verified:** Online setup and bundle tests pass with synthetic sources; read-only host archive validation rejects writable mounts; bootstrap passes `bash -n`. The local VM archive branch has not yet run on PVE, and the physical USB is not connected. Online command pins and offline USB materials require a follow-up refresh after this candidate is committed.
 - **Outstanding:** Rehearse both local-source restore paths on disposable isolated PVE with verified read-only copies, publish and pin the tested source release, and refresh and verify the physical recovery USB when connected.
 
+## 2026-12-22 — Pin local-source recovery in the online launcher
+
+- **Candidate:** Point the short Online Recovery launcher at the committed local-source recovery release `df032c52877aae91c1ac5c4ef011707311599f91` and its SHA-256 `a7aa8ede5da7b8315566713f0a2a54ca1ecddc07c61d55594c3e7573bfc0f1b8`. Make launcher tests read the current source pin instead of embedding the earlier one.
+- **Files:** `internals/tooling/pve-recovery/online-recovery-launcher.sh`, `internals/tooling/pve-recovery/test-online-launcher.py`, and this history.
+- **Verified:** Downloaded the exact pinned GitHub source archive and matched the recorded checksum; launcher and bundle tests pass with synthetic fixtures. This does not rehearse local VM restore on PVE or repeat the real-input online recovery.
+- **Outstanding:** Publish the updated launcher commit and refresh the checked-in short command; physical USB refresh and local-source PVE rehearsal remain outstanding.
+
 ## 2026-12-22 — Publish the compact online recovery command
 
 - **Implemented:** Replace the long copy-and-paste command with a shorter command pinned to launcher commit `96718ca14527843780dccbdb502f01d82b337302` and its independently checked SHA-256. Use concise curl options and the private default `mktemp` directory; preserve both checksum gates and the launcher's pinned source archive.
