@@ -9,8 +9,8 @@
 - **Files changed:** `guide/PVE-Recovery-Online-and-USB-Methods.md`, `guide/PVE-and-Rotom-Total-Loss-Recovery.md`, `guide/Editing-Docker-Compose.md`, `internals/tooling/pve-recovery/README.md`, `runbook/01-Rotom-Server-Inventory.md`, `runbook/05-Backup-and-Restore.md`, `runbook/06-Maintenance-and-Automation.md`, `runbook/07-Users-and-Permissions.md`, and this history.
 - **Status:** Documentation only.
 - **Changes:** Added direct links to the online command, USB checklist source, recovery preparation steps, and the relevant total-loss phase gates. Tightened task-router links to land at the applicable guide section.
-- **Evidence:** `test-rs-docs` checked 31 documents and 535 local links; guide and runbook suites, `rs lint`, and `git diff --check` passed. The recovery guide preview passed before the final runbook-only link adjustment.
-- **Outstanding:** Refresh the USB bundle's guide and offline RS archive after publication. Full Online Recovery and USB bootstrap runs on fresh replacement hardware remain unverified.
+- **Evidence:** `test-rs-docs` checked 31 documents and 535 local links; guide and runbook suites, `rs lint`, and `git diff --check` passed. The recovery guide preview passed before the final runbook-only link adjustment. After publishing `9b85fd9`, the USB guide and offline RS archive matched that commit; the other 27 files were unchanged and the USB was remounted read-only.
+- **Outstanding:** Refresh the USB's offline RS archive once more after this verification record is published. Full Online Recovery and USB bootstrap runs on fresh replacement hardware remain unverified.
 
 ## 2026-12-23 — Rename PVE Recovery guide and link Online Recovery command
 
