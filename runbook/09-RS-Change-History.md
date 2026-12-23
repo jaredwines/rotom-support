@@ -4,6 +4,14 @@
 
 ## Change History
 
+## 2026-12-23 — Clarify PVE Recovery first-run status
+
+- **Files changed:** `runbook/05-Backup-and-Restore.md` and this history.
+- **Status:** Documentation only.
+- **Changes:** Made the PVE task-router row state plainly that neither current Online Recovery nor USB Recovery has completed a full first run on replacement hardware, while preserving the synthetic rehearsal and separate real archive/SSH evidence.
+- **Evidence:** Cross-checked against the current PVE Recovery guide and tooling README. No script, command pin, or recovery input changed.
+- **Outstanding:** The full current Online Recovery and USB bootstrap runs on fresh replacement hardware remain unverified.
+
 ## 2026-12-23 — Set PVE Recovery method order
 
 - **Files changed:** `guide/PVE-Bootstrap.md`, `guide/PVE-and-Rotom-Total-Loss-Recovery.md`, `guide/README.md`, `runbook/05-Backup-and-Restore.md`, `internals/tooling/pve-recovery/README.md`, `internals/tooling/pve-recovery/START-HERE.txt`, `internals/tooling/pve-recovery/ONLINE-COMMAND.txt`, and this history.
