@@ -4,6 +4,11 @@
 
 ## Change History
 
+## 2026-12-22 — Simplify the PVE recovery checklist
+
+- **Documentation:** Added a concise before-shutdown, install, restore, and acceptance checklist and a prompt-by-prompt guide to the existing PVE bootstrap guide, plus a tracked source for the USB's short `START-HERE.txt`. The recovery script and its activation gates remain unchanged.
+- **Recent evidence:** The manual Rotom VM backup completed after the duplicate-volume-group test SSD was disconnected. Its December 22 archive passed full zstd and streamed VMA verification, including the expected EFI and 100 GiB guest disks; this does not prove a guest boot or application health. A separate fresh PVE test downloaded the pinned assets and authenticated to Bitwarden; it validated 19 SSH inputs and the shared Restic password. The full real-input recovery on replacement hardware remains untested.
+
 ## 2026-12-20 — Isolate the temporary Bitwarden version check
 
 - **Finding and candidate fix:** A fresh PVE online-download test showed that running the Bitwarden CLI version check before setting its app-data directory created an empty default configuration on the test disk. Set the private tmpfs app-data directory before invoking the CLI and test the version-check environment. The fresh test had not authenticated or stored vault data.

@@ -1,0 +1,58 @@
+PVE RECOVERY USB - QUICK CHECKLIST
+
+Keep this USB private: it contains unencrypted credentials. It is not the
+PVE installer. Keep the original SSD and all backup sources unchanged.
+Codex runs on Rotom and will be unavailable while Rotom is offline.
+
+BEFORE SHUTDOWN
+[ ] Review the full plan. Verify a separate trusted SSH client, NAS access,
+    credentials, offline instructions, both USB drives, and the exact SSDs.
+[ ] Select a recent Rotom VM backup; verify zstd and VMA. Confirm that the
+    replacement storage has room for the VM and headroom.
+[ ] After approval, shut down Rotom and the old PVE. Make sure neither can
+    return before reusing production network identities.
+
+INSTALL AND RUN
+[ ] Install PVE 9.2 on the verified replacement SSD; choose timezone
+    America/Los_Angeles. Only when the originals cannot conflict, set vmbr0
+    to 192.168.1.68/24, gateway 192.168.1.1, DNS 192.168.1.1.
+[ ] On the replacement PVE physical root console, find and mount this USB:
+
+    lsblk -f
+    mkdir -p /media/pve-recovery
+    mount -o ro /dev/disk/by-label/PVE_RECOVERY /media/pve-recovery
+
+[ ] Read /media/pve-recovery/pve-recovery/README.md, then run:
+
+    bash /media/pve-recovery/pve-recovery/pve-bootstrap /media/pve-recovery/pve-recovery
+
+WHAT TO ENTER
+[ ] REBUILD: confirm the fresh target and offline originals. Set missing user
+    passwords privately when asked.
+[ ] SSH-VERIFIED: first test Jared, Fran, codex, and intended root access from
+    separate trusted clients and verify the existing PVE host fingerprint.
+[ ] ADD-STORAGE: if asked, check the NAS source and confirm. This prompt is
+    skipped when the correct storage already exists.
+[ ] Select the exact listed VM 100 archive and the reviewed destination
+    storage ID. Confirm the recovery point and available space.
+[ ] RESTORE: after reviewing the selection, confirm. The script verifies the
+    archive and restores Rotom stopped, disconnected, and without autostart.
+[ ] Review disks, NIC and identity, PCI/USB passthrough and IOMMU, staged host
+    files and backup settings. Complete the total-loss guide's isolation and
+    activation checks through Phase 15. If isolated inspection is still needed,
+    defer activation and follow the manual guide.
+[ ] START-AND-ACTIVATE: enter only after every gate passes. This starts Rotom
+    on the production network and enables reviewed schedules. Persistent
+    timers can run immediately; retention can remove old backups and weekly
+    maintenance can upgrade packages. Any other answer defers activation.
+[ ] Verify Rotom's guest, services, and existing codex-pve SSH connection;
+    complete the total-loss guide's remaining acceptance checks.
+
+STOP if a check fails or anything differs. Keep the console open, record the
+message, and inspect partial state. Do not guess, blindly retry, overwrite a
+backup, or share passwords or private keys. The full real-input recovery on
+replacement hardware has not yet been rehearsed.
+
+The complete guide is pve-recovery/README.md. The offline RS copy is
+pve-recovery/rotom-support.tar: extract it into a new empty directory to read
+guide/PVE-and-Rotom-Total-Loss-Recovery.md and the numbered runbooks.
