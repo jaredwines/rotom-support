@@ -18,6 +18,13 @@
 - **Verified:** Downloaded the exact pinned GitHub source archive and matched the recorded checksum; launcher and bundle tests pass with synthetic fixtures. This does not rehearse local VM restore on PVE or repeat the real-input online recovery.
 - **Outstanding:** Publish the updated launcher commit and refresh the checked-in short command; physical USB refresh and local-source PVE rehearsal remain outstanding.
 
+## 2026-12-22 — Refresh the short Online Recovery command
+
+- **Implemented:** Update `ONLINE-COMMAND.txt` to the committed launcher and new source-release pins, remove the NAS-only prerequisite from its overview, and state that the local-source version remains a candidate without a complete PVE rehearsal.
+- **Files:** `internals/tooling/pve-recovery/ONLINE-COMMAND.txt`, its tooling README, this history, and `guide/PVE-Bootstrap.md`.
+- **Verified:** The command renderer test confirms the saved command exactly matches both pins. The launcher checksum and GitHub source-archive checksum were independently recomputed from downloaded files.
+- **Outstanding:** Refresh the physical USB and offline RS copy when connected; rehearse the local VM archive restore and the current complete online path in isolated PVE.
+
 ## 2026-12-22 — Publish the compact online recovery command
 
 - **Implemented:** Replace the long copy-and-paste command with a shorter command pinned to launcher commit `96718ca14527843780dccbdb502f01d82b337302` and its independently checked SHA-256. Use concise curl options and the private default `mktemp` directory; preserve both checksum gates and the launcher's pinned source archive.
