@@ -9,7 +9,8 @@ import subprocess
 import tarfile
 import tempfile
 
-launcher_source = Path(__file__).with_name('online-recovery-launcher.sh').read_text()
+TOOLING = Path(__file__).resolve().parents[1]
+launcher_source = (TOOLING / 'online-recovery-launcher.sh').read_text()
 
 with tempfile.TemporaryDirectory(prefix='pve-launcher-test-') as temp:
     root = Path(temp)

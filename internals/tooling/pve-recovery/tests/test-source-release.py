@@ -8,7 +8,8 @@ import runpy
 import tarfile
 import tempfile
 
-m = runpy.run_path(str(Path(__file__).with_name('verify-source-release.py')))
+TOOLING = Path(__file__).resolve().parents[1]
+m = runpy.run_path(str(TOOLING / 'verify-source-release.py'))
 stage, required = m['stage'], m['REQUIRED']
 
 

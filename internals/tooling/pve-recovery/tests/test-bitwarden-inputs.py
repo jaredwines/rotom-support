@@ -5,7 +5,8 @@ from pathlib import Path
 import runpy
 import tempfile
 
-module = runpy.run_path(str(Path(__file__).with_name('prepare-bitwarden-inputs.py')), run_name='fixture')
+TOOLING = Path(__file__).resolve().parents[1]
+module = runpy.run_path(str(TOOLING / 'prepare-bitwarden-inputs.py'), run_name='fixture')
 items = []
 for n, (dest, source) in enumerate(module['SSH_FILES'].items()):
     value = base64.b64encode(('synthetic-' + dest).encode()).decode()

@@ -8,7 +8,8 @@ import shutil
 import tempfile
 import zipfile
 
-m = runpy.run_path(str(Path(__file__).with_name('setup-online-recovery.py')), run_name='fixture')
+TOOLING = Path(__file__).resolve().parents[1]
+m = runpy.run_path(str(TOOLING / 'setup-online-recovery.py'), run_name='fixture')
 scope = m['setup'].__globals__
 
 def archive(name='bw', data=b'synthetic cli'):
@@ -46,7 +47,7 @@ with tempfile.TemporaryDirectory(prefix='pve-setup-test-') as temp:
     scope['tempfile'].mkdtemp = lambda prefix, dir: original_mkdtemp(prefix=prefix, dir=root)
     def fake_stage(archive, checksum, work):
         source = work / 'verified-source'; tools = source / 'internals/tooling/pve-recovery'; tools.parent.mkdir(parents=True)
-        shutil.copytree(Path(__file__).parent, tools, ignore=shutil.ignore_patterns('__pycache__'))
+        shutil.copytree(TOOLING, tools, ignore=shutil.ignore_patterns('__pycache__', 'tests'))
         return source
     scope['online'].verify.stage = fake_stage
     scope['online'].check_mount = lambda path: None

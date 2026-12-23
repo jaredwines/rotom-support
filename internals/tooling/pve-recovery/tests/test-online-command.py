@@ -8,7 +8,8 @@ import runpy
 import subprocess
 import tempfile
 
-m = runpy.run_path(str(Path(__file__).with_name('render-online-command.py')))
+TOOLING = Path(__file__).resolve().parents[1]
+m = runpy.run_path(str(TOOLING / 'render-online-command.py'))
 render = m['render']
 for revision, digest in [('x' * 40, 'a' * 64), ('a' * 40, 'bad')]:
     try: render(revision, digest)
@@ -38,7 +39,7 @@ cp "$PVE_TEST_LAUNCHER" "$out"
     bad = subprocess.run(render('a' * 40, '0' * 64), shell=True, env=env, capture_output=True, text=True)
     assert bad.returncode and not marker.exists(), 'unverified launcher was executed'
 
-command_file = Path(__file__).with_name('ONLINE-COMMAND.txt').read_text()
+command_file = (TOOLING / 'ONLINE-COMMAND.txt').read_text()
 commit = re.search(r'^Launcher commit: ([0-9a-f]{40})$', command_file, re.M)
 digest = re.search(r'^Launcher SHA-256: ([0-9a-f]{64})$', command_file, re.M)
 marker = 'COMMAND (copy the whole block, including the opening and closing quote):\n\n'

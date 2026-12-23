@@ -37,11 +37,11 @@ Keep these filenames and locations easy to find. The Online Recovery launcher pa
 
 ## Tests
 
-The `test-*.py` files cover bootstrap and host restore, input and bundle assembly, source checks, the command and launcher, and online setup and handoff. Run them from the RS checkout:
+The tests are grouped in [`tests/`](tests/). That folder's README lists coverage and prerequisites. Run the full suite from the RS checkout:
 
 ```bash
 set -e
-for test in internals/tooling/pve-recovery/test-*.py; do
+for test in internals/tooling/pve-recovery/tests/test-*.py; do
   python3 "$test"
 done
 ```

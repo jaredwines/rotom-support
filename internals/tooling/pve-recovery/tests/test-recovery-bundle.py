@@ -9,7 +9,8 @@ import subprocess
 import tarfile
 import tempfile
 
-m = runpy.run_path(str(Path(__file__).with_name('assemble-recovery-bundle.py')), run_name='fixture')
+TOOLING = Path(__file__).resolve().parents[1]
+m = runpy.run_path(str(TOOLING / 'assemble-recovery-bundle.py'), run_name='fixture')
 assemble = m['assemble']
 scope = assemble.__globals__
 host = scope['host']
@@ -39,7 +40,7 @@ with tempfile.TemporaryDirectory(prefix='pve-bundle-integration-') as tmp:
     for dest in scope['ASSETS']:
         if dest != 'pve-host-snapshot/' + host.ARCHIVE: put(assets,dest,b'synthetic asset\n')
     for output, source in (('pve-bootstrap','bootstrap.sh'), ('pve-ssh-recovery','restore-ssh.py'), ('pve-host-recovery','restore-host.py')):
-        put(assets,output,(Path(__file__).parent / source).read_bytes())
+        put(assets,output,(TOOLING / source).read_bytes())
     scope['SUDO_SHA256'] = hashlib.sha256(b'synthetic asset\n').hexdigest()
     scope['RESTIC_SHA256'] = scope['SUDO_SHA256']
     contents = {name: ('synthetic ' + name).encode() for name in host.FILES}
@@ -68,7 +69,7 @@ with tempfile.TemporaryDirectory(prefix='pve-bundle-integration-') as tmp:
     except RuntimeError: pass
     else: raise AssertionError('different bootstrap must stop')
     assert not (badout/'pve-recovery').exists()
-    put(assets,'pve-bootstrap',(Path(__file__).parent / 'bootstrap.sh').read_bytes())
+    put(assets,'pve-bootstrap',(TOOLING / 'bootstrap.sh').read_bytes())
     password = stage / scope['PASSWORD']
     password.unlink()
     password.symlink_to(root / 'external-secret')

@@ -8,7 +8,8 @@ import sys
 import tempfile
 from unittest.mock import patch
 
-module = runpy.run_path(str(Path(__file__).with_name('prepare-online-bundle.py')), run_name='fixture')
+TOOLING = Path(__file__).resolve().parents[1]
+module = runpy.run_path(str(TOOLING / 'prepare-online-bundle.py'), run_name='fixture')
 offer = module['offer_bootstrap']
 if len(sys.argv) == 4 and sys.argv[1] == '--dispatch':
     offer.__globals__['HERE'] = Path(sys.argv[3])

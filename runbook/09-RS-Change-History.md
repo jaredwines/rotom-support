@@ -4,6 +4,14 @@
 
 ## Change History
 
+## 2026-12-22 — Group PVE Recovery tests
+
+- **Files changed:** Moved the ten PVE Recovery `test-*.py` files into `internals/tooling/pve-recovery/tests/`; added that folder's `README.md`; updated the parent tooling README and this history.
+- **Status:** Implemented and verified.
+- **Changes:** Grouped the test suite, documented its command, coverage, and requirements, and updated test fixtures to locate source files in the parent folder. Recovery script paths and online command pins are unchanged.
+- **Evidence:** Started from clean commit `be24541`; all ten PVE Recovery tests passed after the move. Repository validation and USB archive refresh remain to complete.
+- **Outstanding:** Complete required RS validation and publish, then refresh the offline Rotom Support archive on the recovery USB.
+
 ## 2026-12-22 — Reorganize PVE Recovery tooling index
 
 - **Files changed:** `internals/tooling/pve-recovery/README.md` and this history.

@@ -10,7 +10,8 @@ import shutil
 import subprocess
 import tempfile
 
-m = runpy.run_path(str(Path(__file__).with_name('prepare-online-bundle.py')), run_name='fixture')
+TOOLING = Path(__file__).resolve().parents[1]
+m = runpy.run_path(str(TOOLING / 'prepare-online-bundle.py'), run_name='fixture')
 prepare = m['prepare']; scope = prepare.__globals__
 host = scope['host']; bundle = scope['bundle']; inputs = scope['inputs']
 with tempfile.TemporaryDirectory(prefix='pve-online-test-') as temp:
@@ -58,7 +59,7 @@ with tempfile.TemporaryDirectory(prefix='pve-online-test-') as temp:
     def fake_verify(archive, checksum, work):
         source = work / 'source'; source.mkdir(mode=0o700)
         tools = source / 'internals/tooling/pve-recovery'; tools.parent.mkdir(parents=True)
-        shutil.copytree(Path(__file__).parent, tools, ignore=shutil.ignore_patterns('__pycache__'))
+        shutil.copytree(TOOLING, tools, ignore=shutil.ignore_patterns('__pycache__', 'tests'))
         guide = source / 'guide'; guide.mkdir(); (guide / 'PVE-Bootstrap.md').write_text('synthetic guide')
         return source
     scope['verify'].stage = fake_verify
