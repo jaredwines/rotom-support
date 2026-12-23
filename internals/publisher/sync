@@ -100,6 +100,7 @@ redirects = {
  'runbook/08-Rotom-Directory-Tree': '/__repository_files__/' + 'runbook/08-Rotom-Directory-Tree.txt'.encode().hex() + '/',
  'architecture/rotom-architecture-system': '/architecture/Rotom-Architecture-System/',
  'guides': '/guide/',
+ 'guide/PVE-Bootstrap': '/guide/PVE-Recovery-Online-and-USB-Methods/',
  'guide/pve-bootstrap': '/guide/PVE-Recovery-Online-and-USB-Methods/',
  'guides/pve-and-rotom-total-loss-recovery': '/guide/PVE-and-Rotom-Total-Loss-Recovery/',
 }

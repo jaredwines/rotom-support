@@ -5,6 +5,10 @@ import subprocess
 import tempfile
 
 builder = pathlib.Path(__file__).resolve().parent / 'build-input.py'
+sync = (builder.parent / 'sync').read_text(encoding='utf-8')
+redirect = "'/guide/PVE-Recovery-Online-and-USB-Methods/'"
+assert "'guide/PVE-Bootstrap': " + redirect in sync
+assert "'guide/pve-bootstrap': " + redirect in sync
 with tempfile.TemporaryDirectory() as directory:
     root = pathlib.Path(directory)
     repo, stage = root / 'repo', root / 'stage'
