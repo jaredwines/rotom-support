@@ -4,6 +4,14 @@
 
 ## Change History
 
+## 2026-12-24 — Audit four-host SSH naming and authorization
+
+- **Files changed:** `runbook/01-Rotom-Server-Inventory.md`, `runbook/07-Users-and-Permissions.md`, and this history.
+- **Status:** **Verified** four-host authorized-key labels, retired Rotom authorization removal, and Rotom sshd Match correction. **Outstanding:** Optimon recovery-key removal and PVE recovery USB refresh.
+- **Changes:** Recorded the 11 authorized-key comment updates, byte-preserving key evidence, the exact Rotom rollback paths, and the corrected `Match User ai` policy. Added the unresolved Optimon key cleanup status so retained vault copies and unverified GitHub/client registrations are not described as removed.
+- **Evidence:** Public-key fingerprints were matched before changing comments; no public-key bytes changed. `sshd -t` passed and effective settings for `ai`, `jared`, `fran`, and `root` were identical before and after the Match correction. Current four-host `authorized_keys` recovery entries were privately compared byte for byte with their live files. Infisical deletion attempts for the separate Optimon pair returned HTTP 404 and did not remove either entry; Bitwarden is locked pending a fresh owner-only session bridge. Wartortle and Blastoise login output predates the comment-only changes and reload.
+- **Outstanding:** Complete Optimon deletion only after a supported vault path and any remaining GitHub/client copy are verified. Refresh and verify the physical PVE recovery USB after the committed RS update.
+
 ## 2026-12-24 — Migrate Rotom and PVE recovery names
 
 - **Files changed:** `internals/agents/rotom-global-AGENTS.md`, `/home/ai/.codex/AGENTS.md`, `guide/PVE-and-Rotom-Total-Loss-Recovery.md`, `guide/PVE-Recovery-Online-and-USB-Methods.md`, `internals/tooling/pve-recovery/README.md`, `internals/tooling/pve-recovery/START-HERE.txt`, `internals/tooling/pve-recovery/prepare-bitwarden-inputs.py`, `internals/tooling/pve-recovery/build-usb-bundle.py`, `internals/tooling/pve-recovery/online-recovery-launcher.sh`, `internals/tooling/pve-recovery/ONLINE-COMMAND.txt`, `internals/tooling/pve-recovery/tests/test-bitwarden-inputs.py`, `internals/tooling/pve-recovery/tests/test-bootstrap.py`, `internals/tooling/repository/test-rr-runbooks`, `runbook/01-Rotom-Server-Inventory.md`, `runbook/02-Docker-Services.md`, `runbook/07-Users-and-Permissions.md`, `runbook/08-Rotom-Directory-Tree.txt`, and this history.
