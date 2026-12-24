@@ -4,6 +4,15 @@
 
 ## Change History
 
+## 2026-12-24 — Verify cleaned Wartortle and Blastoise SSH configs
+
+- **Files changed:** `runbook/01-Rotom-Server-Inventory.md`, `runbook/07-Users-and-Permissions.md`, and this history.
+- **Status:** Jared reported removing obsolete aliases from both live client configs and supplied the updated contents. The Infisical recovery copies were updated and verified.
+- **Changes:** Replaced the Wartortle and Blastoise personal Infisical config entries with the attached updated files after removal of all `codex-*` Host blocks. Preserved the separate personal `jared` aliases, all four `ai-*` aliases per client, GitHub settings, and Blastoise's Steam Deck entry. No client file was changed by this session.
+- **Evidence:** Each attached config was written to its existing Infisical `config` secret, read back, Base64-decoded and compared byte for byte. Read-only `ssh -G -F` checks resolve all eight `ai-*` aliases to the expected account `ai`, host, destination-specific key basename, and strict host-key checking; neither config contains a `codex-*` block. No SSH connection was attempted in this session; the earlier successful client login reports remain separate evidence. Bitwarden was locked in this assistant execution session, so no Bitwarden entry was read or written.
+- **Impact:** Infisical now stores the cleaned configs supplied after the owner-reported live client change. The four-host account/key migration is still not complete in Bitwarden; retain old-name key entries until those copies are reconciled.
+
+
 ## 2026-12-24 — Refresh personal SSH config recovery copies
 
 - **Files changed:** `runbook/01-Rotom-Server-Inventory.md`, `runbook/07-Users-and-Permissions.md`, and this history.
