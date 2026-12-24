@@ -74,7 +74,7 @@ Use the checkout resolved by `rs path` as the working source for RS changes. No 
 
 ## GitHub
 
-Run Rotom RS GitHub operations as `ai` through the AI Rotom GitHub App. The former RS-scoped deploy key remains a separate recovery credential. Jared's Mac uses its own checkout and personal GitHub credential.
+Run Rotom RS GitHub operations as `ai` through the AI Rotom GitHub App and the guarded `rs` workflow. The former repository-specific deploy key remains a separate recovery credential; do not switch to it automatically. Jared's Mac uses its own checkout and personal GitHub credential.
 
 Do not copy Jared's GitHub private key into service accounts.
 
@@ -83,3 +83,7 @@ Do not copy Jared's GitHub private key into service accounts.
 When project discovery or routing is relevant, use https://github.com/jaredwines/ai-project-registry as the AI Project Registry. Retrieve its authoritative README through authorized access and follow the relevant project's governing sources.
 
 Respect existing instructions, permissions, and safeguards. Registry discovery does not authorize execution. Avoid unnecessary retrieval and disclose unavailable required sources.
+
+## Cross-Repository Impact Framework (CRIF)
+
+During authorized repository maintenance, consult the Cross-Repository Impact Framework at its authorized canonical repository URL, https://github.com/jaredwines/cross-repository-impact-framework, for relevant change-impact assessment. Identify and report affected repositories while preserving project-specific instructions, privacy, eligibility policies and permissions. Do not automatically modify downstream repositories or initiate additional planning cycles.
