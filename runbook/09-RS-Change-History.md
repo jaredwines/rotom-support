@@ -4,6 +4,14 @@
 
 ## Change History
 
+## 2026-12-24 — Stage Rotom AI account for Codex home migration
+
+- **Files changed:** `runbook/01-Rotom-Server-Inventory.md`, `runbook/07-Users-and-Permissions.md`, and this history.
+- **Status:** Implemented (staging only).
+- **Changes:** Created Rotom account `ai` at UID:GID `1004:1004` with private `/home/ai`, Zsh, and password-prompted sudo policy matching the existing `codex` account. Codex is already installed system-wide; no reinstall or home-file transfer was needed to confirm CLI availability under `ai`. Kept the active `codex` account and its home intact.
+- **Evidence:** `getent`, `id`, `stat`, and `passwd -S` confirmed the account, identity, home metadata, and locked password. `visudo -c` passed, `sudo -l -U ai` showed password-prompted full sudo with the matching timestamp policy, and `sudo -u ai -H /usr/local/bin/codex --version` returned `codex-cli 0.178.0`. The live process list still showed multiple `codex` processes and sessions; the Codex home was not copied.
+- **Outstanding:** Close all Codex sessions before copying application state. Set and verify the new account's login credential, transfer home state and required Seafile ACL access, migrate SSH access and user-specific integrations, update authorized client and recovery copies, test the `ai` workflow, then retire `codex` only after recovery and access checks pass.
+
 ## 2026-12-23 — Reconcile live post-reset NAS SSH configuration paths
 
 - **Files changed:** `runbook/07-Users-and-Permissions.md`, `internals/tooling/repository/test-rr-runbooks`, and this history.
