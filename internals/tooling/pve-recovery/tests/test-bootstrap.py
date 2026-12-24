@@ -66,6 +66,8 @@ with tempfile.TemporaryDirectory(prefix='pve-bootstrap-test-') as name:
     fixture = runpy.run_path(str(tool), run_name='bundle_fixture')
     main = fixture['main']
     scope = main.__globals__
+    assert scope['USERS'] == ('jared', 'fran', 'ai')
+    assert scope['AUTH_SOURCE_USERS']['ai'] == 'codex'
     keys = {}
     for kind in ('ecdsa', 'ed25519', 'rsa'):
         key = root / ('fixture-' + kind)
@@ -84,7 +86,8 @@ with tempfile.TemporaryDirectory(prefix='pve-bootstrap-test-') as name:
     recovery['/ssh/pve/system/host-keys/public'] = {
         'ssh_host_' + kind + '_key.pub': value[1] for kind, value in keys.items()}
     for user in scope['USERS']:
-        recovery['/ssh/pve/users/' + user + '/authorized_keys'] = {'authorized_keys': auth_line}
+        source_user = scope['AUTH_SOURCE_USERS'][user]
+        recovery['/ssh/pve/users/' + source_user + '/authorized_keys'] = {'authorized_keys': auth_line}
     rs.write_text('#!/bin/sh\nprintf "Working tree: clean\\n"\n')
     package.write_bytes(b'synthetic package')
     restic_package = root / 'synthetic-restic.deb'
@@ -101,6 +104,8 @@ with tempfile.TemporaryDirectory(prefix='pve-bootstrap-test-') as name:
     bundle = dest2 / 'pve-recovery'
     assert (bundle / 'ssh-recovery/root/id_rsa').read_bytes() == keys['rsa'][0]
     assert (bundle / 'ssh-recovery/root/authorized_keys').read_bytes() == keys['rsa'][1] + auth_line
+    assert (bundle / 'keys/authorized/ai/authorized_keys').read_bytes() == auth_line
+    assert not (bundle / 'keys/authorized/codex').exists()
     assert (bundle / 'ssh-recovery/root/id_rsa').stat().st_mode & 0o777 == 0o600
     assert (bundle / 'packages' / scope['RESTIC_PACKAGE'].name).read_bytes() == restic_package.read_bytes()
     print('PASS: complete bundle contains verified synthetic root SSH recovery inputs')

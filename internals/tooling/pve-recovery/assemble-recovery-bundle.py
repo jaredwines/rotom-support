@@ -54,7 +54,7 @@ def validate_keys(target):
         public = Path(str(private) + '.pub')
         if run('-y', '-f', private).split()[:2] != public.read_bytes().split()[:2]:
             raise RuntimeError('PVE host key pair mismatch')
-    for user in ('jared', 'fran', 'codex'):
+    for user in ('jared', 'fran', 'ai'):
         run('-lf', target / 'keys/authorized' / user / 'authorized_keys')
     private = target / 'ssh-recovery/root/id_rsa'
     public = target / 'ssh-recovery/root/id_rsa.pub'

@@ -36,7 +36,7 @@ INSTALL AND RUN
 WHAT TO ENTER
 [ ] REBUILD: confirm the fresh target and offline originals. Set missing user
     passwords privately when asked.
-[ ] SSH-VERIFIED: first test Jared, Fran, codex, and intended root access from
+[ ] SSH-VERIFIED: first test Jared, Fran, ai, and intended root access from
     separate trusted clients and verify the existing PVE host fingerprint.
 [ ] Choose NAS or LOCAL for the VM archive. NAS uses the reviewed NFS source;
     ADD-STORAGE appears only if its correct definition is missing. LOCAL needs
@@ -55,7 +55,7 @@ WHAT TO ENTER
     on the production network and enables reviewed schedules. Persistent
     timers can run immediately; retention can remove old backups and weekly
     maintenance can upgrade packages. Any other answer defers activation.
-[ ] Verify Rotom's guest, services, and existing codex-pve SSH connection;
+[ ] Verify Rotom's guest, services, and existing ai-pve SSH connection;
     complete the total-loss guide's remaining acceptance checks.
 
 STOP if a check fails or anything differs. Keep the console open, record the

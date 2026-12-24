@@ -9,15 +9,17 @@ import stat
 import subprocess
 import sys
 
-# Source-path-to-bundle mapping follows the existing Infisical USB builder.
+# The live PVE login is ai. Its authorized_keys bytes were preserved during
+# rename; the personal recovery-vault path remains codex until it is migrated.
+AUTH_SOURCE_USERS = {'jared': 'jared', 'fran': 'fran', 'ai': 'codex'}
 SSH_FILES = {
     **{'keys/pve-host/ssh_host_' + t + '_key' + suffix:
        '/ssh/pve/system/host-keys/' + branch + '/ssh_host_' + t + '_key' + suffix
        for t in ('ecdsa', 'ed25519', 'rsa')
        for branch, suffix in (('private', ''), ('public', '.pub'))},
     **{'keys/authorized/' + u + '/authorized_keys':
-       '/ssh/pve/users/' + u + '/authorized_keys/authorized_keys'
-       for u in ('jared', 'fran', 'codex')},
+       '/ssh/pve/users/' + AUTH_SOURCE_USERS[u] + '/authorized_keys/authorized_keys'
+       for u in ('jared', 'fran', 'ai')},
     'ssh-recovery/root/id_rsa': '/ssh/pve/users/root/keys/private/id_rsa',
     'ssh-recovery/root/id_rsa.pub': '/ssh/pve/users/root/keys/public/id_rsa.pub',
     'ssh-recovery/root/config': '/ssh/pve/users/root/config/config',

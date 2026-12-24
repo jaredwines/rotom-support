@@ -7,7 +7,7 @@
 **Document role:** Canonical source for scheduled/routine maintenance, automation, monitoring behavior, and operational administration workflow
 **Hosts:** PVE hypervisor `pve` and Debian VM `rotom`  
 **Baseline verified:** Current state reconciled through 2026-10-17; Fran's PVE SSH access verified 2026-10-24; see outstanding items for remaining verification
-**Documentation updated:** 2026-12-17 — Record Codex Seafile shared-folder access
+**Documentation updated:** 2026-12-24 — Record AI Seafile shared-folder access after the account rename
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `02-Docker-Services.md`, `04-NAS-and-Storage.md`, `05-Backup-and-Restore.md`, `07-Users-and-Permissions.md`
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
 **Maintenance rules:** [00 — RS maintenance contract](00-Rotom-Change-Log.md#current-documentation-maintenance-rules)
@@ -115,7 +115,7 @@ If publication or recreation fails, the updater retains or attempts to restore t
 | Seafile server startup | `rotom-seafile.service`; activates the existing Cloud automount through a read-only preflight, validates its fail-closed NAS guard, and retries guarded boot startup every 30 seconds for up to 15 minutes |
 | Rotom Restic Backup | `rotom-restic-backup.timer`; around `03:00`, persistent, randomized delay up to ten minutes |
 | Seafile MariaDB dump | `rotom-seafile-mariadb-dump.timer`; daily `02:30`, persistent, randomized delay up to five minutes; writes application-only dump under Platform appdata before Restic |
-| Seafile client for Jared | `seafile-client-jared.service`; boot-enabled system-level unit, runs as `jared` and synchronizes only `/home/jared/seafile/shared-folder`; Codex access is through targeted ACLs and a home-directory symlink, not a second client |
+| Seafile client for Jared | `seafile-client-jared.service`; boot-enabled system-level unit, runs as `jared` and synchronizes only `/home/jared/seafile/shared-folder`; AI account access is through targeted ACLs and a home-directory symlink, not a second client |
 | qBittorrent mount guard | `rotom-qbittorrent-media-guard.timer`; validates Libraries NFS/sentinel and stops qBittorrentVPN if unsafe |
 | Weekly maintenance | `rotom-weekly-maintenance.timer`; Sunday `01:15`; ordinary package upgrades without automatic reboot |
 | Backup status | `rotom-restic-backup-status-api.service`; read-only port `8787` |
@@ -143,7 +143,7 @@ Cloudflare DDNS checks the external address every minute. Its explicit router-DN
 
 ### Seafile client for Jared
 
-The Seafile CLI client runs through the enabled system-level `seafile-client-jared.service` unit as `jared` and synchronizes only the `shared-folder` library to `/home/jared/seafile/shared-folder`. Its state is under `/home/jared/.ccnet`; it does not use `/mnt/nas-cloud`. On 2026-12-07, the client was linked to the library at the lowercase path and `seaf-cli status` reported it synchronized. On 2026-12-17, the then-`codex` account was granted read/traverse access throughout `/home/jared/seafile/` and write access only to the shared-folder tree through POSIX ACLs. After the 2026-12-23 account rename, the symlink is `/home/ai/seafile/shared-folder`; live ACLs resolve to `ai` and preserve the same UID. The ACLs preserve Jared's ownership and the existing client remains the sole Seafile sync client. Document 07 owns the exact permission contract. Treat client version `9.0.13` as a separately reviewable maintenance item, not a current failure. The related Seahub authentication setting and its verification limits belong to [document 02](02-Docker-Services.md#2-current-service-contracts).
+The Seafile CLI client runs through the enabled system-level `seafile-client-jared.service` unit as `jared` and synchronizes only the `shared-folder` library to `/home/jared/seafile/shared-folder`. Its state is under `/home/jared/.ccnet`; it does not use `/mnt/nas-cloud`. On 2026-12-07, the client was linked to the library at the lowercase path and `seaf-cli status` reported it synchronized. On 2026-12-17, the then-`codex` account was granted read/traverse access throughout `/home/jared/seafile/` and write access only to the shared-folder tree through POSIX ACLs. After the 2026-12-23 Rotom account rename, the symlink is `/home/ai/seafile/shared-folder`; live ACLs resolve to `ai` and preserve the same UID. On 2026-12-24, the renamed account passed read, traversal, and write-permission checks without changing content. The ACLs preserve Jared's ownership and the existing client remains the sole Seafile sync client. Document 07 owns the exact permission contract. Treat client version `9.0.13` as a separately reviewable maintenance item, not a current failure. The related Seahub authentication setting and its verification limits belong to [document 02](02-Docker-Services.md#2-current-service-contracts).
 
 ### Native services and hardware dependencies
 

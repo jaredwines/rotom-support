@@ -19,7 +19,11 @@ PACKAGE_SHA256 = 'fadefd6a81efae46d0fc5ba4299738a7335e53fd19e0c7bff1265b76c04efd
 RESTIC_PACKAGE = Path('/var/cache/apt/archives/restic_0.18.0-1+b4_amd64.deb')
 RESTIC_SHA256 = '4888fb20b272a28b84ac39171b7d7f0d9a58c2aeae51ec28e54684648d66e12c'
 HOST_TYPES = ('ecdsa', 'ed25519', 'rsa')
-USERS = ('jared', 'fran', 'codex')
+USERS = ('jared', 'fran', 'ai')
+# The PVE authorized_keys bytes were preserved during the account rename. Until
+# the private recovery-vault path is migrated, the ai bundle entry reads its
+# byte-identical source from the legacy /ssh/pve/users/codex folder.
+AUTH_SOURCE_USERS = {'jared': 'jared', 'fran': 'fran', 'ai': 'codex'}
 SSH_RECOVERY = {
     'root/id_rsa': ('/ssh/pve/users/root/keys/private', 'id_rsa'),
     'root/id_rsa.pub': ('/ssh/pve/users/root/keys/public', 'id_rsa.pub'),
@@ -105,7 +109,7 @@ def main():
         fail('Cancelled')
     private = fetch('/ssh/pve/system/host-keys/private')
     public = fetch('/ssh/pve/system/host-keys/public')
-    auth = {u: fetch('/ssh/pve/users/' + u + '/authorized_keys') for u in USERS}
+    auth = {u: fetch('/ssh/pve/users/' + AUTH_SOURCE_USERS[u] + '/authorized_keys') for u in USERS}
     folders = {folder: fetch(folder) for folder in {item[0] for item in SSH_RECOVERY.values()}}
     ssh_recovery = {}
     for destination, (folder, name) in SSH_RECOVERY.items():

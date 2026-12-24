@@ -88,7 +88,7 @@ if [[ $mode == resume ]]; then
  exit 0
 fi
 PVE_HOST_BOOTSTRAP_CONFIRMED=1 python3 "$bundle/pve-host-recovery" preflight "$bundle" || fail 'PVE host recovery inputs need review.'
-for user in jared fran codex; do
+for user in jared fran ai; do
  f="$bundle/keys/authorized/$user/authorized_keys"
  [[ -f $f && ! -L $f && -s $f ]] || fail "Missing $f"
  ssh-keygen -lf "$f" >/dev/null || fail "Invalid authorized_keys for $user"
@@ -119,7 +119,7 @@ for typ in ecdsa ed25519 rsa; do
  expected=$(awk 'NR == 1 {print $1 " " $2}' "$public")
  [[ -n $derived && $derived == "$expected" ]] || fail "Host key pair mismatch: $typ"
 done
-for item in jared:1000 fran:1001 codex:1002; do
+for item in jared:1000 fran:1001 ai:1002; do
  user=${item%:*}; uid=${item#*:}
  if getent passwd "$user" >/dev/null; then
   [[ $(id -u "$user") == "$uid" && $(id -g "$user") == "$uid" && $(getent passwd "$user" | cut -d: -f6) == "/home/$user" && -d /home/$user && ! -L /home/$user && $(stat -c '%u:%g' "/home/$user") == "$uid:$uid" ]] || fail "Existing $user account or home differs"
@@ -135,19 +135,19 @@ for item in jared:1000 fran:1001 codex:1002; do
   cmp -s "$f" "$bundle/keys/authorized/$user/authorized_keys" || fail "Existing $user authorized_keys differs; preserve and review"
  fi
 done
-if [[ -e /etc/sudoers.d/codex || -L /etc/sudoers.d/codex ]]; then
- [[ -f /etc/sudoers.d/codex && ! -L /etc/sudoers.d/codex ]] || fail 'Existing codex sudo policy is not a regular file'
- cmp -s /etc/sudoers.d/codex <(printf 'Defaults:codex timestamp_type=global\nDefaults:codex timestamp_timeout=120\n') || fail 'Existing codex sudo policy differs'
- [[ $(stat -c '%u:%g:%a' /etc/sudoers.d/codex) == 0:0:440 ]] || fail 'Existing codex sudo policy ownership or mode differs'
+if [[ -e /etc/sudoers.d/ai || -L /etc/sudoers.d/ai ]]; then
+ [[ -f /etc/sudoers.d/ai && ! -L /etc/sudoers.d/ai ]] || fail 'Existing ai sudo policy is not a regular file'
+ cmp -s /etc/sudoers.d/ai <(printf 'Defaults:ai timestamp_type=global\nDefaults:ai timestamp_timeout=120\n') || fail 'Existing ai sudo policy differs'
+ [[ $(stat -c '%u:%g:%a' /etc/sudoers.d/ai) == 0:0:440 ]] || fail 'Existing ai sudo policy ownership or mode differs'
 fi
-for user in root jared fran codex; do
+for user in root jared fran ai; do
  policy=$(sshd -T -C "user=$user,host=localhost,addr=127.0.0.1") || fail "Cannot evaluate SSH policy for $user"
  grep -Fxq 'pubkeyauthentication yes' <<<"$policy" || fail "Public-key SSH is disabled for $user"
  awk '$1=="authorizedkeysfile" {for (i=2;i<=NF;i++) if ($i==".ssh/authorized_keys" || $i=="%h/.ssh/authorized_keys") ok=1} END {exit !ok}' <<<"$policy" || fail "Unexpected SSH authorization path for $user"
- if [[ $user == codex ]]; then
-  grep -Fxq 'passwordauthentication yes' <<<"$policy" || fail 'codex password SSH policy differs'
-  grep -Fxq 'kbdinteractiveauthentication no' <<<"$policy" || fail 'codex keyboard-interactive policy differs'
-  grep -Fxq 'authenticationmethods any' <<<"$policy" || fail 'codex authentication methods differ'
+ if [[ $user == ai ]]; then
+  grep -Fxq 'passwordauthentication yes' <<<"$policy" || fail 'ai password SSH policy differs'
+  grep -Fxq 'kbdinteractiveauthentication no' <<<"$policy" || fail 'ai keyboard-interactive policy differs'
+  grep -Fxq 'authenticationmethods any' <<<"$policy" || fail 'ai authentication methods differ'
  fi
  if [[ $user == root ]]; then
   grep -Fxq 'permitrootlogin yes' <<<"$policy" || fail 'Root SSH login policy differs; review before continuing'
@@ -162,10 +162,10 @@ if ! command -v visudo >/dev/null; then
 fi
 command -v visudo >/dev/null || fail 'sudo installation did not provide visudo'
 printf 'Input keys and identity preflight passed.\n'
-for item in jared:1000 fran:1001 codex:1002; do
+for item in jared:1000 fran:1001 ai:1002; do
  user=${item%:*}; uid=${item#*:}
  if ! getent passwd "$user" >/dev/null; then
-  if [[ $user == codex ]]; then groups=sudo; else groups=sudo,users,systemd-journal; fi
+  if [[ $user == ai ]]; then groups=sudo; else groups=sudo,users,systemd-journal; fi
   useradd -m -U -u "$uid" -s /bin/bash -G "$groups" "$user"
  fi
  if [[ $(passwd -S "$user" | awk '{print $2}') != P ]]; then
@@ -174,20 +174,20 @@ for item in jared:1000 fran:1001 codex:1002; do
  fi
  [[ $(id -g "$user") == "$uid" ]] || fail "$user primary group differs"
  chmod 0700 "/home/$user"
- if [[ $user == codex ]]; then groups=sudo; else groups=sudo,users,systemd-journal; fi
+ if [[ $user == ai ]]; then groups=sudo; else groups=sudo,users,systemd-journal; fi
  usermod -a -G "$groups" "$user"
  install -d -m 0700 -o "$user" -g "$user" "/home/$user/.ssh"
  install -m 0600 -o "$user" -g "$user" -- "$bundle/keys/authorized/$user/authorized_keys" "/home/$user/.ssh/authorized_keys"
 done
 sudoers=$(mktemp /etc/sudoers.d/.pve-bootstrap.XXXXXXXX)
-printf 'Defaults:codex timestamp_type=global\nDefaults:codex timestamp_timeout=120\n' >"$sudoers"
+printf 'Defaults:ai timestamp_type=global\nDefaults:ai timestamp_timeout=120\n' >"$sudoers"
 chmod 0440 "$sudoers"
-visudo -cf "$sudoers" >/dev/null || fail 'Invalid codex sudo policy'
-if [[ -e /etc/sudoers.d/codex ]]; then
- cmp -s "$sudoers" /etc/sudoers.d/codex || fail 'Existing codex sudoers differs'
+visudo -cf "$sudoers" >/dev/null || fail 'Invalid ai sudo policy'
+if [[ -e /etc/sudoers.d/ai ]]; then
+ cmp -s "$sudoers" /etc/sudoers.d/ai || fail 'Existing ai sudoers differs'
  rm -- "$sudoers"
 else
- mv -- "$sudoers" /etc/sudoers.d/codex
+ mv -- "$sudoers" /etc/sudoers.d/ai
 fi
 for user in jared fran; do
  if ! pveum user list --output-format json | python3 -c 'import json,sys; n=sys.argv[1]+"@pam"; sys.exit(not any(x.get("userid")==n for x in json.load(sys.stdin)))' "$user"; then
@@ -218,7 +218,7 @@ systemctl reload ssh
 host_keys_changing=0
 printf 'SSH host keys installed; previous fresh keys saved in %s.\n' "$backup"
 printf 'Verify SSH access from a separate client before closing this console.\n'
-read -r -p 'Type SSH-VERIFIED after testing Jared, Fran, codex and intended root access: ' ack
+read -r -p 'Type SSH-VERIFIED after testing Jared, Fran, ai and intended root access: ' ack
 [[ $ack == SSH-VERIFIED ]] || fail 'SSH verification is still required.'
 printf '\nChoose the Rotom VM archive source.\n'
 ip -brief address

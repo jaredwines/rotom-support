@@ -2,6 +2,8 @@
 
 This folder contains the PVE recovery implementation, USB bundle builder, and tests. The [PVE Recovery guide's start path](../../../guide/PVE-Recovery-Online-and-USB-Methods.md#start-here) owns the operator sequence, safety gates, and rehearsal limits. The scripts are recovery components, not general installation commands. The USB bundle contains unencrypted credentials and must stay under the owner's control.
 
+**PVE account rename, verified 2026-12-24:** The live account is now `ai` (`1002:1002`), and the current client alias is `ai-pve`. The `codex-pve` names below describe dated rehearsals only. The guarded bootstrap and bundle builders now prepare account `ai`; until Jared migrates the personal recovery-vault entry, the two builders read the byte-preserved source at `/ssh/pve/users/codex/authorized_keys/authorized_keys` and place it under the `ai` destination. The physical recovery USB was not refreshed in this change.
+
 ## Operator entry points
 
 | File | Use |
@@ -33,7 +35,7 @@ Keep these filenames and locations easy to find. The Online Recovery launcher pa
 | [setup-online-recovery.py](setup-online-recovery.py) | Sets up temporary tools in executable tmpfs, obtains the pinned temporary Bitwarden CLI, privately captures login, and starts bundle preparation. A fresh PVE 9.2 rehearsal found `/run` mounted `noexec`, so these tools cannot run directly there. The setup still requires a trusted source, internet, operator authentication, and the existing isolation checks. |
 | [prepare-online-bundle.py](prepare-online-bundle.py) | Verifies source and packages, stages inputs, and assembles the bundle. It offers either the expected read-only NAS Restic repository or the prepared host archive on a read-only local partition. The NAS path uses Restic without a lock and requires confirming that no repository writer can run. LVM sources are rejected to avoid duplicate PVE volume-group conflicts. |
 
-[ONLINE-COMMAND.txt](ONLINE-COMMAND.txt) holds the current launcher and source pins. Online Recovery is preferred when internet and private Bitwarden access are available; USB Recovery is its offline fallback. Synthetic checksum tests pass. A direct local restore of the real archive and an existing `codex-pve` SSH check passed on current PVE. The earlier full online preparation used an older source release; neither the current full Online Recovery flow nor the USB bootstrap has completed a full first run on fresh replacement hardware.
+[ONLINE-COMMAND.txt](ONLINE-COMMAND.txt) holds the current launcher and source pins. Online Recovery is preferred when internet and private Bitwarden access are available; USB Recovery is its offline fallback. Synthetic checksum tests pass. A direct local restore of the real archive and an existing `codex-pve` SSH check passed on current PVE before the 2026-12-24 rename. The earlier full online preparation used an older source release; neither the current full Online Recovery flow nor the USB bootstrap has completed a full first run on fresh replacement hardware.
 
 ## Tests
 

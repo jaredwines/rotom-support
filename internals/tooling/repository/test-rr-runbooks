@@ -205,7 +205,7 @@ require_text 07-Users-and-Permissions.md '## Remote Desktop Commander restricted
 require_text 07-Users-and-Permissions.md '**Retired 2026-12-17:** Jared requested removal.'
 require_text 07-Users-and-Permissions.md 'Do not use or reconstruct this retired interface without separate authorization.'
 require_text 07-Users-and-Permissions.md "Pre-rename SSH policy baseline, verified 2026-12-14"
-require_text 07-Users-and-Permissions.md 'preserve metadata-matched backups of the exact active files `/etc/ssh/sshd_config.d/10-allow-group.conf`, `20-local-access.conf`, `21-codex-auth.conf`, and `unifi-drive-rsync.conf`'
+require_text 07-Users-and-Permissions.md 'On NAS, back up the exact active files `10-allow-group.conf`, `20-local-access.conf`, `21-ai-auth.conf`, and `unifi-drive-rsync.conf` with their metadata.'
 require_text 01-Rotom-Server-Inventory.md "Choose Infisical or a local secret file"
 require_text 07-Users-and-Permissions.md "### Choose Infisical or a local secret file"
 require_text 07-Users-and-Permissions.md "Infisical does not currently inject these runtime inputs."
