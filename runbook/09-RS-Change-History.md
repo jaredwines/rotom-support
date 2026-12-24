@@ -4,6 +4,14 @@
 
 ## Change History
 
+## 2026-12-24 — Verify Optimon recovery-key scope
+
+- **Files changed:** `runbook/07-Users-and-Permissions.md` and this history.
+- **Status:** **Verified** removal of the public Infisical recovery entry and the identity of the exact private/public Bitwarden pair. **Outstanding:** Bitwarden copies remain until GitHub deploy-key registration and Wartortle/Blastoise local copies are verified.
+- **Changes:** Reconciled the current Optimon key-removal record with the successful Infisical API deletion and the remaining vault, GitHub, and client evidence.
+- **Evidence:** The Infisical public item was deleted through the documented API and follow-up reads returned not found for both shared and personal types. A private scan found no matching Infisical private-key item. The two exact Bitwarden Secure Notes in `Rotom Recovery / Rotom` decode to a matching Ed25519 pair. The public key does not match any of five public SSH keys listed by GitHub for Jared's account. The available GitHub connector rejects the repository deploy-key endpoint; the deploy-key registration and Wartortle/Blastoise local copies were not verified. No key payload or secret was recorded.
+- **Outstanding:** The two Bitwarden notes were retained because repository/client registration could not yet be verified. Eleven additional Codex-tagged authorized-key lines remain unchanged pending owner/source identification. The recovery USB's offline RS archive must be refreshed to this commit after publication.
+
 ## 2026-12-24 — Refresh and verify the PVE recovery USB
 
 - **Files changed:** `internals/tooling/pve-recovery/README.md`, `runbook/01-Rotom-Server-Inventory.md`, `runbook/07-Users-and-Permissions.md`, and this history.
