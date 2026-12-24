@@ -4,6 +4,14 @@
 
 ## Change History
 
+## 2026-12-24 — Refresh personal SSH config recovery copies
+
+- **Files changed:** `runbook/01-Rotom-Server-Inventory.md`, `runbook/07-Users-and-Permissions.md`, and this history.
+- **Status:** Infisical config recovery copies updated and byte-verified against the current config text Jared supplied. Live Wartortle and Blastoise config files were not edited in this session; obsolete aliases remain there.
+- **Changes:** Updated `/ssh/wartortle/users/jared/config/config` and `/ssh/blastoise/users/jared/config/config` in the personal Infisical `prod` project to the supplied current file bytes. Existing `ai-*` aliases and all unrelated entries were preserved. No Bitwarden item or live client file was changed.
+- **Evidence:** Both saved values were read back, Base64-decoded and compared byte for byte with the supplied SSH config text. Wartortle's supplied config contains obsolete `codex-gateway`, `codex-nas`, and `codex-pve` blocks; Blastoise's contains `codex-rotom`, `codex-gateway`, `codex-nas`, and `codex-pve`. Each block still sets `User codex`, while the corresponding current server accounts are `ai`. Previous owner-reported `ai-*` key-only login results remain separate evidence; this config-copy update did not repeat live SSH tests. Bitwarden remained locked in this assistant execution session, so no Bitwarden items were read or written.
+- **Impact:** The Infisical config recovery copies now represent the supplied current client configs. Remove the stale `codex-*` blocks from each live config and re-save the resulting exact bytes to Infisical before retiring old-name key entries. The overall personal recovery-copy migration remains incomplete.
+
 ## 2026-12-24 — Create and verify AI SSH key entries in personal Infisical
 
 - **Files changed:** `runbook/01-Rotom-Server-Inventory.md`, `runbook/07-Users-and-Permissions.md`, and this history.
