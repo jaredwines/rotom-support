@@ -5,10 +5,10 @@ command verifies the launcher SHA-256 below before running it. The launcher
 then downloads and verifies its separately pinned recovery-source archive.
 Keep this command and checksum independent of the download source.
 
-Launcher commit: 572480250a7d76b0feaeb2d8a3831bc022457ceb
-Launcher SHA-256: a1711394571fb96ce05420eb4ecf5a80d7b9721fbaf99fd162113498acac8ad0
-Recovery-source commit: e51dcac56f44ae65cb64b066e78903154f86cc0d
-Recovery-source SHA-256: 15d7e5e3569d596ccdd1085c7aba610f7abe8a2ac3fd0875019762fdf4cd1a69
+Launcher commit: ab93b82f637f16f18fdd2c4d21e762f78ee2a3b7
+Launcher SHA-256: bf93706cf0c64a1cafe0561cc0b78206d61260b089d0b9288d7f46bfc70882dc
+Recovery-source commit: 010b1e5036d3e27957d4407eddc8c34dd7eebda2
+Recovery-source SHA-256: 2ea5e1ee078a523e380ca8223f0c93cc2a5c008c5e2db2bf20a9d91920b13af2
 
 Use only on the fresh, empty PVE 9.2 replacement after the original PVE and
 Rotom are offline and cannot conflict. This is the preferred route when
@@ -35,7 +35,7 @@ bash -c 'set -euo pipefail
 umask 077
 work=$(mktemp -d)
 trap '"'"'rm -rf -- "$work"'"'"' EXIT
-curl -fsSL --proto =https --proto-redir =https -o "$work/launcher.sh" https://raw.githubusercontent.com/jaredwines/rotom-support/572480250a7d76b0feaeb2d8a3831bc022457ceb/internals/tooling/pve-recovery/online-recovery-launcher.sh
-printf '"'"'%s  %s\n'"'"' a1711394571fb96ce05420eb4ecf5a80d7b9721fbaf99fd162113498acac8ad0 "$work/launcher.sh" | sha256sum -c --status || { echo "Launcher checksum mismatch" >&2; exit 1; }
+curl -fsSL --proto =https --proto-redir =https -o "$work/launcher.sh" https://raw.githubusercontent.com/jaredwines/rotom-support/ab93b82f637f16f18fdd2c4d21e762f78ee2a3b7/internals/tooling/pve-recovery/online-recovery-launcher.sh
+printf '"'"'%s  %s\n'"'"' bf93706cf0c64a1cafe0561cc0b78206d61260b089d0b9288d7f46bfc70882dc "$work/launcher.sh" | sha256sum -c --status || { echo "Launcher checksum mismatch" >&2; exit 1; }
 bash "$work/launcher.sh"
 '
