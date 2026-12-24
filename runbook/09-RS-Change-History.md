@@ -4,6 +4,15 @@
 
 ## Change History
 
+## 2026-12-24 — Create and verify AI SSH key entries in personal Infisical
+
+- **Files changed:** `runbook/01-Rotom-Server-Inventory.md`, `runbook/07-Users-and-Permissions.md`, and this history.
+- **Status:** The 16 new-name private/public key entries were created and read back successfully. The client config and Bitwarden portions of the personal recovery-copy migration remain incomplete.
+- **Changes:** Created Wartortle and Blastoise `to_ai` private/public key entries in the personal Infisical `prod` project from their retained `to_codex` source entries. Preserved all old-name entries. Updated current-state documentation; did not change either saved client config or any live client files.
+- **Evidence:** A private comparison retrieved all 16 old and new entries, decoded each as a nonempty Base64 file, and confirmed byte-for-byte equality without printing values or hashes. Both stored client config entries still contain Codex-era aliases and paths. Current Wartortle and Blastoise config files were not available for comparison. Bitwarden was locked in this assistant execution session; no Bitwarden item was read or written. The earlier CLI update attempt failed because the target entries did not exist; the new entries were then created through the authorized Infisical project API and read back.
+- **Impact:** Infisical now has valid `to_ai` key-file copies while retaining rollback sources. Do not remove old-name entries or treat the full personal recovery migration as complete until the current client configs and Bitwarden copies are reconciled.
+- **Cross-repository impact:** Reviewed CRIF workflow and relationships at `ebf14f8b93177b7819b6df5851d2333f93571112`. The RS-to-RC relationship remains unaffected; the Rotom Compose README at `a2649e68383e386d0068d5d4ba17107ce4deda1a` confirms RS retains operational and recovery authority. APR routing at `a2c3d9ed9be2aa58e4ae1308cbe15db3eb344bee` and ChatGPT Custom Instructions at `48625f86214e50f453e6e6fac7860fc1e8f9b8e4` need no update. HIS project-system at `ae8b1672034afc2e30be4f42bc12c9719fd6e7c9` still describes the server account and dedicated SSH aliases as `codex`; this is a material downstream mismatch to report for separately authorized HIS maintenance. No downstream repository was changed.
+
 ## 2026-12-24 — Check personal SSH recovery entries after Seafile removal
 
 - **Files changed:** `runbook/01-Rotom-Server-Inventory.md`, `runbook/07-Users-and-Permissions.md`, and this history.
