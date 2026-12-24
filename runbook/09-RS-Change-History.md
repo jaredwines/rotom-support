@@ -4,6 +4,15 @@
 
 ## Change History
 
+## 2026-12-24 — Repair Rotom AI account references
+
+- **Files changed:** `internals/agents/rotom-global-AGENTS.md`, `internals/tooling/repository/rs`, `internals/tooling/repository/test-rr-runbooks`, `internals/tooling/rotom-compose/ai-rotom-rc-credential`, `runbook/01-Rotom-Server-Inventory.md`, `runbook/02-Docker-Services.md`, `runbook/06-Maintenance-and-Automation.md`, `runbook/07-Users-and-Permissions.md`, `runbook/08-Rotom-Directory-Tree.txt`, and this history.
+- **Status:** Implemented and verified locally; external client and direct remote-login checks remain outstanding.
+- **Changes:** Updated the guarded `rs` user allowlist for local account `ai`, documented its verified UID:GID `1003:1003` and `/home/ai` paths, and kept remote Gateway, NAS, and PVE `codex` identities unchanged. Updated and installed the root-owned RC credential-wrapper candidate for `ai`. Corrected the local SSH identity paths, AI Rotom App key path, project trust path, local Git credential-helper paths, and Bitwarden symlink after the home rename.
+- **Evidence:** `rs path` resolves `/home/ai/projects/rotom-support`; the installed `/usr/local/bin/rs` matches the tracked source. AI Rotom App credential issuance and an RC checkout credential request through the installed wrapper passed with output suppressed. `ssh -G` resolves the three remote `codex` aliases to the moved local key paths. `bw --version` returns `2026.11.2`. Runbook, document, RS lint, RS CLI, RC wrapper rejection, publisher-source, syntax/configuration, and whitespace checks passed. The isolated rendered-site preview passed without publication. No downstream tracked repository content or remote server account was changed.
+- **Cross-repository impact:** CRIF review found the Rotom Compose credential-wrapper installation is the relevant installed integration. The Compose repository's tracked deployment configuration and RS-to-HIS/registry routing contracts do not need updates. Eleven local checkout credential-helper settings were pointed at the AI-owned helper; no downstream tracked source was modified.
+- **Outstanding:** Reauthenticate the three outbound SSH aliases and verify Seafile effective access after the rename. The external `codex-rotom` target-user update remains unverified and must follow the separate client access paths.
+
 ## 2026-12-24 — Roll back staged Rotom AI account
 
 - **Files changed:** `runbook/01-Rotom-Server-Inventory.md`, `runbook/07-Users-and-Permissions.md`, and this history.

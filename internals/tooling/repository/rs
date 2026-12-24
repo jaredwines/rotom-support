@@ -5,7 +5,7 @@ set -euo pipefail
 CONFIG_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/rs/repository"
 LEGACY_CONFIG_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/rr/repository"
 RS_DIR=""
-EXPECTED_USERS=("jared" "fran" "codex")
+EXPECTED_USERS=("jared" "fran" "ai")
 EXPECTED_REMOTE="git@github.com:jaredwines/rotom-support.git"
 EXPECTED_HTTPS_REMOTE="https://github.com/jaredwines/rotom-support.git"
 EXPECTED_BRANCH="main"

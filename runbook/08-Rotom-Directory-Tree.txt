@@ -134,8 +134,8 @@
 # /home/
 #   jared/                                human administrator
 #     .ccnet/                             private Seafile CLI state
-#     seafile/shared-folder/              Jared-owned local sync; Codex read/write via ACL and /home/codex/seafile/shared-folder symlink
-#   codex/                                regular administration account; active RS checkout below
+#     seafile/shared-folder/              Jared-owned local sync; AI account read/write via ACL and /home/ai/seafile/shared-folder symlink
+#   ai/                                   regular administration account; active RS checkout below
 #     seafile/shared-folder -> /home/jared/seafile/shared-folder
 #     projects/
 #       rotom-support/                     active RS checkout
@@ -222,10 +222,10 @@
 # - Keep PVE actions Jared-executed where the RS labels them that way.
 #
 # RS / CODEX / GITHUB
-# /home/codex/projects/rotom-compose -> /srv/rotom/stacks         navigation shortcut
-# /home/codex/projects/rotom-support/                              active RS checkout
-# /home/codex/projects/rotom-support/runbook/                      numbered RS documents 00–09
-# /home/codex/projects/rotom-support/architecture/                 supplementary RS architecture material; defers to current runbook authority
+# /home/ai/projects/rotom-compose -> /srv/rotom/stacks             navigation shortcut
+# /home/ai/projects/rotom-support/                                 active RS checkout
+# /home/ai/projects/rotom-support/runbook/                         numbered RS documents 00–09
+# /home/ai/projects/rotom-support/architecture/                    supplementary RS architecture material; defers to current runbook authority
 # /srv/rotom/appdata/platform/mkdocs-rr/repository/        root-owned Rotom Support publisher clone
 # /srv/rotom/appdata/platform/mkdocs-rr/repository.pre-runbook-directory-20261016/  ABSENT on 2026-12-08; historical former publisher clone, not a current recovery path
 # /usr/local/bin/rs                                      canonical installed helper

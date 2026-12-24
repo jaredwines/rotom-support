@@ -6,7 +6,7 @@ This machine is the Rotom Debian VM.
 
 Codex runs on the Rotom Debian VM. For ordinary Rotom administration, run commands locally; do not SSH to `rotom` or `rotom.casa`. On Rotom, both names resolve locally through `/etc/hosts`.
 
-For AI-assisted administration from an external client, use only its independently provisioned, verified, and authorized dedicated `-codex` SSH alias and destination `codex` account: `codex-rotom`, `codex-gateway`, `codex-nas`, or `codex-pve` for the respective server. Do not assume an alias exists or is ready on another machine. `codex-steamdeck` is deferred and unprovisioned; do not attempt it until separately authorized, provisioned, and verified under Steam Deck Support. Jared's personal `ssh rotom` access remains an independent recovery path, never an AI administration fallback. On Rotom, administer Rotom locally as `codex`; use its separately verified dedicated aliases for other server targets only when the task is authorized.
+For AI-assisted administration from an external client, use only independently provisioned, verified, and authorized dedicated SSH aliases. The former `codex-rotom` alias targeted Rotom account `codex`; the local account is now `ai`, so that external alias must be independently updated and verified before use. The `codex-gateway`, `codex-nas`, and `codex-pve` aliases target their separately maintained remote `codex` accounts. Do not assume an alias exists or is ready on another machine. `codex-steamdeck` is deferred and unprovisioned; do not attempt it until separately authorized, provisioned, and verified under Steam Deck Support. Jared's personal `ssh rotom` access remains an independent recovery path, never an AI administration fallback. On Rotom, administer Rotom locally as `ai`; use separately verified dedicated aliases for other server targets only when the task is authorized.
 
 If a required dedicated SSH connection fails, investigate the cause using non-secret evidence and stop the affected operation if identity, host trust, or access is unverified. Never switch to personal credentials, another host as an administrative proxy, or an unverified alias. Desktop Commander remains a last resort only for a separately authorized task where SSH cannot perform it; do not use it to bypass SSH or its own security restrictions. Continue other authorized work when safe, and report the SSH failure and any separately authorized fallback used.
 
@@ -74,7 +74,7 @@ Use the checkout resolved by `rs path` as the working source for RS changes. No 
 
 ## GitHub
 
-Run Rotom RS GitHub operations as `codex` with its separate repository-specific deploy key. Jared's Mac uses its own checkout and personal GitHub credential.
+Run Rotom RS GitHub operations as `ai` through the AI Rotom GitHub App. The former RS-scoped deploy key remains a separate recovery credential. Jared's Mac uses its own checkout and personal GitHub credential.
 
 Do not copy Jared's GitHub private key into service accounts.
 
