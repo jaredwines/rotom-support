@@ -4,13 +4,21 @@
 
 ## Change History
 
+## 2026-12-24 — Refresh and verify the PVE recovery USB
+
+- **Files changed:** `internals/tooling/pve-recovery/README.md`, `runbook/01-Rotom-Server-Inventory.md`, `runbook/07-Users-and-Permissions.md`, and this history.
+- **Status:** **Verified** the rebuilt 128GB physical recovery bundle and its AI PVE authorization source.
+- **Changes:** Updated the current recovery status after rebuilding the base bundle from committed RS and verifying its PVE `ai` recovery file. Preserved the separate host-snapshot supplement and previous bundle as rollback material.
+- **Evidence:** PVE identified the USB by label `128GB`, model `USB DISK 3.0`, and serial `070D3763AF01D337`. The guarded builder reported each written file compared. The USB `/pve-recovery/keys/authorized/ai/authorized_keys` matched live PVE `/home/ai/.ssh/authorized_keys` byte for byte, and `rotom-support.tar` matched the committed RS archive byte for byte. Pinned sudo and Restic package hashes and the existing PVE host-snapshot archive hash matched their reviewed values. The host-snapshot archive was not regenerated. The old bundle remains at `pve-recovery.before-ai-refresh-20261224`; the drive was unmounted before USB passthrough was removed, and VM 100 remained running.
+- **Outstanding:** Optimon key removal remains blocked by Infisical CLI 404 responses; Bitwarden is locked. Eleven additional Codex-tagged authorized-key lines did not match the available public-key recovery set and remain unchanged pending owner/source identification. A physical erase of any prior flash contents is not established.
+
 ## 2026-12-24 — Audit four-host SSH naming and authorization
 
 - **Files changed:** `runbook/01-Rotom-Server-Inventory.md`, `runbook/07-Users-and-Permissions.md`, and this history.
 - **Status:** **Verified** four-host authorized-key labels, retired Rotom authorization removal, and Rotom sshd Match correction. **Outstanding:** Optimon recovery-key removal and PVE recovery USB refresh.
 - **Changes:** Recorded the 11 authorized-key comment updates, byte-preserving key evidence, the exact Rotom rollback paths, and the corrected `Match User ai` policy. Added the unresolved Optimon key cleanup status so retained vault copies and unverified GitHub/client registrations are not described as removed.
-- **Evidence:** Public-key fingerprints were matched before changing comments; no public-key bytes changed. `sshd -t` passed and effective settings for `ai`, `jared`, `fran`, and `root` were identical before and after the Match correction. Current four-host `authorized_keys` recovery entries were privately compared byte for byte with their live files. Infisical deletion attempts for the separate Optimon pair returned HTTP 404 and did not remove either entry; Bitwarden is locked pending a fresh owner-only session bridge. Wartortle and Blastoise login output predates the comment-only changes and reload.
-- **Outstanding:** Complete Optimon deletion only after a supported vault path and any remaining GitHub/client copy are verified. Refresh and verify the physical PVE recovery USB after the committed RS update.
+- **Evidence:** Public-key fingerprints were matched before changing comments; no public-key bytes changed. `sshd -t` passed and effective settings for `ai`, `jared`, `fran`, and `root` were identical before and after the Match correction. Current four-host `authorized_keys` recovery entries were privately compared byte for byte with their live files. The old public Optimon entry remains in Infisical after its delete request returned HTTP 404; no matching private Infisical item was found across the three environments. Bitwarden is locked pending a fresh owner-only session bridge. Wartortle and Blastoise login output predates the comment-only changes and reload.
+- **Outstanding:** Complete Optimon deletion only after a supported vault path and any remaining GitHub/client copy are verified. Identify the owners/sources for eleven additional Codex-tagged authorized-key lines that do not match the available client recovery public keys; do not remove these lines without verification. Refresh and verify the physical PVE recovery USB after the committed RS update.
 
 ## 2026-12-24 — Migrate Rotom and PVE recovery names
 
