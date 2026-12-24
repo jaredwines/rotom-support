@@ -4,6 +4,14 @@
 
 ## Change History
 
+## 2026-12-24 — Remove Seafile SSH recovery copies
+
+- **Files changed:** `runbook/01-Rotom-Server-Inventory.md`, `runbook/07-Users-and-Permissions.md`, and this history.
+- **Status:** Jared reported deleting the Wartortle and Blastoise SSH recovery copies because they are no longer needed. Rotom's synchronized library was locally verified empty.
+- **Changes:** Recorded Seafile's removal as a current access and recovery state. No key bytes, client files, personal vault entries, remote server configuration, or server-side trash were changed by this session.
+- **Evidence:** `seaf-cli list` identifies `shared-folder` at `/home/jared/seafile/shared-folder`; `seaf-cli status` reports `synchronized`; the local synchronized directory has no child files or directories. Infisical and Bitwarden content, Seafile trash/server-side retention, NAS snapshots, and Restic copies were not checked; no physical-erasure claim is made.
+- **Impact:** Seafile is no longer a current SSH recovery source. Retain existing client/server rollback files until the remaining personal recovery sources and cleanup are reconciled.
+
 ## 2026-12-24 — Rename Wartortle and Blastoise AI SSH key pairs
 
 - **Files changed:** `runbook/01-Rotom-Server-Inventory.md`, `runbook/07-Users-and-Permissions.md`, and this history.
