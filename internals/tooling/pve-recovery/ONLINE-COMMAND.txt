@@ -5,10 +5,10 @@ command verifies the launcher SHA-256 below before running it. The launcher
 then downloads and verifies its separately pinned recovery-source archive.
 Keep this command and checksum independent of the download source.
 
-Launcher commit: 691822a8a0c0b5e090b46a5223aa05484c3b308d
-Launcher SHA-256: ddeb6e3029a02fd6382e2417a38e5e002dc0de086005f1eef1eead7e84a1e36d
-Recovery-source commit: df032c52877aae91c1ac5c4ef011707311599f91
-Recovery-source SHA-256: a7aa8ede5da7b8315566713f0a2a54ca1ecddc07c61d55594c3e7573bfc0f1b8
+Launcher commit: 572480250a7d76b0feaeb2d8a3831bc022457ceb
+Launcher SHA-256: a1711394571fb96ce05420eb4ecf5a80d7b9721fbaf99fd162113498acac8ad0
+Recovery-source commit: e51dcac56f44ae65cb64b066e78903154f86cc0d
+Recovery-source SHA-256: 15d7e5e3569d596ccdd1085c7aba610f7abe8a2ac3fd0875019762fdf4cd1a69
 
 Use only on the fresh, empty PVE 9.2 replacement after the original PVE and
 Rotom are offline and cannot conflict. This is the preferred route when
@@ -18,8 +18,9 @@ open.
 Run the entire command below as root. Follow the prompts and recovery guides;
 review hardware and complete the isolation gates before activation.
 
-The short command and launcher passed synthetic checksum tests. The earlier
-full command using an older source release passed an isolated real-input
+The current launcher and recovery-source archive were downloaded from GitHub
+and their checksums verified. The short command and launcher passed synthetic
+checksum tests. The earlier full command using an older source release passed an isolated real-input
 restore and Rotom-to-PVE SSH check. The local restore path passed a
 current-PVE rehearsal using the real 2026-12-22 Rotom archive: the archive
 passed Zstandard and VMA checks, restored to a temporary VM, and its existing
@@ -34,7 +35,7 @@ bash -c 'set -euo pipefail
 umask 077
 work=$(mktemp -d)
 trap '"'"'rm -rf -- "$work"'"'"' EXIT
-curl -fsSL --proto =https --proto-redir =https -o "$work/launcher.sh" https://raw.githubusercontent.com/jaredwines/rotom-support/691822a8a0c0b5e090b46a5223aa05484c3b308d/internals/tooling/pve-recovery/online-recovery-launcher.sh
-printf '"'"'%s  %s\n'"'"' ddeb6e3029a02fd6382e2417a38e5e002dc0de086005f1eef1eead7e84a1e36d "$work/launcher.sh" | sha256sum -c --status || { echo "Launcher checksum mismatch" >&2; exit 1; }
+curl -fsSL --proto =https --proto-redir =https -o "$work/launcher.sh" https://raw.githubusercontent.com/jaredwines/rotom-support/572480250a7d76b0feaeb2d8a3831bc022457ceb/internals/tooling/pve-recovery/online-recovery-launcher.sh
+printf '"'"'%s  %s\n'"'"' a1711394571fb96ce05420eb4ecf5a80d7b9721fbaf99fd162113498acac8ad0 "$work/launcher.sh" | sha256sum -c --status || { echo "Launcher checksum mismatch" >&2; exit 1; }
 bash "$work/launcher.sh"
 '
