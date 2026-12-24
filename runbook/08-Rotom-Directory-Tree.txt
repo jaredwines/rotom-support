@@ -221,7 +221,7 @@
 # - Do not infer NAS-side deletion from a retired guest mount.
 # - Keep PVE actions Jared-executed where the RS labels them that way.
 #
-# RS / CODEX / GITHUB
+# RS / AI / GITHUB
 # /home/ai/projects/rotom-compose -> /srv/rotom/stacks             navigation shortcut
 # /home/ai/projects/rotom-support/                                 active RS checkout
 # /home/ai/projects/rotom-support/runbook/                         numbered RS documents 00–09

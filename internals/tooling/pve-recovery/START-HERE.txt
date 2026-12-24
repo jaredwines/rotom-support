@@ -2,7 +2,7 @@ PVE RECOVERY — USB RECOVERY OFFLINE FALLBACK CHECKLIST
 
 Keep this USB private: it contains unencrypted credentials. It is not the
 PVE installer. Keep the original SSD and all backup sources unchanged.
-Codex runs on Rotom and will be unavailable while Rotom is offline.
+The AI assistant runs on Rotom and will be unavailable while Rotom is offline.
 Online Recovery is preferred when internet and private Bitwarden access are
 available. Save the complete root-level ONLINE-COMMAND.txt and its launcher
 checksum on a separate trusted device. Use this USB checklist if either online

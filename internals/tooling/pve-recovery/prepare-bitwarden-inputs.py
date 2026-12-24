@@ -9,9 +9,8 @@ import stat
 import subprocess
 import sys
 
-# The live PVE login is ai. Its authorized_keys bytes were preserved during
-# rename; the personal recovery-vault path remains codex until it is migrated.
-AUTH_SOURCE_USERS = {'jared': 'jared', 'fran': 'fran', 'ai': 'codex'}
+# The live PVE login and the current personal recovery-vault path are both ai.
+AUTH_SOURCE_USERS = {'jared': 'jared', 'fran': 'fran', 'ai': 'ai'}
 SSH_FILES = {
     **{'keys/pve-host/ssh_host_' + t + '_key' + suffix:
        '/ssh/pve/system/host-keys/' + branch + '/ssh_host_' + t + '_key' + suffix

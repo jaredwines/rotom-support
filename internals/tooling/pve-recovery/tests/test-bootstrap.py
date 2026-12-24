@@ -67,7 +67,7 @@ with tempfile.TemporaryDirectory(prefix='pve-bootstrap-test-') as name:
     main = fixture['main']
     scope = main.__globals__
     assert scope['USERS'] == ('jared', 'fran', 'ai')
-    assert scope['AUTH_SOURCE_USERS']['ai'] == 'codex'
+    assert scope['AUTH_SOURCE_USERS']['ai'] == 'ai'
     keys = {}
     for kind in ('ecdsa', 'ed25519', 'rsa'):
         key = root / ('fixture-' + kind)

@@ -12,7 +12,7 @@
 
 Use Online Recovery as the preferred route when the replacement has internet access and you can authenticate to Bitwarden privately. Use USB Recovery when either online prerequisite is unavailable. Both methods run the same candidate bootstrap and keep the same restore and activation gates. NAS remains supported; Online Recovery also accepts the prepared PVE host snapshot from the recovery USB or another local drive. VM archives can come from NAS or a separate data-only drive. Mount local backup media read-only before selecting it; never use the original PVE SSD or put guest backup data on the credential-bearing recovery USB. For the full recovery gates and manual fallback, start with the [surviving-NAS recovery path](PVE-and-Rotom-Total-Loss-Recovery.md#start-here-replacement-pve-with-a-surviving-nas). The recovery USB contains unencrypted credentials; keep it under Jared's control.
 
-1. **Before shutdown:** verify a separate trusted SSH client, installer, exact replacement disk, NAS, backup, capacity, credentials, and offline instructions. Codex runs on Rotom and will be unavailable while it is down. Preserve the original SSD and backup sources.
+1. **Before shutdown:** verify a separate trusted SSH client, installer, exact replacement disk, NAS, backup, capacity, credentials, and offline instructions. The AI assistant runs on Rotom and will be unavailable while it is down. Preserve the original SSD and backup sources.
 2. **Install and start:** ensure the original PVE and Rotom cannot return or conflict; install PVE on the verified replacement disk. At the physical console, use Online Recovery when its prerequisites are available; otherwise use the USB Recovery fallback. Follow [Run the recovery bootstrap at the replacement PVE console](#run-the-recovery-bootstrap-at-the-replacement-pve-console).
 3. **Restore and review:** verify access for the intended users at `SSH-VERIFIED`, choose `NAS` or `LOCAL` for the VM archive, select the reviewed archive and target, and confirm `RESTORE`. VM 100 is restored stopped, disconnected, and with autostart disabled. Review its disk, NIC, identity, passthrough, IOMMU, host files, and backup settings.
 4. **Activate only after the recovery gates pass:** if isolated guest inspection or other Phase 15 checks remain, stop at the prompt and follow the manual [Phase 15 procedure](PVE-and-Rotom-Total-Loss-Recovery.md#phase-15---adapt-hardware-specific-configuration). `START-AND-ACTIVATE` starts the VM on the production network and enables reviewed PVE services and backup schedules. Persistent Restic and weekly maintenance timers may run immediately; retention can remove older backups and maintenance can upgrade packages. Jared's operator-run exception allows the reviewed PVE backup schedules before Phase 20; AI must not change production backup jobs.
@@ -22,7 +22,7 @@ Stop on missing or conflicting inputs, preserve partial state, and do not blindl
 
 ## Recovery checklist
 
-Use the checkboxes to keep your place. Keep this guide and the [total-loss guide](PVE-and-Rotom-Total-Loss-Recovery.md#start-here-replacement-pve-with-a-surviving-nas) available offline on a separate computer. Codex is unavailable while Rotom is offline.
+Use the checkboxes to keep your place. Keep this guide and the [total-loss guide](PVE-and-Rotom-Total-Loss-Recovery.md#start-here-replacement-pve-with-a-surviving-nas) available offline on a separate computer. The AI assistant is unavailable while Rotom is offline.
 
 ### Before shutdown
 

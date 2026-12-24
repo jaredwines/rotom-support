@@ -2,7 +2,7 @@
 
 This folder contains the PVE recovery implementation, USB bundle builder, and tests. The [PVE Recovery guide's start path](../../../guide/PVE-Recovery-Online-and-USB-Methods.md#start-here) owns the operator sequence, safety gates, and rehearsal limits. The scripts are recovery components, not general installation commands. The USB bundle contains unencrypted credentials and must stay under the owner's control.
 
-**PVE account rename, verified 2026-12-24:** The live account is now `ai` (`1002:1002`), and the current client alias is `ai-pve`. The `codex-pve` names below describe dated rehearsals only. The guarded bootstrap and bundle builders now prepare account `ai`; until Jared migrates the personal recovery-vault entry, the two builders read the byte-preserved source at `/ssh/pve/users/codex/authorized_keys/authorized_keys` and place it under the `ai` destination. The physical recovery USB was not refreshed in this change.
+**PVE account rename, verified 2026-12-24:** The live account is now `ai` (`1002:1002`), and the current client alias is `ai-pve`. The `codex-pve` names below describe dated rehearsals only. The guarded bootstrap and bundle builders prepare account `ai` and read `/ssh/pve/users/ai/authorized_keys/authorized_keys`. That Infisical entry was created from the retained old-name entry and privately verified byte for byte against the live PVE `ai` account file. The old `/ssh/pve/users/codex/authorized_keys/authorized_keys` entry remains as rollback. The corresponding Bitwarden recovery note was updated and privately verified against the new source. The physical recovery USB still needs refresh and verification.
 
 ## Operator entry points
 
