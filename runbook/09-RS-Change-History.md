@@ -4,6 +4,13 @@
 
 ## Change History
 
+## 2026-12-24 — Check personal SSH recovery entries after Seafile removal
+
+- **Files changed:** `runbook/01-Rotom-Server-Inventory.md`, `runbook/07-Users-and-Permissions.md`, and this history.
+- **Status:** Read-only checks completed in Infisical; no vault values were changed. Bitwarden was not available in the assistant execution session.
+- **Evidence:** The `rotom-personal-recovery` profile read the Rotom Personal Recovery `prod` paths. All 16 old-name entries (eight private/public pairs) decode as nonempty Base64 files; all 16 corresponding `to_ai` entries exist but do not decode as Base64 file payloads. Both client config entries decode but still contain Codex-era aliases and identity paths, with no expected `ai-*` alias blocks. A targeted Infisical update returned that the target secret did not exist, so no write occurred. The Bitwarden CLI remained locked in this execution session.
+- **Impact:** The old-name Infisical copies remain the only verified current key-file payloads accessible to this execution session. Do not use the new-name entries for recovery or delete old-name entries until the Infisical read/write discrepancy, Bitwarden copies, and authoritative client configs are reconciled.
+
 ## 2026-12-24 — Remove Seafile SSH recovery copies
 
 - **Files changed:** `runbook/01-Rotom-Server-Inventory.md`, `runbook/07-Users-and-Permissions.md`, and this history.
