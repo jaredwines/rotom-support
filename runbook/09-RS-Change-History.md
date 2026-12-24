@@ -4,6 +4,14 @@
 
 ## Change History
 
+## 2026-12-24 — Complete Optimon recovery-key removal audit
+
+- **Files changed:** `runbook/07-Users-and-Permissions.md` and this history.
+- **Status:** **Verified** removal of the identified Optimon recovery-key copies and confirmation that no matching registration or local file was found in the inspected locations.
+- **Changes:** Replaced the current partial-cleanup status with the completed evidence and limitations. Preserved the earlier partial audit below as historical evidence.
+- **Evidence:** The Infisical public-key item was deleted and follow-up shared/personal reads found it absent; no matching private-key item was found in Production, Development, or Staging. After the matching private/public Bitwarden notes were verified as one Ed25519 pair, both were permanently deleted; a subsequent search returned zero Optimon items, Bitwarden was locked, and the temporary session bridge was removed. Wartortle and Blastoise confirmed both old local files absent. The Optimon GitHub repository returned `NO_DEPLOY_KEYS`; none of the five listed GitHub account keys matched. Rotom, Gateway, NAS, and PVE had no copies under the old filenames. No private key, public key payload, token, or session material is recorded here.
+- **Limitations and outstanding work:** This audit does not establish physical erasure from uninspected historical backups or provider retention. Eleven other Codex-tagged authorized-key lines remain unchanged pending owner/source identification; they were not matched to this Optimon pair. Replacement-hardware PVE recovery remains untested.
+
 ## 2026-12-24 — Verify Optimon recovery-key scope
 
 - **Files changed:** `runbook/07-Users-and-Permissions.md` and this history.
