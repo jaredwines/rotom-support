@@ -4,6 +4,15 @@
 
 ## Change History
 
+## 2026-12-24 — Rename Wartortle and Blastoise AI SSH key pairs
+
+- **Files changed:** `runbook/01-Rotom-Server-Inventory.md`, `runbook/07-Users-and-Permissions.md`, and this history.
+- **Status:** Implemented. Wartortle's supplied terminal transcript passes all four post-rename BatchMode checks. Blastoise's matching result is owner-reported.
+- **Changes:** Renamed each client's four server-account key pairs from `id_ed25519_jared_<client>_to_codex_<host>` to `id_ed25519_jared_<client>_to_ai_<host>` and updated SSH config identity paths. The existing key material was retained. Jared confirmed the Infisical and Bitwarden copies had been byte-checked before the client rename. Timestamped local SSH config backups were created; their personal paths are retained in the supplied terminal reports, not this public history. The commands did not remove client `codex-*` Host aliases.
+- **Evidence:** Wartortle reported successful BatchMode logins as `ai` to `rotom`, `Cloud-Gateway-Ultra`, `UNAS-2`, and `pve`. Jared reported the same four results from Blastoise. The recovery-vault entry names and config-copy readback were not independently checked in this session. Required runbook, document, lint, and publisher tests passed; `git diff --check` and an isolated site preview with key-path assertions passed.
+- **Cross-repository impact:** Reviewed the canonical CRIF README, workflow, and public relationships at `main` revision `ebf14f8b93177b7819b6df5851d2333f93571112`. This records client access paths in RS; no downstream repository, Rotom Compose configuration, source-routing contract, or installed integration change was identified. No downstream repository was modified.
+- **Outstanding:** Confirm current Infisical, Bitwarden, and Seafile copy names and config values after client sync; inspect and retire stale client `codex-*` aliases if present. Rotom's prior outbound key copies and separate GitHub recovery/App labels still need their own recovery-copy migration. The PVE recovery builders still use the legacy Infisical/Bitwarden source path for the unchanged PVE authorized keys. Refresh and verify the physical recovery USB when available.
+
 ## 2026-12-24 — Complete four-host Codex-account rename
 
 - **Files changed:** `guide/PVE-Recovery-Online-and-USB-Methods.md`, `guide/PVE-and-Rotom-Total-Loss-Recovery.md`, `internals/agents/rotom-global-AGENTS.md`, PVE Recovery `README.md`, `START-HERE.txt`, `ONLINE-COMMAND.txt`, `assemble-recovery-bundle.py`, `bootstrap.sh`, `build-usb-bundle.py`, `online-recovery-launcher.sh`, `prepare-bitwarden-inputs.py`, `tests/test-bitwarden-inputs.py`, `tests/test-bootstrap.py`, `internals/tooling/repository/test-rr-runbooks`, `runbook/01-Rotom-Server-Inventory.md`, `02-Docker-Services.md`, `06-Maintenance-and-Automation.md`, `07-Users-and-Permissions.md`, and this history.

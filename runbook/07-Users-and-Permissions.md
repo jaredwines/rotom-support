@@ -93,17 +93,17 @@ Jared's macOS directory listing shows nine Ed25519 key pairs in `/Users/jared/.s
 
 | Destination account and host | Private key filename |
 | --- | --- |
-| `ai` on Gateway | `id_ed25519_jared_wartortle_to_codex_gateway` |
-| `ai` on NAS | `id_ed25519_jared_wartortle_to_codex_nas` |
-| `ai` on PVE | `id_ed25519_jared_wartortle_to_codex_pve` |
-| `ai` on Rotom | `id_ed25519_jared_wartortle_to_codex_rotom` |
+| `ai` on Gateway | `id_ed25519_jared_wartortle_to_ai_gateway` |
+| `ai` on NAS | `id_ed25519_jared_wartortle_to_ai_nas` |
+| `ai` on PVE | `id_ed25519_jared_wartortle_to_ai_pve` |
+| `ai` on Rotom | `id_ed25519_jared_wartortle_to_ai_rotom` |
 | `git` on GitHub | `id_ed25519_jared_wartortle_to_git_github` |
 | `jared` on Gateway | `id_ed25519_jared_wartortle_to_jared_gateway` |
 | `jared` on NAS | `id_ed25519_jared_wartortle_to_jared_nas` |
 | `jared` on PVE | `id_ed25519_jared_wartortle_to_jared_pve` |
 | `jared` on Rotom | `id_ed25519_jared_wartortle_to_jared_rotom` |
 
-The four current Wartortle aliases are `ai-rotom`, `ai-gateway`, `ai-nas`, and `ai-pve`, each using user `ai`, its destination-specific existing key, public-key-only batch login, and strict host-key checking. On 2026-12-24 Jared verified all four logins. The key filenames still contain `to_codex`; keep those files until their Infisical and Bitwarden recovery copies have been moved and byte-checked, then rename the client pairs and update the alias `IdentityFile` paths.
+The four current Wartortle aliases are `ai-rotom`, `ai-gateway`, `ai-nas`, and `ai-pve`, each using user `ai`, its destination-specific existing key, public-key-only batch login, and strict host-key checking. **Client rename, transcript supplied 2026-12-24:** After Jared confirmed the Infisical and Bitwarden copies had been byte-checked, the four private/public pairs were renamed from `to_codex` to `to_ai`, and the SSH config identity paths were updated. The supplied terminal transcript shows BatchMode login passing as `ai` on `rotom`, `Cloud-Gateway-Ultra`, `UNAS-2`, and `pve`. The migration did not remove `codex-*` Host aliases; their current presence was not checked. No key material was regenerated. A timestamped config backup was created; its exact personal path is retained in the supplied terminal transcript rather than this public runbook. The recovery-vault entry names and config-copy readback were not independently inspected in this session.
 
 **Owner-reported, 2026-12-17:** Jared confirmed that all nine aliases authenticated from Wartortle: `rotom`, `gateway`, `nas`, `pve`, `codex-rotom`, `codex-gateway`, `codex-nas`, `codex-pve`, and `github.com`. He also confirmed that the live Mac SSH files match [the Infisical recovery copies](#personal-ssh-file-recovery). The report did not include per-alias transcripts. After any key or alias change, use `ssh -G <alias>` on Wartortle to check destination, user, and identity, repeat key-only login with strict host checking, and compare the live files against the recovery copies.
 
@@ -117,7 +117,7 @@ All four host accounts now use the login name `ai`. Their numeric IDs remain Rot
 
 Jared explicitly authorized this four-host rename on 2026-12-24, including a task-specific exception to the ordinary **PVE — Jared executes** boundary. That exception covers this account migration only. Future PVE work remains Jared-executed unless separately authorized. Gateway and NAS shell access remains an advanced appliance path; ordinary UniFi UI roles remain separate. Appliance updates may remove local changes; verify current state before repair. Preserve personal administrator access and backup jobs. Keep NAS's separate `root` and `unifi-drive-ssh` allowlist and its restricted rsync command unchanged. Never copy Jared's private keys to a server.
 
-For future account or access repair, use `ai`, `getent group ai`, `sudo -l -U ai`, `/home/ai`, `/home/ai/.ssh/authorized_keys`, and `/etc/sudoers.d/ai`; confirm `sshd -t` and `sshd -T -C user=ai,host=HOST,addr=127.0.0.1`. On NAS, also verify the full allowlist and `unifi-drive-rsync.conf`. On client machines, check the `ai-*` alias with `ssh -G` and verify key-only access from that client. Stop on unexpected account material, key fingerprints, host trust, or policy. Do not recreate a `codex` account. Wartortle and Blastoise key filenames still contain the old destination label pending recovery-copy migration.
+For future account or access repair, use `ai`, `getent group ai`, `sudo -l -U ai`, `/home/ai`, `/home/ai/.ssh/authorized_keys`, and `/etc/sudoers.d/ai`; confirm `sshd -t` and `sshd -T -C user=ai,host=HOST,addr=127.0.0.1`. On NAS, also verify the full allowlist and `unifi-drive-rsync.conf`. On client machines, check the `ai-*` alias with `ssh -G` and verify key-only access from that client. Stop on unexpected account material, key fingerprints, host trust, or policy. Do not recreate a `codex` account. Wartortle and Blastoise now use `to_ai` filenames for the four server-account key pairs; inspect and retire stale `codex-*` alias blocks separately if present.
 
 ### Targeted repair, verification, and recovery
 
@@ -147,10 +147,10 @@ Jared's Windows directory listing shows these Ed25519 key pairs in `C:\Users\Jar
 
 | Destination account and host | Private key filename |
 | --- | --- |
-| `ai` on Gateway | `id_ed25519_jared_blastoise_to_codex_gateway` |
-| `ai` on NAS | `id_ed25519_jared_blastoise_to_codex_nas` |
-| `ai` on PVE | `id_ed25519_jared_blastoise_to_codex_pve` |
-| `ai` on Rotom | `id_ed25519_jared_blastoise_to_codex_rotom` |
+| `ai` on Gateway | `id_ed25519_jared_blastoise_to_ai_gateway` |
+| `ai` on NAS | `id_ed25519_jared_blastoise_to_ai_nas` |
+| `ai` on PVE | `id_ed25519_jared_blastoise_to_ai_pve` |
+| `ai` on Rotom | `id_ed25519_jared_blastoise_to_ai_rotom` |
 | `deck` on Steam Deck | `id_ed25519_jared_blastoise_to_deck_steamdeck` |
 | `git` on GitHub | `id_ed25519_jared_blastoise_to_git_github` |
 | `jared` on Gateway | `id_ed25519_jared_blastoise_to_jared_gateway` |
@@ -158,7 +158,7 @@ Jared's Windows directory listing shows these Ed25519 key pairs in `C:\Users\Jar
 | `jared` on PVE | `id_ed25519_jared_blastoise_to_jared_pve` |
 | `jared` on Rotom | `id_ed25519_jared_blastoise_to_jared_rotom` |
 
-The current aliases are `ai-rotom`, `ai-gateway`, `ai-nas`, and `ai-pve`. On 2026-12-24 Jared reported that PowerShell `ssh -G` resolved all four to user `ai`, the expected host and dedicated identity, with public-key authentication, batch mode, strict host-key checking, and agent forwarding disabled. Key-only login succeeded for all four. The key filenames still contain `to_codex`; preserve them until the recovery copies have been migrated and verified, then rename the client pairs and update `IdentityFile` paths. The separate Steam Deck key and deferred status are unchanged.
+The current aliases are `ai-rotom`, `ai-gateway`, `ai-nas`, and `ai-pve`. **Owner-reported client rename, 2026-12-24:** Jared reported renaming the four private/public pairs from `to_codex` to `to_ai`, updating the SSH config paths, and passing all four BatchMode logins as `ai` on the expected hosts. A timestamped config backup was created; its exact personal path is retained in the supplied terminal report rather than this public runbook. The recovery-vault entry names and config-copy readback were not independently inspected in this session. The separate Steam Deck key and deferred status are unchanged.
 
 ### Alias verification and provisioning
 
@@ -176,7 +176,7 @@ For a new client, create distinct per-host keys locally, verify each private/pub
 
 The account rename preserved numeric IDs, primary groups, passwords, and the exact authorized-key bytes. The remote `/home/codex` homes were moved to `/home/ai`; the SSH files remain mode `0700`/`0600` and owned by `ai:ai`. Gateway, NAS, and PVE have root-owned `/etc/sudoers.d/ai` files with the global 120-minute timestamp settings. Rotom initially retained `/etc/sudoers.d/codex`, so those account-specific defaults did not apply to `ai`; standard sudo access still worked after authentication in the same terminal. On 2026-12-24, the exact two prior defaults were moved to `/etc/sudoers.d/ai`, and the old file was preserved as a root-only rollback copy. Full `visudo -c` passed, the active file is root-owned mode `0440`, and a separate assistant execution session returned `0` from `sudo -n id -u` after Jared authenticated in his terminal. Gateway and PVE now use `Match User ai` with their prior account authentication policy. NAS uses `AllowGroups ai jared fran` alongside the existing root/UniFi Drive allowlist and retains the restricted rsync `ForceCommand`; `unifi-drive` remains supplementary membership for `ai`.
 
-Wartortle and Blastoise each have strict `ai-*` aliases for all four hosts; Jared reported successful key-only logins to all four from both clients on 2026-12-24. Their private key filenames still contain `to_codex`; rename those client pairs only after migrating and verifying the corresponding Infisical and Bitwarden recovery entries. Appliance reboot and firmware-update persistence remains untested.
+Wartortle and Blastoise each have strict `ai-*` aliases for all four hosts; Jared reported successful key-only logins to all four from both clients on 2026-12-24, including after the `to_ai` filename and config-path migration. Recovery-vault entry names and config-copy readback were not independently checked in this session. Appliance reboot and firmware-update persistence remains untested.
 
 For future Rotom access work, follow the current [AI identity and access preflight](#outcome-boundaries-and-preflight). Preserve each destination-specific key and host trust, reject unrelated keys, and confirm personal recovery paths. Rotom must not SSH to itself. PVE work remains Jared-executed outside the explicit 2026-12-24 account-rename exception. The existing personal `jared` aliases are separate and unchanged.
 
@@ -355,7 +355,7 @@ The CLI example requires a current personal profile. Select it explicitly if ano
 | PVE | `ai` (`1002:1002`) | Remote SSH administrator in `sudo`, `/home/ai`, `/usr/bin/zsh`; key-only login and sudo verified |
 | Rotom | `fran` (`1002:1002`) | Full sudo; groups include `users` and Docker GID `989` |
 
-**Four-host account rename, verified 2026-12-24:** NSS resolves `ai` at UID:GID `1003:1003` on Rotom, `1000:1000` on Gateway, `1005:1005` on NAS, and `1002:1002` on PVE; no `codex` account remains on any of the four hosts. Remote homes are `/home/ai`; Gateway and NAS retain Bash, PVE retains Zsh, and all existing numeric IDs, primary groups, passwords, authorized-key bytes, and intended supplementary groups were preserved. The `ai-*` aliases passed key-only login from Rotom, Wartortle, and Blastoise; remote sudo checks returned UID 0. NAS allowlists and its restricted rsync Match remain intact. Root-only preflight and host-specific rollback copies are retained on each remote. Client key filenames on Wartortle and Blastoise still contain `to_codex`; the old Rotom key files also remain as rollback copies. Personal Infisical/Bitwarden key and config backup names still require migration before those old copies can be retired.
+**Four-host account rename, verified 2026-12-24:** NSS resolves `ai` at UID:GID `1003:1003` on Rotom, `1000:1000` on Gateway, `1005:1005` on NAS, and `1002:1002` on PVE; no `codex` account remains on any of the four hosts. Remote homes are `/home/ai`; Gateway and NAS retain Bash, PVE retains Zsh, and all existing numeric IDs, primary groups, passwords, authorized-key bytes, and intended supplementary groups were preserved. The `ai-*` aliases passed key-only login from Rotom, Wartortle, and Blastoise; remote sudo checks returned UID 0. NAS allowlists and its restricted rsync Match remain intact. Root-only preflight and host-specific rollback copies are retained on each remote. Wartortle and Blastoise report the four client key pairs and config identity paths migrated to `to_ai`; their post-migration key-only checks passed. The former Rotom outbound key files remain as rollback copies pending personal recovery-copy cleanup. The separate Rotom GitHub recovery key and AI Rotom App PEM naming still require review.
 | PVE | `jared` | Primary administrator |
 | PVE | `fran` (`1001:1001`) | Sudo, `users`, `systemd-journal`, and propagated PVE Administrator role |
 
