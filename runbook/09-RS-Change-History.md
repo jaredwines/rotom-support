@@ -4,6 +4,14 @@
 
 ## Change History
 
+## 2026-12-24 — Roll back staged Rotom AI account
+
+- **Files changed:** `runbook/01-Rotom-Server-Inventory.md`, `runbook/07-Users-and-Permissions.md`, and this history.
+- **Status:** Reverted.
+- **Changes:** Removed the staged `ai` account and its private home, private group, and `/etc/sudoers.d/ai` rule. The only home contents were `/etc/skel` shell files and temporary Codex CLI `--version` artifacts. Kept the existing `codex` account, home, keys, and policy intact. The in-place account rename remains the selected migration approach and has not been performed.
+- **Evidence:** Before removal, the `ai` account had no processes, no SSH authorization, and no transferred Codex home data; its home contained only the listed skeleton and temporary files. After removal, NSS has no `ai` user/group or UID/GID 1004, `/home/ai` and `/etc/sudoers.d/ai` are absent, `codex` remains UID:GID `1003:1003` with its original home, and `visudo -c` passes. No remote account, client key, or recovery copy changed.
+- **Outstanding:** Active `codex` processes and sessions remain. Stop them before the separately authorized in-place rename; verify the preserved UID/GID, home, ownership, SSH, sudo, RC, RS, and recovery paths after the rename.
+
 ## 2026-12-24 — Stage Rotom AI account for Codex home migration
 
 - **Files changed:** `runbook/01-Rotom-Server-Inventory.md`, `runbook/07-Users-and-Permissions.md`, and this history.
