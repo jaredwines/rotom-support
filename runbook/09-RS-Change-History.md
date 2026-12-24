@@ -4,6 +4,14 @@
 
 ## Change History
 
+## 2026-12-23 — Reconcile live post-reset NAS SSH configuration paths
+
+- **Files changed:** `runbook/07-Users-and-Permissions.md`, `internals/tooling/repository/test-rr-runbooks`, and this history.
+- **Status:** Documentation only.
+- **Changes:** Corrected the NAS SSH procedure to identify the live post-reset drop-ins and their separate allowlist and restricted-rsync roles. Recorded that the former `20-codex.conf` and dated rollback copy are absent, so future changes must back up the exact active files first.
+- **Evidence:** From the strict `codex-nas` alias, verified the live file inventory and relevant directive lines, confirmed `sshd -t` passed, and checked effective `sshd -T -C` allowgroups. `test-rr-runbooks`, `test-rs-docs`, `rs lint`, and `git diff --check` passed. No NAS files or account policy changed.
+- **Outstanding:** NAS appliance persistence through firmware updates remains unverified. The full account rename and its client/recovery updates have not been performed.
+
 ## 2026-12-23 — Audit PVE Recovery links
 
 - **Files changed:** `guide/PVE-Recovery-Online-and-USB-Methods.md`, `guide/PVE-and-Rotom-Total-Loss-Recovery.md`, `guide/Editing-Docker-Compose.md`, `internals/tooling/pve-recovery/README.md`, `runbook/01-Rotom-Server-Inventory.md`, `runbook/05-Backup-and-Restore.md`, `runbook/06-Maintenance-and-Automation.md`, `runbook/07-Users-and-Permissions.md`, and this history.
