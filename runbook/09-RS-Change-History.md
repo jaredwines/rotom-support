@@ -6,11 +6,11 @@
 
 ## 2026-12-24 — Reconcile all server SSH authorization recovery copies
 
-- **Files changed:** `runbook/07-Users-and-Permissions.md` and this history.
+- **Files changed:** `runbook/07-Users-and-Permissions.md`, `internals/tooling/pve-recovery/README.md`, and this history.
 - **Status:** **Verified** that the Infisical and exact Bitwarden recovery copies for Rotom, Gateway, NAS, and PVE `ai` authorized_keys, plus PVE `root` authorized_keys, match their live source files after the server authorization cleanup.
-- **Changes:** Updated the five current authorized_keys recovery entries from the live files. Read back each Infisical value and Bitwarden Secure Note, decoded it in memory, and compared it byte for byte. Preserved previous-name Infisical rollback entries and the existing Bitwarden item names, folders, and metadata. Corrected the current RS recovery status; no server authorization files changed during this reconciliation.
+- **Changes:** Updated the five current authorized_keys recovery entries from the live files. Read back each Infisical value and Bitwarden Secure Note, decoded it in memory, and compared it byte for byte. Preserved previous-name Infisical rollback entries and the existing Bitwarden item names, folders, and metadata. Corrected the current RS recovery status and documented that the offline archive predates this documentation commit; no server authorization files changed during this reconciliation.
 - **Evidence:** Rotom was read locally; Gateway, NAS, and PVE were read over their direct verified SSH aliases. PVE root was read with its existing authorized sudo path. All five Infisical and Bitwarden decoded comparisons passed. Bitwarden was locked and the two known owner-only temporary session bridges were removed after readback.
-- **Outstanding:** Wartortle and Blastoise post-cleanup key-only logins remain unverified. A fresh replacement-PVE recovery rehearsal remains unverified. The physical USB's offline RS archive must be refreshed from this final committed tree.
+- **Outstanding:** Wartortle and Blastoise post-cleanup key-only logins remain unverified. A fresh replacement-PVE recovery rehearsal remains unverified. The 128GB recovery USB was not attached to Rotom during the post-commit check; refresh its archive from the final committed tree `adbbd2c` when the drive is available.
 
 ## 2026-12-24 — Verify the final PVE recovery USB archive
 
