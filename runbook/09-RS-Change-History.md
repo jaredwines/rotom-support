@@ -6,6 +6,15 @@
 
 **Terminology note (2026-12-24):** Earlier product-name references are generalized as “AI assistant.” Former account, alias, key-file, and project/path identifier segments are shown as `former-ai`. These are editorial placeholders, not current account names or paths. Dates, outcomes, and evidence provenance remain; exact historical identifiers are intentionally omitted.
 
+## 2026-12-24 — Review PVE recovery rollback-key sources
+
+- **Files changed:** `runbook/07-Users-and-Permissions.md`, this history.
+- **Status:** **Documentation only.** **Verified:** read-only comparison of preserved PVE recovery authorization snapshots and current client recovery records.
+- **Changes:** Recorded the source-match results for rollback-only `ai` and root public keys and preserved the unidentified `ai` entry for later review.
+- **Evidence:** The 128GB USB was identified by UUID `8BCE-0CF6` and serial `070D3763AF01D337`, mounted read-only on PVE, then unmounted. The active `ai` recovery snapshot matched the expected current client keys. One rollback-only `ai` key had no match in the reviewed Infisical client records or PVE Bitwarden notes. One rollback-only root key matched a retained personal PVE client public-key record in Infisical and was absent from the active root snapshot; it had no PVE Bitwarden-note match. No USB or vault data changed; no key bytes or fingerprints were recorded.
+- **Cross-repository impact:** No downstream update is required; this records a verified RS recovery audit and does not alter an operational or routing contract.
+- **Outstanding:** The rollback-only `ai` key remains unidentified. Preserve rollback copies; cleanup requires a separate human-executed review.
+
 ## 2026-12-24 — Generalize RS assistant and account terminology
 
 - **Files changed:** `guide/PVE-Recovery-Online-and-USB-Methods.md`, `internals/agents/README.md`, `internals/agents/rotom-global-AGENTS.md`, `internals/tooling/pve-recovery/ONLINE-COMMAND.txt`, `internals/tooling/pve-recovery/README.md`, `internals/tooling/pve-recovery/tests/test-bitwarden-inputs.py`, `internals/tooling/pve-recovery/tests/test-bootstrap.py`, `internals/tooling/repository/test-rr-runbooks`, `runbook/00-Rotom-Change-Log.md`, `runbook/01-Rotom-Server-Inventory.md`, `runbook/02-Docker-Services.md`, `runbook/05-Backup-and-Restore.md`, `runbook/06-Maintenance-and-Automation.md`, `runbook/07-Users-and-Permissions.md`, and this history.
