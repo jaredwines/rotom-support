@@ -4,6 +4,14 @@
 
 ## Change History
 
+## 2026-12-24 — Reconcile legacy SSH key sources and recovery-test readiness
+
+- **Files changed:** `runbook/07-Users-and-Permissions.md` and this history.
+- **Status:** **Verified** the recorded source identity for seven of eleven previously unmatched authorized-key lines. **Verified** that the current synthetic PVE recovery suite passes. The remaining four Wartortle-labeled lines and a full fresh-host recovery rehearsal remain unverified.
+- **Changes:** Updated the current SSH audit with the matched and unmatched key counts and recorded the PVE test-target preflight. No live SSH authorization, PVE VM, network, or storage state changed.
+- **Evidence:** Live authorized-key fingerprints on all four servers were compared against current Infisical public-key records. Seven lines match retained records for Jared's three Rotom-to-Codex Gateway/NAS/PVE keys and Fran's four Rotom-to-Codex Rotom/Gateway/NAS/PVE keys. Jared's supplied Wartortle `.pub*` inventory and current Wartortle public-key recovery records do not contain the other four Wartortle-labeled fingerprints. PVE's live inventory contains only production VM 100 and no containers; its `PVE_TEST` disk and PVE 9.2 ISO are present, but no separate test PVE host is provisioned. All synthetic `internals/tooling/pve-recovery/tests/test-*.py` checks passed; these do not establish fresh-hardware recovery.
+- **Limitations and outstanding work:** Current use of the seven matched personal keys has not been independently confirmed. The four old Wartortle key sources and retirement status need owner confirmation; no authorization lines were changed. A real recovery rehearsal still needs a separate fresh PVE host or an approved, supported isolated test-host setup.
+
 ## 2026-12-24 — Complete Optimon recovery-key removal audit
 
 - **Files changed:** `runbook/07-Users-and-Permissions.md` and this history.
