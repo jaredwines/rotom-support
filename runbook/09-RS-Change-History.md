@@ -4,6 +4,14 @@
 
 ## Change History
 
+## 2026-12-24 — Finish SSH authorization cleanup and recovery USB audit
+
+- **Files changed:** `runbook/01-Rotom-Server-Inventory.md`, `runbook/07-Users-and-Permissions.md`, `internals/tooling/pve-recovery/README.md`, and this history.
+- **Status:** Verified current server authorization cleanup, Rotom-local AI alias updates, and PVE recovery USB authorization-file refresh. Infisical and Bitwarden PVE recovery records remain unreconciled; Wartortle and Blastoise post-cleanup client login transcripts and a fresh replacement-PVE rehearsal remain outstanding.
+- **Changes:** Renamed seven fingerprint-matched Jared/Fran authorized-key comments to AI without changing key blobs. Removed one superseded Wartortle-to-Codex authorization from each of the four servers, preserving each current Wartortle-to-AI key. Removed the mistakenly authorized Blastoise public key from PVE root, leaving its retained root key. Updated the three matched Jared and four Fran Rotom-local SSH aliases and key-file paths; removed Jared's unverified self-SSH alias from active config without provisioning its key. Refreshed the USB's AI and PVE-root authorized-key snapshots from live PVE and preserved the replaced files.
+- **Evidence:** Current server public-key fingerprints and comments were checked without printing key blobs. Strict BatchMode SSH from Rotom to Gateway, NAS, and PVE passed as `ai` and returned the expected hostnames. Rotom-local alias settings resolve to `ai`, the expected hosts and copied identity paths; no personal-key SSH login was attempted. PVE's live root authorized_keys now contains only `root@proxmox`. The USB was identified by label `128GB`, UUID `8BCE-0CF6`, and serial `070D3763AF01D337`; the two written authorization files were compared byte for byte with live PVE. Its pinned sudo and Restic package hashes matched their reviewed values. Rotom-local config backups are `/home/jared/.ssh/config.before-ai-alias-update-20261225T025100609136Z` and `/home/fran/.ssh/config.before-ai-alias-update-20261225T025100635778Z`; the old key files remain beside the new AI-named copies.
+- **Outstanding:** Bitwarden reported locked and Infisical retrieval of the changed PVE AI authorization source failed, so neither recovery record was updated or read back. The USB's offline RS archive must be refreshed from the final committed tree. Wartortle and Blastoise retain their current authorized key fingerprints, but their owners have not supplied post-cleanup login transcripts. No fresh replacement PVE host is available for a complete hardware recovery rehearsal. Protected host rollback copies and the prior USB authorization files remain available.
+
 ## 2026-12-24 — Reconcile legacy SSH key sources and recovery-test readiness
 
 - **Files changed:** `runbook/07-Users-and-Permissions.md` and this history.
