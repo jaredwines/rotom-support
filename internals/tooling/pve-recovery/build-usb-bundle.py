@@ -20,8 +20,8 @@ RESTIC_PACKAGE = Path('/var/cache/apt/archives/restic_0.18.0-1+b4_amd64.deb')
 RESTIC_SHA256 = '4888fb20b272a28b84ac39171b7d7f0d9a58c2aeae51ec28e54684648d66e12c'
 HOST_TYPES = ('ecdsa', 'ed25519', 'rsa')
 USERS = ('jared', 'fran', 'ai')
-# The PVE account rename preserved authorized_keys bytes, and Rotom Personal
-# Recovery now stores the current source under the ai account path.
+# Rotom Personal Recovery stores the current PVE ai authorization under its
+# ai account path; use that source for the current bundle.
 AUTH_SOURCE_USERS = {'jared': 'jared', 'fran': 'fran', 'ai': 'ai'}
 SSH_RECOVERY = {
     'root/id_rsa': ('/ssh/pve/users/root/keys/private', 'id_rsa'),
