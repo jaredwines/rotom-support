@@ -4,6 +4,14 @@
 
 ## Change History
 
+## 2026-12-24 — Verify the final PVE recovery USB archive
+
+- **Files changed:** runbook/01-Rotom-Server-Inventory.md, runbook/07-Users-and-Permissions.md, internals/tooling/pve-recovery/README.md, and this history.
+- **Status:** Verified the current USB AI and PVE-root authorization files and refreshed its offline RS archive from the committed audit tree. Infisical and Bitwarden PVE recovery records remain unreconciled.
+- **Changes:** Replaced the stale USB archive after publishing the authorization audit. Preserved the preceding archive as a rollback copy.
+- **Evidence:** The 128GB USB was identified by UUID 8BCE-0CF6 and serial 070D3763AF01D337. The offline archive was compared with a freshly generated git archive HEAD; both PVE authorization snapshots were compared byte for byte with live files. Pinned sudo and Restic package hashes passed. The prior archive remains at pve-recovery/rotom-support.before-ai-audit-20261224T183100.tar.
+- **Outstanding:** The Infisical and Bitwarden current PVE authorization records need authenticated update and readback. Wartortle and Blastoise post-cleanup logins and a fresh replacement-PVE recovery rehearsal remain unverified.
+
 ## 2026-12-24 — Finish SSH authorization cleanup and recovery USB audit
 
 - **Files changed:** `runbook/01-Rotom-Server-Inventory.md`, `runbook/07-Users-and-Permissions.md`, `internals/tooling/pve-recovery/README.md`, and this history.
