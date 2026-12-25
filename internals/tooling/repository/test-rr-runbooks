@@ -237,7 +237,6 @@ require_text 07-Users-and-Permissions.md "### Rotom-side SSH client and access r
 require_text 07-Users-and-Permissions.md '`id_ed25519_jared_github`'
 require_text 07-Users-and-Permissions.md 'Never use `chmod 777`'
 require_text internals/tooling/repository/rs 'EXPECTED_USERS=("jared" "fran" "ai")'
-reject_text 'EXPECTED_USERS=("jared" "fran" "codex")' "$REPO_ROOT/internals/tooling/repository/rs"
 
 require_text 01-Rotom-Server-Inventory.md "the observed runtime had 29 containers total, 26 running, 22 networks including Docker defaults, 14 volumes, and 22 unique image IDs"
 require_text 01-Rotom-Server-Inventory.md "Rotom Support"

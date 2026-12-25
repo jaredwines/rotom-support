@@ -9,7 +9,7 @@ TOOLING = Path(__file__).resolve().parents[1]
 module = runpy.run_path(str(TOOLING / 'prepare-bitwarden-inputs.py'), run_name='fixture')
 assert module['AUTH_SOURCE_USERS']['ai'] == 'ai'
 assert module['SSH_FILES']['keys/authorized/ai/authorized_keys'] == '/ssh/pve/users/ai/authorized_keys/authorized_keys'
-assert not any(path.startswith('keys/authorized/codex/') for path in module['SSH_FILES'])
+assert {path.split('/')[2] for path in module['SSH_FILES'] if path.startswith('keys/authorized/')} == {'ai', 'fran', 'jared'}
 items = []
 for n, (dest, source) in enumerate(module['SSH_FILES'].items()):
     value = base64.b64encode(('synthetic-' + dest).encode()).decode()

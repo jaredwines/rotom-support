@@ -105,7 +105,7 @@ with tempfile.TemporaryDirectory(prefix='pve-bootstrap-test-') as name:
     assert (bundle / 'ssh-recovery/root/id_rsa').read_bytes() == keys['rsa'][0]
     assert (bundle / 'ssh-recovery/root/authorized_keys').read_bytes() == keys['rsa'][1] + auth_line
     assert (bundle / 'keys/authorized/ai/authorized_keys').read_bytes() == auth_line
-    assert not (bundle / 'keys/authorized/codex').exists()
+    assert {path.name for path in (bundle / 'keys/authorized').iterdir() if path.is_dir()} == {'ai', 'fran', 'jared'}
     assert (bundle / 'ssh-recovery/root/id_rsa').stat().st_mode & 0o777 == 0o600
     assert (bundle / 'packages' / scope['RESTIC_PACKAGE'].name).read_bytes() == restic_package.read_bytes()
     print('PASS: complete bundle contains verified synthetic root SSH recovery inputs')

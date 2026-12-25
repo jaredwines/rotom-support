@@ -663,7 +663,7 @@ On 2026-12-07, automatic snapshot `d25d01a8` completed with retention/prune succ
 
 On 2026-11-08, a manual dump and subsequent Restic run succeeded; a disposable MariaDB 10.11 container with no network restored and checked all three databases successfully.
 
-On 2026-10-24, the application-generated backup passed `quick_check` and booted healthy in an isolated temporary container with the harmless recovery record present. Updated worker run `3c5ea6b7` completed snapshot, retention, and prune successfully; an exact `restic restore --verify` of its staged Command Center database verified one file, passed `quick_check`, and contained both harmless acceptance records. This proves the tested application and Restic-staged SQLite paths, not recovery of a future optional Codex login or any external AI credential.
+On 2026-10-24, the application-generated backup passed `quick_check` and booted healthy in an isolated temporary container with the harmless recovery record present. Updated worker run `3c5ea6b7` completed snapshot, retention, and prune successfully; an exact `restic restore --verify` of its staged Command Center database verified one file, passed `quick_check`, and contained both harmless acceptance records. This proves the tested application and Restic-staged SQLite paths, not recovery of a future optional AI assistant login or any external AI credential.
 
 On 2026-11-09, Sambee's live database passed `quick_check`; manual Restic snapshot `5c11d86d` completed successfully; and an exact verified restore of the staged database passed `quick_check`. This verifies the VM-local Sambee application state and its Restic-staged SQLite recovery path, not recovery of the UniFi NAS data or SMB appliance credentials.
 

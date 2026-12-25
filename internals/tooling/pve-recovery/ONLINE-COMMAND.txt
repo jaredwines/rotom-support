@@ -24,7 +24,7 @@ checksum tests. The earlier full command using an older source release passed an
 restore and Rotom-to-PVE SSH check. The local restore path passed a
 current-PVE rehearsal using the real 2026-12-22 Rotom archive: the archive
 passed Zstandard and VMA checks, restored to a temporary VM, and its existing
-`codex-pve` key authenticated to PVE over an isolated bridge after passthrough
+`former-ai-pve` key authenticated to PVE over an isolated bridge after passthrough
 was removed from the test copy. The test VM and copied archive were removed.
 The full online flow has not been repeated with the current source release or
 on a fresh replacement PVE. Production activation remains unverified.
