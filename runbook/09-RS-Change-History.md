@@ -6,6 +6,15 @@
 
 **Terminology note (2026-12-24):** Earlier product-name references are generalized as “AI assistant.” Former account, alias, key-file, and project/path identifier segments are shown as `former-ai`. These are editorial placeholders, not current account names or paths. Dates, outcomes, and evidence provenance remain; exact historical identifiers are intentionally omitted.
 
+## 2026-12-27 — Record Rotom sudoers rollback-copy cleanup
+
+- **Files changed:** `runbook/07-Users-and-Permissions.md`, this history.
+- **Status:** **Documentation only.** **Verified:** The temporary staging directory is absent, and the active sudoers policy passes validation.
+- **Changes:** Recorded that Jared cleared Rotom's prior-policy sudoers rollback copy from its temporary `/tmp` staging directory. The staging copy is no longer retained; other possible copies were not searched for. The active `/etc/sudoers.d/ai` policy was not changed.
+- **Evidence:** Jared supplied terminal output showing `/tmp` empty immediately after cleanup. A later local check confirmed the staging directory was absent and `/tmp` is `tmpfs`; `sudo -n visudo -c` passed after cleanup, and the active policy remained `root:root` mode `0440`.
+- **Cross-repository impact:** No downstream update is required; this records an RS-local rollback-retention outcome and does not change an access or routing contract.
+- **Outstanding:** None.
+
 ## 2026-12-24 — Review PVE recovery rollback-key sources
 
 - **Files changed:** `runbook/07-Users-and-Permissions.md`, this history.
