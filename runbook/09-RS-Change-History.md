@@ -6,6 +6,15 @@
 
 **Terminology note (2026-12-24):** Earlier product-name references are generalized as “AI assistant.” Former account, alias, key-file, and project/path identifier segments are shown as `former-ai`. These are editorial placeholders, not current account names or paths. Dates, outcomes, and evidence provenance remain; exact historical identifiers are intentionally omitted.
 
+## 2026-12-27 — Clarify Rotom rollback staging cleanup scope
+
+- **Files changed:** `runbook/06-Maintenance-and-Automation.md`, this history.
+- **Status:** **Documentation only.** **Verified:** Current publisher timer, service, site response, deployed revision, and publisher-copy listing were checked read-only.
+- **Changes:** Corrected and extended the preceding 2026-12-27 cleanup record. The 289-path temporary staging set included 218 publisher `site.before-mirror.*` directories; four additional rollback copies were staged afterward. Jared cleared `/tmp`, so those staged copies are no longer retained. One publisher copy was present in the original location during the later check.
+- **Evidence:** The staging report recorded 289 verified moves; the user supplied terminal output showing `/tmp` empty after cleanup. A later local check found one `site.before-mirror.x62E0W` directory, an active synchronization timer, an inactive oneshot service, HTTP 200, and a deployed commit matching the current RS commit. No Restic recovery lookup was performed, so recovery of the removed older publisher copies remains unverified.
+- **Cross-repository impact:** No downstream update is required; this corrects Rotom publication and rollback state without changing the access or routing contract.
+- **Outstanding:** Recoverability of the removed older publisher copies from existing Restic snapshots was not checked.
+
 ## 2026-12-27 — Record Rotom sudoers rollback-copy cleanup
 
 - **Files changed:** `runbook/07-Users-and-Permissions.md`, this history.

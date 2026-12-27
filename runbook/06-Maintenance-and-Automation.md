@@ -240,6 +240,8 @@ The `rotom-support-sync.timer` starts the updater at boot and checks again five 
 
 Site recovery candidates named `site.before-mirror.*` were present on the guest on 2026-12-08. The named publisher copy `publish-source.before-repository-mirror-20261017` was absent from a guest-wide exact-name search and all 12 then-listed Rotom Restic snapshots; an external copy remains unverified. Use [Verify or Recover Repository Publication](#verify-or-recover-repository-publication) for supported diagnosis and recovery.
 
+**Verified 2026-12-27 after temporary cleanup:** A 289-path Rotom backup-candidate set staged under `/tmp` included 218 then-present `site.before-mirror.*` directories. Jared later cleared `/tmp`, removing those staged copies; four additional rollback copies staged there afterward were also cleared. The original publisher directories had been removed during staging after copy verification. A later read-only check found one `site.before-mirror.x62E0W` directory in the original publisher directory. The synchronization timer was active, its oneshot service was inactive, the site returned HTTP 200, and `.repository-commit` matched the then-current RS commit. No attempt was made to recover the removed older publisher copies from Restic; their recoverability remains unverified. Preserve current and future publisher recovery copies and follow the procedure above.
+
 Use the checkout resolved by `rs path` as the working source for Rotom Support. Push through `rs`; the public portal follows the GitHub `main` revision automatically.
 
 <a id="7-rs-validation"></a>
