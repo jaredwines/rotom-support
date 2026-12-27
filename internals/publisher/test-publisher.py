@@ -9,6 +9,14 @@ sync = (builder.parent / 'sync').read_text(encoding='utf-8')
 redirect = "'/guide/PVE-Recovery-Online-and-USB-Methods/'"
 assert "'guide/PVE-Bootstrap': " + redirect in sync
 assert "'guide/pve-bootstrap': " + redirect in sync
+failure_start = sync.index('if [ "$ready" -ne 1 ]; then')
+failure_end = sync.index('\nfi\n', failure_start) + len('\nfi\n')
+failure_branch = sync[failure_start:failure_end]
+assert 'mv "$backup" "$base/site"' in failure_branch
+cleanup = sync.index('rm -rf -- "$backup"', failure_end)
+success = sync.index('temporary previous-site copy removed after readiness check', cleanup)
+assert sync.count('rm -rf -- "$backup"') == 1
+assert failure_end == cleanup < success
 with tempfile.TemporaryDirectory() as directory:
     root = pathlib.Path(directory)
     repo, stage = root / 'repo', root / 'stage'

@@ -138,4 +138,5 @@ if [ "$ready" -ne 1 ]; then
     docker compose -f "$compose" up -d --no-deps --force-recreate docs || true
     exit 1
 fi
-echo "Published repository $rev; previous site retained at $backup"
+rm -rf -- "$backup"
+echo "Published repository $rev; temporary previous-site copy removed after readiness check"

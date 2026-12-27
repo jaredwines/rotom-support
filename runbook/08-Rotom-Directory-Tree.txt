@@ -59,7 +59,7 @@
 #       caddyui/data/caddyui.db              WAL-mode UI database; included in SQLite staging
 #       infisical/{postgres,redis}/           private database and cache state
 #       mkdocs-rr/{repository,source,site}/  active guarded publisher state
-#       mkdocs-rr/site.before-mirror.*/  retained site recovery candidates; verify exact candidate before use
+#       mkdocs-rr/site.before-mirror.*/  legacy publisher copies; each new run removes its temporary copy after a successful readiness check
 #     libraries/
 #       paperless/
 #       prowlarr/

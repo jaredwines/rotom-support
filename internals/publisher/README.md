@@ -6,10 +6,10 @@ This directory contains the implementation and checks for the public Rotom Suppo
 
 - [`build-input.py`](build-input.py) prepares the site input, Mermaid rendering configuration, and navigation from tracked repository files, excluding Git-related paths, source code, scripts, systemd unit files, and files whose Git index mode is executable. The same paths are excluded from raw downloads. Git's tracked mode is authoritative so POSIX ACL masks cannot accidentally reclassify ordinary documents.
 - [`diagram-expand.js`](diagram-expand.js) and [`diagram-expand.css.js`](diagram-expand.css.js) provide the site-only expand controls for Mermaid diagrams; the builder includes them as assets while excluding source files from repository navigation and raw downloads.
-- [`sync`](sync) synchronizes the deployment checkout, builds and validates the site, and publishes it.
+- [`sync`](sync) synchronizes the deployment checkout, builds and validates the site, and publishes it. It keeps the previous site available for rollback until the new site passes its readiness check, then removes that run's temporary copy.
 - [`publish-source`](publish-source) is the compatibility entry point for the updater.
 - [`rotom-support-sync.service`](rotom-support-sync.service) and [`rotom-support-sync.timer`](rotom-support-sync.timer) define the scheduled update.
-- [`test-publisher.py`](test-publisher.py) tests source selection, navigation, and rejection of symlinks in an isolated fixture.
+- [`test-publisher.py`](test-publisher.py) checks successful rollback-copy cleanup ordering, source selection, navigation, and rejection of symlinks in an isolated fixture.
 - [`preview-site.py`](preview-site.py) builds the current checkout in disposable staging with the pinned image from `sync`. It checks core rendered pages and can assert text on affected pages with `--contains SITE_PAGE TEXT`; it does not publish. Use `--sudo-docker` only when authorized Docker access requires it.
 
 ## Validation and maintenance

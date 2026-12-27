@@ -6,6 +6,14 @@
 
 **Terminology note (2026-12-24):** Earlier product-name references are generalized as “AI assistant.” Former account, alias, key-file, and project/path identifier segments are shown as `former-ai`. These are editorial placeholders, not current account names or paths. Dates, outcomes, and evidence provenance remain; exact historical identifiers are intentionally omitted.
 
+## 2026-12-27 — Remove successful publisher transaction copies
+
+- **Files changed:** `internals/publisher/README.md`, `internals/publisher/sync`, `internals/publisher/test-publisher.py`, `runbook/06-Maintenance-and-Automation.md`, `runbook/08-Rotom-Directory-Tree.txt`, and this history.
+- **Implemented:** The publisher now keeps the prior site through the readiness check, restores it on failure, and removes only the temporary copy created by a successful run. Existing legacy `site.before-mirror.*` copies are untouched. Updated publisher guidance and the filesystem map to distinguish these transaction copies from legacy retained copies.
+- **Verified:** Runbook structure checks, documentation checks, RS lint, publisher regression, isolated site preview, shell syntax, and `git diff --check` passed. On Rotom, the root-owned installed updater was backed up to `/home/ai/rollback/rotom-support-sync.before-transaction-copy-cleanup-20261227`, patched in place, and compared against the tracked source; only the two pre-existing PVE Bootstrap redirect entries remain different. Its `--validate-only` run passed. A full publish of deployed revision `48392d1be1601d83017dd825c9d2fa5b11f8b32c` reported removal of its temporary copy; the legacy-copy count remained two, HTTP returned 200, and the timer remained active.
+- **Cross-repository impact:** Reviewed the applicable CRIF workflow. This changes only the RS publisher's local transaction-copy lifecycle; it does not change a consumer interface or revise a downstream repository.
+- **Outstanding:** The two legacy publisher copies remain in place for separate human-reviewed cleanup. Recovery of older copies removed during the earlier `/tmp` cleanup remains unverified.
+
 ## 2026-12-27 — Clarify Rotom rollback staging cleanup scope
 
 - **Files changed:** `runbook/06-Maintenance-and-Automation.md`, this history.
