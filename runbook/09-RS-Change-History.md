@@ -6,6 +6,14 @@
 
 **Terminology note (2026-12-24):** Earlier product-name references are generalized as “AI assistant.” Former account, alias, key-file, and project/path identifier segments are shown as `former-ai`. These are editorial placeholders, not current account names or paths. Dates, outcomes, and evidence provenance remain; exact historical identifiers are intentionally omitted.
 
+## 2026-12-27 — Remove verified legacy publisher copies
+
+- **Files changed:** `runbook/06-Maintenance-and-Automation.md`, `runbook/08-Rotom-Directory-Tree.txt`, and this history.
+- **Implemented:** Removed the two legacy `site.before-mirror.*` directories after Jared explicitly requested their removal and read-only checks confirmed the exact candidates were separate from the live site.
+- **Verified:** The publisher directory has no remaining `site.before-mirror.*` directories. The live site remains at revision `60706da654453bb7960f2a1f5e3a577956558b42`, returns HTTP 200, and the synchronization timer is active.
+- **Cross-repository impact:** No downstream repository or interface changed.
+- **Outstanding:** Recovery of older publisher copies removed during the earlier `/tmp` cleanup remains unverified.
+
 ## 2026-12-27 — Remove successful publisher transaction copies
 
 - **Files changed:** `internals/publisher/README.md`, `internals/publisher/sync`, `internals/publisher/test-publisher.py`, `runbook/06-Maintenance-and-Automation.md`, `runbook/08-Rotom-Directory-Tree.txt`, and this history.
