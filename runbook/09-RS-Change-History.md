@@ -6,6 +6,14 @@
 
 **Terminology note (2026-12-24):** Earlier product-name references are generalized as “AI assistant.” Former account, alias, key-file, and project/path identifier segments are shown as `former-ai`. These are editorial placeholders, not current account names or paths. Dates, outcomes, and evidence provenance remain; exact historical identifiers are intentionally omitted.
 
+## 2026-12-27 — Record independent local change rollback bundle policy
+
+- **Files changed:** `runbook/01-Rotom-Server-Inventory.md`, `runbook/05-Backup-and-Restore.md`, `runbook/08-Rotom-Directory-Tree.txt`, and this history.
+- **Status:** **Documentation only.** Recorded the agreed same-path, same-rules local bundle layout for Rotom and PVE, with no host subdirectory or cross-host synchronization. Defined bundle contents, metadata, permissions, exclusions, and manual cleanup boundaries. The policy does not change scheduled or retained backups.
+- **Verified:** On Rotom, `/home/ai/rollback/` is `ai:ai` mode `0700` and contains one existing updater copy at mode `0600`; it remains in place and is not yet in the new bundle layout. From Rotom, `ai-pve` resolved to the dedicated `ai` key with `IdentitiesOnly yes`, strict host-key checking, public-key-only authentication, and agent forwarding disabled; a direct login returned `ai`/`pve`. PVE `/home/ai/rollback/` was absent. No PVE files or directories were changed.
+- **Cross-repository impact:** Reviewed CRIF and the documented RS relationships. HIS (`1496725896`) at `05e3749416f8a4f84f655cbc3cd5f9911ca0225d` continues to route infrastructure operations to RS; RC (`1427692148`) at `a2649e68383e386d0068d5d4ba17107ce4deda1a` leaves recovery procedures with RS. The new local convention changes no consumer interface, deployment configuration, or client access contract. No downstream repository change was required or made.
+- **Outstanding:** PVE folder creation and all PVE content changes remain **PVE — Jared executes**. PVE Restic coverage of the path is unverified. Existing root-only rollback retention and other pre-existing rollback copies remain governed separately.
+
 ## 2026-12-27 — Remove verified legacy publisher copies
 
 - **Files changed:** `runbook/06-Maintenance-and-Automation.md`, `runbook/08-Rotom-Directory-Tree.txt`, and this history.

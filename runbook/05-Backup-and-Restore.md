@@ -4,7 +4,7 @@
 **Document role:** Canonical source for Restic backup architecture, scope, retention, verification, restore evidence, and recovery boundaries
 **Recovery scope:** current Rotom guest, PVE host, whole-VM backups, and NAS protection boundaries; dated pre-migration evidence
 **Baseline verified:** Mixed evidence dates; see section-level evidence notes  
-**Documentation updated:** 2026-12-17 — Check Restic recovery point after personal project rebuild
+**Documentation updated:** 2026-12-27 — Record local change rollback bundle policy and host status
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `04-NAS-and-Storage.md`, `06-Maintenance-and-Automation.md`, `07-Users-and-Permissions.md`
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
 **Maintenance rules:** [00 — RS maintenance contract](00-Rotom-Change-Log.md#current-documentation-maintenance-rules)
@@ -18,6 +18,29 @@ AI agents must leave all Rotom and PVE Restic and VM backups and their settings 
 **Limited operator-run exception, 2026-12-20:** Jared authorized the candidate [PVE recovery bootstrap](../guide/PVE-Recovery-Online-and-USB-Methods.md#run-the-recovery-bootstrap-at-the-replacement-pve-console) to reconstruct and activate the reviewed replacement PVE Restic and VM backup schedules at its explicit final confirmation, before the ordinary Phase 20 gate. Jared executes and reviews it; persistent timers may run immediately and retention may prune backups. This does not authorize AI to operate or change production backup jobs, repositories, credentials, or settings. Isolated synthetic fixtures may exercise the script without production sources.
 
 Existing scheduled jobs must keep running as configured to provide current backups. Their retention settings can automatically prune older backups: Rotom Restic runs `forget --prune`, PVE Restic applies repository retention, and the Proxmox VM job has retention configured. AI agents must not manually launch, stop, or change these jobs. Report schedule or retention concerns to Jared; do not change the backup system.
+
+## Local Change Rollback Bundles
+
+**Agreed policy, rollout incomplete (2026-12-27):** Rotom and PVE use the same local path and bundle rules independently. Each host's path is `/home/ai/rollback/`; there is no host-named subdirectory and no cross-host copy or synchronization. A local bundle is a convenience for restoring the exact nonsecret files changed by one approved task. It is not a system backup, an independent recovery copy, or authorization to change either host.
+
+The standard bundle layout is:
+
+```text
+/home/ai/rollback/
+└── YYYY-MM-DD-short-change/
+    ├── manifest.txt
+    ├── before/
+    │   └── <pre-change file copies in a path-preserving layout>
+    └── SHA256SUMS
+```
+
+Use one unique date-and-change directory per task. Never overwrite or reuse an existing bundle; if the proposed path already exists, stop and choose a unique task suffix. Store only exact pre-change copies needed for that task's rollback, including nonsecret text or binary files when required. Keep each copy under `before/` using the original absolute path below that directory, without the leading `/`. `manifest.txt` records the host, date and change, original paths, original owner/group/mode, any ACL or extended metadata required for restoration, the hash-verification result, the expected restore owner, and the safe restore steps. `SHA256SUMS` covers the manifest and every copy; regenerate it after any bundle edit. If required ownership, ACLs, xattrs, capabilities, symlink targets, or other file semantics cannot be captured and restored safely, do not treat the bundle as sufficient rollback.
+
+The rollback root, every bundle directory, and every nested directory are `ai:ai` mode `0700`; files inside are `ai:ai` mode `0600`. Restore original ownership, permissions, and other recorded metadata only as part of the separately authorized task recovery. Keep secrets and credentials out: no passwords, tokens, private keys, vault/session material, secret-bearing configuration, databases, application or user data, Restic data, VM archives, or NAS backups. Do not stage broad directory trees when exact files are sufficient. Cleanup is manual and exact-target only after a separate review; do not rely on `/tmp` for retention or add age-based cleanup.
+
+This local path does not change Restic, VM, NAS, or USB backup scope, jobs, retention, or recovery claims. Do not assume that a PVE local bundle is covered by its Restic configuration. Existing rollback files are not moved or reorganized by this policy.
+
+**Host status, checked 2026-12-27:** Rotom's `/home/ai/rollback/` is `ai:ai` mode `0700`; it currently contains the existing updater copy `rotom-support-sync.before-transaction-copy-cleanup-20261227` as `ai:ai` mode `0600`, directly in the root rather than in a date-and-change bundle. That existing copy was left in place. A direct strict, key-only `ai-pve` SSH check returned user `ai` and host `pve`; `/home/ai/rollback/` does not exist on PVE. No PVE directory or files were created or changed. Creating or changing PVE contents remains **PVE — Jared executes**. The PVE Restic coverage of this proposed location is unverified.
 
 ## Navigation and Authority
 

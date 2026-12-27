@@ -117,6 +117,10 @@
 #   command-center-library.db             transactionally consistent Restic staging copy
 #   caddyui.db                            transactionally consistent CaddyUI SQLite staging copy
 #
+# /home/ai/rollback/                       ai:ai mode 0700; local nonsecret change rollback copies
+#   rotom-support-sync.before-transaction-copy-cleanup-20261227  ai:ai mode 0600; existing unbundled copy, checked 2026-12-27
+#   Agreed independent Rotom/PVE bundle rules and incomplete rollout: 05-Backup-and-Restore.md#local-change-rollback-bundles
+#
 # /usr/local/
 #   bin/
 #     backup-restic-to-nas
