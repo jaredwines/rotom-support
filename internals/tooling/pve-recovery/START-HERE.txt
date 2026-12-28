@@ -36,6 +36,9 @@ INSTALL AND RUN
 WHAT TO ENTER
 [ ] REBUILD: confirm the fresh target and offline originals. Set missing user
     passwords privately when asked.
+[ ] Confirm the bootstrap reports that root, jared, fran, and ai use
+    /usr/bin/zsh with the pinned Oh My Zsh profile. Do not change PVE service
+    accounts as part of this recovery step.
 [ ] Verify the recovered local rollback directory:
 
     stat -c '%U:%G %a %n' /home/ai/rollback

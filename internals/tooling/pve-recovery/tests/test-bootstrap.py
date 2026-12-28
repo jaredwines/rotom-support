@@ -24,6 +24,8 @@ with tempfile.TemporaryDirectory(prefix='pve-bootstrap-test-') as name:
     for path in ('internals/tooling/pve-recovery/bootstrap.sh', 'internals/tooling/pve-recovery/build-usb-bundle.py',
                  'internals/tooling/pve-recovery/restore-ssh.py',
                  'internals/tooling/pve-recovery/restore-host.py',
+                 'internals/tooling/pve-recovery/setup-zsh.py',
+                 'internals/tooling/pve-recovery/recovery-assets.py',
                  'guide/PVE-Recovery-Online-and-USB-Methods.md', 'guide/PVE-and-Rotom-Total-Loss-Recovery.md'):
         shutil.copy2(SOURCE / path, repo / path)
     for args in (['git', 'init', '-q'], ['git', 'add', '.'],
@@ -135,6 +137,13 @@ with tempfile.TemporaryDirectory(prefix='pve-bootstrap-test-') as name:
     scope = main.__globals__
     assert scope['USERS'] == ('jared', 'fran', 'ai')
     assert scope['AUTH_SOURCE_USERS']['ai'] == 'ai'
+    public_assets = scope['recovery_assets']
+    public_fixture = {}
+    for asset_name, metadata in public_assets.PUBLIC_ASSETS.items():
+        data = ('synthetic public asset ' + asset_name).encode()
+        metadata['sha256'] = hashlib.sha256(data).hexdigest()
+        public_fixture[asset_name] = data
+    public_assets.download_asset = lambda asset_name, path: path.write_bytes(public_fixture[asset_name])
     keys = {}
     for kind in ('ecdsa', 'ed25519', 'rsa'):
         key = root / ('fixture-' + kind)
@@ -174,6 +183,8 @@ with tempfile.TemporaryDirectory(prefix='pve-bootstrap-test-') as name:
     assert (bundle / 'keys/authorized/ai/authorized_keys').read_bytes() == auth_line
     assert {path.name for path in (bundle / 'keys/authorized').iterdir() if path.is_dir()} == {'ai', 'fran', 'jared'}
     assert (bundle / 'ssh-recovery/root/id_rsa').stat().st_mode & 0o777 == 0o600
+    assert (bundle / 'pve-zsh-setup').read_bytes() == (repo / 'internals/tooling/pve-recovery/setup-zsh.py').read_bytes()
+    assert (bundle / 'packages' / public_assets.OH_MY_ZSH_ARCHIVE).read_bytes() == public_fixture[public_assets.OH_MY_ZSH_ARCHIVE]
     assert (bundle / 'packages' / scope['RESTIC_PACKAGE'].name).read_bytes() == restic_package.read_bytes()
     print('PASS: complete bundle contains verified synthetic root SSH recovery inputs')
 

@@ -73,6 +73,10 @@ bundle=$(realpath -e -- "$1")
 [[ -d "$bundle/keys/pve-host" && -d "$bundle/keys/authorized" ]] || fail 'Missing recovery key folders.'
 [[ -f "$bundle/pve-ssh-recovery" && ! -L "$bundle/pve-ssh-recovery" ]] || fail 'Missing SSH recovery helper; prepare an updated bundle.'
 [[ -f "$bundle/pve-host-recovery" && ! -L "$bundle/pve-host-recovery" ]] || fail 'Missing PVE host recovery helper; prepare an updated bundle.'
+[[ -f "$bundle/pve-zsh-setup" && ! -L "$bundle/pve-zsh-setup" ]] || fail 'Missing Zsh recovery helper; prepare an updated bundle.'
+[[ -f "$bundle/recovery-assets.py" && ! -L "$bundle/recovery-assets.py" ]] || fail 'Missing Zsh asset pins; prepare an updated bundle.'
+for cmd in apt-get dpkg-deb runuser sha256sum usermod; do command -v "$cmd" >/dev/null || fail "Missing command $cmd"; done
+python3 "$bundle/pve-zsh-setup" --check-assets "$bundle" || fail 'Pinned Zsh recovery assets did not pass verification.'
 command -v pveversion >/dev/null || fail 'This is not a Proxmox VE installation.'
 pveversion | grep -q '^pve-manager/9\.2\.' || fail 'This draft is limited to tested PVE 9.2 installations'
 for cmd in ssh-keygen sshd pveum pvesm pvesh qmrestore python3 timedatectl; do command -v "$cmd" >/dev/null || fail "Missing command $cmd"; done
@@ -206,6 +210,7 @@ for item in jared:1000 fran:1001 ai:1002; do
  install -d -m 0700 -o "$user" -g "$user" "/home/$user/.ssh"
  install -m 0600 -o "$user" -g "$user" -- "$bundle/keys/authorized/$user/authorized_keys" "/home/$user/.ssh/authorized_keys"
 done
+python3 "$bundle/pve-zsh-setup" --configure "$bundle" || fail 'PVE administrator Zsh setup stopped; inspect profiles and shells before retrying.'
 sudoers=$(mktemp /etc/sudoers.d/.pve-bootstrap.XXXXXXXX)
 printf 'Defaults:ai timestamp_type=global\nDefaults:ai timestamp_timeout=120\n' >"$sudoers"
 chmod 0440 "$sudoers"

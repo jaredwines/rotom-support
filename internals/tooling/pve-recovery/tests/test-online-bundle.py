@@ -14,6 +14,14 @@ TOOLING = Path(__file__).resolve().parents[1]
 m = runpy.run_path(str(TOOLING / 'prepare-online-bundle.py'), run_name='fixture')
 prepare = m['prepare']; scope = prepare.__globals__
 host = scope['host']; bundle = scope['bundle']; inputs = scope['inputs']
+public_assets = scope['recovery_assets']
+bundle.recovery_assets.PUBLIC_ASSETS = public_assets.PUBLIC_ASSETS
+public_fixture = {}
+for asset_name, metadata in public_assets.PUBLIC_ASSETS.items():
+    data = ('synthetic public asset ' + asset_name).encode()
+    metadata['sha256'] = hashlib.sha256(data).hexdigest()
+    public_fixture[asset_name] = data
+public_assets.download_asset = lambda asset_name, path: path.write_bytes(public_fixture[asset_name])
 with tempfile.TemporaryDirectory(prefix='pve-online-test-') as temp:
     root = Path(temp); nas = root / 'nas'; nas.mkdir()
     repo = nas / 'pve-restic-backup'; repo.mkdir()
@@ -100,6 +108,8 @@ with tempfile.TemporaryDirectory(prefix='pve-online-test-') as temp:
     assert (target / bundle.PASSWORD).read_bytes() == b'synthetic\n'
     assert (target / 'keys/pve-host/ssh_host_ed25519_key').read_bytes() == keys['ed25519'][0]
     assert (target / 'pve-host-snapshot' / host.ARCHIVE).is_file()
+    assert (target / 'pve-zsh-setup').is_file()
+    assert (target / 'packages' / public_assets.OH_MY_ZSH_ARCHIVE).read_bytes() == public_fixture[public_assets.OH_MY_ZSH_ARCHIVE]
     assert not list(parent.glob('pve-online-*'))
     local_archive = target / 'pve-host-snapshot' / host.ARCHIVE
     real_local_check = scope['check_local_host_archive']

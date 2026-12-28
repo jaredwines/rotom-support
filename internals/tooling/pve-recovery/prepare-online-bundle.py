@@ -22,6 +22,7 @@ verify = load('verify-source-release')
 inputs = load('prepare-bitwarden-inputs')
 host_archive = load('assemble-host-archive')
 bundle = load('assemble-recovery-bundle')
+recovery_assets = load('recovery-assets')
 host = bundle.host
 PACKAGES = {
     'sudo_1.9.16p2-3+deb13u5_amd64.deb': 'https://deb.debian.org/debian/pool/main/s/sudo/sudo_1.9.16p2-3+deb13u5_amd64.deb',
@@ -120,12 +121,15 @@ def prepare(parent, source_archive, expected_sha, nas_mount=None, local_host_arc
         source_tools = source / 'internals/tooling/pve-recovery'
         # The executing candidate and its dependencies must be from that verified release.
         for name in ('prepare-online-bundle.py', 'verify-source-release.py', 'prepare-bitwarden-inputs.py',
-                     'assemble-host-archive.py', 'assemble-recovery-bundle.py', 'restore-host.py', 'restore-ssh.py', 'bootstrap.sh'):
+                     'assemble-host-archive.py', 'assemble-recovery-bundle.py', 'recovery-assets.py',
+                     'setup-zsh.py', 'restore-host.py', 'restore-ssh.py', 'bootstrap.sh'):
             if (source_tools / name).read_bytes() != (HERE / name).read_bytes():
                 raise RuntimeError('Executing tools do not match verified source: ' + name)
         assets = work / 'assets'; assets.mkdir(mode=0o700)
-        for output, source_name in (('pve-bootstrap', 'bootstrap.sh'), ('pve-ssh-recovery', 'restore-ssh.py'), ('pve-host-recovery', 'restore-host.py')):
+        for output, source_name in (('pve-bootstrap', 'bootstrap.sh'), ('pve-ssh-recovery', 'restore-ssh.py'),
+                                    ('pve-host-recovery', 'restore-host.py'), ('pve-zsh-setup', 'setup-zsh.py')):
             shutil.copyfile(source_tools / source_name, assets / output)
+        shutil.copyfile(source_tools / 'recovery-assets.py', assets / 'recovery-assets.py')
         shutil.copyfile(source / 'guide/PVE-Recovery-Online-and-USB-Methods.md', assets / 'README.md')
         with tarfile.open(assets / 'rotom-support.tar', 'w') as archive:
             for path in sorted(source.rglob('*')):
@@ -139,6 +143,8 @@ def prepare(parent, source_archive, expected_sha, nas_mount=None, local_host_arc
         for name, expected in ((next(iter(PACKAGES)), bundle.SUDO_SHA256), (host.RESTIC_DEB, host.RESTIC_SHA256)):
             if hashlib.sha256((packages / name).read_bytes()).hexdigest() != expected:
                 raise RuntimeError('Downloaded package checksum differs: ' + name)
+        for name in recovery_assets.PUBLIC_ASSETS:
+            recovery_assets.download_asset(name, packages / name)
         staged = inputs.stage_inputs(work, inputs.select_inputs(bw_json('list', 'items'), lambda item_id: bw_json('get', 'item', item_id)))
         snapshots = assets / 'pve-host-snapshot'; snapshots.mkdir(mode=0o700)
         if local_host_archive is not None:

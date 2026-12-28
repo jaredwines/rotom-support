@@ -37,9 +37,18 @@ with tempfile.TemporaryDirectory(prefix='pve-bundle-integration-') as tmp:
         if dest.startswith('keys/authorized/'): data = keys['ed25519'][1]
         put(stage,dest,data)
     put(stage,scope['PASSWORD'],b'synthetic-password\n')
+    recovery_assets = scope['recovery_assets']
+    public_names = set(recovery_assets.PUBLIC_ASSETS)
+    for name, details in recovery_assets.PUBLIC_ASSETS.items():
+        data = ('synthetic public asset ' + name).encode()
+        details['sha256'] = hashlib.sha256(data).hexdigest()
+        put(assets, 'packages/' + name, data)
     for dest in scope['ASSETS']:
-        if dest != 'pve-host-snapshot/' + host.ARCHIVE: put(assets,dest,b'synthetic asset\n')
-    for output, source in (('pve-bootstrap','bootstrap.sh'), ('pve-ssh-recovery','restore-ssh.py'), ('pve-host-recovery','restore-host.py')):
+        if dest != 'pve-host-snapshot/' + host.ARCHIVE and dest not in {'packages/' + n for n in public_names}:
+            put(assets,dest,b'synthetic asset\n')
+    for output, source in (('pve-bootstrap','bootstrap.sh'), ('pve-ssh-recovery','restore-ssh.py'),
+                           ('pve-host-recovery','restore-host.py'), ('pve-zsh-setup','setup-zsh.py'),
+                           ('recovery-assets.py','recovery-assets.py')):
         put(assets,output,(TOOLING / source).read_bytes())
     scope['SUDO_SHA256'] = hashlib.sha256(b'synthetic asset\n').hexdigest()
     scope['RESTIC_SHA256'] = scope['SUDO_SHA256']
@@ -54,6 +63,7 @@ with tempfile.TemporaryDirectory(prefix='pve-bundle-integration-') as tmp:
     target = assemble(out,stage,assets)
     assert (target / scope['PASSWORD']).read_bytes() == b'synthetic-password\n'
     assert (target / 'keys/pve-host/ssh_host_rsa_key').read_bytes() == keys['rsa'][0]
+    assert (target / 'packages' / recovery_assets.OH_MY_ZSH_ARCHIVE).read_bytes() == ('synthetic public asset ' + recovery_assets.OH_MY_ZSH_ARCHIVE).encode()
     try: assemble(out,stage,assets)
     except FileExistsError: pass
     else: raise AssertionError('existing bundle must not be overwritten')

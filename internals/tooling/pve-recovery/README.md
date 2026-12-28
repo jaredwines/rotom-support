@@ -8,6 +8,8 @@ This folder contains the PVE recovery implementation, USB bundle builder, and te
 
 **PVE Restic rollback scope, configured 2026-12-27:** The tracked worker source at `internals/tooling/pve-recovery/pve-restic-backup.sh` stages PVE's validated local rollback tree under `files/home/ai/rollback/`. This is a separate server backup path; the USB/Online Recovery bootstrap still does not restore these task bundles. The first scheduled PVE snapshot after deployment must succeed before this new scope is treated as present in a recovery point.
 
+**PVE administrator Zsh recovery, added 2026-12-27:** Both Online and USB Recovery now use the shared bootstrap setup to verify pinned Debian Zsh packages and a pinned official Oh My Zsh source archive, then configure `root`, `jared`, `fran`, and `ai` with `/usr/bin/zsh`, the `robbyrussell` theme, the `git` plugin, and disabled automatic updates. Custom existing profiles and trees that differ from the pinned source stop for review. Service and non-administrator accounts are not changed. The synthetic setup and bundle tests pass; no fresh replacement PVE run has exercised this newly added step. Rebuild and verify the recovery media after publishing this change.
+
 **USB status, checked 2026-12-27:** Jared later reported formatting the 128GB recovery USB. Rotom currently sees no recovery USB attached, so its contents are unavailable and the 2026-12-24 verification is historical. Rebuild and verify the media before relying on it.
 
 ## Operator entry points

@@ -2,6 +2,7 @@
 """Prepare an unencrypted, operator-selected PVE recovery bundle; no secrets enter Git."""
 import base64
 import hashlib
+import importlib.machinery
 import io
 import json
 import os
@@ -12,6 +13,8 @@ import sys
 import tempfile
 import tarfile
 
+HERE = Path(__file__).resolve().parent
+recovery_assets = importlib.machinery.SourceFileLoader('pve_recovery_assets', str(HERE / 'recovery-assets.py')).load_module()
 PROJECT = 'aa4a508c-7126-44be-bca4-f1a5a386034e'
 DOMAIN = 'https://secrets.rotom.casa'
 PACKAGE = Path('/var/cache/apt/archives/sudo_1.9.16p2-3+deb13u5_amd64.deb')
@@ -85,6 +88,7 @@ def main():
         names = set(tar.getnames())
         required = {'internals/tooling/pve-recovery/bootstrap.sh', 'internals/tooling/pve-recovery/restore-ssh.py',
                     'internals/tooling/pve-recovery/restore-host.py',
+                    'internals/tooling/pve-recovery/setup-zsh.py', 'internals/tooling/pve-recovery/recovery-assets.py',
                     'guide/PVE-Recovery-Online-and-USB-Methods.md', 'guide/PVE-and-Rotom-Total-Loss-Recovery.md'}
         if not required.issubset(names):
             fail('Committed RS revision lacks required bootstrap files')
@@ -106,6 +110,12 @@ def main():
     print('This writes unencrypted PVE host and root SSH private keys to the selected destination.')
     if input('Type COPY after confirming this is the intended USB: ') != 'COPY':
         fail('Cancelled')
+    public_assets = {}
+    with tempfile.TemporaryDirectory(prefix='pve-public-assets-', dir='/dev/shm') as temporary:
+        for name in recovery_assets.PUBLIC_ASSETS:
+            path = Path(temporary) / name
+            recovery_assets.download_asset(name, path)
+            public_assets[name] = path.read_bytes()
     private = fetch('/ssh/pve/system/host-keys/private')
     public = fetch('/ssh/pve/system/host-keys/public')
     auth = {u: fetch('/ssh/pve/users/' + AUTH_SOURCE_USERS[u] + '/authorized_keys') for u in USERS}
@@ -170,10 +180,14 @@ def main():
     put(target / 'pve-bootstrap', bootstrap, 0o700)
     put(target / 'pve-ssh-recovery', ssh_helper, 0o700)
     put(target / 'pve-host-recovery', host_helper, 0o700)
+    put(target / 'pve-zsh-setup', (source_root / 'internals/tooling/pve-recovery/setup-zsh.py').read_bytes(), 0o700)
+    put(target / 'recovery-assets.py', (source_root / 'internals/tooling/pve-recovery/recovery-assets.py').read_bytes(), 0o600)
     put(target / 'README.md', guide, 0o600)
     put(target / 'rotom-support.tar', archive, 0o600)
     put(target / 'packages' / PACKAGE.name, package, 0o600)
     put(target / 'packages' / RESTIC_PACKAGE.name, restic_package, 0o600)
+    for name, data in public_assets.items():
+        put(target / 'packages' / name, data, 0o600)
     print('Bundle created and each written file compared:', target)
     print('The bundle is unencrypted. Safely eject the USB and keep it available for recovery.')
 
