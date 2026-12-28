@@ -6,8 +6,12 @@
 
 ## 2026-12-27 — Simplify replacement PVE recovery
 
+- **Files changed:** Both recovery guides, this history and runbooks 05–07, the guide checker, and the PVE recovery checklist, README, online pins, bootstrap and host helper, bundle builders, Zsh helper, and affected synthetic tests under `internals/tooling/pve-recovery/`.
+- **Status:** Implemented in the RS recovery source. No live PVE or backup configuration changes.
 - **Changes:** Use one Online and USB operator checklist. Start Rotom after the isolation gate, then require service and SSH verification and a separate confirmation for PVE backup and maintenance schedules. Make the pinned administrator Zsh setup optional after service verification.
-- **Scope:** RS recovery source and documentation. Replacement hardware and the physical USB remain unverified. See the [PVE Recovery guide](../guide/PVE-Recovery-Online-and-USB-Methods.md#start-here) and [backup preservation rule](05-Backup-and-Restore.md#backup-preservation-rule).
+- **Verified:** The synthetic PVE recovery suite, RS and guide checks, and isolated site preview passed. The downloaded recovery archive and launcher match the reviewed source and saved pins at `245579d7809d539c76671860dc7c05d64a528f2a` and `e85e8d36faa9104a804662b59e70c0065c2cc280`.
+- **Cross-repository impact:** Reviewed CRIF at `ebf14f8b93177b7819b6df5851d2333f93571112` against RS baseline `1ac5d534d7c8a301e1ae9d5ce3fa88937574aa65`. No downstream repository needs changes.
+- **Outstanding:** Refresh saved copies of the online command and checklist. The physical USB and a full run on replacement hardware remain unverified. See the [PVE Recovery guide](../guide/PVE-Recovery-Online-and-USB-Methods.md#start-here) and [backup preservation rule](05-Backup-and-Restore.md#backup-preservation-rule).
 
 ## 2026-12-27 — Add NAS AI and root Bash terminal titles
 

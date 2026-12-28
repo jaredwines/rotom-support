@@ -1,33 +1,30 @@
 PVE RECOVERY — ONLINE RECOVERY COMMAND (SHORT LAUNCHER)
 
-Save this complete file on a separate trusted device before the outage. The
-command verifies the launcher SHA-256 below before running it. The launcher
-then downloads and verifies its separately pinned recovery-source archive.
-Keep this command and checksum independent of the download source.
+Save this complete file and the shared START-HERE.txt checklist on a trusted
+device before the outage. The command verifies the launcher SHA-256 before
+running it. The launcher then verifies the pinned recovery-source archive.
+Keep these saved copies independent of the download source.
 
-Launcher commit: 6da45ccd1be823034522ac51729c1118295eca60
-Launcher SHA-256: 2299f0103cf14c2f0363f32f1e5d4c075d465e693fe81e16860758ad13227359
-Recovery-source commit: fc3834566aba15bae043d2b6683699cd8a7fdd3f
-Recovery-source SHA-256: b04c246b13bd6226b2728dab3ff08a5c42865c3fc9fee22d5ed1153458757682
+Launcher commit: e85e8d36faa9104a804662b59e70c0065c2cc280
+Launcher SHA-256: c84d8cd3bf42b26e5ccd7f3faad81c3713ba0b7308995205b725ccbdbf902cd5
+Recovery-source commit: 245579d7809d539c76671860dc7c05d64a528f2a
+Recovery-source SHA-256: ee6a6ecc3943f473658acca061072b51bb6325d4831cdc7697354d02e999d918
 
 Use only on the fresh, empty PVE 9.2 replacement after the original PVE and
-Rotom are offline and cannot conflict. This is the preferred route when
-internet and private Bitwarden access are available; USB Recovery is the
-offline fallback. Configure networking first and keep the physical console
-open.
-Run the entire command below as root. Follow the prompts and recovery guides;
-review hardware and complete the isolation gates before activation.
+Rotom are offline and cannot conflict. Configure networking first and keep the
+physical console open. Use Online Recovery when internet and private Bitwarden
+access are available. The verified USB bundle is the offline fallback.
 
-The current launcher and recovery-source archive were downloaded from GitHub
-and their checksums verified. The short command and launcher passed synthetic
-checksum tests. The earlier full command using an older source release passed an isolated real-input
-restore and Rotom-to-PVE SSH check. The local restore path passed a
-current-PVE rehearsal using the real 2026-12-22 Rotom archive: the archive
-passed Zstandard and VMA checks, restored to a temporary VM, and its existing
-`former-ai-pve` key authenticated to PVE over an isolated bridge after passthrough
-was removed from the test copy. The test VM and copied archive were removed.
-The full online flow has not been repeated with the current source release or
-on a fresh replacement PVE. Production activation remains unverified.
+Run the entire command below as root. Follow START-HERE.txt and the recovery
+guides. START-ROTOM follows the isolation and hardware checks. After verifying
+Rotom applications and SSH, ENABLE-SCHEDULES separately enables the reviewed
+backup and maintenance schedules. PVE administrator Zsh setup is optional
+after service verification.
+
+The published launcher and source archive passed checksum and source checks.
+Synthetic tests exercised the new confirmations and the optional shell step.
+The earlier real-archive and SSH rehearsals used a prior release. A full run of
+this release with real inputs on fresh replacement hardware remains unverified.
 
 COMMAND (copy the whole block, including the opening and closing quote):
 
@@ -35,7 +32,7 @@ bash -c 'set -euo pipefail
 umask 077
 work=$(mktemp -d)
 trap '"'"'rm -rf -- "$work"'"'"' EXIT
-curl -fsSL --proto =https --proto-redir =https -o "$work/launcher.sh" https://raw.githubusercontent.com/jaredwines/rotom-support/6da45ccd1be823034522ac51729c1118295eca60/internals/tooling/pve-recovery/online-recovery-launcher.sh
-printf '"'"'%s  %s\n'"'"' 2299f0103cf14c2f0363f32f1e5d4c075d465e693fe81e16860758ad13227359 "$work/launcher.sh" | sha256sum -c --status || { echo "Launcher checksum mismatch" >&2; exit 1; }
+curl -fsSL --proto =https --proto-redir =https -o "$work/launcher.sh" https://raw.githubusercontent.com/jaredwines/rotom-support/e85e8d36faa9104a804662b59e70c0065c2cc280/internals/tooling/pve-recovery/online-recovery-launcher.sh
+printf '"'"'%s  %s\n'"'"' c84d8cd3bf42b26e5ccd7f3faad81c3713ba0b7308995205b725ccbdbf902cd5 "$work/launcher.sh" | sha256sum -c --status || { echo "Launcher checksum mismatch" >&2; exit 1; }
 bash "$work/launcher.sh"
 '
