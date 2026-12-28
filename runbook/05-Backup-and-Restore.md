@@ -4,7 +4,7 @@
 **Document role:** Canonical source for Restic backup architecture, scope, retention, verification, restore evidence, and recovery boundaries
 **Recovery scope:** current Rotom guest, PVE host, whole-VM backups, and NAS protection boundaries; dated pre-migration evidence
 **Baseline verified:** Mixed evidence dates; see section-level evidence notes  
-**Documentation updated:** 2026-12-27 — Record recovery-bootstrap support for local rollback root
+**Documentation updated:** 2026-12-27 — Add PVE Restic rollback-root coverage
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `04-NAS-and-Storage.md`, `06-Maintenance-and-Automation.md`, `07-Users-and-Permissions.md`
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
 **Maintenance rules:** [00 — RS maintenance contract](00-Rotom-Change-Log.md#current-documentation-maintenance-rules)
@@ -13,7 +13,9 @@
 
 ## Backup Preservation Rule
 
-AI agents must leave all Rotom and PVE Restic and VM backups and their settings alone. Never delete, edit, overwrite, move, forget, prune, or otherwise alter backups; change backup settings, retention, or schedules; or enable, disable, start, or stop backup jobs. This rule has no AI authorization exception. Read-only inspection and isolated restores that leave the backup source unchanged are allowed.
+AI agents must leave all Rotom and PVE Restic and VM backups and their settings alone. Never delete, edit, overwrite, move, forget, prune, or otherwise alter backups; change backup settings, retention, or schedules; or enable, disable, start, or stop backup jobs. There are no standing AI exceptions. A narrowly scoped one-time exception is recorded below; all other restrictions remain in force. Read-only inspection and isolated restores that leave the backup source unchanged are allowed.
+
+**One-time AI exception, 2026-12-27:** Jared authorized updating the existing PVE Restic worker's source scope to include PVE's validated `/home/ai/rollback/` tree. This permitted the worker source change and its deployment only. It did not authorize manually launching the production worker, changing the repository, snapshots, credentials, retention, schedule or job state, or changing Rotom Restic. The first scheduled snapshot after deployment remains pending verification.
 
 **Limited operator-run exception, 2026-12-20:** Jared authorized the candidate [PVE recovery bootstrap](../guide/PVE-Recovery-Online-and-USB-Methods.md#run-the-recovery-bootstrap-at-the-replacement-pve-console) to reconstruct and activate the reviewed replacement PVE Restic and VM backup schedules at its explicit final confirmation, before the ordinary Phase 20 gate. Jared executes and reviews it; persistent timers may run immediately and retention may prune backups. This does not authorize AI to operate or change production backup jobs, repositories, credentials, or settings. Isolated synthetic fixtures may exercise the script without production sources.
 
@@ -38,13 +40,13 @@ Use one unique date-and-change directory per task. Never overwrite or reuse an e
 
 The rollback root, every bundle directory, and every nested directory are `ai:ai` mode `0700`; files inside are `ai:ai` mode `0600`. Restore original ownership, permissions, and other recorded metadata only as part of the separately authorized task recovery. Keep secrets and credentials out: no passwords, tokens, private keys, vault/session material, secret-bearing configuration, databases, application or user data, Restic data, VM archives, or NAS backups. Do not stage broad directory trees when exact files are sufficient. Cleanup is manual and exact-target only after a separate review; do not rely on `/tmp` for retention or add age-based cleanup.
 
-This local path does not change Restic, VM, NAS, or USB backup scope, jobs, retention, or recovery claims. Do not assume that a PVE local bundle is covered by its Restic configuration. Existing rollback files are not moved or reorganized by this policy.
+This local path does not change VM, NAS, or USB backup scope, jobs, retention, or recovery claims. On 2026-12-27, Jared granted a one-time exception to add PVE's validated `/home/ai/rollback/` tree to the existing PVE Restic staging scope. This exception changes the worker's captured source only; it does not authorize manually running the worker, changing the repository, snapshots, credentials, retention or schedule, or changing Rotom Restic. Rotom's rollback root remains outside that separate PVE scope. Existing rollback files are not moved or reorganized by this policy.
 
 **PVE — Jared executes**
 
-During `REBUILD`, the guarded bootstrap creates `/home/ai/rollback/` as UID:GID `1002:1002`, mode `0700`, if it is absent. Before changing accounts or SSH files, it rejects an existing symlink, non-directory, or directory with unexpected owner or mode. After account reconstruction it verifies the result and does not change contents of a correct existing directory. A focused synthetic test covers create, preserve, wrong owner/mode, non-directory and symlink cases. This creates the root directory only; it does not restore local rollback bundles, alter backup jobs, or establish PVE Restic coverage.
+During `REBUILD`, the guarded bootstrap creates `/home/ai/rollback/` as UID:GID `1002:1002`, mode `0700`, if it is absent. Before changing accounts or SSH files, it rejects an existing symlink, non-directory, or directory with unexpected owner or mode. After account reconstruction it verifies the result and does not change contents of a correct existing directory. A focused synthetic test covers create, preserve, wrong owner/mode, non-directory and symlink cases. Bootstrap creates the root only; it does not restore bundles or manage the PVE Restic scope described below.
 
-**Host status, checked 2026-12-27:** Rotom's `/home/ai/rollback/` is `ai:ai` mode `0700`; it currently contains the existing updater copy `rotom-support-sync.before-transaction-copy-cleanup-20261227` as `ai:ai` mode `0600`, directly in the root rather than in a date-and-change bundle. That existing copy was left in place. PVE's `/home/ai/rollback/` was created empty after Jared's separate authorization; it is `ai:ai` mode `0700`. The strict, key-only `ai-pve` path returned user `ai` and host `pve`. No bundle files were added, and no backup jobs, settings, or repositories were changed. Creation or other PVE changes require Jared's separate authorization and remain **PVE — Jared executes**. A read-only inspection found that PVE's current Restic worker snapshots only `/var/backups/pve-restic-recovery`; its current staging tree has no `/home/ai/rollback` subtree. This path is not covered by the current PVE Restic job; older snapshots were not inspected. Jared later reported formatting the 128GB recovery USB; on 2026-12-27, Rotom sees no recovery USB attached, so its contents and mount are unavailable. Treat the USB as unprepared until rebuilt and verified; its earlier verification is historical.
+**Host status, checked 2026-12-27:** Rotom's `/home/ai/rollback/` remains `ai:ai` mode `0700` and contains the existing updater copy `rotom-support-sync.before-transaction-copy-cleanup-20261227` as `ai:ai` mode `0600`; it is outside PVE's Restic scope. PVE's rollback root was empty before this change. Before modifying the worker, its exact root-owned mode-`0700` copy was saved in `/home/ai/rollback/2026-12-27-pve-restic-rollback-scope/`, owned by `ai:ai`; `SHA256SUMS` passed and the manifest records the original worker hash and restore metadata. The worker source now validates that the rollback tree is a real AI-owned directory tree containing only AI-owned directories at `0700` and regular files at `0600`, stages it with metadata preserved at `/var/backups/pve-restic-recovery/files/home/ai/rollback`, and fails before repository backup/retention if validation fails. The installed PVE worker matches the tracked RS source by SHA-256 and remains `root:root 0700`; `bash -n` and isolated synthetic validation, staging, Restic backup, and restore checks passed. The service was inactive and timer active at verification; the next scheduled run is 2026-12-28 04:00 PST. No production Restic job ran after the worker change, so no current snapshot yet proves the new scope; verify the first scheduled run and restore the selected rollback bundle into an isolated temporary path before relying on this protection. The repository, existing snapshots, credentials, retention, and schedule were not changed. The USB remains unprepared and was not changed; the recovery bootstrap does not restore these bundles. This is the only one-time exception to PVE's otherwise **PVE — Jared executes** boundary in this task.
 
 ## Navigation and Authority
 
@@ -595,19 +597,23 @@ The VM-local `/srv/rotom/backup-staging` path is absent. Historical references t
 
 ## PVE Restic Backup
 
-AI agents may inspect the PVE Restic repository read-only, but must not alter the repository, snapshots, credentials, retention, schedule, or job state, or manually launch or stop the worker. The existing schedule applies retention automatically and must keep running as configured.
+AI agents may inspect the PVE Restic repository read-only, but must not alter the repository, snapshots, credentials, retention, schedule, or job state, or manually launch or stop the worker. The existing schedule applies retention automatically and must keep running as configured. Jared granted a one-time exception on 2026-12-27 to update only the worker's source scope to include the validated PVE rollback tree. No manual backup, restore, forget, or prune was authorized or performed.
 
 | Control | Current value |
 |---|---|
 | Repository | `/mnt/nas-pve-restic-backup/pve-restic-backup` |
 | NAS export | `192.168.1.70:/PVE_Restic_Backup` |
 | Worker | `/usr/local/sbin/pve-restic-backup` |
+| Tracked worker source | `internals/tooling/pve-recovery/pve-restic-backup.sh` |
 | Service / timer | `pve-restic-backup.service` / `pve-restic-backup.timer` |
 | Schedule / activation | [Document 06 — Current Maintenance and Automation](06-Maintenance-and-Automation.md#1-current-maintenance-and-automation) |
 | Staging | `/var/backups/pve-restic-recovery` |
-| Credential path | `/etc/restic/restic-repository-password` on PVE; owner-authorized unencrypted copy on the prepared [USB Recovery drive](../guide/PVE-Recovery-Online-and-USB-Methods.md#usb-recovery-prepare-the-usb-while-rotom-and-secrets-are-available), verified 2026-12-18 |
+| Rollback source and staged path | `/home/ai/rollback/` → `files/home/ai/rollback/` |
+| Credential path | `/etc/restic/restic-repository-password` on PVE; prior owner-authorized USB copy verified 2026-12-18, but the drive was later formatted and remains unprepared as of 2026-12-27 |
 
-The worker checks the exact NFS source before opening the repository. After the NFSv4.1 cutover, update the expected source when restoring the worker alongside the mount configuration. PVE work remains Jared-executed where the RS labels it **PVE — Jared executes**.
+Before rebuilding the staging directory, the worker checks `/home/ai/rollback/` is a non-symlink directory owned by `ai` at mode `0700`. Its descendants must be `ai`-owned regular files at mode `0600` or directories at mode `0700`; links and other file types stop the run. `cp -a` preserves the validated tree in staging. To recover a rollback bundle, restore a selected Restic snapshot into a private temporary directory, verify that bundle's `SHA256SUMS` and `manifest.txt`, and restore only the exact recorded pre-change files with their recorded metadata. Do not recursively overlay the restored rollback tree onto a live host. The USB/Online Recovery bootstrap does not restore these bundles.
+
+The worker checks the exact NFS source before opening the repository. After the NFSv4.1 cutover, update the expected source when restoring the worker alongside the mount configuration. This one-time scope exception did not change the worker schedule or run the production job. Verify the first scheduled snapshot before relying on the new scope. Other PVE changes remain **PVE — Jared executes**.
 
 <a id="4-rotom-vm-backup"></a>
 

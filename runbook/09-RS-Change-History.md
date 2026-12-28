@@ -4,6 +4,16 @@
 
 ## Change History
 
+## 2026-12-27 — Add PVE local rollback bundles to Restic staging
+
+- **Files changed:** `internals/tooling/pve-recovery/pve-restic-backup.sh`, `internals/tooling/pve-recovery/tests/test-restic-worker.py`, `internals/tooling/pve-recovery/tests/README.md`, `internals/tooling/pve-recovery/README.md`, `runbook/05-Backup-and-Restore.md`, and this history.
+- **Status:** **Implemented** on PVE under Jared's one-time exception; first scheduled production snapshot remains pending.
+- **Changes:** Added a tracked worker source that validates PVE's `/home/ai/rollback/` as an `ai`-owned, mode-`0700` directory tree containing only `ai`-owned mode-`0700` directories and regular mode-`0600` files. The worker stages the tree with metadata preserved at `/var/backups/pve-restic-recovery/files/home/ai/rollback/`. Updated the PVE backup and recovery documentation to explain the scope and safe isolated restore procedure. USB/Online Recovery bootstrap behavior remains unchanged.
+- **Rollback:** Preserved the pre-change `/usr/local/sbin/pve-restic-backup` at `/home/ai/rollback/2026-12-27-pve-restic-rollback-scope/before/usr/local/sbin/pve-restic-backup` with `ai:ai` mode `0600`. The bundle manifest records original `root:root 0700` metadata and SHA-256 `a31c78219dbbcf551b734d98a563554dc5afc3ee6aceacfb315201bab6269dcf`; its `SHA256SUMS` passed after creation.
+- **Evidence:** Strict key-only `ai-pve` SSH returned `ai`/`pve`, and passwordless `sudo -n` succeeded in that session. The installed worker is `root:root 0700`, its SHA-256 `056314e1177382cdbdc47b8ea3815d843da9f02f2ec4d898f0419aced74c0634` matches the tracked source, and `bash -n` passed. The live rollback tree passed the worker's validation; an isolated staged copy preserved its contents and metadata. `test-restic-worker.py` passed synthetic validation, copy staging, refusal cases, and Restic backup/restore. The complete PVE recovery suite, `test-rr-runbooks`, `test-rs-docs`, `rs lint`, and `git diff --check` passed; publisher tests and an isolated preview with assertions for the PVE Restic page passed. At live verification, the service was inactive, the timer active, and next elapsed time was 2026-12-28 04:00 PST. No production backup or retention command was run, and the repository, snapshots, credentials, schedule, and retention were not changed. Verify the first scheduled snapshot before relying on the added path.
+- **Cross-repository impact:** The existing HIS and CRIF review found no downstream consumer-interface or configuration contract to update for this local PVE backup scope. No other repository or client was modified.
+- **Outstanding:** The first scheduled PVE Restic run and an isolated restore of this new tree remain unverified. The formatted recovery USB remains deferred and is not part of this task.
+
 **Terminology note (2026-12-24):** Earlier product-name references are generalized as “AI assistant.” Former account, alias, key-file, and project/path identifier segments are shown as `former-ai`. These are editorial placeholders, not current account names or paths. Dates, outcomes, and evidence provenance remain; exact historical identifiers are intentionally omitted.
 
 ## 2026-12-27 — Verify PVE Restic scope for local rollback root
