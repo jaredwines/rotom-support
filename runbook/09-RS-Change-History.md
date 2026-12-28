@@ -4,6 +4,12 @@
 
 ## Change History
 
+## 2026-12-27 — Match the offline recovery checklist to the PVE console guide
+
+- **Files changed:** `internals/tooling/pve-recovery/START-HERE.txt`, `internals/tooling/repository/test-guides`, and this history.
+- **Documentation only:** Put the action, verification, and stop conditions together at each checklist step, in console order. Add the fresh-install SSH preflight and enablement before either launch route. Keep independent SSH testing after `REBUILD` and keep guest startup and schedule activation separate. Saved copies and physical recovery media need a separate refresh.
+- **Cross-repository impact:** Reviewed CRIF at `ebf14f8b93177b7819b6df5851d2333f93571112` against RS baseline `0326617fcb0b11df4f82cab7c02feb84e46dd2fb`. The checklist and bundle paths, online pins, prompts, and operational contracts remain compatible. No downstream repository needs changes.
+
 ## 2026-12-27 — Put PVE console recovery checks beside each action
 
 - **Files changed:** `guide/PVE-Recovery-Online-and-USB-Methods.md`, runbooks 01 and 07, this history, and the guide and numbered-runbook checks.

@@ -149,7 +149,7 @@ require_text "$BOOTSTRAP_GUIDE" '# PVE Recovery: Online and USB Methods'
 require_text "$BOOTSTRAP_GUIDE" 'synthetic archive'
 require_text "$BOOTSTRAP_GUIDE" 'does **not** configure the bridge'
 require_text "$BOOTSTRAP_GUIDE" 'The bootstrap checks the address'
-if ! python3 - "$REPO_ROOT/$BOOTSTRAP_GUIDE" <<'PY_CHECK'
+if ! python3 - "$REPO_ROOT/$BOOTSTRAP_GUIDE" "$REPO_ROOT/internals/tooling/pve-recovery/START-HERE.txt" <<'PY_CHECK'
 from pathlib import Path
 import re
 import sys
@@ -177,9 +177,22 @@ for heading, phase in phases:
             matched.append(checkpoint)
             assert '**Verify.**' in phase and '**Stop if**' in phase, heading
 assert tuple(matched) == checkpoints, f'unexpected console checkpoint order: {matched}'
+
+checklist = Path(sys.argv[2]).read_text()
+items = re.split(r'^\[ \] ', checklist, flags=re.MULTILINE)[1:]
+item_titles = [item.splitlines()[0] for item in items]
+assert item_titles == ['Prepare before shutdown'] + [heading[1] for heading in headings], (
+    f'offline checklist does not follow the console guide: {item_titles}'
+)
+for item in items:
+    for label in ('Do:', 'Verify:', 'Stop if:'):
+        assert re.search(rf'^    {label}', item, re.MULTILINE), item.splitlines()[0]
+ssh_step = items[item_titles.index('Check or enable SSH on the fresh PVE install')]
+assert 'systemctl enable --now ssh.service' in ssh_step
+assert '/usr/sbin/sshd -t' in ssh_step
 PY_CHECK
 then
-    fail "$BOOTSTRAP_GUIDE: online command links or console checkpoints"
+    fail "$BOOTSTRAP_GUIDE: online command links, console checkpoints, or offline checklist"
 fi
 RECOVERY_GUIDE="guide/PVE-and-Rotom-Total-Loss-Recovery.md"
 require_text "$RECOVERY_GUIDE" '## Rebuild PVE and Rotom with a surviving NAS'
