@@ -89,6 +89,7 @@ def main():
         required = {'internals/tooling/pve-recovery/bootstrap.sh', 'internals/tooling/pve-recovery/restore-ssh.py',
                     'internals/tooling/pve-recovery/restore-host.py',
                     'internals/tooling/pve-recovery/setup-zsh.py', 'internals/tooling/pve-recovery/recovery-assets.py',
+                    'internals/tooling/pve-recovery/START-HERE.txt',
                     'guide/PVE-Recovery-Online-and-USB-Methods.md', 'guide/PVE-and-Rotom-Total-Loss-Recovery.md'}
         if not required.issubset(names):
             fail('Committed RS revision lacks required bootstrap files')
@@ -111,11 +112,15 @@ def main():
     if input('Type COPY after confirming this is the intended USB: ') != 'COPY':
         fail('Cancelled')
     public_assets = {}
-    with tempfile.TemporaryDirectory(prefix='pve-public-assets-', dir='/dev/shm') as temporary:
-        for name in recovery_assets.PUBLIC_ASSETS:
-            path = Path(temporary) / name
-            recovery_assets.download_asset(name, path)
-            public_assets[name] = path.read_bytes()
+    try:
+        with tempfile.TemporaryDirectory(prefix='pve-public-assets-', dir='/dev/shm') as temporary:
+            for name in recovery_assets.PUBLIC_ASSETS:
+                path = Path(temporary) / name
+                recovery_assets.download_asset(name, path)
+                public_assets[name] = path.read_bytes()
+    except (OSError, ValueError) as exc:
+        public_assets.clear()
+        print('Optional offline Zsh packages omitted:', exc, file=sys.stderr)
     private = fetch('/ssh/pve/system/host-keys/private')
     public = fetch('/ssh/pve/system/host-keys/public')
     auth = {u: fetch('/ssh/pve/users/' + AUTH_SOURCE_USERS[u] + '/authorized_keys') for u in USERS}
@@ -183,6 +188,7 @@ def main():
     put(target / 'pve-zsh-setup', (source_root / 'internals/tooling/pve-recovery/setup-zsh.py').read_bytes(), 0o700)
     put(target / 'recovery-assets.py', (source_root / 'internals/tooling/pve-recovery/recovery-assets.py').read_bytes(), 0o600)
     put(target / 'README.md', guide, 0o600)
+    put(target / 'START-HERE.txt', (source_root / 'internals/tooling/pve-recovery/START-HERE.txt').read_bytes(), 0o600)
     put(target / 'rotom-support.tar', archive, 0o600)
     put(target / 'packages' / PACKAGE.name, package, 0o600)
     put(target / 'packages' / RESTIC_PACKAGE.name, restic_package, 0o600)

@@ -22,7 +22,6 @@ verify = load('verify-source-release')
 inputs = load('prepare-bitwarden-inputs')
 host_archive = load('assemble-host-archive')
 bundle = load('assemble-recovery-bundle')
-recovery_assets = load('recovery-assets')
 host = bundle.host
 PACKAGES = {
     'sudo_1.9.16p2-3+deb13u5_amd64.deb': 'https://deb.debian.org/debian/pool/main/s/sudo/sudo_1.9.16p2-3+deb13u5_amd64.deb',
@@ -143,8 +142,6 @@ def prepare(parent, source_archive, expected_sha, nas_mount=None, local_host_arc
         for name, expected in ((next(iter(PACKAGES)), bundle.SUDO_SHA256), (host.RESTIC_DEB, host.RESTIC_SHA256)):
             if hashlib.sha256((packages / name).read_bytes()).hexdigest() != expected:
                 raise RuntimeError('Downloaded package checksum differs: ' + name)
-        for name in recovery_assets.PUBLIC_ASSETS:
-            recovery_assets.download_asset(name, packages / name)
         staged = inputs.stage_inputs(work, inputs.select_inputs(bw_json('list', 'items'), lambda item_id: bw_json('get', 'item', item_id)))
         snapshots = assets / 'pve-host-snapshot'; snapshots.mkdir(mode=0o700)
         if local_host_archive is not None:

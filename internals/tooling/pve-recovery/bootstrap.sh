@@ -18,6 +18,32 @@ ensure_ai_rollback_directory() {
  metadata=$(stat -c '%u:%g:%a' -- "$path") || fail "Cannot verify AI rollback path: $path"
  [[ $metadata == "$uid:$gid:700" ]] || fail "AI rollback directory ownership or mode verification failed: $path"
 }
+finish_after_boot() {
+ local ack zsh_mode
+ PVE_HOST_BOOTSTRAP_CONFIRMED=1 python3 "$bundle/pve-host-recovery" start-services "$bundle" || fail 'PVE host service startup stopped; inspect partial state. Schedules have not been activated by this run.'
+ printf '\nFrom a separate trusted client, verify Rotom guest and application health (total-loss Phase 17) and test ai-pve from Rotom.\n'
+ printf 'Recheck the reviewed NAS sources and confirm the old PVE and Rotom remain offline.\n'
+ printf 'PVE Restic: daily 04:00. VM backup: daily 05:00, 7 daily, 4 weekly, 6 monthly. Weekly maintenance is also enabled here.\n'
+ printf 'Persistent timers may run immediately. Restic can prune old backups and weekly maintenance can upgrade packages.\n'
+ if read -r -p 'After verifying Rotom services, type ENABLE-SCHEDULES, or press Enter to defer: ' ack && [[ $ack == ENABLE-SCHEDULES ]]; then
+  PVE_HOST_BOOTSTRAP_CONFIRMED=1 python3 "$bundle/pve-host-recovery" activate "$bundle" || fail 'Schedule activation stopped; inspect the reported partial state before retrying.'
+ else
+  printf 'Schedule activation deferred. Rotom remains running. Use the manual Phase 18 and Phase 20 procedures to finish later.\n'
+ fi
+ printf '\nOptional PVE administrator Zsh setup. Continue only after verifying Rotom services.\n'
+ if read -r -p 'Type SETUP-ZSH for offline packages, DOWNLOAD-ZSH for pinned downloads, or press Enter to skip: ' ack; then
+  case "$ack" in
+   SETUP-ZSH) zsh_mode=--configure ;;
+   DOWNLOAD-ZSH) zsh_mode=--download-and-configure ;;
+   *) return 0 ;;
+  esac
+  if [[ ! -f "$bundle/pve-zsh-setup" || -L "$bundle/pve-zsh-setup" ||
+        ! -f "$bundle/recovery-assets.py" || -L "$bundle/recovery-assets.py" ]] ||
+     ! python3 "$bundle/pve-zsh-setup" "$zsh_mode" "$bundle"; then
+   printf 'Optional Zsh setup did not complete. Inspect the reported shell setup before retrying it separately.\n' >&2
+  fi
+ fi
+}
 finish_recovery() {
  local restored line bdf ack agent_ready attempt resources inventory_ready
  restored=$(qm config 100) || fail 'Cannot inspect restored VM configuration.'
@@ -34,16 +60,11 @@ finish_recovery() {
   fi
  done < <(printf '%s\n' "$restored" | grep -E '^hostpci[0-9]+:' || true)
  printf '\nReview VM hardware, passthrough, identity, the PVE host files, and the backup settings.\n'
- printf 'Host services: PVE CPU temperature API, backup status API, CPU governor, weekly maintenance.\n'
- printf 'PVE Restic: 192.168.1.70:/PVE_Restic_Backup, daily 04:00; VM backup: NAS storage, daily 05:00.\n'
- printf 'VM backup retention: 7 daily, 4 weekly, 6 monthly; mode snapshot, compression zstd.\n'
- printf 'Activation starts Rotom with its production network and enables those reviewed schedules.\n'
- printf 'The persistent Restic timer may run immediately; existing retention may remove older backups.\n'
- printf 'The persistent weekly maintenance timer may also run immediately and apply package upgrades.\n'
+ printf 'Starting Rotom uses its production network identity. Backup and maintenance schedules require a later confirmation.\n'
  printf 'Production: confirm the original PVE and Rotom remain offline and the NAS sources are correct.\n'
  printf 'Synthetic rehearsal: confirm isolated networking and synthetic credentials and backup sources.\n'
- read -r -p 'Type START-AND-ACTIVATE after review, or anything else to stop: ' ack
- [[ $ack == START-AND-ACTIVATE ]] || fail 'Activation deferred; VM remains stopped and disconnected.'
+ read -r -p 'Type START-ROTOM after review, or anything else to stop: ' ack
+ [[ $ack == START-ROTOM ]] || fail 'Start deferred; VM remains stopped and disconnected.'
  qm set 100 --onboot 1 --net0 virtio=BC:24:11:97:10:47,bridge=vmbr0
  qm start 100
  inventory_ready=0
@@ -61,8 +82,7 @@ finish_recovery() {
   done
   [[ $agent_ready == 1 ]] || fail 'Rotom guest agent did not respond; backup activation has not started.'
  fi
- PVE_HOST_BOOTSTRAP_CONFIRMED=1 python3 "$bundle/pve-host-recovery" activate "$bundle" || fail 'PVE host activation stopped; inspect the reported partial state before retrying.'
- printf 'Core recovery stages finished. Review any deferred items; verify Rotom services and SSH from Rotom to PVE.\n'
+ finish_after_boot
 }
 [[ $(id -u) -eq 0 ]] || fail 'Run as root at the PVE console.'
 [[ -t 0 && -t 1 ]] || fail 'An interactive console is required.'
@@ -73,10 +93,7 @@ bundle=$(realpath -e -- "$1")
 [[ -d "$bundle/keys/pve-host" && -d "$bundle/keys/authorized" ]] || fail 'Missing recovery key folders.'
 [[ -f "$bundle/pve-ssh-recovery" && ! -L "$bundle/pve-ssh-recovery" ]] || fail 'Missing SSH recovery helper; prepare an updated bundle.'
 [[ -f "$bundle/pve-host-recovery" && ! -L "$bundle/pve-host-recovery" ]] || fail 'Missing PVE host recovery helper; prepare an updated bundle.'
-[[ -f "$bundle/pve-zsh-setup" && ! -L "$bundle/pve-zsh-setup" ]] || fail 'Missing Zsh recovery helper; prepare an updated bundle.'
-[[ -f "$bundle/recovery-assets.py" && ! -L "$bundle/recovery-assets.py" ]] || fail 'Missing Zsh asset pins; prepare an updated bundle.'
-for cmd in apt-get dpkg-deb runuser sha256sum usermod; do command -v "$cmd" >/dev/null || fail "Missing command $cmd"; done
-python3 "$bundle/pve-zsh-setup" --check-assets "$bundle" || fail 'Pinned Zsh recovery assets did not pass verification.'
+for cmd in dpkg-deb sha256sum usermod; do command -v "$cmd" >/dev/null || fail "Missing command $cmd"; done
 command -v pveversion >/dev/null || fail 'This is not a Proxmox VE installation.'
 pveversion | grep -q '^pve-manager/9\.2\.' || fail 'This draft is limited to tested PVE 9.2 installations'
 for cmd in ssh-keygen sshd pveum pvesm pvesh qmrestore python3 timedatectl; do command -v "$cmd" >/dev/null || fail "Missing command $cmd"; done
@@ -210,7 +227,6 @@ for item in jared:1000 fran:1001 ai:1002; do
  install -d -m 0700 -o "$user" -g "$user" "/home/$user/.ssh"
  install -m 0600 -o "$user" -g "$user" -- "$bundle/keys/authorized/$user/authorized_keys" "/home/$user/.ssh/authorized_keys"
 done
-python3 "$bundle/pve-zsh-setup" --configure "$bundle" || fail 'PVE administrator Zsh setup stopped; inspect profiles and shells before retrying.'
 sudoers=$(mktemp /etc/sudoers.d/.pve-bootstrap.XXXXXXXX)
 printf 'Defaults:ai timestamp_type=global\nDefaults:ai timestamp_timeout=120\n' >"$sudoers"
 chmod 0440 "$sudoers"

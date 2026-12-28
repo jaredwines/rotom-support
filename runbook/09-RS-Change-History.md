@@ -4,6 +4,11 @@
 
 ## Change History
 
+## 2026-12-27 — Simplify replacement PVE recovery
+
+- **Changes:** Use one Online and USB operator checklist. Start Rotom after the isolation gate, then require service and SSH verification and a separate confirmation for PVE backup and maintenance schedules. Make the pinned administrator Zsh setup optional after service verification.
+- **Scope:** RS recovery source and documentation. Replacement hardware and the physical USB remain unverified. See the [PVE Recovery guide](../guide/PVE-Recovery-Online-and-USB-Methods.md#start-here) and [backup preservation rule](05-Backup-and-Restore.md#backup-preservation-rule).
+
 ## 2026-12-27 — Add NAS AI and root Bash terminal titles
 
 - **Files changed:** `runbook/07-Users-and-Permissions.md` and this history.

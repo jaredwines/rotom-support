@@ -8,7 +8,7 @@ This folder contains the PVE recovery implementation, USB bundle builder, and te
 
 **PVE Restic rollback scope, configured 2026-12-27:** The tracked worker source at `internals/tooling/pve-recovery/pve-restic-backup.sh` stages PVE's validated local rollback tree under `files/home/ai/rollback/`. This is a separate server backup path; the USB/Online Recovery bootstrap still does not restore these task bundles. The first scheduled PVE snapshot after deployment must succeed before this new scope is treated as present in a recovery point.
 
-**PVE administrator Zsh recovery, updated 2026-12-27:** Both Online and USB Recovery use the shared bootstrap setup to verify pinned Debian Zsh packages and a pinned official Oh My Zsh source archive, then configure `root`, `jared`, `fran`, and `ai` with `/usr/bin/zsh`, the `robbyrussell` theme, the `git` plugin, disabled automatic updates, and a Zsh prompt hook that sets the terminal title to `username@pve`. The interactive startup check verifies the hook is registered. Custom existing profiles and trees that differ from the pinned source stop for review. Service and non-administrator accounts are not changed. A fresh replacement PVE run has not exercised this setup. Rebuild and verify recovery media after publishing the source and online pins.
+**Optional PVE administrator Zsh setup:** After verifying Rotom services, Jared can use the pinned assets packaged on USB or download them at the final prompt. The helper configures `root`, `jared`, `fran`, and `ai` with the reviewed profile and checks their startup. Recovery and schedule activation proceed independently of the shell assets. See the [post-recovery procedure](../../../guide/PVE-Recovery-Online-and-USB-Methods.md#optional-zsh-setup-after-service-verification).
 
 **USB status, checked 2026-12-27:** Jared later reported formatting the 128GB recovery USB. Rotom currently sees no recovery USB attached, so its contents are unavailable and the 2026-12-24 verification is historical. Rebuild and verify the media before relying on it.
 
@@ -17,7 +17,7 @@ This folder contains the PVE recovery implementation, USB bundle builder, and te
 | File | Use |
 | --- | --- |
 | [ONLINE-COMMAND.txt](ONLINE-COMMAND.txt) | Preferred route when internet and private Bitwarden access are available. Save it, including its launcher checksum, on a separate trusted device before an outage. |
-| [START-HERE.txt](START-HERE.txt) | USB Recovery offline-fallback checklist for the replacement PVE console. |
+| [START-HERE.txt](START-HERE.txt) | Shared Online and USB Recovery checklist for the replacement PVE console. |
 | [bootstrap.sh](bootstrap.sh) | Interactive recovery flow shared by USB and Online Recovery. Follow the guide and prompts; do not run it as a general PVE installer. |
 
 Keep these filenames and locations easy to find. The Online Recovery launcher path and checksum are pinned in [ONLINE-COMMAND.txt](ONLINE-COMMAND.txt).
@@ -27,7 +27,7 @@ Keep these filenames and locations easy to find. The Online Recovery launcher pa
 | File | Responsibility |
 | --- | --- |
 | [restore-ssh.py](restore-ssh.py) | Restores the selected PVE SSH identities, authorizations, and trust files. |
-| [restore-host.py](restore-host.py) | Stages the selected PVE host recovery files and Restic setup. |
+| [restore-host.py](restore-host.py) | Stages host recovery files and Restic setup, starts PVE status services and the supported governor, and enables schedules after separate operator confirmation. |
 | `pve-restic-backup.sh` | Tracked source for PVE's `/usr/local/sbin/pve-restic-backup` worker; validates and stages the approved local rollback tree. The script is not a general recovery launcher. |
 | [assemble-host-archive.py](assemble-host-archive.py) | Builds the pinned host archive from an already isolated restore; it does not access the NAS or Bitwarden. |
 | [prepare-bitwarden-inputs.py](prepare-bitwarden-inputs.py) | Privately stages the selected Bitwarden SSH inputs and Restic password. It does not build a complete bundle or launch recovery. |

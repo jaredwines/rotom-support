@@ -26,6 +26,7 @@ with tempfile.TemporaryDirectory(prefix='pve-bootstrap-test-') as name:
                  'internals/tooling/pve-recovery/restore-host.py',
                  'internals/tooling/pve-recovery/setup-zsh.py',
                  'internals/tooling/pve-recovery/recovery-assets.py',
+                 'internals/tooling/pve-recovery/START-HERE.txt',
                  'guide/PVE-Recovery-Online-and-USB-Methods.md', 'guide/PVE-and-Rotom-Total-Loss-Recovery.md'):
         shutil.copy2(SOURCE / path, repo / path)
     for args in (['git', 'init', '-q'], ['git', 'add', '.'],
@@ -130,6 +131,49 @@ with tempfile.TemporaryDirectory(prefix='pve-bootstrap-test-') as name:
     assert symlink.is_symlink() and symlink_target.is_dir()
     print('PASS: a symlinked rollback path stops without following it')
 
+    # Run just the post-restore flow with fake PVE commands and no host changes.
+    flow = root / 'post-restore.sh'
+    definitions = BOOTSTRAP.read_text().split('[[ $(id -u) -eq 0 ]]', 1)[0]
+    flow.write_text(definitions + """
+bundle=$1
+qm() {
+ case $1 in
+  config) printf 'onboot: 0\\n' ;;
+  set|start) printf 'qm:%s\\n' "$1" ;;
+ esac
+}
+pvesh() { printf '[{"vmid":100,"status":"running"}]'; }
+python3() {
+ case "$1" in
+  -c) command python3 "$@" ;;
+  */pve-host-recovery) printf 'host:%s\\n' "$2" ;;
+  */pve-zsh-setup) printf 'zsh:%s\\n' "$2"; return 1 ;;
+ esac
+}
+finish_recovery
+""")
+    result = run(['bash', str(flow), str(root)], input='START-AND-ACTIVATE\n')
+    assert result.returncode and 'qm:start' not in result.stdout
+    assert 'host:activate' not in result.stdout
+    result = run(['bash', str(flow), str(root)], input='START-ROTOM\n\n\n')
+    assert result.returncode == 0
+    assert 'qm:start' in result.stdout and 'host:start-services' in result.stdout
+    assert 'Schedule activation deferred' in result.stdout and 'host:activate' not in result.stdout
+    result = run(['bash', str(flow), str(root)], input='START-ROTOM\nENABLE-SCHEDULES\nSETUP-ZSH\n')
+    assert result.returncode == 0
+    assert 'Optional Zsh setup did not complete' in result.stderr
+    assert result.stdout.index('qm:start') < result.stdout.index('host:start-services')
+    assert result.stdout.index('verify Rotom guest and application health') < result.stdout.index('host:activate')
+    # Missing Zsh assets/helpers never block boot or schedule confirmation.
+    assert 'zsh:' not in result.stdout
+    (root / 'pve-zsh-setup').touch()
+    (root / 'recovery-assets.py').touch()
+    result = run(['bash', str(flow), str(root)], input='START-ROTOM\nENABLE-SCHEDULES\nDOWNLOAD-ZSH\n')
+    assert result.returncode == 0
+    assert result.stdout.index('host:activate') < result.stdout.index('zsh:--download-and-configure')
+    assert 'Optional Zsh setup did not complete' in result.stderr
+    print('PASS: startup and schedules require separate confirmations and optional shell setup cannot block them')
+
     # Exercise the real bundle builder with synthetic SSH identities only.
     import hashlib
     fixture = runpy.run_path(str(tool), run_name='bundle_fixture')
@@ -185,6 +229,7 @@ with tempfile.TemporaryDirectory(prefix='pve-bootstrap-test-') as name:
     assert (bundle / 'ssh-recovery/root/id_rsa').stat().st_mode & 0o777 == 0o600
     assert (bundle / 'pve-zsh-setup').read_bytes() == (repo / 'internals/tooling/pve-recovery/setup-zsh.py').read_bytes()
     assert (bundle / 'packages' / public_assets.OH_MY_ZSH_ARCHIVE).read_bytes() == public_fixture[public_assets.OH_MY_ZSH_ARCHIVE]
+    assert (bundle / 'START-HERE.txt').read_bytes() == (SOURCE / 'internals/tooling/pve-recovery/START-HERE.txt').read_bytes()
     assert (bundle / 'packages' / scope['RESTIC_PACKAGE'].name).read_bytes() == restic_package.read_bytes()
     print('PASS: complete bundle contains verified synthetic root SSH recovery inputs')
 

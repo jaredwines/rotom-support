@@ -13,6 +13,8 @@ import sys
 import tarfile
 import tempfile
 
+sys.dont_write_bytecode = True
+
 ASSETS = importlib.machinery.SourceFileLoader(
     'pve_recovery_assets', str(Path(__file__).resolve().with_name('recovery-assets.py'))
 ).load_module()
@@ -394,16 +396,7 @@ def switch_shells(accounts):
         raise
 
 
-def main(argv):
-    if os.geteuid() != 0:
-        fail('Run the PVE Zsh setup as root')
-    if len(argv) != 3 or argv[1] not in ('--check-assets', '--configure'):
-        fail('Usage: pve-zsh-setup --check-assets|--configure /path/to/recovery-bundle')
-    bundle = Path(argv[2]).resolve(strict=True)
-    assets = validate_assets(bundle)
-    if argv[1] == '--check-assets':
-        print('Pinned Zsh packages and Oh My Zsh source passed verification.')
-        return
+def configure(bundle, assets):
     install_packages(bundle)
     accounts = live_accounts()
     archive = assets[ASSETS.OH_MY_ZSH_ARCHIVE]
@@ -414,6 +407,28 @@ def main(argv):
         verify_startup(user, home_rel)
     switch_shells(accounts)
     print('PVE root, jared, fran, and ai now use /usr/bin/zsh with the pinned Oh My Zsh profile.')
+
+
+def main(argv):
+    if os.geteuid() != 0:
+        fail('Run the PVE Zsh setup as root')
+    if len(argv) != 3 or argv[1] not in ('--check-assets', '--configure', '--download-and-configure'):
+        fail('Usage: pve-zsh-setup --check-assets|--configure|--download-and-configure /path/to/recovery-bundle')
+    bundle = Path(argv[2]).resolve(strict=True)
+    if argv[1] == '--download-and-configure':
+        with tempfile.TemporaryDirectory(prefix='pve-zsh-assets-') as temporary:
+            downloaded = Path(temporary)
+            packages = downloaded / 'packages'
+            packages.mkdir(mode=0o700)
+            for name in ASSETS.PUBLIC_ASSETS:
+                ASSETS.download_asset(name, packages / name)
+            configure(downloaded, validate_assets(downloaded))
+        return
+    assets = validate_assets(bundle)
+    if argv[1] == '--check-assets':
+        print('Pinned Zsh packages and Oh My Zsh source passed verification.')
+        return
+    configure(bundle, assets)
 
 
 if __name__ == '__main__':

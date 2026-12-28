@@ -13,7 +13,6 @@ sys.dont_write_bytecode = True
 base = Path(__file__).resolve().parent
 host = importlib.machinery.SourceFileLoader('pve_host', str(base / 'restore-host.py')).load_module()
 inputs_module = importlib.machinery.SourceFileLoader('pve_inputs', str(base / 'prepare-bitwarden-inputs.py')).load_module()
-recovery_assets = importlib.machinery.SourceFileLoader('pve_recovery_assets', str(base / 'recovery-assets.py')).load_module()
 ASSETS = {
     'pve-bootstrap': 'pve-bootstrap',
     'pve-ssh-recovery': 'pve-ssh-recovery',
@@ -26,8 +25,6 @@ ASSETS = {
     'packages/restic_0.18.0-1+b4_amd64.deb': 'packages/restic_0.18.0-1+b4_amd64.deb',
     'pve-host-snapshot/' + host.ARCHIVE: 'pve-host-snapshot/' + host.ARCHIVE,
 }
-for asset_name in recovery_assets.PUBLIC_ASSETS:
-    ASSETS['packages/' + asset_name] = 'packages/' + asset_name
 SUDO_SHA256 = 'fadefd6a81efae46d0fc5ba4299738a7335e53fd19e0c7bff1265b76c04efd50'
 RESTIC_SHA256 = host.RESTIC_SHA256
 PASSWORD = 'pve-host-snapshot/credentials/pve-restic-repository-password'
@@ -96,8 +93,6 @@ def assemble(parent, staged, assets):
         raise RuntimeError('Sudo package checksum differs')
     if hashlib.sha256(contents['packages/restic_0.18.0-1+b4_amd64.deb']).hexdigest() != RESTIC_SHA256:
         raise RuntimeError('Restic package checksum differs')
-    for name in recovery_assets.PUBLIC_ASSETS:
-        recovery_assets.verify_bytes(name, contents['packages/' + name])
     host.read_archive(assets / ('pve-host-snapshot/' + host.ARCHIVE))
     target = parent / 'pve-recovery'
     target.mkdir(mode=0o700)

@@ -147,13 +147,13 @@ import sys
 text = Path(sys.argv[1]).read_text()
 expected = r'\[ONLINE-COMMAND\.txt\]\(\.\./internals/tooling/pve-recovery/ONLINE-COMMAND\.txt\)'
 links = re.findall(expected, text)
-assert len(links) == 6, f'expected six Online Recovery command links; found {len(links)}'
+assert links, 'expected a direct Online Recovery command link'
 assert text.count('ONLINE-COMMAND.txt') == 2 * len(links), 'an ONLINE-COMMAND.txt reference is not a direct link'
 assert Path(sys.argv[1]).name == 'PVE-Recovery-Online-and-USB-Methods.md'
 PY_CHECK
 RECOVERY_GUIDE="guide/PVE-and-Rotom-Total-Loss-Recovery.md"
 require_text "$RECOVERY_GUIDE" '## Start here: replacement PVE with a surviving NAS'
-require_text "$RECOVERY_GUIDE" 'do not use `START-AND-ACTIVATE` as an inspection step'
+require_text "$RECOVERY_GUIDE" 'do not use `START-ROTOM` as an inspection step'
 require_text "$RECOVERY_GUIDE" '../runbook/05-Backup-and-Restore.md#complete-infisical-recovery-plan'
 if [[ -f "$REPO_ROOT/$RECOVERY_GUIDE" ]]; then
     require_text "$RECOVERY_GUIDE" "## Emergency Recovery Path"

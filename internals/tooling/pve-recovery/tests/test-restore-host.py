@@ -182,6 +182,12 @@ with tempfile.TemporaryDirectory(prefix='pve-host-recovery-test-') as name:
             import json
             return json.dumps(result)
         return ''
+    with patch.dict(scope, {'checked': fake_checked, 'governor_supported': lambda: True}):
+        module['start_services']()
+    assert ['systemctl', 'enable', '--now', 'pve-backup-status-api.service'] in calls
+    assert not any(call[-1].endswith('.timer') or call[0] == 'pvesh' for call in calls)
+    calls.clear()
+
     synthetic_backup = root / 'host-backup'
     synthetic_backup.mkdir()
     with patch.dict(scope, {'checked': fake_checked, 'prepare_restic': lambda b: None,
@@ -193,6 +199,7 @@ with tempfile.TemporaryDirectory(prefix='pve-host-recovery-test-') as name:
     assert created[created.index('--enabled') + 1] == '0'
     assert any(x[:3] == ['pvesh', 'set', '/cluster/backup/rotom-vm-daily'] for x in calls)
     assert ['systemctl', 'enable', '--now', 'pve-restic-backup.timer'] in calls
+    assert ['systemctl', 'enable', '--now', 'pve-weekly-maintenance.timer'] in calls
     assert not any(x[:2] == ['restic', 'backup'] for x in calls)
     print('PASS: synthetic activation creates a disabled job before enabling schedules')
 

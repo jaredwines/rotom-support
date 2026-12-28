@@ -311,6 +311,19 @@ def governor_supported(root=Path('/sys/devices/system/cpu/cpufreq')):
     return True
 
 
+def start_services():
+    units = ['pve-backup-status-api.service', 'pve-cpu-temp-api.service']
+    if governor_supported():
+        units.append('rotom-cpu-governor.service')
+    else:
+        print('CPU governor deferred: this host exposes no CPU frequency policies.', flush=True)
+    for unit in units:
+        checked(['systemctl', 'enable', '--now', unit])
+        checked(['systemctl', 'is-enabled', '--quiet', unit])
+        checked(['systemctl', 'is-active', '--quiet', unit])
+    print('PVE host services checked. Backup and maintenance schedules require separate confirmation.')
+
+
 def activate_jobs(bundle):
     """Apply the exact reviewed schedules only after the operator checkpoint."""
     if checked(['hostname', '-s']).strip() != 'pve':
@@ -329,27 +342,14 @@ def activate_jobs(bundle):
     jobs = json.loads(checked(['pvesh', 'get', '/cluster/backup', '--output-format', 'json']))
     if not isinstance(jobs, list) or jobs:
         fail('Existing PVE backup jobs need review before activation')
-    for unit in ('pve-restic-backup.timer', 'pve-weekly-maintenance.timer',
-                 'pve-backup-status-api.service', 'pve-cpu-temp-api.service',
-                 'rotom-cpu-governor.service'):
+    for unit in ('pve-restic-backup.timer', 'pve-weekly-maintenance.timer'):
         if subprocess.run(['systemctl', 'is-enabled', '--quiet', unit]).returncode == 0:
             fail('Existing enabled unit needs review: ' + unit)
     for unit in ('pve-restic-backup.service', 'pve-restic-backup.timer',
-                 'pve-weekly-maintenance.service', 'pve-weekly-maintenance.timer',
-                 'pve-backup-status-api.service', 'pve-cpu-temp-api.service',
-                 'rotom-cpu-governor.service', 'rotom-vm-vzdump-manual.service'):
+                 'pve-weekly-maintenance.service', 'pve-weekly-maintenance.timer', 'rotom-vm-vzdump-manual.service'):
         if subprocess.run(['systemctl', 'is-active', '--quiet', unit]).returncode == 0:
             fail('Existing active unit needs review: ' + unit)
-    governor = governor_supported()
-    if not governor:
-        print('CPU governor deferred: this host exposes no CPU frequency policies.', flush=True)
     prepare_restic(bundle)
-    units = ['pve-backup-status-api.service', 'pve-cpu-temp-api.service',
-             'pve-weekly-maintenance.timer']
-    if governor:
-        units.append('rotom-cpu-governor.service')
-    for unit in units:
-        checked(['systemctl', 'enable', '--now', unit])
     checked(['pvesh', 'create', '/cluster/backup', '--id', 'rotom-vm-daily', '--enabled', '0',
              '--compress', 'zstd', '--mode', 'snapshot', '--node', 'pve',
              '--notes-template', 'Scheduled Rotom VM backup - {{guestname}} VM {{vmid}} on {{node}}',
@@ -360,17 +360,14 @@ def activate_jobs(bundle):
     if not job_matches(created, 0):
         fail('Created VM backup job differs; it remains disabled and requires review')
     checked(['pvesh', 'set', '/cluster/backup/rotom-vm-daily', '--enabled', '1'])
-    checked(['systemctl', 'enable', '--now', 'pve-restic-backup.timer'])
-    for unit in units + ['pve-restic-backup.timer']:
+    for unit in ('pve-restic-backup.timer', 'pve-weekly-maintenance.timer'):
+        checked(['systemctl', 'enable', '--now', unit])
         checked(['systemctl', 'is-enabled', '--quiet', unit])
         checked(['systemctl', 'is-active', '--quiet', unit])
     job = json.loads(checked(['pvesh', 'get', '/cluster/backup/rotom-vm-daily', '--output-format', 'json']))
     if not job_matches(job, 1):
         fail('Cannot verify the restored VM backup job')
-    if governor:
-        print('PVE services and reviewed backup schedules activated and checked.')
-    else:
-        print('Reviewed backup schedules and supported services activated; CPU governor remains deferred.')
+    print('Reviewed PVE backup and maintenance schedules activated and checked.')
 
 
 def main():
@@ -389,7 +386,7 @@ def main():
         fail('Cannot inspect the PVE guest inventory')
     guests = json.loads(result.stdout)
     mode, bundle = sys.argv[1], Path(sys.argv[2])
-    if mode not in ('preflight', 'preflight-resume', 'stage', 'activate'):
+    if mode not in ('preflight', 'preflight-resume', 'stage', 'start-services', 'activate'):
         fail('Choose the guarded preflight, stage or activation step')
     snapshot = bundle / 'pve-host-snapshot'
     if snapshot.is_symlink() or not snapshot.is_dir():
@@ -429,7 +426,10 @@ def main():
             if (path.read_bytes() != contents[name] or stat.S_IMODE(info.st_mode) != mode_expected or
                     info.st_uid != 0 or info.st_gid != 0):
                 fail('A staged host file differs: ' + name)
-        activate_jobs(bundle)
+        if mode == 'start-services':
+            start_services()
+        else:
+            activate_jobs(bundle)
 
 
 if __name__ == '__main__':

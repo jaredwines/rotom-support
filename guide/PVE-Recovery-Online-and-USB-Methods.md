@@ -6,52 +6,17 @@
 
 **Status:** Candidate operator-run recovery aid. On 2026-12-18 its synthetic archive restore path and a separate real-archive restore plus isolated Rotom-to-PVE SSH connection were rehearsed. The unmodified expanded script completed one isolated synthetic first run on 2026-12-20. Direct real-archive restore and SSH were rehearsed separately on 2026-12-22. On 2026-12-27 the recovery source's synthetic tests passed for pinned Zsh and Oh My Zsh provisioning for all four PVE administrator accounts, including the `username@pve` terminal title hook. Neither the current Online Recovery flow nor the USB bootstrap has completed a full first run on fresh replacement hardware, so this setup remains untested on a fresh PVE install. The canonical backup and identity boundaries remain in [05](../runbook/05-Backup-and-Restore.md#backup-preservation-rule) and [07](../runbook/07-Users-and-Permissions.md#personal-ssh-file-recovery); the [total-loss guide](PVE-and-Rotom-Total-Loss-Recovery.md#emergency-recovery-path) owns recovery orchestration. This aid does not replace its incident gates.
 
-**Candidate scope, updated 2026-12-27:** The expanded bootstrap restores selected root SSH identity and trust, stages a pinned set of 15 host files, verifies and installs pinned Zsh packages and an official Oh My Zsh snapshot for PVE administrator accounts `root`, `jared`, `fran`, and `ai`, and configures each prompt to set the terminal title to `username@pve`. It checks the PVE Restic repository and offers a final operator confirmation to start VM 100 and activate the reviewed PVE services and backup schedules. It preserves any fresh PVE root authorization while merging saved entries; a fresh empty authorization file is also backed up before saved entries are restored. System SSH configuration and PVE node trust remain review material. PVE service accounts are not changed. It is not a complete byte-for-byte reconstruction. Verify the saved [ONLINE-COMMAND.txt](../internals/tooling/pve-recovery/ONLINE-COMMAND.txt) and the USB's offline copy against the reviewed revision before use; publishing RS does not refresh either copy.
+**Candidate scope:** The bootstrap restores selected SSH identity and trust, stages 15 host files, verifies access to the PVE Restic repository and restores Rotom VM 100. It starts Rotom after the isolation and hardware gates and offers a separate confirmation for backup and maintenance schedules after Rotom services are verified. Pinned Zsh and Oh My Zsh setup for PVE administrators is optional afterward. System SSH configuration and PVE node trust remain review material. Verify the saved [ONLINE-COMMAND.txt](../internals/tooling/pve-recovery/ONLINE-COMMAND.txt) and the USB's offline copy against the reviewed revision before use. Publishing RS does not refresh saved copies. If either route shows the old combined `START-AND-ACTIVATE` prompt, stop before confirming and use the refreshed materials or the manual procedure.
 
 ## Start here
 
-Use Online Recovery as the preferred route when the replacement has internet access and you can authenticate to Bitwarden privately. Use USB Recovery when either online prerequisite is unavailable. Both methods run the same candidate bootstrap and keep the same restore and activation gates. NAS remains supported; Online Recovery also accepts the prepared PVE host snapshot from the recovery USB or another local drive. VM archives can come from NAS or a separate data-only drive. Mount local backup media read-only before selecting it; never use the original PVE SSD or put guest backup data on the credential-bearing recovery USB. For the full recovery gates and manual fallback, start with the [surviving-NAS recovery path](PVE-and-Rotom-Total-Loss-Recovery.md#start-here-replacement-pve-with-a-surviving-nas). The recovery USB contains unencrypted credentials; keep it under Jared's control.
+Use [START-HERE.txt](../internals/tooling/pve-recovery/START-HERE.txt) as the shared checklist for both routes. Save it and both recovery guides offline before an outage. The AI assistant is unavailable while Rotom is down.
 
-1. **Before shutdown:** verify a separate trusted SSH client, installer, exact replacement disk, NAS, backup, capacity, credentials, and offline instructions. The AI assistant runs on Rotom and will be unavailable while it is down. Preserve the original SSD and backup sources.
-2. **Install and start:** ensure the original PVE and Rotom cannot return or conflict; install PVE on the verified replacement disk. At the physical console, use Online Recovery when its prerequisites are available; otherwise use the USB Recovery fallback. Follow [Run the recovery bootstrap at the replacement PVE console](#run-the-recovery-bootstrap-at-the-replacement-pve-console).
-3. **Restore and review:** verify access for the intended users at `SSH-VERIFIED`, choose `NAS` or `LOCAL` for the VM archive, select the reviewed archive and target, and confirm `RESTORE`. VM 100 is restored stopped, disconnected, and with autostart disabled. Review its disk, NIC, identity, passthrough, IOMMU, host files, and backup settings.
-4. **Activate only after the recovery gates pass:** if isolated guest inspection or other Phase 15 checks remain, stop at the prompt and follow the manual [Phase 15 procedure](PVE-and-Rotom-Total-Loss-Recovery.md#phase-15---adapt-hardware-specific-configuration). `START-AND-ACTIVATE` starts the VM on the production network and enables reviewed PVE services and backup schedules. Persistent Restic and weekly maintenance timers may run immediately; retention can remove older backups and maintenance can upgrade packages. Jared's operator-run exception allows the reviewed PVE backup schedules before Phase 20; AI must not change production backup jobs.
-5. **Verify:** check real Rotom guest and service health and its existing `ai-pve` SSH connection, then follow the total-loss guide's [Phase 19 acceptance steps](PVE-and-Rotom-Total-Loss-Recovery.md#phase-19---final-reboot-and-acceptance). A running VM or guest-agent reply alone does not establish recovery.
-
-Stop on missing or conflicting inputs, preserve partial state, and do not blindly retry. This guide's detailed steps and the total-loss gates remain required. The complete flow with the real archive on replacement hardware has not been verified.
+Use Online Recovery when the replacement has internet and you can authenticate to Bitwarden privately. Use a verified recovery USB otherwise. Both run the same bootstrap and share the same checkpoints. If neither path is available, use the [manual total-loss procedure](PVE-and-Rotom-Total-Loss-Recovery.md#emergency-recovery-path).
 
 ## Recovery checklist
 
-Use the checkboxes to keep your place. Keep this guide and the [total-loss guide](PVE-and-Rotom-Total-Loss-Recovery.md#start-here-replacement-pve-with-a-surviving-nas) available offline on a separate computer. The AI assistant is unavailable while Rotom is offline.
-
-### Before shutdown
-
-- [ ] Review the full plan. Verify a separate trusted SSH client, save [ONLINE-COMMAND.txt](../internals/tooling/pve-recovery/ONLINE-COMMAND.txt) and its launcher checksum on that device, confirm internet and private Bitwarden access for the preferred route, and keep the USB fallback ready. Confirm NAS access or the verified local source drives and archive paths.
-- [ ] Verify the installer and recovery USB. Identify the original SSD and the replacement SSD by model and serial number; preserve the original unchanged.
-- [ ] Select a recent Rotom VM backup from NAS or a separate data-only drive; verify its zstd and VMA streams. Confirm the replacement's planned VM storage has enough capacity and headroom. Keep any local source drive read-only and do not use the original PVE SSD.
-- [ ] Shut down Rotom and the original PVE only after the plan is approved. Prevent both from returning before reusing their network identities.
-
-### Install and restore
-
-- [ ] Install PVE 9.2 on the verified replacement SSD. Set timezone `America/Los_Angeles`. Only after the originals cannot conflict, configure `vmbr0` with PVE's recorded address, gateway, and DNS as described below.
-- [ ] At the replacement PVE's physical root console, run the saved [ONLINE-COMMAND.txt](../internals/tooling/pve-recovery/ONLINE-COMMAND.txt) when internet and Bitwarden are available. Otherwise mount the recovery USB and use the [USB Recovery fallback](#run-the-recovery-bootstrap-at-the-replacement-pve-console). Keep the console open.
-- [ ] Follow the prompts in the table below. Confirm the selected source, exact archive and destination's free capacity before restoring.
-- [ ] Leave Rotom stopped and disconnected. Review its disks, NIC and identity, PCI/USB passthrough and IOMMU, staged host files, and backup settings. Complete the total-loss guide's [isolation and activation gate](PVE-and-Rotom-Total-Loss-Recovery.md#isolation-and-activation-gate) and [Phase 15 checks](PVE-and-Rotom-Total-Loss-Recovery.md#phase-15---adapt-hardware-specific-configuration).
-- [ ] Only after those checks pass, decide whether to activate. Starting Rotom and enabling schedules can run persistent timers immediately; Restic retention can remove old backups and weekly maintenance can upgrade packages.
-- [ ] Verify Rotom's guest and services and its existing `ai-pve` SSH connection. Complete the remaining total-loss acceptance checks.
-
-### What to enter when prompted
-
-| Prompt | What to do |
-|---|---|
-| `REBUILD` | Confirm this is the fresh replacement and the original PVE and Rotom cannot conflict. Enter `REBUILD`; set missing account passwords privately when asked. |
-| `SSH-VERIFIED` | From separate trusted clients, test Jared, Fran, `ai`, and intended root access and verify the host fingerprint. Enter `SSH-VERIFIED` only after the tests pass. |
-| Source and `ADD-STORAGE` | Enter `NAS` or `LOCAL`. For NAS, if asked, confirm the displayed storage is the reviewed source, then enter `ADD-STORAGE`. For LOCAL, connect a data-only drive mounted read-only and enter the full path to the exact `vzdump-qemu-100-*.vma.zst` file. The script rejects writable, network, symlinked, or unexpected filesystem sources. |
-| Archive and destination | For NAS, enter the exact VM 100 archive volume ID from the list. For LOCAL, confirm the exact file path. Then enter the reviewed destination storage ID. Check the recovery point and free capacity; do not use backup storage as the destination. |
-| `RESTORE` | After reviewing the archive and destination, enter `RESTORE`. The script verifies the archive and restores VM 100 stopped, with its NIC disconnected and autostart off. |
-| `START-AND-ACTIVATE` | Enter this only after the full review and isolation gates pass. It starts Rotom on the production network and enables reviewed schedules. Enter anything else to defer activation. |
-
-**Stop if anything differs or fails.** Keep the console open, record the message, and inspect the partial state using the detailed steps below and the total-loss guide's [troubleshooting and fallback paths](PVE-and-Rotom-Total-Loss-Recovery.md#30-troubleshooting-and-fallback-paths). Do not guess, rerun over a partial VM, overwrite a recovery source, or share passwords and private keys. If isolated guest inspection is still needed, defer activation and follow the manual [Phase 15 procedure](PVE-and-Rotom-Total-Loss-Recovery.md#phase-15---adapt-hardware-specific-configuration).
+Keep the [shared checklist](../internals/tooling/pve-recovery/START-HERE.txt) alongside the [console procedure](#run-the-recovery-bootstrap-at-the-replacement-pve-console) and the [total-loss isolation and activation gate](PVE-and-Rotom-Total-Loss-Recovery.md#isolation-and-activation-gate). Record any failed or deferred checks before continuing.
 
 ## Online Recovery
 
@@ -76,7 +41,7 @@ python3 "$(rs path)/internals/tooling/pve-recovery/build-usb-bundle.py" /media/E
 
 Replace the mountpoint with the verified USB directory. The builder displays the destination and filesystem and requires `COPY`; it refuses an existing `pve-recovery` directory and destinations inside the RS checkout. It fetches the exact key files without printing their contents, checks the host key pairs, copies the script, this guide, the pinned package, and a tar archive of the clean tracked RS revision, then compares each written file. It does not generate keys. Record the printed RS revision outside the secrets and safely eject the USB. FAT filesystems may not enforce Unix permissions; the USB is intentionally unencrypted.
 
-The prepared physical USB also has a root-level `START-HERE.txt` with the console sequence. Its tracked source is [START-HERE.txt](../internals/tooling/pve-recovery/START-HERE.txt) in the offline RS copy.
+The builder includes the shared [START-HERE.txt](../internals/tooling/pve-recovery/START-HERE.txt) inside the bundle. It also attempts to include pinned offline Zsh assets. If those are unavailable, it reports the omission and still prepares the core recovery bundle.
 
 Layout:
 
@@ -86,8 +51,9 @@ pve-recovery/
 ├── pve-ssh-recovery               # Candidate guarded root SSH helper
 ├── pve-host-recovery              # Reviewed host and backup reconstruction
 ├── README.md
+├── START-HERE.txt
 ├── rotom-support.tar
-├── packages/                      # Pinned sudo and Restic packages
+├── packages/                      # Pinned sudo and Restic, optional offline Zsh assets
 ├── keys/
 │   ├── pve-host/                  # Existing three SSH host key pairs
 │   └── authorized/{jared,fran,ai}/authorized_keys
@@ -122,7 +88,7 @@ When internet and private Bitwarden access are available, keep the physical cons
 
 ### USB Recovery fallback
 
-Use this route when internet or private Bitwarden access is unavailable. Mount the recovery USB at a verified location **other than `/mnt`**, so it does not obscure PVE's storage mountpoints. Keep the physical console open. The bundle itself is the directory containing `pve-bootstrap` and `keys/`:
+Use this route when internet or private Bitwarden access is unavailable. Identify the verified recovery USB partition and filesystem with `lsblk -f` and the device's model and serial. Mount it read-only under `/media` so it does not obscure PVE's storage mountpoints. For the documented FAT media, use `mount -t vfat -o ro,nosuid,nodev,noexec /dev/disk/by-id/EXACT-USB-PARTITION /media/EXACT-USB-MOUNT` after creating that empty mountpoint. For a separately verified ext4 USB, use `-t ext4` and add `noload`. Confirm the mount with `findmnt`. Keep the physical console open and launch the bundle:
 
 ```bash
 bash /media/EXACT-USB-MOUNT/pve-recovery/pve-bootstrap /media/EXACT-USB-MOUNT/pve-recovery
@@ -130,7 +96,7 @@ bash /media/EXACT-USB-MOUNT/pve-recovery/pve-bootstrap /media/EXACT-USB-MOUNT/pv
 
 ### REBUILD — create accounts and restore SSH identity
 
-The script checks the empty-host condition, backed-up key pairs, account and SSH-policy conflicts, and pinned offline packages. After `REBUILD`, it creates or verifies `jared`, `fran`, and `ai`, sets missing passwords interactively, restores their public-key authorizations and existing PVE host identity, and creates the documented sudo and PVE Administrator grants for Jared and Fran. It then verifies and installs pinned Zsh packages and the pinned official Oh My Zsh source snapshot; `root`, `jared`, `fran`, and `ai` receive the standard `robbyrussell` theme, `git` plugin, disabled update mode, `/usr/bin/zsh` login shell, and a `precmd` title hook that emits `username@pve`. The interactive startup check confirms the hook is registered. Existing custom profiles or mismatched managed trees stop setup without being overwritten. PVE service accounts and other non-administrator users are not changed. For `ai`, it creates `/home/ai/rollback/` as `ai:ai` mode `0700` when absent, or verifies an existing real directory without changing its contents; a symlink, other file type, or unexpected owner or mode stops recovery before account and SSH changes. Verify it after `REBUILD` with `stat -c '%U:%G %a %n' /home/ai/rollback`. This creates the local directory only; it does not restore rollback bundles onto the PVE host or copy them to the USB. See the canonical [local change rollback policy](../runbook/05-Backup-and-Restore.md#local-change-rollback-bundles). The helper refuses a cluster, preserves the fresh root authorization, and restores selected root identity and trust files. It saves original files and a metadata manifest in the root-only host-key rollback directory under `root-ssh/`. It attempts rollback if its own write fails. An interruption or later bootstrap failure can leave partial changes: keep the console open and inspect that backup and the PVE-managed files before retrying. It stages selected host and backup files after the VM restore and offers a separate activation checkpoint described below.
+The script checks the empty-host condition, backed-up key pairs, account and SSH-policy conflicts, and pinned offline packages. After `REBUILD`, it creates or verifies `jared`, `fran`, and `ai`, sets missing passwords interactively, restores their public-key authorizations and existing PVE host identity, and creates the documented sudo and PVE Administrator grants for Jared and Fran. For `ai`, it creates `/home/ai/rollback/` as `ai:ai` mode `0700` when absent, or verifies an existing real directory without changing its contents; a symlink, other file type, or unexpected owner or mode stops recovery before account and SSH changes. Verify it after `REBUILD` with `stat -c '%U:%G %a %n' /home/ai/rollback`. This creates the local directory only; it does not restore rollback bundles onto the PVE host or copy them to the USB. See the canonical [local change rollback policy](../runbook/05-Backup-and-Restore.md#local-change-rollback-bundles). The helper refuses a cluster, preserves the fresh root authorization, and restores selected root identity and trust files. It saves original files and a metadata manifest in the root-only host-key rollback directory under `root-ssh/`. It attempts rollback if its own write fails. An interruption or later bootstrap failure can leave partial changes: keep the console open and inspect that backup and the PVE-managed files before retrying. It stages selected host and backup files after the VM restore and offers separate confirmations for guest startup and schedules.
 
 ### SSH-VERIFIED — test access from separate clients
 
@@ -170,9 +136,23 @@ Check that `findmnt` shows the intended partition, `ext4`, and `ro`. Choose the 
 
 The helper validates the pinned selected host files in the saved archive, installs the offline Restic package, configures the PVE Restic mount and password, and checks the repository read-only. It stages services and leaves timers stopped. Review the VM disks, NIC, passthrough and IOMMU, source identity, host files, and backup settings. If a reboot is needed while VM 100 remains stopped and disconnected, the guarded `--resume` mode repeats the review; inspect partial state before resuming.
 
-### START-AND-ACTIVATE — start Rotom and activate reviewed schedules
+<a id="start-and-activate--start-rotom-and-activate-reviewed-schedules"></a>
 
-After completing the total-loss guide's [isolation and activation gate](PVE-and-Rotom-Total-Loss-Recovery.md#isolation-and-activation-gate) and [Phase 15 checks](PVE-and-Rotom-Total-Loss-Recovery.md#phase-15---adapt-hardware-specific-configuration), at `START-AND-ACTIVATE`, Jared may authorize starting VM 100 on the production network and activating the reviewed PVE host services, daily 04:00 Restic timer, and daily 05:00 VM backup job with 7 daily, 4 weekly and 6 monthly retention. Persistent timers can run immediately: Restic retention can prune old backups and weekly maintenance can upgrade packages. This is Jared's limited exception for this operator-run recovery script; it does not authorize AI to change production backups. The exception advances replacement PVE backup activation before the ordinary total-loss Phase 20 gate. Recheck that the original PVE and Rotom are offline and NAS sources correct. If a checkpoint fails, preserve and inspect partial state; do not blindly retry. The CPU governor may be deferred if the new hardware exposes no compatible policy. A running VM or guest-agent response does not prove Rotom services or SSH are healthy; verify them separately, including `ai-pve` from restored Rotom.
+### START-ROTOM — start the reviewed guest
+
+Complete the [isolation and activation gate](PVE-and-Rotom-Total-Loss-Recovery.md#isolation-and-activation-gate) and [Phase 15 checks](PVE-and-Rotom-Total-Loss-Recovery.md#phase-15---adapt-hardware-specific-configuration). Confirm the old PVE and Rotom remain offline and the NAS sources are correct. `START-ROTOM` reconnects VM 100 to the production network, enables its autostart, and starts it. The bootstrap checks VM readiness and starts the reviewed PVE status services and supported CPU governor. Backup and maintenance schedules require the next confirmation.
+
+### ENABLE-SCHEDULES — verify services before enabling schedules
+
+Keep the PVE console open and complete [Phase 17](PVE-and-Rotom-Total-Loss-Recovery.md#phase-17---validate-databases-applications-proxying-dns-and-tls) from a trusted client. Check actual Rotom guest and application health, then test the existing `ai-pve` connection from Rotom. VM inventory and a guest-agent response are readiness checks. Enter `ENABLE-SCHEDULES` only after service and SSH verification passes. This enables the reviewed daily 04:00 PVE Restic timer, daily 05:00 VM backup job with 7 daily, 4 weekly and 6 monthly retention, and weekly maintenance timer. Persistent timers can run immediately, with retention pruning or package upgrades. Jared executes this limited operator-run exception before the ordinary Phase 20 gate.
+
+Press Enter to leave the schedules deferred and Rotom running. If the console is interrupted or activation fails, inspect partial state and follow the manual [Phase 18](PVE-and-Rotom-Total-Loss-Recovery.md#phase-18---restore-backup-and-maintenance-automation) and [Phase 20](PVE-and-Rotom-Total-Loss-Recovery.md#phase-20---create-and-verify-fresh-backups) procedures. Complete [Phase 19 acceptance](PVE-and-Rotom-Total-Loss-Recovery.md#phase-19---final-reboot-and-acceptance) and applicable Phase 20 checks.
+
+### Optional Zsh setup after service verification
+
+At the final prompt, enter `SETUP-ZSH` to use the USB's pinned assets when included, or `DOWNLOAD-ZSH` to fetch and verify pinned assets at this point. Press Enter to skip. A setup failure stops the optional shell step. If you defer it, use the verified USB's `python3 /media/EXACT-USB-MOUNT/pve-recovery/pve-zsh-setup --configure /media/EXACT-USB-MOUNT/pve-recovery`, or use `python3 internals/tooling/pve-recovery/setup-zsh.py --download-and-configure .` from the verified recovery source at the PVE root console.
+
+The optional step configures `root`, `jared`, `fran`, and `ai` with the pinned Oh My Zsh source, `robbyrussell`, the `git` plugin, automatic updates disabled, and a `username@pve` terminal title. It stops for review on existing custom profiles or mismatched managed trees and checks interactive startup before switching login shells.
 
 ## Evidence and limitations
 
