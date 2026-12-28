@@ -42,7 +42,7 @@ The rollback root, every bundle directory, and every nested directory are `ai:ai
 
 This local path does not change VM, NAS, or USB backup scope, jobs, retention, or recovery claims. On 2026-12-27, Jared granted a one-time exception to add PVE's validated `/home/ai/rollback/` tree to the existing PVE Restic staging scope. This exception changes the worker's captured source only; it does not authorize manually running the worker, changing the repository, snapshots, credentials, retention or schedule, or changing Rotom Restic. Rotom's rollback root remains outside that separate PVE scope. Existing rollback files are not moved or reorganized by this policy.
 
-**PVE — Jared executes**
+**PVE — authorized operator**
 
 During `REBUILD`, the guarded bootstrap creates `/home/ai/rollback/` as UID:GID `1002:1002`, mode `0700`, if it is absent. Before changing accounts or SSH files, it rejects an existing symlink, non-directory, or directory with unexpected owner or mode. After account reconstruction it verifies the result and does not change contents of a correct existing directory. A focused synthetic test covers create, preserve, wrong owner/mode, non-directory and symlink cases. Bootstrap creates the root only; it does not restore bundles or manage the PVE Restic scope described below.
 

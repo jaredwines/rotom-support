@@ -4,6 +4,12 @@
 
 ## Change History
 
+## 2026-12-27 — Audit PVE operator labels across Rotom Support
+
+- **Files changed:** Runbooks 00 and 05 and this history.
+- **Documentation only:** Label the bootstrap's local rollback-directory creation at `REBUILD` **PVE — authorized operator**. Clarify when the generic label and **PVE — Jared executes** apply. The backup and schedule approval rules, named access restrictions, and earlier history are preserved.
+- **Cross-repository impact:** Reviewed CRIF at `ebf14f8b93177b7819b6df5851d2333f93571112` against RS baseline `b51a0484fd71bae8c4641dac8907112c44e782ef`. The label audit preserves operational interfaces and approval rules. No downstream repository needs changes.
+
 ## 2026-12-27 — Use the authorized-operator label in total-loss recovery
 
 - **Files changed:** `guide/PVE-and-Rotom-Total-Loss-Recovery.md` and this history.
