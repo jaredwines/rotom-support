@@ -200,6 +200,8 @@ require_text 05-Backup-and-Restore.md "Changes Rotom and protected storage/repos
 require_text 06-Maintenance-and-Automation.md "## Investigate a Failed Timer or Automation"
 require_text 06-Maintenance-and-Automation.md "## Verify or Recover Repository Publication"
 require_text 07-Users-and-Permissions.md "## Diagnose an Identity, Ownership, or Access Failure"
+require_text 07-Users-and-Permissions.md "## Enable SSH on a fresh PVE install"
+require_text 01-Rotom-Server-Inventory.md '07-Users-and-Permissions.md#enable-ssh-on-a-fresh-pve-install'
 require_text 01-Rotom-Server-Inventory.md '07-Users-and-Permissions.md#remote-desktop-commander-restricted-ssh-diagnostics'
 require_text 07-Users-and-Permissions.md '## Remote Desktop Commander restricted SSH diagnostics'
 require_text 07-Users-and-Permissions.md '**Retired 2026-12-17:** Jared requested removal.'

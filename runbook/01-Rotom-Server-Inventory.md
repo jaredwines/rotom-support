@@ -40,6 +40,7 @@ Choose the row that best matches the work. In the destination, read the current-
 | Select backup recovery evidence or plan Jared-executed backup work | [05 — backup and restore task router](05-Backup-and-Restore.md#start-by-task-or-symptom) |
 | Store or restore an approved nonsecret local change rollback copy | [05 — local change rollback bundles](05-Backup-and-Restore.md#local-change-rollback-bundles) |
 | Prepare or use PVE Recovery by USB or online | [05 — backup and restore task router](05-Backup-and-Restore.md#start-by-task-or-symptom); [Recover PVE step by step](../guide/PVE-Recovery-Online-and-USB-Methods.md#recover-pve-step-by-step); [07 — PVE SSH recovery boundary](07-Users-and-Permissions.md#personal-ssh-file-recovery) |
+| Start the SSH service on a fresh replacement PVE host | [07 — Enable SSH on a fresh PVE install](07-Users-and-Permissions.md#enable-ssh-on-a-fresh-pve-install) |
 | Rebuild PVE and Rotom after losing the original host | [05 — backup and restore task router](05-Backup-and-Restore.md#start-by-task-or-symptom); [Rebuild PVE and Rotom with a surviving NAS](../guide/PVE-and-Rotom-Total-Loss-Recovery.md#rebuild-pve-and-rotom-with-a-surviving-nas) |
 | Timer, scheduled automation, update, or maintenance problem | [06 — automation and maintenance task router](06-Maintenance-and-Automation.md#start-by-task-or-symptom) |
 | Permission, ownership, user, group, identity, or access problem | [07 — identity and access task router](07-Users-and-Permissions.md#start-by-task-or-symptom) |

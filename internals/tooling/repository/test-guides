@@ -149,7 +149,7 @@ require_text "$BOOTSTRAP_GUIDE" '# PVE Recovery: Online and USB Methods'
 require_text "$BOOTSTRAP_GUIDE" 'synthetic archive'
 require_text "$BOOTSTRAP_GUIDE" 'does **not** configure the bridge'
 require_text "$BOOTSTRAP_GUIDE" 'The bootstrap checks the address'
-python3 - "$REPO_ROOT/$BOOTSTRAP_GUIDE" <<'PY_CHECK'
+if ! python3 - "$REPO_ROOT/$BOOTSTRAP_GUIDE" <<'PY_CHECK'
 from pathlib import Path
 import re
 import sys
@@ -159,7 +159,28 @@ links = re.findall(expected, text)
 assert links, 'expected a direct Online Recovery command link'
 assert text.count('ONLINE-COMMAND.txt') == 2 * len(links), 'an ONLINE-COMMAND.txt reference is not a direct link'
 assert Path(sys.argv[1]).name == 'PVE-Recovery-Online-and-USB-Methods.md'
+
+console = text.split('## Run the recovery bootstrap at the replacement PVE console\n', 1)[1]
+console = console.split('\n## Evidence and limitations\n', 1)[0]
+checkpoints = (
+    'Check or enable SSH', 'REBUILD', 'SSH-VERIFIED',
+    'Choose the VM archive source', 'Select the archive and destination',
+    'Review the stopped VM', 'START-ROTOM', 'ENABLE-SCHEDULES',
+)
+headings = list(re.finditer(r'^### (.+)$', console, re.MULTILINE))
+phases = [(heading[1], console[heading.end():next_start])
+          for heading, next_start in zip(headings, [m.start() for m in headings[1:]] + [len(console)])]
+matched = []
+for heading, phase in phases:
+    for checkpoint in checkpoints:
+        if heading.startswith(checkpoint):
+            matched.append(checkpoint)
+            assert '**Verify.**' in phase and '**Stop if**' in phase, heading
+assert tuple(matched) == checkpoints, f'unexpected console checkpoint order: {matched}'
 PY_CHECK
+then
+    fail "$BOOTSTRAP_GUIDE: online command links or console checkpoints"
+fi
 RECOVERY_GUIDE="guide/PVE-and-Rotom-Total-Loss-Recovery.md"
 require_text "$RECOVERY_GUIDE" '## Rebuild PVE and Rotom with a surviving NAS'
 require_text "$RECOVERY_GUIDE" '<a id="start-here-replacement-pve-with-a-surviving-nas"></a>'

@@ -4,6 +4,12 @@
 
 ## Change History
 
+## 2026-12-27 — Put PVE console recovery checks beside each action
+
+- **Files changed:** `guide/PVE-Recovery-Online-and-USB-Methods.md`, runbooks 01 and 07, this history, and the guide and numbered-runbook checks.
+- **Documentation only:** Organize the recovery console walkthrough in prompt order and place verification and stop conditions at each checkpoint. Add the fresh-install SSH service procedure with the existing authentication and host-trust safeguards. The replacement-hardware rehearsal remains outstanding.
+- **Cross-repository impact:** Reviewed CRIF at `ebf14f8b93177b7819b6df5851d2333f93571112` against RS baseline `9fcf64c8433f0d6773d9765c97036b39add63452`. The guide paths, prompts, and deployment contracts remain compatible. No downstream repository needs changes.
+
 ## 2026-12-27 — Make the guide landing page and walkthroughs task-based
 
 - **Files changed:** The four Markdown files in `guide/`, `runbook/01-Rotom-Server-Inventory.md`, this history, and `internals/tooling/repository/test-guides`.

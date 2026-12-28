@@ -30,12 +30,45 @@
 - Choose a credential source, retrieve a requested Rotom login, or explicitly add/update a credential: use [Choose Infisical or a local secret file](#choose-infisical-or-a-local-secret-file).
 - Install a new Docker or non-Docker application with an authenticated Web UI: use [Provision a new authenticated Web UI](#provision-a-new-authenticated-web-ui) before enabling its route.
 - Recover Jared's Blastoise or Wartortle SSH client files: use [Personal SSH file recovery](#personal-ssh-file-recovery).
+- Bring up SSH on a verified fresh replacement PVE host: use [Enable SSH on a fresh PVE install](#enable-ssh-on-a-fresh-pve-install).
 - Prepare existing PVE SSH identities for USB Recovery: see the [PVE Recovery guide's USB preparation section](../guide/PVE-Recovery-Online-and-USB-Methods.md#usb-recovery-prepare-the-usb-while-rotom-and-secrets-are-available). Jared authorized unencrypted host and root SSH-key recovery copies on that USB, not in RS. The expanded builder and automated restoration have separate verification and deployment status in that guide.
 - Recover everything hosted at `secrets.rotom.casa`: use [document 05 — Complete Infisical Recovery Plan](05-Backup-and-Restore.md#complete-infisical-recovery-plan). This document owns the separate project and credential access boundaries.
 - Use or repair dedicated SSH access from Wartortle or Blastoise: use [Wartortle AI SSH administration](#wartortle-ai-ssh-administration) and [Blastoise AI SSH administration](#blastoise-ai-ssh-administration).
 - Use or repair Rotom `ai` SSH access to Gateway, NAS, or PVE: use [Rotom AI outbound SSH administration](#rotom-ai-outbound-ssh-administration).
 - Review the retired Desktop Commander interface and retained files: see [retirement evidence](#remote-desktop-commander-restricted-ssh-diagnostics).
 - Configure or recover an `ai` interactive shell: use [AI interactive shell configuration](#ai-interactive-shell-configuration).
+
+## Enable SSH on a fresh PVE install
+
+Jared performs this procedure as root at the physical console of a verified standalone replacement PVE 9.2 host. Confirm the original PVE and Rotom cannot return with conflicting identities and limit SSH reachability to the trusted management network. Record the previous unit state before changing it. The procedure brings up the installed SSH daemon using the existing configuration. Restore keys and test client access separately at the [bootstrap SSH checkpoint](../guide/PVE-Recovery-Online-and-USB-Methods.md#verify-recovery-ssh).
+
+**Read-only**
+
+```bash
+systemctl status ssh.service ssh.socket --no-pager
+systemctl is-enabled ssh.service
+systemctl is-enabled ssh.socket
+ss -ltnp '( sport = :22 )'
+```
+
+Stop on a missing, masked, or failed service unit, active or enabled `ssh.socket`, or an unexpected listener. Use `journalctl -u ssh.service -b --no-pager` and inspect locally. Resolve a missing package using the reviewed fresh PVE installation path. Keep the current authentication directives, key files, and firewall policy intact. If the preflight passes and `ssh.service` is already active and enabled, go straight to verification. Otherwise start and enable the installed service.
+
+**PVE — Jared executes**
+
+```bash
+systemctl enable --now ssh.service
+```
+
+**Read-only**
+
+```bash
+systemctl is-active ssh.service
+systemctl is-enabled ssh.service
+/usr/sbin/sshd -t
+ss -ltnp '( sport = :22 )'
+```
+
+Expect `active`, `enabled`, a clean daemon configuration check, and an SSH listener reachable only as intended by the management network policy. A listener check alone does not establish client authentication or firewall reachability. Keep the console open for recovery. On failure, stop before restoring accounts or host keys. If reverting this procedure, disable the service only if this procedure enabled it and stop it only if this procedure started it. Check the unit and listener against their recorded initial state and record the result. Review this procedure when the PVE version, SSH unit layout, management network, or bootstrap identity checks change. [Debian OpenSSH server files](https://packages.debian.org/trixie/amd64/openssh-server/filelist) · [sshd configuration check](https://manpages.debian.org/trixie/openssh-server/sshd.8.en.html) · [systemctl options](https://manpages.debian.org/trixie/systemd/systemctl.1.en.html).
 
 ## Diagnose an Identity, Ownership, or Access Failure
 
