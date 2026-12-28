@@ -25,7 +25,7 @@ done
 - `test-source-release.py` checks source archive validation.
 - `test-online-command.py` and `test-online-launcher.py` check pinned online handoff.
 - `test-online-bundle.py`, `test-online-setup.py`, and `test-online-handoff.py` check synthetic online preparation and process handoff.
-- `test-zsh-setup.py` checks pinned-source installation for all four PVE administrator accounts, idempotent retries, custom-profile preservation, and rejection of modified trees and unsafe links.
+- `test-zsh-setup.py` checks pinned-source installation for all four PVE administrator accounts, the `username@pve` title hook, idempotent retries, custom-profile preservation, and rejection of modified trees and unsafe links.
 
 ## Requirements
 

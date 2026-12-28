@@ -14,6 +14,12 @@ assets = scope['ASSETS']
 commit = assets.OH_MY_ZSH_COMMIT
 archive_name = assets.OH_MY_ZSH_ARCHIVE
 root_name = 'ohmyzsh-' + commit
+TITLE_HOOK = b'''set_terminal_tab_title() {
+  printf '\\033]0;%s@%s\\007' "$USER" "$(hostname -s)"
+}
+
+autoload -Uz add-zsh-hook
+add-zsh-hook precmd set_terminal_tab_title'''
 
 
 def make_archive(path, unsafe_link=False):
@@ -70,7 +76,10 @@ with tempfile.TemporaryDirectory(prefix='pve-zsh-setup-test-') as temp:
         assert (checkout / '.rotom-source-commit').read_text().strip() == commit
         assert (checkout / 'plugins/git-commit/git-commands/git-build').is_symlink()
         assert (checkout / 'plugins/git-commit/git-commands/git-build').readlink() == Path('./omz_git_commit')
-        assert profile.read_bytes() == scope['ZSHRC']
+        profile_bytes = profile.read_bytes()
+        assert profile_bytes == scope['ZSHRC']
+        assert TITLE_HOOK in profile_bytes
+        assert 'precmd_functions[(Ie)set_terminal_tab_title]' in scope['SMOKE_COMMAND']
         assert (checkout.stat().st_uid, checkout.stat().st_gid, checkout.stat().st_mode & 0o777) == (uid, gid, 0o755)
         assert (profile.stat().st_uid, profile.stat().st_gid, profile.stat().st_mode & 0o777) == (uid, gid, 0o644)
     scope['install_profiles'](root / 'clean', accounts, contents)

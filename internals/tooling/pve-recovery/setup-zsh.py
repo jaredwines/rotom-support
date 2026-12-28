@@ -28,11 +28,19 @@ ZSH_THEME="robbyrussell"
 plugins=(git)
 zstyle ':omz:update' mode disabled
 source "$ZSH/oh-my-zsh.sh"
+
+set_terminal_tab_title() {
+  printf '\\033]0;%s@%s\\007' "$USER" "$(hostname -s)"
+}
+
+autoload -Uz add-zsh-hook
+add-zsh-hook precmd set_terminal_tab_title
 '''
 SMOKE_COMMAND = '''
 zstyle -s ':omz:update' mode _rotom_update || exit 71
 [[ -o interactive && -n "$ZSH" && "$ZSH_THEME" == robbyrussell ]] || exit 72
 (( ${plugins[(Ie)git]} > 0 )) || exit 73
+(( ${precmd_functions[(Ie)set_terminal_tab_title]} > 0 )) || exit 74
 print -r -- "ROTOM_PVE_ZSH_OK|$ZSH_THEME|${(j:,:)plugins}|$_rotom_update"
 '''
 
