@@ -4,6 +4,12 @@
 
 ## Change History
 
+## 2026-12-27 — Shorten the PVE recovery quick-start
+
+- **Files changed:** `guide/PVE-Recovery-Online-and-USB-Methods.md` and this history.
+- **Documentation only:** Keep the next action and main launch commands visible in the quick-start and link to the full console checks. Place the Rotom-to-PVE SSH test command with the detailed schedule checkpoint.
+- **Cross-repository impact:** Reviewed CRIF at `ebf14f8b93177b7819b6df5851d2333f93571112` against RS baseline `e674fd6f2e8b42e8302f846e63923de0e12d7c54`. Existing paths, prompts, and recovery contracts remain compatible. No downstream repository needs changes.
+
 ## 2026-12-27 — Clarify the login for fresh PVE SSH setup
 
 - **Files changed:** `guide/PVE-Recovery-Online-and-USB-Methods.md`, `internals/tooling/pve-recovery/START-HERE.txt`, runbook 07, and this history.
