@@ -6,6 +6,15 @@
 
 **Terminology note (2026-12-24):** Earlier product-name references are generalized as “AI assistant.” Former account, alias, key-file, and project/path identifier segments are shown as `former-ai`. These are editorial placeholders, not current account names or paths. Dates, outcomes, and evidence provenance remain; exact historical identifiers are intentionally omitted.
 
+## 2026-12-27 — Verify PVE Restic scope for local rollback root
+
+- **Files changed:** `runbook/05-Backup-and-Restore.md` and this history.
+- **Status:** **Verified** by read-only inspection.
+- **Changes:** Recorded that the current PVE Restic worker backs up only `/var/backups/pve-restic-recovery`, and that the current staging tree does not contain `/home/ai/rollback/`. The local rollback root is not covered by the current PVE Restic job. Historical Restic snapshots were not inspected. No backup command or job was run or changed.
+- **Evidence:** A strict, key-only direct `ai-pve` login returned `ai`/`pve`. Read-only `sudo -n` inspection of `/usr/local/sbin/pve-restic-backup` showed `restic backup "$STAGE"`; the worker defines that stage as `/var/backups/pve-restic-recovery`. A read-only existence check found no staged `files/home/ai/rollback` path.
+- **Cross-repository impact:** No consumer interface or configuration contract changed; no downstream repository update is required.
+- **Outstanding:** The 128GB recovery USB remains deferred and unprepared; do not rely on it until it is rebuilt and verified. Any change to PVE backup scope remains a separate **PVE — Jared executes** decision and operation.
+
 ## 2026-12-27 — Add PVE rollback-root recovery support
 
 - **Files changed:** `runbook/05-Backup-and-Restore.md`, `guide/PVE-Recovery-Online-and-USB-Methods.md`, `internals/tooling/pve-recovery/bootstrap.sh`, `internals/tooling/pve-recovery/START-HERE.txt`, `internals/tooling/pve-recovery/README.md`, `internals/tooling/pve-recovery/tests/README.md`, `internals/tooling/pve-recovery/tests/test-bootstrap.py`, and this history.
