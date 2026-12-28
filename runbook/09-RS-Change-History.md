@@ -4,6 +4,12 @@
 
 ## Change History
 
+## 2026-12-27 — Put commands beside the PVE quick-start steps
+
+- **Files changed:** `guide/PVE-Recovery-Online-and-USB-Methods.md` and this history.
+- **Documentation only:** Show the shell commands and interactive confirmations where they are used. Link the Online Recovery launch to the saved checksum-pinned command and preserve the detailed procedures, separate confirmations, and existing recovery safeguards.
+- **Cross-repository impact:** Reviewed CRIF at `ebf14f8b93177b7819b6df5851d2333f93571112` against RS baseline `696b59565c305f5ecfbe466a4dcbf0b927cc24e8`. No repository paths, recovery inputs, or operational contracts require downstream changes.
+
 ## 2026-12-27 — Match the offline recovery checklist to the PVE console guide
 
 - **Files changed:** `internals/tooling/pve-recovery/START-HERE.txt`, `internals/tooling/repository/test-guides`, and this history.

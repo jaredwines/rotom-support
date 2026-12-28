@@ -8,14 +8,104 @@
 
 ## Recover PVE step by step
 
-Jared runs this procedure at the replacement PVE console. The current Online and USB methods still need a full rehearsal on fresh replacement hardware. Keep the manual procedure available.
+Jared runs recovery from the physical root console on the replacement PVE host. Keep it open. Run the code blocks in the shell on the machine named above them. When a step says **At the prompt**, type that word into the running bootstrap. If a command fails or the bootstrap prints `STOP`, leave the next confirmation unanswered and inspect the failure.
 
-1. **Keep the recovery instructions offline.** Save the [shared checklist](../internals/tooling/pve-recovery/START-HERE.txt) and both recovery guides before an outage. Save the full online command and [prepare and verify the recovery USB](#usb-recovery-prepare-the-usb-while-rotom-and-secrets-are-available) while Rotom and Secrets are available. The AI assistant is unavailable while Rotom is down.
-2. **Choose a recovery method.** Use [Online Recovery](#online-recovery) when the replacement host has internet access and you can sign in to Bitwarden privately. Otherwise, use the [verified USB offline](#usb-recovery-fallback). If neither method is available, follow the [manual total-loss procedure](PVE-and-Rotom-Total-Loss-Recovery.md#emergency-recovery-path).
-3. **Check the replacement host and launch from its console.** Follow the [console procedure](#run-the-recovery-bootstrap-at-the-replacement-pve-console) to verify the clean installation, replacement disk, and network. Confirm the old PVE and Rotom cannot come back online with conflicting identities and [check SSH on the fresh install](#check-or-enable-ssh-on-the-fresh-pve-install). Keep the console open and the original SSD and backup sources intact. If you see the old combined `START-AND-ACTIVATE` prompt, stop before confirming.
-4. **Verify SSH and review the restored VM while it’s stopped.** [Test SSH from separate trusted clients](#verify-recovery-ssh), then [choose the VM archive source](#choose-the-vm-archive-source) and verify the exact archive and destination before restoring. [Review the stopped VM and staged host files](#review-the-stopped-vm-and-staged-host-files) with the NIC disconnected and autostart disabled. If a check fails, keep the console open and inspect partial state before retrying.
-5. **Complete the isolation checks before starting Rotom.** Follow the [isolation and activation gate](PVE-and-Rotom-Total-Loss-Recovery.md#isolation-and-activation-gate) through Phase 15. Defer startup if any check still requires isolated inspection. [`START-ROTOM`](#start-restored-rotom) connects the guest to the production network and starts it.
-6. **Verify services before deciding whether to enable schedules.** Complete the application checks and test Rotom’s existing `ai-pve` SSH access. Then review [`ENABLE-SCHEDULES`](#enable-reviewed-schedules) as a separate confirmation, or press Enter to defer. Persistent timers can run immediately. Finish the linked acceptance and applicable fresh-backup checks.
+### 1. Gather the recovery materials
+
+Before an outage, save the [offline checklist](../internals/tooling/pve-recovery/START-HERE.txt), both recovery guides, and the complete [ONLINE-COMMAND.txt](../internals/tooling/pve-recovery/ONLINE-COMMAND.txt) on a trusted device. [Prepare and verify the USB](#usb-recovery-prepare-the-usb-while-rotom-and-secrets-are-available) while Rotom and Secrets are available. The AI assistant is unavailable while Rotom is down, and the full fresh-hardware rehearsal remains outstanding. Keep the [manual recovery procedure](PVE-and-Rotom-Total-Loss-Recovery.md#emergency-recovery-path) available.
+
+### 2. Check the fresh PVE host and SSH
+
+Keep the original SSD and backup sources intact. Confirm the old PVE and Rotom cannot return with conflicting identities. Complete the [replacement-host checks](#check-the-replacement-host-before-launching), then check SSH from the physical root console.
+
+**Read-only**
+
+```bash
+systemctl is-active ssh.service
+systemctl is-enabled ssh.service
+systemctl is-active ssh.socket
+systemctl is-enabled ssh.socket
+ss -ltnp '( sport = :22 )'
+```
+
+If the installed service is merely inactive or disabled, `ssh.socket` is inactive and disabled, and there is no unexpected listener, start SSH on the trusted management network. If SSH is already active and enabled and those checks pass, go to verification. Stop on a missing, masked, or failed service, socket activation, or an unexpected listener. [Fresh-install SSH procedure](#check-or-enable-ssh-on-the-fresh-pve-install).
+
+**PVE — Jared executes**
+
+```bash
+systemctl enable --now ssh.service
+```
+
+Recheck that `ssh.service` is active and enabled. Verify the configuration and listener.
+
+**Read-only**
+
+```bash
+/usr/sbin/sshd -t
+ss -ltnp '( sport = :22 )'
+```
+
+### 3. Launch Online or USB Recovery
+
+**Online.** With internet and private Bitwarden access, run the complete checksum-pinned command from the saved [ONLINE-COMMAND.txt](../internals/tooling/pve-recovery/ONLINE-COMMAND.txt) at the root console. Follow the [online source checks](#online-recovery-preferred). For NAS Restic, confirm no repository writer can run before typing `NO-BACKUP-WRITERS`. **At the prompt**, type `RUN-BOOTSTRAP` after the source and bundle checks pass and the original systems are confirmed offline.
+
+**USB.** Follow the [USB mount checks](#usb-recovery-fallback) to identify the exact partition, mount it read-only, and verify the bundle. Replace `EXACT-USB-MOUNT` in both paths below with your verified mount directory name under `/media`.
+
+**PVE — Jared executes**
+
+```bash
+bash /media/EXACT-USB-MOUNT/pve-recovery/pve-bootstrap /media/EXACT-USB-MOUNT/pve-recovery
+```
+
+Use the manual procedure if neither route is available. Stop before confirming if an old bundle shows `START-AND-ACTIVATE`.
+
+### 4. Restore the PVE accounts and test SSH
+
+Check the hostname and addresses displayed by the bootstrap. **At the prompt**, type `REBUILD` only on the verified empty replacement host. Enter missing passwords privately. Review the [account and rollback checks](#rebuild-pve-accounts).
+
+At the PVE shell, use these checks from an approved session while the bootstrap waits.
+
+**Read-only**
+
+```bash
+stat -c '%U:%G %a %n' /home/ai/rollback
+ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+```
+
+Expect `ai:ai 700 /home/ai/rollback` for a real directory. Compare the restored fingerprint against the trusted pre-incident record. Test Jared, Fran, `ai`, and intended root access from separate trusted clients. **At the prompt**, type `SSH-VERIFIED` after all four logins pass. Stop if a login fails or the fingerprint differs. [SSH verification and rollback](#verify-recovery-ssh).
+
+### 5. Restore Rotom with its network disconnected
+
+**At the prompts**, enter `NAS` or `LOCAL` for the [VM archive source](#choose-the-vm-archive-source). For NAS, enter `ADD-STORAGE` only if requested and the storage definition matches, then enter the exact listed volume ID. For LOCAL, enter the full archive path on the verified read-only data drive. Confirm the archive timestamp and destination capacity before typing `RESTORE`. [Archive and destination checks](#select-the-archive-and-destination-confirm-restore).
+
+From an approved PVE shell while the bootstrap waits, check the restored VM.
+
+**Read-only**
+
+```bash
+qm status 100
+qm config 100
+```
+
+Expect `status: stopped`, `onboot: 0`, and `link_down=1` on its NIC. [Review the stopped VM and staged host files](#review-the-stopped-vm-and-staged-host-files). If a check fails, preserve partial state for inspection.
+
+### 6. Start Rotom after the isolation checks
+
+Complete the [isolation and activation gate](PVE-and-Rotom-Total-Loss-Recovery.md#isolation-and-activation-gate) through Phase 15 and confirm production identity reuse is approved. Defer startup if any check still needs isolated inspection. **At the prompt**, type `START-ROTOM` only after those checks pass. This reconnects VM 100 to the production network, enables autostart, and starts it. [Startup checks](#start-restored-rotom).
+
+### 7. Check services, then decide whether to enable schedules
+
+From a separate trusted client, complete the [Phase 17 guest and application checks](PVE-and-Rotom-Total-Loss-Recovery.md#phase-17---validate-databases-applications-proxying-dns-and-tls). From the recovered **Rotom shell as `ai`**, test the existing verified PVE alias.
+
+**Read-only**
+
+```bash
+ssh -o BatchMode=yes -o StrictHostKeyChecking=yes ai-pve 'id -un && hostname -s'
+```
+
+Expect `ai` and the verified PVE hostname, `pve`. Recheck the NAS and confirm the original hosts are still offline. **At the PVE prompt**, type `ENABLE-SCHEDULES` separately after the service and SSH checks pass and you are ready for jobs to run, or press Enter to defer. Persistent timers can run immediately. [Schedule checks](#enable-reviewed-schedules).
+
+After service verification, use `SETUP-ZSH` or `DOWNLOAD-ZSH` at the optional shell setup prompt, or press Enter to skip. [Finish recovery](#finish-recovery) with Phase 19 acceptance and the applicable Phase 20 fresh-backup checks.
 
 ## Scope and rehearsal status
 
@@ -153,6 +243,8 @@ Launch only after those checks. Both routes now follow the same prompts. Stop be
 ```bash
 bash /media/EXACT-USB-MOUNT/pve-recovery/pve-bootstrap /media/EXACT-USB-MOUNT/pve-recovery
 ```
+
+<a id="rebuild-pve-accounts"></a>
 
 ### REBUILD — create accounts and restore SSH identity
 
