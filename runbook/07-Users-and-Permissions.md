@@ -40,7 +40,7 @@
 
 ## Enable SSH on a fresh PVE install
 
-Jared performs this procedure as root at the physical console of a verified standalone replacement PVE 9.2 host. Confirm the original PVE and Rotom cannot return with conflicting identities and limit SSH reachability to the trusted management network. Record the previous unit state before changing it. The procedure brings up the installed SSH daemon using the existing configuration. Restore keys and test client access separately at the [bootstrap SSH checkpoint](../guide/PVE-Recovery-Online-and-USB-Methods.md#verify-recovery-ssh).
+Jared signs in as `root` at the physical console of the verified standalone replacement PVE 9.2 host, using the password set during installation. The bootstrap creates or verifies `jared`, `fran`, and `ai` later, at `REBUILD`. Confirm the original PVE and Rotom cannot return with conflicting identities and limit SSH reachability to the trusted management network. Record the previous unit state before changing it. The procedure brings up the installed SSH daemon using the existing configuration. Restore keys and test client access separately at the [bootstrap SSH checkpoint](../guide/PVE-Recovery-Online-and-USB-Methods.md#verify-recovery-ssh).
 
 **Read-only**
 

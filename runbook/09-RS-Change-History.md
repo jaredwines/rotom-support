@@ -4,6 +4,12 @@
 
 ## Change History
 
+## 2026-12-27 — Clarify the login for fresh PVE SSH setup
+
+- **Files changed:** `guide/PVE-Recovery-Online-and-USB-Methods.md`, `internals/tooling/pve-recovery/START-HERE.txt`, runbook 07, and this history.
+- **Documentation only:** Specify that Jared signs in locally as `root` at the physical console with the installer password before enabling SSH. The bootstrap creates or verifies the named accounts later, at `REBUILD`.
+- **Cross-repository impact:** Reviewed CRIF at `ebf14f8b93177b7819b6df5851d2333f93571112` against RS baseline `422a78e5182741efb63e52f2dc31bac4249e12c7`. The clarification leaves external paths and behavior compatible. No downstream repository needs changes.
+
 ## 2026-12-27 — Put commands beside the PVE quick-start steps
 
 - **Files changed:** `guide/PVE-Recovery-Online-and-USB-Methods.md` and this history.

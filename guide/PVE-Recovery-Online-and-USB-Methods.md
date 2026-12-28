@@ -8,7 +8,9 @@
 
 ## Recover PVE step by step
 
-Jared runs recovery from the physical root console on the replacement PVE host. Keep it open. Run the code blocks in the shell on the machine named above them. When a step says **At the prompt**, type that word into the running bootstrap. If a command fails or the bootstrap prints `STOP`, leave the next confirmation unanswered and inspect the failure.
+At the replacement PVE host, sign in at the physical console as `root` with the password set during installation. Jared uses this local session to enable SSH and launch recovery. The bootstrap creates or verifies `jared`, `fran`, and `ai` later, at `REBUILD`. Keep the console open.
+
+Run the code blocks in the shell on the machine named above them. When a step says **At the prompt**, type that word into the running bootstrap. If a command fails or the bootstrap prints `STOP`, leave the next confirmation unanswered and inspect the failure.
 
 ### 1. Gather the recovery materials
 
@@ -16,7 +18,7 @@ Before an outage, save the [offline checklist](../internals/tooling/pve-recovery
 
 ### 2. Check the fresh PVE host and SSH
 
-Keep the original SSD and backup sources intact. Confirm the old PVE and Rotom cannot return with conflicting identities. Complete the [replacement-host checks](#check-the-replacement-host-before-launching), then check SSH from the physical root console.
+Keep the original SSD and backup sources intact. Confirm the old PVE and Rotom cannot return with conflicting identities. Complete the [replacement-host checks](#check-the-replacement-host-before-launching), then run the SSH checks and enablement below as `root` at the physical console.
 
 **Read-only**
 
@@ -191,7 +193,7 @@ Keep the physical root console open all the way through recovery. If a command f
 
 ### Check or enable SSH on the fresh PVE install
 
-On the physical root console, check whether `ssh.service` is active and enabled. Run the service command only on the verified replacement host on the trusted management network. Use the [SSH runbook procedure](../runbook/07-Users-and-Permissions.md#enable-ssh-on-a-fresh-pve-install) for the preflight, troubleshooting, and rollback.
+Sign in locally as `root` at the physical console with the password set during the PVE install, then check whether `ssh.service` is active and enabled. The bootstrap creates or verifies `jared`, `fran`, and `ai` later, at `REBUILD`. Run the service command only on the verified replacement host on the trusted management network. Use the [SSH runbook procedure](../runbook/07-Users-and-Permissions.md#enable-ssh-on-a-fresh-pve-install) for the preflight, troubleshooting, and rollback.
 
 **PVE — Jared executes**
 

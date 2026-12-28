@@ -32,7 +32,10 @@ is down. A full rehearsal on replacement hardware remains outstanding.
     disk, host identity, bridge, or required NAS source differs.
 
 [ ] Check or enable SSH on the fresh PVE install
-    Do: At the root console on the trusted management network, run:
+    Do: Sign in at the physical console as root with the password set
+    during the PVE install. The bootstrap creates or verifies jared,
+    fran, and ai later, at REBUILD. From this local root session on the
+    trusted management network, run:
 
       systemctl is-active ssh.service
       systemctl is-enabled ssh.service
