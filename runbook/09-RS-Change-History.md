@@ -4,6 +4,12 @@
 
 ## Change History
 
+## 2026-12-27 — Use the authorized-operator label in total-loss recovery
+
+- **Files changed:** `guide/PVE-and-Rotom-Total-Loss-Recovery.md` and this history.
+- **Documentation only:** Use **PVE — authorized operator** for PVE commands and phase controls in the total-loss guide. The AI coordination prompt hands those steps to an authorized human. Keep the Jared-only backup actions, the limited replacement-bootstrap exception, and the Phase 18–20 approval gates.
+- **Cross-repository impact:** Reviewed CRIF at `ebf14f8b93177b7819b6df5851d2333f93571112` against RS baseline `c04a8b7fd9c8c8cc9d8c6bc8450269ba8430163e`. The documentation change preserves recovery interfaces and approval rules. No downstream repository needs changes.
+
 ## 2026-12-27 — Label PVE recovery commands by operator role
 
 - **Files changed:** The Online and USB PVE recovery guide and checklist, runbooks 00 and 07, the guide and numbered-runbook checks, and this history.
