@@ -4,6 +4,15 @@
 
 ## Change History
 
+## 2026-12-27 — Add NAS AI and root Bash terminal titles
+
+- **Files changed:** `runbook/07-Users-and-Permissions.md` and this history.
+- **Status:** **Implemented** on NAS.
+- **Changes:** Added interactive `xterm`/`rxvt` Bash title handling for NAS `ai` and `root`, matching the existing account title behavior for `jared` and `fran`. NAS `ai` now has `.profile` and `.bashrc`; the existing root `.bashrc` was backed up with metadata preserved before the title block was appended. No account shell, SSH policy, package, or firmware setting changed.
+- **Verified:** Strict `ai-gateway` and `ai-nas` sessions with sudo inspected all four accounts on both hosts. Fresh interactive Bash startup checks with `TERM=xterm-256color` found title-setting code for `root`, `jared`, `fran`, and `ai` on both. NAS target file ownership and modes were verified. The root backup matched the pre-change `.bashrc` SHA-256. The NAS root/home layer is ext4-backed overlay storage; no reboot or firmware update was performed, so firmware-update persistence remains unverified. NAS `/etc/version` was absent, so the current firmware version could not be established.
+- **Cross-repository impact:** Reviewed CRIF workflow and relationships at `ebf14f8b93177b7819b6df5851d2333f93571112` against the RS baseline `6da45ccd1be823034522ac51729c1118295eca60`. This changes only appliance Bash startup behavior and its RS record; no downstream consumer interface or deployment/routing contract changed. No other repository was modified.
+- **Outstanding:** Recheck appliance-local shell settings after a NAS reboot or firmware update. The visible Windows Terminal tab label may still be overridden by client settings.
+
 ## 2026-12-27 — Add terminal titles to PVE recovery
 
 - **Files changed:** `guide/PVE-Recovery-Online-and-USB-Methods.md`, `internals/tooling/pve-recovery/ONLINE-COMMAND.txt`, `internals/tooling/pve-recovery/README.md`, `internals/tooling/pve-recovery/START-HERE.txt`, `internals/tooling/pve-recovery/online-recovery-launcher.sh`, `internals/tooling/pve-recovery/setup-zsh.py`, `internals/tooling/pve-recovery/tests/README.md`, `internals/tooling/pve-recovery/tests/test-zsh-setup.py`, `runbook/07-Users-and-Permissions.md`, and this history.

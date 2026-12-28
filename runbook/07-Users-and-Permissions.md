@@ -6,7 +6,7 @@
 **Document role:** Canonical source for Linux accounts, UID/GID identities, groups, privileges, ACLs, and access policy
 **Hosts:** PVE hypervisor `pve`, Debian VM `rotom`, Cloud Gateway Ultra, and UNAS 2
 **Baseline verified:** Current state reconciled through 2026-10-15; SSH client and access evidence updated through 2026-10-24; Command Center exception verified 2026-10-24; Sambee ownership boundary verified 2026-11-09; see outstanding items for remaining verification
-**Documentation updated:** 2026-12-24 — Record the four-host account rename and SSH recovery-copy migration
+**Documentation updated:** 2026-12-27 — Record Gateway and NAS Bash terminal-title settings
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `02-Docker-Services.md`, `04-NAS-and-Storage.md`, `06-Maintenance-and-Automation.md`  
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
 **Maintenance rules:** [00 — RS maintenance contract](00-Rotom-Change-Log.md#current-documentation-maintenance-rules)
@@ -199,6 +199,8 @@ The NAS reset and reconstruction changed the access baseline: `former-ai` UID/GI
 **Four-host account update, verified 2026-12-24:** Rotom, Gateway, NAS, and PVE now use account `ai` with their prior UID/GID, home contents, shell, and intended groups preserved. Rotom and PVE retain `/usr/bin/zsh`; Gateway and NAS retain `/bin/bash`. Their current shell settings are described below; dated observations retain the name that was active at the time.
 
 **Terminal tab title, verified 2026-12-27:** The Zsh profiles for `root`, `jared`, `fran`, and `ai` on Rotom and PVE each register a `precmd` hook that emits the terminal title as `username@short-host`. All eight profiles passed `zsh -n`; ownership and modes remained intact. PVE recovery now generates the same hook for all four PVE administrator accounts and verifies its registration in the interactive startup check. The title escape sequence was not tested in a fresh replacement-PVE recovery session.
+
+**Gateway and NAS Bash terminal titles, verified 2026-12-27:** `jared` and `fran` on both appliances use `.bashrc` prompt settings that emit an OSC title with `username@host: working-directory` when `TERM` begins with `xterm` or `rxvt`. Gateway `ai` uses the same setting; Gateway `root` sets `username@short-host` through `PROMPT_COMMAND`. NAS `ai` now has a `.profile` that sources a new `.bashrc` with the same interactive title setting, and NAS `root`'s `.bashrc` now has that setting. Fresh interactive Bash startup checks with `TERM=xterm-256color` found title-setting code for all four accounts on both hosts. The NAS root `.bashrc` was backed up with metadata preserved before editing. NAS root and home use the ext4-backed overlay at `/mnt/.rwfs`; no reboot or firmware update was performed, and firmware-update persistence remains unverified. `/etc/version` was absent, so the current NAS firmware version remains unestablished. A Windows Terminal profile can still set or override its visible tab label.
 
 ### Rotom PATH history and current rename repair
 
