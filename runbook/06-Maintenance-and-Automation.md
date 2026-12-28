@@ -22,7 +22,7 @@
 - Treat retired automation and preserved historical evidence as context, not as active scheduling or execution instructions. Review **Outstanding / Needs Verification** before relying on an unverified behavior.
 - AI assistants must leave all Restic and VM backups and their settings alone. Preserve the [Backup Preservation Rule](05-Backup-and-Restore.md#backup-preservation-rule), existing schedules, and the action-point safeguards below.
 
-**Replacement PVE exception:** Jared's operator-run [PVE Recovery bootstrap](../guide/PVE-Recovery-Online-and-USB-Methods.md#run-the-recovery-bootstrap-at-the-replacement-pve-console) may start reviewed PVE status services and the supported CPU governor after Rotom starts. The backup and maintenance schedules require Jared to verify Rotom services and separately enter `ENABLE-SCHEDULES`. Persistent Restic and weekly maintenance timers can run immediately. This does not permit AI to change live production backup jobs; see [document 05](05-Backup-and-Restore.md#backup-preservation-rule).
+**Replacement PVE exception:** The operator-run [PVE Recovery bootstrap](../guide/PVE-Recovery-Online-and-USB-Methods.md#run-the-recovery-bootstrap-at-the-replacement-pve-console) may start reviewed PVE status services and the supported CPU governor after Rotom starts. The backup and maintenance schedules require the authorized operator to verify Rotom services and separately enter `ENABLE-SCHEDULES`. Persistent Restic and weekly maintenance timers can run immediately. This does not permit AI to change live production backup jobs; see [document 05](05-Backup-and-Restore.md#backup-preservation-rule).
 
 ## Start by Task or Symptom
 

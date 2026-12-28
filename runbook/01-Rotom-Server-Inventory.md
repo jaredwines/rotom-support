@@ -37,7 +37,7 @@ Choose the row that best matches the work. In the destination, read the current-
 | NAS path, NFS mount, or storage dependency unavailable | [04 — configured NAS-mount diagnosis and recovery](04-NAS-and-Storage.md#diagnose-and-recover-a-configured-nas-mount) |
 | RomM browser upload, ROM-library write boundary, or metadata-provider health | [02 — RomM upload and metadata-provider contract](02-Docker-Services.md#romm-upload-and-metadata-provider-contract) |
 | Failed scheduled backup timer or service | Read the [05 — Backup Preservation Rule](05-Backup-and-Restore.md#backup-preservation-rule), then use [06 — failed timer diagnosis](06-Maintenance-and-Automation.md#investigate-a-failed-timer-or-automation) |
-| Select backup recovery evidence or plan Jared-executed backup work | [05 — backup and restore task router](05-Backup-and-Restore.md#start-by-task-or-symptom) |
+| Select backup recovery evidence or plan backup work for an authorized operator | [05 — backup and restore task router](05-Backup-and-Restore.md#start-by-task-or-symptom) |
 | Store or restore an approved nonsecret local change rollback copy | [05 — local change rollback bundles](05-Backup-and-Restore.md#local-change-rollback-bundles) |
 | Prepare or use PVE Recovery by USB or online | [05 — backup and restore task router](05-Backup-and-Restore.md#start-by-task-or-symptom); [Recover PVE step by step](../guide/PVE-Recovery-Online-and-USB-Methods.md#recover-pve-step-by-step); [07 — PVE SSH recovery boundary](07-Users-and-Permissions.md#personal-ssh-file-recovery) |
 | Start the SSH service on a fresh replacement PVE host | [07 — Enable SSH on a fresh PVE install](07-Users-and-Permissions.md#enable-ssh-on-a-fresh-pve-install) |

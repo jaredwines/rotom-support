@@ -4,6 +4,12 @@
 
 ## Change History
 
+## 2026-12-27 — Assign backup execution to an authorized operator
+
+- **Files changed:** Runbooks 01, 05, 06 and this history, and the total-loss recovery guide.
+- **Documentation only:** Supersedes the Jared-only executor wording for backup work. Manual backup, repository, reconstruction, and schedule actions require a human authorized for the specific action. Preserve the AI restrictions, surviving schedules, Phase 18–20 gates, and the limited replacement-bootstrap path that requires service verification and a separate `ENABLE-SCHEDULES` confirmation.
+- **Cross-repository impact:** Reviewed CRIF at `ebf14f8b93177b7819b6df5851d2333f93571112` against RS baseline `45c89f658d854758eccad36178d4876c5f940a95`. The executor policy is documented in RS. Deployment and recovery interfaces remain compatible.
+
 ## 2026-12-27 — Audit PVE operator labels across Rotom Support
 
 - **Files changed:** Runbooks 00 and 05 and this history.

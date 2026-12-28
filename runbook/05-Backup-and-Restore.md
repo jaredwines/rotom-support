@@ -13,11 +13,13 @@
 
 ## Backup Preservation Rule
 
+Manual backup execution, repository changes, backup-system reconstruction, and backup job or schedule changes require a human operator authorized for the specific action. Follow the applicable procedure, approval gates, and credential boundaries.
+
 AI agents must leave all Rotom and PVE Restic and VM backups and their settings alone. Never delete, edit, overwrite, move, forget, prune, or otherwise alter backups; change backup settings, retention, or schedules; or enable, disable, start, or stop backup jobs. There are no standing AI exceptions. A narrowly scoped one-time exception is recorded below; all other restrictions remain in force. Read-only inspection and isolated restores that leave the backup source unchanged are allowed.
 
 **One-time AI exception, 2026-12-27:** Jared authorized updating the existing PVE Restic worker's source scope to include PVE's validated `/home/ai/rollback/` tree. This permitted the worker source change and its deployment only. It did not authorize manually launching the production worker, changing the repository, snapshots, credentials, retention, schedule or job state, or changing Rotom Restic. The first scheduled snapshot after deployment remains pending verification.
 
-**Limited operator-run exception, 2026-12-20:** Jared authorized the candidate [PVE recovery bootstrap](../guide/PVE-Recovery-Online-and-USB-Methods.md#run-the-recovery-bootstrap-at-the-replacement-pve-console) to reconstruct and activate the reviewed replacement PVE Restic and VM backup schedules after Jared verifies Rotom services and separately enters `ENABLE-SCHEDULES`, before the ordinary Phase 20 gate. Jared executes and reviews it; persistent timers may run immediately and retention may prune backups. This does not authorize AI to operate or change production backup jobs, repositories, credentials, or settings. Isolated synthetic fixtures may exercise the script without production sources.
+**Limited operator-run exception, 2026-12-20:** Jared authorized the candidate [PVE recovery bootstrap](../guide/PVE-Recovery-Online-and-USB-Methods.md#run-the-recovery-bootstrap-at-the-replacement-pve-console) to reconstruct and activate the reviewed replacement PVE Restic and VM backup schedules before the ordinary Phase 20 gate. The authorized operator verifies Rotom services, reviews the schedules, and separately enters `ENABLE-SCHEDULES`; persistent timers may run immediately and retention may prune backups. This does not authorize AI to operate or change production backup jobs, repositories, credentials, or settings. Isolated synthetic fixtures may exercise the script without production sources.
 
 Existing scheduled jobs must keep running as configured to provide current backups. Their retention settings can automatically prune older backups: Rotom Restic runs `forget --prune`, PVE Restic applies repository retention, and the Proxmox VM job has retention configured. AI agents must not manually launch, stop, or change these jobs. Report schedule or retention concerns to Jared; do not change the backup system.
 
@@ -46,7 +48,7 @@ This local path does not change VM, NAS, or USB backup scope, jobs, retention, o
 
 During `REBUILD`, the guarded bootstrap creates `/home/ai/rollback/` as UID:GID `1002:1002`, mode `0700`, if it is absent. Before changing accounts or SSH files, it rejects an existing symlink, non-directory, or directory with unexpected owner or mode. After account reconstruction it verifies the result and does not change contents of a correct existing directory. A focused synthetic test covers create, preserve, wrong owner/mode, non-directory and symlink cases. Bootstrap creates the root only; it does not restore bundles or manage the PVE Restic scope described below.
 
-**Host status, checked 2026-12-27:** Rotom's `/home/ai/rollback/` remains `ai:ai` mode `0700` and contains the existing updater copy `rotom-support-sync.before-transaction-copy-cleanup-20261227` as `ai:ai` mode `0600`; it is outside PVE's Restic scope. PVE's rollback root was empty before this change. Before modifying the worker, its exact root-owned mode-`0700` copy was saved in `/home/ai/rollback/2026-12-27-pve-restic-rollback-scope/`, owned by `ai:ai`; `SHA256SUMS` passed and the manifest records the original worker hash and restore metadata. The worker source now validates that the rollback tree is a real AI-owned directory tree containing only AI-owned directories at `0700` and regular files at `0600`, stages it with metadata preserved at `/var/backups/pve-restic-recovery/files/home/ai/rollback`, and fails before repository backup/retention if validation fails. The installed PVE worker matches the tracked RS source by SHA-256 and remains `root:root 0700`; `bash -n` and isolated synthetic validation, staging, Restic backup, and restore checks passed. The service was inactive and timer active at verification; the next scheduled run is 2026-12-28 04:00 PST. No production Restic job ran after the worker change, so no current snapshot yet proves the new scope; verify the first scheduled run and restore the selected rollback bundle into an isolated temporary path before relying on this protection. The repository, existing snapshots, credentials, retention, and schedule were not changed. The USB remains unprepared and was not changed; the recovery bootstrap does not restore these bundles. This is the only one-time exception to PVE's otherwise **PVE — Jared executes** boundary in this task.
+**Host status, checked 2026-12-27:** Rotom's `/home/ai/rollback/` remains `ai:ai` mode `0700` and contains the existing updater copy `rotom-support-sync.before-transaction-copy-cleanup-20261227` as `ai:ai` mode `0600`; it is outside PVE's Restic scope. PVE's rollback root was empty before this change. Before modifying the worker, its exact root-owned mode-`0700` copy was saved in `/home/ai/rollback/2026-12-27-pve-restic-rollback-scope/`, owned by `ai:ai`; `SHA256SUMS` passed and the manifest records the original worker hash and restore metadata. The worker source now validates that the rollback tree is a real AI-owned directory tree containing only AI-owned directories at `0700` and regular files at `0600`, stages it with metadata preserved at `/var/backups/pve-restic-recovery/files/home/ai/rollback`, and fails before repository backup/retention if validation fails. The installed PVE worker matches the tracked RS source by SHA-256 and remains `root:root 0700`; `bash -n` and isolated synthetic validation, staging, Restic backup, and restore checks passed. The service was inactive and timer active at verification; the next scheduled run is 2026-12-28 04:00 PST. No production Restic job ran after the worker change, so no current snapshot yet proves the new scope; verify the first scheduled run and restore the selected rollback bundle into an isolated temporary path before relying on this protection. The repository, existing snapshots, credentials, retention, and schedule were not changed. The USB remains unprepared and was not changed; the recovery bootstrap does not restore these bundles. This is the only one-time exception to the human-operator requirement for PVE backup changes in this task.
 
 ## Navigation and Authority
 
@@ -61,13 +63,13 @@ During `REBUILD`, the guarded bootstrap creates `/home/ai/rollback/` as UID:GID 
 
 | Task | Procedure |
 |---|---|
-| Inspect Rotom Restic status or prepare a manual run for Jared | [Run and Verify Rotom Restic Backup](#run-and-verify-rotom-restic-backup); AI inspection only, manual execution by Jared |
+| Inspect Rotom Restic status or prepare a manual run for the authorized operator | [Run and Verify Rotom Restic Backup](#run-and-verify-rotom-restic-backup); AI inspection only, manual execution by the authorized operator |
 | Prove a complete Rotom Restic snapshot can be restored and its databases opened | [Rehearse a Complete Rotom Restic Restore in Isolation](#rehearse-a-complete-rotom-restic-restore-in-isolation) |
 | Plan or verify recovery of everything hosted at `secrets.rotom.casa` | [Complete Infisical Recovery Plan](#complete-infisical-recovery-plan) |
 | Investigate a failed scheduled backup | Perform the runbook preflight, then inspect the owning timer/service in [document 06](06-Maintenance-and-Automation.md#investigate-a-failed-timer-or-automation) |
 | Verify repository structure or full pack readability | [Repository Assurance Procedure Status](#repository-assurance-procedure-status); the current bounded procedure remains **Needs Verification** |
 | Restore data | Select a known recovery point and restore to an isolated restricted staging location before planning live replacement |
-| PVE Restic or Rotom VM VZDump work | Use the PVE sections in this document; all PVE actions are **PVE — Jared executes** |
+| PVE Restic or Rotom VM VZDump work | Use the PVE sections in this document. **PVE — authorized operator** applies to backup actions. |
 | Rebuild from blank replacement hardware | Use the supplementary [PVE and Rotom Total-Loss Recovery guide](../guide/PVE-and-Rotom-Total-Loss-Recovery.md#emergency-recovery-path) |
 | Prepare or use PVE Recovery online or by USB | [PVE Recovery start path](../guide/PVE-Recovery-Online-and-USB-Methods.md#start-here); synthetic bootstrap rehearsal and separate real archive/SSH checks; neither current Online nor USB flow has completed a full first run on replacement hardware; PVE operator executes |
 | Coordinate blank-hardware recovery with AI | Use the guide's optional [AI-Assisted Recovery Bootstrap](../guide/PVE-and-Rotom-Total-Loss-Recovery.md#ai-assisted-recovery-bootstrap); AI does not replace RS, credentials, human approval, or the manual fallback |
@@ -93,7 +95,7 @@ During `REBUILD`, the guarded bootstrap creates `/home/ai/rollback/` as UID:GID 
 1. **Preserve and choose sources.** Fence the old host or prove it cannot return; record the incident, surviving systems, exact repository/snapshot identity, expected data-loss window, and whether compromise is suspected. Preserve original backups and surviving vault state. A compromised identity needs its owning revocation/rotation procedure; do not revive it blindly from an older snapshot. If no suitable surviving source or required bootstrap credential exists, stop and record the unavailable contents.
 2. **Restore infrastructure before exposing Infisical.** If PVE/Rotom are lost but the NAS survives, follow the [PVE and Rotom Total-Loss Recovery guide](../guide/PVE-and-Rotom-Total-Loss-Recovery.md#emergency-recovery-path) through its source, isolation, consistency, and activation gates. Stage only the selected Infisical paths and protected inputs under the [Restore Procedure](#restore-procedure), reconcile VM/Restic timestamps, and keep production DNS, Caddy route, listeners, jobs, and external integrations inactive until the recovered instance is verified. If the NAS is also lost, use only a verified independent recovery source; without one, the original vault contents cannot be recovered from Rotom Restic.
 3. **Verify the whole restored vault before promotion.** Repeat database and application checks, authenticated human sign-in and MFA, machine identity access, project/environment/folder/secret inventory, exact retrieval across all required scopes and history, and positive and negative access checks. Compare with the pre-loss metadata register and an approved surviving source; label any post-snapshot changes as an explicit loss window. Test the `secrets.rotom.casa` TLS route only after the isolated instance passes and production identity reuse is approved. Preserve the previous target and rollback source until the replacement is accepted.
-4. **Close with evidence, not an assumption.** Record the snapshot and restored component versions, sanitized completeness matrix, access results, missing or irrecoverable items, and operator acceptance. Update RS from verified state. Replenish approved independent recovery material only through its custodian. Fresh backup creation and any backup-system reconstruction remain Jared-executed under this document's preservation boundary.
+4. **Close with evidence, not an assumption.** Record the snapshot and restored component versions, sanitized completeness matrix, access results, missing or irrecoverable items, and operator acceptance. Update RS from verified state. Replenish approved independent recovery material only through its custodian. Fresh backup creation and backup-system reconstruction require an authorized operator under this document’s preservation rule.
 
 **Current readiness gaps:** A complete live inventory of every Infisical organization, project, scope, identity, version, and integration has not been captured. The 2026-12-14 read-only personal-project audit found 104 accessible names, but the two Blastoise `UNASSIGNED_ID_ED25519_ROTOM_WINDOWS_{PRIVATE,PUBLIC}` values were not valid Base64 file copies; four of 54 Rotom/Gateway/NAS file copies differed from their live sources. These are contents-quality findings, not evidence that the vault database is corrupt or authorization to remove entries. A post-expansion recovery point, independent bootstrap retrieval, restored-instance authenticated lookup, and independent whole-site source remain unverified. Do not mark this plan or full vault recovery as tested until its gates pass.
 
@@ -105,7 +107,7 @@ The existing scheduled Rotom Restic job continues to run under its configured po
 
 ### 2. Use this runbook when
 
-- Jared needs the documented manual Rotom host backup instructions; AI must not execute them;
+- the authorized operator needs the documented manual Rotom host backup instructions; AI must not execute them;
 - the scheduled Rotom Restic Backup must be verified;
 - the backup timer or service reports failure;
 - a backup must be checked before maintenance.
@@ -189,7 +191,7 @@ Expected result is an enabled/active timer, inactive oneshot service between run
 
 ### 6. Stop conditions
 
-Jared must stop before a manual backup if any condition below applies. AI uses these checks only for inspection and must not start a backup even when they pass:
+The authorized operator must stop before a manual backup if any condition below applies. AI uses these checks only for inspection and must not start a backup even when they pass:
 
 - another Restic process or `rotom-restic-backup.service` is active;
 - the mount is absent, read-only, or from an unexpected source;
@@ -204,7 +206,7 @@ Do not use `restic unlock`, `repair`, `forget`, `prune`, or repository-file dele
 
 ### 7. Procedure
 
-**Jared executes this entire subsection. AI agents may explain it and inspect the result, but must not run either launch method, even with operator approval.** The canonical interactive launcher executes the protected worker through `sudo`.
+**The authorized operator executes this entire subsection. AI agents may explain it and inspect the result, but must not run either launch method, even with operator approval.** The canonical interactive launcher executes the protected worker through `sudo`.
 
 **Changes Rotom and protected storage/repository state**
 
@@ -257,7 +259,7 @@ A completed backup is not rolled back. AI agents must not delete or alter any sn
 
 If a run fails before committing a snapshot, source data should remain unchanged. Preserve the error and inspect the repository using supported Restic commands. Do not manually delete files from `data`, `index`, `keys`, `snapshots`, `locks`, or `config`.
 
-If Restic reports a stale lock, first prove that no Restic process and no backup service is active. `restic unlock` changes repository metadata. AI must stop after read-only diagnosis and report the condition to Jared; operator approval does not permit AI to unlock or repair the repository. Any Jared-executed recovery requires a separately reviewed exact-target procedure. Never remove a lock file manually.
+If Restic reports a stale lock, first prove that no Restic process and no backup service is active. `restic unlock` changes repository metadata. AI must stop after read-only diagnosis and report the condition to Jared; operator approval does not permit AI to unlock or repair the repository. Repository recovery by an authorized operator requires a separately reviewed exact-target procedure. Never remove a lock file manually.
 
 ### 10. Troubleshooting branches
 
@@ -613,7 +615,7 @@ AI agents may inspect the PVE Restic repository read-only, but must not alter th
 
 Before rebuilding the staging directory, the worker checks `/home/ai/rollback/` is a non-symlink directory owned by `ai` at mode `0700`. Its descendants must be `ai`-owned regular files at mode `0600` or directories at mode `0700`; links and other file types stop the run. `cp -a` preserves the validated tree in staging. To recover a rollback bundle, restore a selected Restic snapshot into a private temporary directory, verify that bundle's `SHA256SUMS` and `manifest.txt`, and restore only the exact recorded pre-change files with their recorded metadata. Do not recursively overlay the restored rollback tree onto a live host. The USB/Online Recovery bootstrap does not restore these bundles.
 
-The worker checks the exact NFS source before opening the repository. After the NFSv4.1 cutover, update the expected source when restoring the worker alongside the mount configuration. This one-time scope exception did not change the worker schedule or run the production job. Verify the first scheduled snapshot before relying on the new scope. Other PVE changes remain **PVE — Jared executes**.
+The worker checks the exact NFS source before opening the repository. After the NFSv4.1 cutover, update the expected source when restoring the worker alongside the mount configuration. This one-time scope exception did not change the worker schedule or run the production job. Verify the first scheduled snapshot before relying on the new scope. Other PVE backup changes follow the [Backup Preservation Rule](#backup-preservation-rule).
 
 <a id="4-rotom-vm-backup"></a>
 
@@ -662,7 +664,7 @@ The former Game Servers, Smart Home, and Hosted Websites NAS shares were retired
 - Detailed transcripts for the older owner-confirmed Restic full-data-read, VMA/disposable-restore, and Libraries NAS restore exercises were not supplied. The fresh 2026-12-08 guest Restic restore is recorded below.
 - Cloud and Libraries daily schedules and 128-snapshot count limits were observed on 2026-12-08. Revalidate the current policy and selected recovery point before incident reliance; full NAS payload and application/database consistency remain untested by the small-file check.
 - The October 15 root-only pre-change NAS-recovery helper and matching shared-bridge archives were not found on the guest root filesystem in the December 9 read-only audit. Do not treat their historical creation records as current recovery sources. External media and older backup snapshots were not searched; verify the exact source and recovery point before an incident restore.
-- AI must not alter Restic/VM backup credentials, repositories, settings, schedules, retention, or job state. Any necessary backup-system intervention is for Jared; a separate authorization does not waive the AI prohibition. NAS snapshot administration and live application-data promotion retain their own reviewed operator boundaries.
+- AI must not alter Restic/VM backup credentials, repositories, settings, schedules, retention, or job state. Any necessary backup-system intervention requires an authorized operator; a separate authorization does not waive the AI prohibition. NAS snapshot administration and live application-data promotion retain their own reviewed operator boundaries.
 
 <a id="6-recovery-critical-historical-evidence"></a>
 

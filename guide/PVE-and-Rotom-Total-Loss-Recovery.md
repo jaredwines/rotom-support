@@ -11,7 +11,7 @@
 
 This supplementary RS guide provides **total-loss recovery orchestration** without becoming a canonical operational fact owner. Runbook document 05 retains ownership of backup architecture, preservation policy, retention, assurance levels, routine checks, and ordinary restores; document 06 owns timer/job schedules and activation; the other numbered runbook documents retain their existing subject ownership. Commands in this guide are examples only where their syntax and current Rotom context were verified. Every selected snapshot, archive, device, interface, storage target, and recovery point must still be recorded and checked at incident time. The complete tracked RS remains the offline recovery packet: the recorded inputs here support orientation and must be reconciled with their current numbered owners.
 
-**Backup boundary:** AI must not alter Restic/VM backups or their settings, retention, schedules, credentials, or job state, and must not launch, stop, enable, or disable backup jobs. There is no AI authorization exception. Jared separately authorized his operator-run PVE bootstrap to activate the reviewed replacement PVE backup schedules before Phase 20 after service verification and its separate `ENABLE-SCHEDULES` confirmation; see [document 05](../runbook/05-Backup-and-Restore.md#backup-preservation-rule). Existing schedules on surviving systems keep running as configured. Jared performs necessary backup-system reconstruction or manual backup actions; AI may inspect read-only, coordinate, and perform separately authorized isolated restores that leave sources unchanged. Follow the [Backup Preservation Rule](../runbook/05-Backup-and-Restore.md#backup-preservation-rule).
+**Backup boundary:** AI must not alter Restic/VM backups or their settings, retention, schedules, credentials, or job state, and must not launch, stop, enable, or disable backup jobs. There is no AI authorization exception. Jared separately authorized the operator-run PVE bootstrap to activate the reviewed replacement PVE backup schedules before Phase 20 after service verification and its separate `ENABLE-SCHEDULES` confirmation; see [document 05](../runbook/05-Backup-and-Restore.md#backup-preservation-rule). Existing schedules on surviving systems keep running as configured. An authorized operator performs necessary backup-system reconstruction or manual backup actions; AI may inspect read-only, coordinate, and perform separately authorized isolated restores that leave sources unchanged. Follow the [Backup Preservation Rule](../runbook/05-Backup-and-Restore.md#backup-preservation-rule).
 
 The label **PVE — authorized operator** identifies steps for a human with prior authorization for that action. Follow the backup approval rules above for any backup action.
 
@@ -25,7 +25,7 @@ Use this route when you’ve lost the original PVE host and Rotom VM, the NAS an
 2. **Confirm you have a usable recovery source.** Verify the NAS, required credentials, and the exact archive and recovery point. If one is unavailable, stop and use the [recovery-source decision tree](#recovery-source-decision-tree) and [fallback paths](#30-troubleshooting-and-fallback-paths).
 3. **Choose the operator-run or manual path.** For the bootstrap, keep the [shared Online and USB checklist](../internals/tooling/pve-recovery/START-HERE.txt) next to the [PVE console procedure](PVE-Recovery-Online-and-USB-Methods.md#run-the-recovery-bootstrap-at-the-replacement-pve-console). For manual recovery, follow the [emergency recovery path](#emergency-recovery-path) and work through the [numbered phases starting at Phase 0](#phase-0---declare-the-incident-and-preserve-recovery-sources).
 4. **Restore in isolation and review the guest before startup.** Use the [isolation and activation gate](#isolation-and-activation-gate) on either path. Keep the restored VM stopped with autostart off and its NIC disconnected for the initial review. Complete the required checks through Phase 15 before reusing the production identity. If a check requires isolated inspection, do not use `START-ROTOM` as an inspection step.
-5. **Verify services, finish acceptance, and check fresh backups.** Use the [phase gate summary](#phase-gate-summary) to track service checks, schedule review, reboot acceptance, and fresh backups. On the bootstrap path, Jared confirms reviewed schedules separately after service and SSH checks. Follow the [Backup Preservation Rule](../runbook/05-Backup-and-Restore.md#backup-preservation-rule) on either path.
+5. **Verify services, finish acceptance, and check fresh backups.** Use the [phase gate summary](#phase-gate-summary) to track service checks, schedule review, reboot acceptance, and fresh backups. On the bootstrap path, the authorized operator confirms reviewed schedules separately after service and SSH checks. Follow the [Backup Preservation Rule](../runbook/05-Backup-and-Restore.md#backup-preservation-rule) on either path.
 
 The real archive and SSH identity passed separate rehearsals, and a prior bootstrap passed a synthetic isolated rehearsal. The complete current flow on replacement hardware with the real archive remains unverified.
 
@@ -443,7 +443,7 @@ The old host used PVE `192.168.1.68`, Rotom `192.168.1.69`, NAS `192.168.1.70`, 
 | Verification | `ip -brief address`, `ip route`, `ping`/NAS access from intended LAN, no duplicate-address alert |
 | Rollback/safe stop | Use local console to revert only the new network definition |
 | Troubleshooting | If NIC name/driver differs, update the bridge port; do not rename blindly to `nic0` |
-| Evidence/gate | New NIC/bridge/MAC/address record; do not continue until conflict-free NAS access is proven. Before Phase 4, Jared must also establish the exact documented PVE Restic export and protected credential locator; unresolved mount or credential setup blocks that phase |
+| Evidence/gate | New NIC/bridge/MAC/address record; do not continue until conflict-free NAS access is proven. Before Phase 4, the authorized operator must also establish the exact documented PVE Restic export and protected credential locator; unresolved mount or credential setup blocks that phase |
 
 ## Phase 4 - Validate PVE Restic
 
@@ -676,7 +676,7 @@ sudo systemctl disable --now docker.service docker.socket
 sudo systemctl --failed --no-pager
 ```
 
-Do not continue until application writers are stopped. Also inspect the current native units in document 06, including `rotom-seafile.service` and `seafile-client-jared.service`, and keep application writers inactive through the reviewed recovery plan. AI must not disable or stop backup jobs; if a restored backup schedule would run before its source is safe, keep the guest isolated and have Jared resolve that gate. Before temporary LAN access, assign a temporary MAC/IP through an approved isolated recovery design; do not expose production listeners or reuse `192.168.1.69` yet.
+Do not continue until application writers are stopped. Also inspect the current native units in document 06, including `rotom-seafile.service` and `seafile-client-jared.service`, and keep application writers inactive through the reviewed recovery plan. AI must not disable or stop backup jobs; if a restored backup schedule would run before its source is safe, keep the guest isolated and have the authorized operator resolve that gate. Before temporary LAN access, assign a temporary MAC/IP through an approved isolated recovery design; do not expose production listeners or reuse `192.168.1.69` yet.
 
 ## Phase 10 - Verify Exact NAS Exports
 
@@ -961,18 +961,18 @@ systemctl --failed --no-pager
 
 [Document 06](../runbook/06-Maintenance-and-Automation.md#1-current-maintenance-and-automation) owns current timer/job schedules, activation behavior, and the automation inventory; document 05 owns backup scope and retention. Reconcile PVE Restic, VZDump, Rotom Restic, weekly maintenance, read-only status APIs, the Libraries recovery helper, qBittorrent guard, Seafile guarded startup, its MariaDB dump, and Jared’s Seafile client with those owners.
 
-**Jared executes backup-system reconstruction and activation.** AI may inspect and prepare the comparison, but must not install/change backup settings or credentials, enable/disable schedules, or start/stop backup jobs. Leave surviving configured schedules running. On the replacement system, Jared normally keeps newly reconstructed backup jobs inactive until the Phase 20 gate; the operator-run PVE bootstrap after service verification and separate `ENABLE-SCHEDULES` confirmation is the limited exception described in document 05; persistent/catch-up behavior must not create an early run. This replacement-only gate does not authorize disabling a surviving scheduled job.
+**An authorized operator executes backup-system reconstruction and activation.** AI may inspect and prepare the comparison, but must not install/change backup settings or credentials, enable/disable schedules, or start/stop backup jobs. Leave surviving configured schedules running. On the replacement system, the authorized operator keeps newly reconstructed backup jobs inactive until the Phase 20 gate; the operator-run PVE bootstrap after service verification and separate `ENABLE-SCHEDULES` confirmation is the limited exception described in document 05; persistent/catch-up behavior must not create an early run. This replacement-only gate does not authorize disabling a surviving scheduled job.
 
 | Control | Requirement |
 |---|---|
 | Outcome | Timers/jobs, workers, credentials, mounts, and status endpoints match accepted state without running an unintended backup yet |
 | Entry | Applications accepted; exact repositories and external credentials available |
-| Exclusions/impact | **Changes Rotom** and **PVE — authorized operator**; backup-system changes are Jared-only, and newly reconstructed backup writers must remain inactive in this phase |
+| Exclusions/impact | **Changes Rotom** and **PVE — authorized operator**; backup-system changes require an authorized operator, and newly reconstructed backup writers must remain inactive in this phase |
 | Preflight | Compare installed unit/job, worker, schedule, randomization, retention, mount, credential path, and concurrency lock |
 | Stop | Repository mismatch, missing credential, active writer, old hardware command, or retention discrepancy |
-| Smallest action | Reconstruct one automation through its owner. Jared prepares replacement backup definitions without activating them; enable only permitted non-backup automation and verify its trigger |
+| Smallest action | Reconstruct one automation through its owner. The authorized operator prepares replacement backup definitions without activating them; enable only permitted non-backup automation and verify its trigger |
 | Expected/verification | Non-backup units operate as intended; replacement backup activation is explicitly deferred to Phase 20, surviving backup schedules are unchanged, and status endpoints are read-only |
-| Rollback/safe stop | Revert only the reviewed replacement change through its owner. Backup-job intervention is Jared-only; AI leaves backup settings and source data unchanged |
+| Rollback/safe stop | Revert only the reviewed replacement change through its owner. Backup-job intervention requires an authorized operator; AI leaves backup settings and source data unchanged |
 | Troubleshooting | Follow documents 05/06; never retry deterministic repository errors repeatedly |
 | Evidence/gate | Unit/job definitions, next run, credential metadata, mount source; do not create fresh backups until Phase 20 |
 
@@ -1008,7 +1008,7 @@ systemctl --failed --no-pager
 
 ## Phase 20 - Create and Verify Fresh Backups
 
-Except for the explicitly confirmed replacement-PVE bootstrap described in document 05, run only after Phase 19 acceptance. **Jared executes every backup creation, backup-job activation, or settings action in this phase, including the Rotom commands below. AI must not execute them; approval does not waive this boundary.** These actions write protected repositories and invoke installed retention/prune policy. Jared reviews activation/catch-up behavior of newly reconstructed schedules and enables them only at this gate; surviving schedules stay as configured.
+Except for the explicitly confirmed replacement-PVE bootstrap described in document 05, run only after Phase 19 acceptance. **An authorized operator executes every backup creation, backup-job activation, or settings action in this phase, including the Rotom commands below. AI must not execute them; approval does not waive this boundary.** These actions write protected repositories and invoke installed retention/prune policy. The authorized operator reviews activation/catch-up behavior of newly reconstructed schedules and enables them only at this gate; surviving schedules stay as configured.
 
 **Changes Rotom and protected storage/repository state**
 
@@ -1033,7 +1033,7 @@ systemctl status pve-restic-backup.service rotom-vm-vzdump-manual.service --no-p
 | Exclusions/impact | No ad hoc retention change, manual prune, source deletion, or old-baseline retirement |
 | Preflight | Check capacity, mounts, locks/processes, credentials, database prechecks, and installed policies |
 | Stop | Any backup fails, prune incomplete, repository lock/corruption, archive missing, or NAS snapshot policy unknown |
-| Smallest action | Jared runs one backup layer at a time, completes the reviewed replacement-schedule activation, and creates the NAS snapshot through the approved appliance workflow |
+| Smallest action | The authorized operator runs one backup layer at a time, completes the reviewed replacement-schedule activation, and creates the NAS snapshot through the approved appliance workflow |
 | Expected | New snapshot/archive timestamps follow acceptance and each job exits zero |
 | Verification | List exact new snapshots/archive; zstd/VMA-verify the new archive; perform supported isolated restores. Repository structure/full-pack checks require the bounded procedure still marked Needs Verification in document 05; retain that gap without inventing commands |
 | Rollback/safe stop | A completed backup is not deleted as rollback; preserve logs and investigate failures without repair shortcuts |
@@ -1064,7 +1064,7 @@ systemctl status pve-restic-backup.service rotom-vm-vzdump-manual.service --no-p
 | 15 | Each hardware dependency passes or an accepted degraded mode is recorded |  |  |
 | 16 | Each service layer passes before consumers start |  |  |
 | 17 | Native database, app, proxy, DNS, TLS, and authenticated checks pass |  |  |
-| 18 | Non-backup automation is verified; replacement backup definitions await Jared’s Phase 20 activation; surviving schedules remain unchanged |  |  |
+| 18 | Non-backup automation is verified; replacement backup definitions await activation by the authorized operator in Phase 20; surviving schedules remain unchanged |  |  |
 | 19 | The final reboot acceptance table is complete |  |  |
 | 20 | Fresh backup IDs, integrity level, and restore-test evidence are retained |  |  |
 
@@ -1195,9 +1195,9 @@ An unresolved row does not make the guide unsafe; it deliberately blocks the dep
 - [ ] Hardware dependencies pass or degraded mode is accepted.
 - [ ] Services returned in dependency order.
 - [ ] Database, application, proxy, DNS, TLS, and authenticated checks pass.
-- [ ] Non-backup automation verified; replacement backup activation deferred to Jared in Phase 20; surviving backup schedules unchanged.
+- [ ] Non-backup automation verified; replacement backup activation deferred to the authorized operator in Phase 20; surviving backup schedules unchanged.
 - [ ] Final PVE reboot and every acceptance row pass.
-- [ ] Jared created fresh PVE Restic, VZDump, Rotom Restic, and NAS recovery points and activated reviewed replacement schedules.
+- [ ] The authorized operator created fresh PVE Restic, VZDump, Rotom Restic, and NAS recovery points and activated reviewed replacement schedules.
 - [ ] New backups listed, checked at the required assurance level, and restore-tested.
 - [ ] Evidence retained; unresolved risks and supplementary guide-distribution status recorded.
 
@@ -1211,7 +1211,7 @@ AI access is an optional recovery accelerator, never a recovery source or prereq
 |---|---|
 | Read RS and supplied sanitized evidence | Retrieve or install credentials and private material |
 | Perform read-only discovery when tools are available | Fence or power off possibly competing original systems |
-| Compare hardware and recovery-source metadata | Initialize, format, overwrite, delete, or promote targets; backup/repository changes remain Jared-executed and are never delegated to AI |
+| Compare hardware and recovery-source metadata | Initialize, format, overwrite, delete, or promote targets; backup/repository changes require an authorized operator and are never delegated to AI |
 | Propose a consistent recovery set and loss window | Select between materially different or ambiguous recovery points |
 | Produce one bounded command block or UI action at a time | Change NAS snapshots/exports, router policy, DNS, or external accounts |
 | Validate output against the current phase gate | Reuse production VMID, MAC, IP, hostname, DNS identity, or certificates |
@@ -1267,7 +1267,7 @@ SECRET AND DATA HANDLING
 
 NON-NEGOTIABLE SAFETY RULES
 
-14. AI must never initialize, unlock, repair, forget, prune, or modify a Restic repository, alter backup settings/credentials/schedules, or start, stop, enable, or disable backup jobs. This has no AI authorization exception. Leave surviving schedules running; route any necessary backup-system action to Jared under the current RS procedure. Restore only into a unique restricted staging target; never restore PVE or Rotom Restic directly onto `/`, `/etc`, `/etc/pve`, or live application paths.
+14. AI must never initialize, unlock, repair, forget, prune, or modify a Restic repository, alter backup settings/credentials/schedules, or start, stop, enable, or disable backup jobs. This has no AI authorization exception. Leave surviving schedules running; route any necessary backup-system action to the authorized operator under the current RS procedure. Restore only into a unique restricted staging target; never restore PVE or Rotom Restic directly onto `/`, `/etc`, `/etc/pve`, or live application paths.
 15. Do not overwrite a fresh PVE `/etc` tree or copy staged pmxcfs files directly into `/etc/pve`. Reconstruct supported PVE configuration selectively through current interfaces after reviewing hardware and version differences.
 16. Verify the exact NFS source and mount state before reading or writing beneath a mountpoint. Stop if the export is absent, unexpectedly read-only, different from the recorded source, or could hide local files.
 17. Verify a selected VZDump with complete zstd and VMA checks before restore. Restore stopped with autostart disabled. Remove or disable all production networking and unresolved PCI/USB passthrough before first boot. Never expose the production MAC, IP, hostname route, or writers while the original system could return.
@@ -1302,7 +1302,7 @@ RECOVERY SEQUENCE
 31. Compare the selected VZDump, Rotom Restic snapshot, NAS recovery point, and application-native database boundaries. Restore to staging and validate databases/files with the current RS procedures before any promotion.
 32. Validate identities, permissions, hardware dependencies, mounts, services, applications, proxying, DNS, TLS, backups, and maintenance automation in the documented dependency order.
 33. Reuse production identities only after explicit approval and proof that conflicts cannot occur. Complete Phase 19, including the final reboot and every acceptance row.
-34. After acceptance, have Jared create the required fresh PVE Restic, VZDump, Rotom Restic, and applicable NAS recovery points under Phase 20; AI does not launch or change backup jobs. Verify the resulting evidence to the supported assurance level and preserve any procedure gap. Record remaining limitations and obtain human acceptance.
+34. After acceptance, have the authorized operator create the required fresh PVE Restic, VZDump, Rotom Restic, and applicable NAS recovery points under Phase 20; AI does not launch or change backup jobs. Verify the resulting evidence to the supported assurance level and preserve any procedure gap. Record remaining limitations and obtain human acceptance.
 
 COMPLETION AND FALLBACK
 
