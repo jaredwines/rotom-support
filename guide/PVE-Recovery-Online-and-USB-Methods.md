@@ -8,7 +8,7 @@
 
 ## Recover PVE step by step
 
-Sign in as `root` at the replacement PVE’s physical console using the password set during installation. Keep the console open. If a check fails, stop before entering the next confirmation.
+The authorized recovery operator signs in as `root` at the replacement PVE’s physical console using the password set during installation. Keep the console open. If a check fails, stop before entering the next confirmation.
 
 ### 1. Gather the recovery materials
 
@@ -18,7 +18,7 @@ Keep the [offline checklist](../internals/tooling/pve-recovery/START-HERE.txt), 
 
 Keep the old PVE and Rotom offline and the original SSD disconnected. Complete the [replacement-host checks](#check-the-replacement-host-before-launching) and the [SSH preflight](#check-or-enable-ssh-on-the-fresh-pve-install). If those checks pass and SSH needs enabling, run this as `root`, then verify the service and port 22 as shown in the SSH procedure.
 
-**PVE — Jared executes**
+**PVE — authorized operator**
 
 ```bash
 systemctl enable --now ssh.service
@@ -29,7 +29,7 @@ systemctl enable --now ssh.service
 - **Online.** With internet and private Bitwarden access, run the saved [ONLINE-COMMAND.txt](../internals/tooling/pve-recovery/ONLINE-COMMAND.txt). Enter `RUN-BOOTSTRAP` at the prompt after the [source and bundle checks](#online-recovery-preferred) pass.
 - **USB.** [Verify and mount the USB read-only](#usb-recovery-fallback). Replace `EXACT-USB-MOUNT` in both paths with the verified directory name under `/media`, then run:
 
-  **PVE — Jared executes**
+  **PVE — authorized operator**
 
   ```bash
   bash /media/EXACT-USB-MOUNT/pve-recovery/pve-bootstrap /media/EXACT-USB-MOUNT/pve-recovery
@@ -125,7 +125,7 @@ PVE recovery-media name audit, verified 2026-12-24: The physical 128GB USB is `v
 
 ## Run the recovery bootstrap at the replacement PVE console
 
-**PVE — Jared executes**
+**PVE — authorized operator**
 
 Keep the physical root console open all the way through recovery. If a command fails or the bootstrap prints `STOP`, leave the next confirmation unanswered. Record the failed check and inspect partial state before retrying. Keep passwords and private keys out of the record.
 
@@ -139,7 +139,7 @@ Keep the physical root console open all the way through recovery. If a command f
 
 Sign in locally as `root` at the physical console with the password set during the PVE install, then check whether `ssh.service` is active and enabled. The bootstrap creates or verifies `jared`, `fran`, and `ai` later, at `REBUILD`. Run the service command only on the verified replacement host on the trusted management network. Use the [SSH runbook procedure](../runbook/07-Users-and-Permissions.md#enable-ssh-on-a-fresh-pve-install) for the preflight, troubleshooting, and rollback.
 
-**PVE — Jared executes**
+**PVE — authorized operator**
 
 ```bash
 systemctl is-active ssh.service
@@ -151,7 +151,7 @@ ss -ltnp '( sport = :22 )'
 
 If the service is missing, masked, or failed, `ssh.socket` is active or enabled, or another process is listening on port 22, stop and use the runbook. If the service is already active and enabled, go to verification. If the installed service is merely inactive or disabled, start and enable it.
 
-**PVE — Jared executes**
+**PVE — authorized operator**
 
 ```bash
 systemctl enable --now ssh.service
@@ -172,7 +172,7 @@ systemctl enable --now ssh.service
 
 - **Do.** Identify the verified USB by model, serial, partition, and filesystem using `lsblk -f` and the device details. Create an empty mountpoint under `/media` so it won’t obscure PVE storage. Replace the placeholders with the verified paths. For FAT, use the command below. For a separately verified ext4 USB, use `-t ext4` and add `noload` to the options.
 
-**PVE — Jared executes**
+**PVE — authorized operator**
 
 ```bash
 mount -t vfat -o ro,nosuid,nodev,noexec /dev/disk/by-id/EXACT-USB-PARTITION /media/EXACT-USB-MOUNT
@@ -184,7 +184,7 @@ findmnt -M /media/EXACT-USB-MOUNT -o TARGET,SOURCE,FSTYPE,OPTIONS
 
 Launch only after those checks. Both routes now follow the same prompts. Stop before confirming if either route shows the old combined `START-AND-ACTIVATE` prompt.
 
-**PVE — Jared executes**
+**PVE — authorized operator**
 
 ```bash
 bash /media/EXACT-USB-MOUNT/pve-recovery/pve-bootstrap /media/EXACT-USB-MOUNT/pve-recovery
@@ -216,7 +216,7 @@ bash /media/EXACT-USB-MOUNT/pve-recovery/pve-bootstrap /media/EXACT-USB-MOUNT/pv
 
 Use an already prepared ext4 data partition. Keep the original PVE SSD disconnected and match the external drive by model, serial, size, and partition. Never select a device by its `/dev/sdX` name alone or use a PVE LVM volume.
 
-**PVE — Jared executes**
+**PVE — authorized operator**
 
 ```bash
 lsblk -e7 -o NAME,PATH,SIZE,MODEL,SERIAL,TRAN,TYPE,FSTYPE,LABEL,RO,MOUNTPOINTS
@@ -224,7 +224,7 @@ lsblk -e7 -o NAME,PATH,SIZE,MODEL,SERIAL,TRAN,TYPE,FSTYPE,LABEL,RO,MOUNTPOINTS
 
 Substitute the exact `/dev/disk/by-id/...-partN` path below. Stop and inspect if the mountpoint already exists. Mount read-only with journal loading disabled.
 
-**PVE — Jared executes**
+**PVE — authorized operator**
 
 ```bash
 mkdir -m 0755 /mnt/pve-recovery-source
@@ -234,13 +234,13 @@ findmnt -M /mnt/pve-recovery-source -o TARGET,SOURCE,FSTYPE,OPTIONS
 
 Verify the exact partition, `ext4` and `ro` before listing archives. Stop if any check fails.
 
-**PVE — Jared executes**
+**PVE — authorized operator**
 
 ```bash
 find /mnt/pve-recovery-source -type f -name 'vzdump-qemu-100-*.vma.zst' -print
 ```
 
-If no archive appears, stop and inspect the drive or use the verified NAS source. Enter the exact selected path and keep the drive connected until restore completes. The bootstrap verifies the archive and leaves mounting and unmounting to Jared.
+If no archive appears, stop and inspect the drive or use the verified NAS source. Enter the exact selected path and keep the drive connected until restore completes. The bootstrap verifies the archive. The operator mounts and unmounts the drive.
 
 ### Select the archive and destination; confirm RESTORE
 
@@ -267,7 +267,7 @@ If no archive appears, stop and inspect the drive or use the verified NAS source
 
 ### ENABLE-SCHEDULES — verify services before enabling schedules
 
-- **Do.** From a separate trusted client, finish [Phase 17 guest and application checks](PVE-and-Rotom-Total-Loss-Recovery.md#phase-17---validate-databases-applications-proxying-dns-and-tls) and [test the existing PVE alias](#test-rotom-to-pve-ssh) from Rotom. Recheck the NAS and the old hosts’ offline state. If these checks pass and you are ready for jobs to run, type `ENABLE-SCHEDULES`. Jared executes this limited operator-run exception before the ordinary Phase 20 gate.
+- **Do.** From a separate trusted client, finish [Phase 17 guest and application checks](PVE-and-Rotom-Total-Loss-Recovery.md#phase-17---validate-databases-applications-proxying-dns-and-tls) and [test the existing PVE alias](#test-rotom-to-pve-ssh) from Rotom. Recheck the NAS and the old hosts’ offline state. If these checks pass and you are ready for jobs to run, type `ENABLE-SCHEDULES`. Follow the [Backup Preservation Rule](../runbook/05-Backup-and-Restore.md#backup-preservation-rule) for who may use this limited exception before the ordinary Phase 20 gate.
 - **Verify.** Check the reviewed daily 04:00 PVE Restic timer, daily 05:00 VM backup job with 7 daily, 4 weekly and 6 monthly retention, and weekly maintenance timer. Persistent timers can run immediately, with retention pruning or package upgrades.
 - **Stop if** service or SSH checks fail, or schedule settings differ. Press Enter to defer schedules with Rotom running. If the console is interrupted or activation fails, inspect partial state before retrying. Use manual [Phase 18](PVE-and-Rotom-Total-Loss-Recovery.md#phase-18---restore-backup-and-maintenance-automation) and [Phase 20](PVE-and-Rotom-Total-Loss-Recovery.md#phase-20---create-and-verify-fresh-backups) to finish later.
 

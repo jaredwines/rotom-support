@@ -40,7 +40,7 @@
 
 ## Enable SSH on a fresh PVE install
 
-Jared signs in as `root` at the physical console of the verified standalone replacement PVE 9.2 host, using the password set during installation. The bootstrap creates or verifies `jared`, `fran`, and `ai` later, at `REBUILD`. Confirm the original PVE and Rotom cannot return with conflicting identities and limit SSH reachability to the trusted management network. Record the previous unit state before changing it. The procedure brings up the installed SSH daemon using the existing configuration. Restore keys and test client access separately at the [bootstrap SSH checkpoint](../guide/PVE-Recovery-Online-and-USB-Methods.md#verify-recovery-ssh).
+The authorized recovery operator signs in as `root` at the physical console of the verified standalone replacement PVE 9.2 host, using the password set during installation. The bootstrap creates or verifies `jared`, `fran`, and `ai` later, at `REBUILD`. Confirm the original PVE and Rotom cannot return with conflicting identities and limit SSH reachability to the trusted management network. Record the previous unit state before changing it. The procedure brings up the installed SSH daemon using the existing configuration. Restore keys and test client access separately at the [bootstrap SSH checkpoint](../guide/PVE-Recovery-Online-and-USB-Methods.md#verify-recovery-ssh).
 
 **Read-only**
 
@@ -53,7 +53,7 @@ ss -ltnp '( sport = :22 )'
 
 Stop on a missing, masked, or failed service unit, active or enabled `ssh.socket`, or an unexpected listener. Use `journalctl -u ssh.service -b --no-pager` and inspect locally. Resolve a missing package using the reviewed fresh PVE installation path. Keep the current authentication directives, key files, and firewall policy intact. If the preflight passes and `ssh.service` is already active and enabled, go straight to verification. Otherwise start and enable the installed service.
 
-**PVE — Jared executes**
+**PVE — authorized operator**
 
 ```bash
 systemctl enable --now ssh.service

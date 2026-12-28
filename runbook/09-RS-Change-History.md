@@ -4,6 +4,12 @@
 
 ## Change History
 
+## 2026-12-27 — Label PVE recovery commands by operator role
+
+- **Files changed:** The Online and USB PVE recovery guide and checklist, runbooks 00 and 07, the guide and numbered-runbook checks, and this history.
+- **Documentation only:** Use **PVE — authorized operator** for the recovery console steps and fresh-install SSH procedure. The label applies to a human authorized for the action. Follow the existing Backup Preservation Rule for the schedule confirmation.
+- **Cross-repository impact:** Reviewed CRIF at `ebf14f8b93177b7819b6df5851d2333f93571112` against RS baseline `5b077a4eede06b9891c73bc7832d24d18924e6dd`. Recovery paths and operational contracts remain compatible. No downstream repository needs changes.
+
 ## 2026-12-27 — Shorten the PVE recovery quick-start
 
 - **Files changed:** `guide/PVE-Recovery-Online-and-USB-Methods.md` and this history.

@@ -323,6 +323,7 @@ invalid_labels=$(grep -hE '^\*\*(Read-only|Changes Rotom|Credential-sensitive|PV
     -e '**Changes Rotom and protected storage/repository state**' \
     -e '**Credential-sensitive**' \
     -e '**PVE — Jared executes**' \
+    -e '**PVE — authorized operator**' \
     -e '**Destructive — explicit approval required**' || true)
 if [[ -n "$invalid_labels" ]]; then
     fail "unapproved procedure command label: $invalid_labels"

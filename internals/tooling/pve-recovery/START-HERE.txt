@@ -1,9 +1,10 @@
 PVE RECOVERY — ONLINE AND USB CHECKLIST
 
-Jared runs these steps at the physical root console of the verified
-replacement PVE host. Keep that console open. If a check fails or the
-bootstrap prints STOP, leave the next confirmation unanswered, record
-the failure without credentials, and inspect partial state before retrying.
+The authorized operator runs these steps at the physical root console of
+the verified replacement PVE host. Keep that console open. If a check
+fails or the bootstrap prints STOP, leave the next confirmation
+unanswered, record the failure without credentials, and inspect partial
+state before retrying.
 
 Use this checklist with PVE-Recovery-Online-and-USB-Methods.md and
 PVE-and-Rotom-Total-Loss-Recovery.md in the offline Rotom Support copy.
@@ -157,8 +158,9 @@ shows the old combined START-AND-ACTIVATE prompt.
 [ ] ENABLE-SCHEDULES — verify services before enabling schedules
     Do: From a separate trusted client, complete Phase 17 service and
     application checks. Test the existing ai-pve SSH connection from
-    Rotom. Recheck the NAS and original hosts' offline state. Then type
-    ENABLE-SCHEDULES only if the reviewed jobs can run now.
+    Rotom. Recheck the NAS and original hosts' offline state. Follow the
+    Backup Preservation Rule in runbook 05 for who can enter
+    ENABLE-SCHEDULES. Confirm only if the reviewed jobs can run now.
     Verify: Check the daily 04:00 PVE Restic timer, daily 05:00 VM backup
     job with 7 daily, 4 weekly and 6 monthly retention, and weekly
     maintenance timer. Persistent timers can run immediately. Retention
