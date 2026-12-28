@@ -4,8 +4,8 @@ umask 077
 
 test "$(id -u)" -eq 0 || { echo "Run at the fresh PVE root console" >&2; exit 1; }
 
-release='010b1e5036d3e27957d4407eddc8c34dd7eebda2'
-archive_sha='2ea5e1ee078a523e380ca8223f0c93cc2a5c008c5e2db2bf20a9d91920b13af2'
+release='3d4586723a87cc95cbad7402f0e07209cb9b3c06'
+archive_sha='ffeb8b36cd0f8194341010d496cf3cb6d890ce949457923067c062ab2d13268e'
 work=$(mktemp -d "${TMPDIR:-/tmp}/pve-online-source.XXXXXXXX")
 trap 'rm -rf -- "$work"' EXIT
 
