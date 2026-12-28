@@ -2,14 +2,18 @@
 
 **Artifact class:** Supplementary RS guide; outside the Core Numbered Reference Set
 
-This directory is an RS component containing supplementary guides. The guides remain outside the Core Numbered Reference Set, use guide-specific validation, and may explain or orchestrate material owned by the numbered runbooks, but they do not become authoritative operational fact owners.
+<a id="contents"></a>
+
+## What are you trying to do?
+
+- **Change a Docker Compose service.** Find the right Compose file, check what the change affects, and validate the edit before applying it. [Edit Docker Compose step by step](Editing-Docker-Compose.md#edit-docker-compose-step-by-step).
+- **Prepare or use Online or USB Recovery.** Save the recovery materials before an outage, or choose a method and follow the checkpoints at the replacement Proxmox VE (PVE) console. [Recover PVE step by step](PVE-Recovery-Online-and-USB-Methods.md#recover-pve-step-by-step).
+- **Rebuild PVE and Rotom after losing the original host.** Use the surviving NAS and backups to plan the rebuild, restore Rotom in isolation, and verify it before returning it to service. This guide includes the manual path if the Online and USB methods are unavailable. [Rebuild PVE and Rotom with a surviving NAS](PVE-and-Rotom-Total-Loss-Recovery.md#rebuild-pve-and-rotom-with-a-surviving-nas).
+
+For other tasks, use the [runbook task index](../runbook/01-Rotom-Server-Inventory.md#start-by-task-or-symptom). The numbered runbooks own the current procedures and configuration.
+
+## Maintaining these guides
 
 Guides are optimized for both AI assistants and humans. Preserve their task guidance, safety, context, and links to canonical runbook owners. Follow the [RS Audience and Quality Standard](../runbook/00-Rotom-Change-Log.md#rs-audience-and-quality-standard) when maintaining them.
-
-## Contents
-
-- [Editing Docker Compose on Rotom](Editing-Docker-Compose.md) maps Compose paths, workloads, and website addresses and provides an editing walkthrough linked to the authoritative runbooks.
-- [PVE Recovery: Online and USB Methods](PVE-Recovery-Online-and-USB-Methods.md) describes Online Recovery as the preferred route when internet and Bitwarden are available, USB Recovery as its offline fallback, their safeguards and test limits, and the handoff to total-loss recovery.
-- [PVE and Rotom Total-Loss Recovery](PVE-and-Rotom-Total-Loss-Recovery.md) coordinates blank-hardware disaster recovery across the authoritative subject runbooks. Start with its emergency path and incident-control sheet, follow the preparation and numbered recovery phases, and use the optional AI bootstrap after the manual workflow when useful. The guide preserves human execution boundaries for backup changes and a complete manual fallback. It is also included in the public Rotom Support portal after the RS revision is pushed.
 
 Maintain guide-specific structure and links with [`internals/tooling/repository/test-guides`](../internals/tooling/README.md). RS membership and portal publication do not give a guide runbook authority or make it part of numbered-runbook validation. If a guide change also changes a runbook-owned fact or procedure, update its canonical numbered owner under the [RS maintenance contract](../runbook/00-Rotom-Change-Log.md#current-documentation-maintenance-rules) and validate the two scopes separately. This tracked README is RS navigation, not a numbered runbook or canonical operational source; the checkout resolved by `rs path` is the working source for all RS content.

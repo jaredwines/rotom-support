@@ -4,6 +4,13 @@
 
 ## Change History
 
+## 2026-12-27 — Make the guide landing page and walkthroughs task-based
+
+- **Files changed:** The four Markdown files in `guide/`, `runbook/01-Rotom-Server-Inventory.md`, this history, and `internals/tooling/repository/test-guides`.
+- **Documentation only:** Route readers by task and open each guide with numbered steps that link to the detailed procedures. Preserve the existing heading links, recovery safeguards, and numbered runbook authority.
+- **Verified:** Walked the Compose, online, offline USB, and manual recovery routes in the documentation. The runbook, link, guide, and publisher checks passed, and the isolated site preview confirmed the task links and compatibility anchors.
+- **Cross-repository impact:** Reviewed CRIF at `ebf14f8b93177b7819b6df5851d2333f93571112` against RS baseline `b18b04b7c91ad8589410ce8d53ab5cef5ced85d6`. The guide paths and operational contracts remain compatible. No downstream repository needs changes.
+
 ## 2026-12-27 — Simplify replacement PVE recovery
 
 - **Files changed:** Both recovery guides, this history and runbooks 05–07, the guide checker, and the PVE recovery checklist, README, online pins, bootstrap and host helper, bundle builders, Zsh helper, and affected synthetic tests under `internals/tooling/pve-recovery/`.

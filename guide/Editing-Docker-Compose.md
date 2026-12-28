@@ -4,17 +4,17 @@
 
 A Compose file describes how Docker runs an application. Use this map and walkthrough to plan a focused change; the [Docker runbook](../runbook/02-Docker-Services.md) and live state remain authoritative. Commands below are examples, not authorization to change a service.
 
-## Start here
+<a id="start-here"></a>
 
-Use this path for a targeted Compose configuration change. The [canonical RC procedure](../runbook/02-Docker-Services.md#update-rotom-compose-configuration) owns the required review and Git workflow; this guide is a map and example.
+## Edit Docker Compose step by step
 
-1. **Identify the project and scope.** Find the current service contract, exact Compose file, inputs, mounts and intended change. Check live state against the runbooks; stop on discrepancies or unclear authorization.
-2. **Protect the recovery path.** Verify suitable recovery points for configuration and affected persistent data. Never expose secret inputs or create a missing NAS bind source locally.
-3. **Edit and validate.** Make the smallest authorized change, preserve ownership and storage contracts, and validate using the project's actual Compose inputs. See the [editing walkthrough](#editing-walkthrough) for a concrete example.
-4. **Complete the RC gate.** Follow the canonical review, validation, commit and push procedure. That workflow does not itself authorize a container lifecycle change or an RS update.
-5. **Apply only if separately intended and authorized.** Use the project-specific procedure, then verify the affected service, mounts and unrelated services. On failure, preserve evidence and follow the reviewed recovery path.
+Use these steps to change a specific setting in an existing Compose project. Follow the [Rotom Compose (RC) procedure](../runbook/02-Docker-Services.md#update-rotom-compose-configuration) for the required review and Git workflow.
 
-See [Where things live](#where-things-live) for paths and [current service contracts](../runbook/02-Docker-Services.md#2-current-service-contracts) for authoritative service details.
+1. **Find the project and confirm what you’re changing.** Use [Where things live](#where-things-live) and the [current service contracts](../runbook/02-Docker-Services.md#2-current-service-contracts) to locate the Compose file. [Inspect the live project](#2-inspect-and-compare) to confirm the file, inputs, and mounts. Pause if live state differs from the runbook or authorization is unclear.
+2. **Check what you can restore.** [Verify a recovery point](#3-prepare-recovery) for the configuration and any persistent data the change could affect. Keep secret values private. If a NAS mount’s source is missing, stop and investigate before editing or applying. Never create a local directory in its place.
+3. **Edit the setting and validate the file.** Preserve the project’s ownership and storage settings. Follow the [editing walkthrough](#editing-walkthrough) to validate with the same inputs the project uses in production. Resolve validation errors before proceeding.
+4. **Review, commit, and push the Compose change.** Complete the [RC procedure](../runbook/02-Docker-Services.md#update-rotom-compose-configuration). That workflow does not itself authorize a container lifecycle change or an RS update.
+5. **Apply the change if separately authorized, then verify it.** Follow the project-specific procedure. [Check the service and its mounts](#7-verify-and-recover-if-needed) and confirm unrelated services still work. If a check fails, preserve the evidence and use the reviewed recovery procedure.
 
 ## Where things live
 

@@ -39,7 +39,8 @@ Choose the row that best matches the work. In the destination, read the current-
 | Failed scheduled backup timer or service | Read the [05 — Backup Preservation Rule](05-Backup-and-Restore.md#backup-preservation-rule), then use [06 — failed timer diagnosis](06-Maintenance-and-Automation.md#investigate-a-failed-timer-or-automation) |
 | Select backup recovery evidence or plan Jared-executed backup work | [05 — backup and restore task router](05-Backup-and-Restore.md#start-by-task-or-symptom) |
 | Store or restore an approved nonsecret local change rollback copy | [05 — local change rollback bundles](05-Backup-and-Restore.md#local-change-rollback-bundles) |
-| Prepare or use PVE Recovery by USB or online | [05 — backup and restore task router](05-Backup-and-Restore.md#start-by-task-or-symptom); [PVE Recovery start path](../guide/PVE-Recovery-Online-and-USB-Methods.md#start-here); [07 — PVE SSH recovery boundary](07-Users-and-Permissions.md#personal-ssh-file-recovery) |
+| Prepare or use PVE Recovery by USB or online | [05 — backup and restore task router](05-Backup-and-Restore.md#start-by-task-or-symptom); [Recover PVE step by step](../guide/PVE-Recovery-Online-and-USB-Methods.md#recover-pve-step-by-step); [07 — PVE SSH recovery boundary](07-Users-and-Permissions.md#personal-ssh-file-recovery) |
+| Rebuild PVE and Rotom after losing the original host | [05 — backup and restore task router](05-Backup-and-Restore.md#start-by-task-or-symptom); [Rebuild PVE and Rotom with a surviving NAS](../guide/PVE-and-Rotom-Total-Loss-Recovery.md#rebuild-pve-and-rotom-with-a-surviving-nas) |
 | Timer, scheduled automation, update, or maintenance problem | [06 — automation and maintenance task router](06-Maintenance-and-Automation.md#start-by-task-or-symptom) |
 | Permission, ownership, user, group, identity, or access problem | [07 — identity and access task router](07-Users-and-Permissions.md#start-by-task-or-symptom) |
 | Use or repair Wartortle's or Blastoise's dedicated `ai-*` SSH aliases | [07 — Wartortle AI SSH administration](07-Users-and-Permissions.md#wartortle-ai-ssh-administration) and [Blastoise AI SSH administration](07-Users-and-Permissions.md#blastoise-ai-ssh-administration) |
@@ -56,7 +57,7 @@ Choose the row that best matches the work. In the destination, read the current-
 | Name a new SSH key managed under RS | [07 — new SSH key naming](07-Users-and-Permissions.md#new-ssh-key-naming) |
 | Filesystem-path lookup | [08 — current and historical filesystem topology](08-Rotom-Directory-Tree.txt) |
 | RS website synchronization or publication failure | [06 — verify or recover repository publication](06-Maintenance-and-Automation.md#verify-or-recover-repository-publication) |
-| Review or update tracked RC (Rotom Compose) configuration | [02 — Update Rotom Compose Configuration](02-Docker-Services.md#update-rotom-compose-configuration) |
+| Review or update tracked RC (Rotom Compose) configuration | [02 — Update Rotom Compose Configuration](02-Docker-Services.md#update-rotom-compose-configuration); [Edit Docker Compose step by step](../guide/Editing-Docker-Compose.md#edit-docker-compose-step-by-step) |
 | Start or resume work from a Linear ticket | [00 — Linear Ticket Activation Contract](00-Rotom-Change-Log.md#linear-ticket-activation-contract) |
 | RS maintenance or publication | [00 — documentation maintenance rules](00-Rotom-Change-Log.md#current-documentation-maintenance-rules) |
 | Review dated RS changes | [09 — protected change history](09-RS-Change-History.md#change-history) |

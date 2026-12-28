@@ -127,14 +127,23 @@ else
     pass "no secret/private-key material pattern found in guide directory"
 fi
 
+GUIDE_INDEX="guide/README.md"
+require_text "$GUIDE_INDEX" '## What are you trying to do?'
+require_text "$GUIDE_INDEX" '<a id="contents"></a>'
+require_text "$GUIDE_INDEX" '](Editing-Docker-Compose.md#edit-docker-compose-step-by-step)'
+require_text "$GUIDE_INDEX" '](PVE-Recovery-Online-and-USB-Methods.md#recover-pve-step-by-step)'
+require_text "$GUIDE_INDEX" '](PVE-and-Rotom-Total-Loss-Recovery.md#rebuild-pve-and-rotom-with-a-surviving-nas)'
+
 COMPOSE_GUIDE="guide/Editing-Docker-Compose.md"
-require_text "$COMPOSE_GUIDE" '## Start here'
+require_text "$COMPOSE_GUIDE" '## Edit Docker Compose step by step'
+require_text "$COMPOSE_GUIDE" '<a id="start-here"></a>'
 require_text "$COMPOSE_GUIDE" '## Maintenance and Revalidation Triggers'
 require_text "$COMPOSE_GUIDE" 'does not itself authorize a container lifecycle change or an RS update'
 
 BOOTSTRAP_GUIDE="guide/PVE-Recovery-Online-and-USB-Methods.md"
 require_text "$BOOTSTRAP_GUIDE" 'Candidate operator-run recovery aid'
-require_text "$BOOTSTRAP_GUIDE" '## Start here'
+require_text "$BOOTSTRAP_GUIDE" '## Recover PVE step by step'
+require_text "$BOOTSTRAP_GUIDE" '<a id="start-here"></a>'
 require_text "$BOOTSTRAP_GUIDE" '## Maintenance and Revalidation Triggers'
 require_text "$BOOTSTRAP_GUIDE" '# PVE Recovery: Online and USB Methods'
 require_text "$BOOTSTRAP_GUIDE" 'synthetic archive'
@@ -152,7 +161,8 @@ assert text.count('ONLINE-COMMAND.txt') == 2 * len(links), 'an ONLINE-COMMAND.tx
 assert Path(sys.argv[1]).name == 'PVE-Recovery-Online-and-USB-Methods.md'
 PY_CHECK
 RECOVERY_GUIDE="guide/PVE-and-Rotom-Total-Loss-Recovery.md"
-require_text "$RECOVERY_GUIDE" '## Start here: replacement PVE with a surviving NAS'
+require_text "$RECOVERY_GUIDE" '## Rebuild PVE and Rotom with a surviving NAS'
+require_text "$RECOVERY_GUIDE" '<a id="start-here-replacement-pve-with-a-surviving-nas"></a>'
 require_text "$RECOVERY_GUIDE" 'do not use `START-ROTOM` as an inspection step'
 require_text "$RECOVERY_GUIDE" '../runbook/05-Backup-and-Restore.md#complete-infisical-recovery-plan'
 if [[ -f "$REPO_ROOT/$RECOVERY_GUIDE" ]]; then

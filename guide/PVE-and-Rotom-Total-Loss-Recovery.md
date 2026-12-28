@@ -4,7 +4,7 @@
 **Document role:** Orchestration guide for rebuilding PVE and Rotom after complete loss of the original computer
 **Scenario:** Replacement hardware; original PVE installation, local disks, and running Rotom VM are unavailable
 **Evidence baseline:** PVE inspection on 2026-10-16 and Rotom recovery verification on 2026-10-17
-**Documentation updated:** 2026-12-16 — Record current Rotom memory allocation
+**Documentation updated:** 2026-12-27 — Add a step-by-step recovery overview
 **Routine backup authority:** [05 - Backup and Restore](../runbook/05-Backup-and-Restore.md)
 **RS index:** [01 - Rotom Server Inventory](../runbook/01-Rotom-Server-Inventory.md)
 **RS dependency governance:** [00 - RS Governance and Change Control](../runbook/00-Rotom-Change-Log.md#current-documentation-maintenance-rules)
@@ -13,11 +13,17 @@ This supplementary RS guide provides **total-loss recovery orchestration** witho
 
 **Backup boundary:** AI must not alter Restic/VM backups or their settings, retention, schedules, credentials, or job state, and must not launch, stop, enable, or disable backup jobs. There is no AI authorization exception. Jared separately authorized his operator-run PVE bootstrap to activate the reviewed replacement PVE backup schedules before Phase 20 after service verification and its separate `ENABLE-SCHEDULES` confirmation; see [document 05](../runbook/05-Backup-and-Restore.md#backup-preservation-rule). Existing schedules on surviving systems keep running as configured. Jared performs necessary backup-system reconstruction or manual backup actions; AI may inspect read-only, coordinate, and perform separately authorized isolated restores that leave sources unchanged. Follow the [Backup Preservation Rule](../runbook/05-Backup-and-Restore.md#backup-preservation-rule).
 
-## Start here: replacement PVE with a surviving NAS
+<a id="start-here-replacement-pve-with-a-surviving-nas"></a>
 
-Use this route when the NAS and its backups survive and you are rebuilding PVE on a verified replacement disk. If the NAS, credentials, or a suitable archive are unavailable, stop and use the [source decision tree](#recovery-source-decision-tree) and [fallback paths](#30-troubleshooting-and-fallback-paths). Keep the original SSD and backup sources unchanged.
+## Rebuild PVE and Rotom with a surviving NAS
 
-For the operator-run bootstrap, use the [shared Online and USB checklist](../internals/tooling/pve-recovery/START-HERE.txt) and the [PVE console procedure](PVE-Recovery-Online-and-USB-Methods.md#run-the-recovery-bootstrap-at-the-replacement-pve-console). For manual recovery, start at the emergency recovery path below. Use the same isolation and acceptance gates on either path. If a check requires isolated inspection, do not use `START-ROTOM` as an inspection step.
+Use this route when you’ve lost the original PVE host and Rotom VM, the NAS and its backups survive, and you’re rebuilding on a verified replacement disk.
+
+1. **Protect the originals and start an incident record.** Keep the original SSD and recovery sources unchanged. Open the [Recovery Control Sheet](#recovery-control-sheet), then follow the [first checks](#required-sources-and-first-checks) and [critical stop conditions](#critical-stop-conditions) before making changes.
+2. **Confirm you have a usable recovery source.** Verify the NAS, required credentials, and the exact archive and recovery point. If one is unavailable, stop and use the [recovery-source decision tree](#recovery-source-decision-tree) and [fallback paths](#30-troubleshooting-and-fallback-paths).
+3. **Choose the operator-run or manual path.** For the bootstrap, keep the [shared Online and USB checklist](../internals/tooling/pve-recovery/START-HERE.txt) next to the [PVE console procedure](PVE-Recovery-Online-and-USB-Methods.md#run-the-recovery-bootstrap-at-the-replacement-pve-console). For manual recovery, follow the [emergency recovery path](#emergency-recovery-path) and work through the [numbered phases starting at Phase 0](#phase-0---declare-the-incident-and-preserve-recovery-sources).
+4. **Restore in isolation and review the guest before startup.** Use the [isolation and activation gate](#isolation-and-activation-gate) on either path. Keep the restored VM stopped with autostart off and its NIC disconnected for the initial review. Complete the required checks through Phase 15 before reusing the production identity. If a check requires isolated inspection, do not use `START-ROTOM` as an inspection step.
+5. **Verify services, finish acceptance, and check fresh backups.** Use the [phase gate summary](#phase-gate-summary) to track service checks, schedule review, reboot acceptance, and fresh backups. On the bootstrap path, Jared confirms reviewed schedules separately after service and SSH checks. Follow the [Backup Preservation Rule](../runbook/05-Backup-and-Restore.md#backup-preservation-rule) on either path.
 
 The real archive and SSH identity passed separate rehearsals, and a prior bootstrap passed a synthetic isolated rehearsal. The complete current flow on replacement hardware with the real archive remains unverified.
 
