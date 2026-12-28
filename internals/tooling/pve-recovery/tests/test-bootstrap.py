@@ -11,6 +11,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 SOURCE = Path(__file__).resolve().parents[4]
+BOOTSTRAP = SOURCE / 'internals/tooling/pve-recovery/bootstrap.sh'
 
 def run(args, **kwargs):
     return subprocess.run(args, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, **kwargs)
@@ -60,6 +61,72 @@ with tempfile.TemporaryDirectory(prefix='pve-bootstrap-test-') as name:
     result = run(['bash', str(repo / 'internals/tooling/pve-recovery/bootstrap.sh')], cwd=repo, env=env)
     assert result.returncode and ('Run as root' in result.stderr or 'interactive console' in result.stderr)
     print('PASS: bootstrap requires root and an interactive console')
+
+    # Exercise the bootstrap's actual rollback-directory function in isolated paths.
+    bootstrap_text = BOOTSTRAP.read_text()
+    start = bootstrap_text.index('ensure_ai_rollback_directory() {')
+    end = bootstrap_text.index('\n}', start) + 2
+    function = bootstrap_text[start:end]
+    assert 'ensure_ai_rollback_directory /home/ai/rollback "$uid" "$uid"' in bootstrap_text
+    preflight = bootstrap_text.index('rollback_dir=/home/ai/rollback')
+    rebuild_confirmation = bootstrap_text.index("read -r -p 'Type REBUILD to continue: '")
+    user_creation = bootstrap_text.index('useradd -m -U -u "$uid"')
+    rollback_creation = bootstrap_text.index('ensure_ai_rollback_directory /home/ai/rollback')
+    authorized_key_install = bootstrap_text.index('install -m 0600 -o "$user" -g "$user"')
+    assert rebuild_confirmation < preflight < user_creation < rollback_creation < authorized_key_install
+    print('PASS: rollback-path preflight precedes account changes and creation precedes AI SSH authorization')
+    helper = root / 'test-rollback-directory.sh'
+    helper.write_text(
+        '#!/usr/bin/env bash\nset -euo pipefail\n'
+        'fail() { printf "STOP: %s\\n" "$*" >&2; exit 1; }\n'
+        + function + '\nensure_ai_rollback_directory "$1" "$2" "$3"\n'
+    )
+    uid, gid = os.getuid(), os.getgid()
+    rollback_root = root / 'rollback-root'
+    created = rollback_root / 'created'
+    result = run(['bash', str(helper), str(created), str(uid), str(gid)])
+    assert result.returncode == 0, result.stderr
+    assert created.is_dir() and not created.is_symlink()
+    assert (created.stat().st_uid, created.stat().st_gid, created.stat().st_mode & 0o777) == (uid, gid, 0o700)
+    print('PASS: recovery creates the configured-owner mode-0700 rollback directory')
+
+    marker = created / 'preserve-me'
+    marker.write_text('synthetic existing content')
+    result = run(['bash', str(helper), str(created), str(uid), str(gid)])
+    assert result.returncode == 0, result.stderr
+    assert marker.read_text() == 'synthetic existing content'
+    print('PASS: recovery accepts a correct directory without changing its contents')
+
+    wrong_mode = rollback_root / 'wrong-mode'
+    wrong_mode.mkdir(mode=0o700)
+    wrong_mode.chmod(0o750)
+    result = run(['bash', str(helper), str(wrong_mode), str(uid), str(gid)])
+    assert result.returncode and 'ownership or mode differs' in result.stderr
+    assert wrong_mode.stat().st_mode & 0o777 == 0o750
+    print('PASS: unexpected rollback-directory mode stops without changing it')
+
+    wrong_owner = rollback_root / 'wrong-owner'
+    wrong_owner.mkdir(mode=0o700)
+    result = run(['bash', str(helper), str(wrong_owner), str(uid + 1), str(gid)])
+    assert result.returncode and 'ownership or mode differs' in result.stderr
+    assert wrong_owner.stat().st_uid == uid and wrong_owner.stat().st_gid == gid
+    print('PASS: unexpected rollback-directory owner stops without changing it')
+
+    ordinary_file = rollback_root / 'ordinary-file'
+    ordinary_file.write_text('preserve')
+    result = run(['bash', str(helper), str(ordinary_file), str(uid), str(gid)])
+    assert result.returncode and 'not a real directory' in result.stderr
+    assert ordinary_file.read_text() == 'preserve'
+    print('PASS: a non-directory rollback path stops without changing it')
+
+    symlink_target = rollback_root / 'symlink-target'
+    symlink_target.mkdir(mode=0o700)
+    symlink = rollback_root / 'symlink'
+    symlink.symlink_to(symlink_target, target_is_directory=True)
+    result = run(['bash', str(helper), str(symlink), str(uid), str(gid)])
+    assert result.returncode and 'not a real directory' in result.stderr
+    assert symlink.is_symlink() and symlink_target.is_dir()
+    print('PASS: a symlinked rollback path stops without following it')
 
     # Exercise the real bundle builder with synthetic SSH identities only.
     import hashlib

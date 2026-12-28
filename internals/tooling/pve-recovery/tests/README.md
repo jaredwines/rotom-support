@@ -17,7 +17,7 @@ done
 
 ## Coverage
 
-- `test-bootstrap.py` checks bootstrap and USB bundle safeguards.
+- `test-bootstrap.py` checks bootstrap and USB bundle safeguards, including rollback-path preflight ordering, safe creation and verification of `/home/ai/rollback/`, and refusal of unsafe existing paths.
 - `test-restore-host.py` checks host archive validation and staging.
 - `test-bitwarden-inputs.py` checks private recovery-input selection and staging.
 - `test-recovery-bundle.py` checks synthetic bundle assembly and refusal cases.

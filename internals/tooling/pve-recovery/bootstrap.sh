@@ -3,6 +3,21 @@
 set -euo pipefail
 umask 077
 fail() { printf 'STOP: %s\n' "$*" >&2; exit 1; }
+ensure_ai_rollback_directory() {
+ local path=$1 uid=$2 gid=$3 metadata
+ if [[ -L $path || ( -e $path && ! -d $path ) ]]; then
+  fail "AI rollback path is not a real directory: $path"
+ fi
+ if [[ -d $path ]]; then
+  metadata=$(stat -c '%u:%g:%a' -- "$path") || fail "Cannot inspect AI rollback path: $path"
+  [[ $metadata == "$uid:$gid:700" ]] || fail "Existing AI rollback directory ownership or mode differs: $path"
+ else
+  install -d -m 0700 -o "$uid" -g "$gid" -- "$path" || fail "Cannot create AI rollback directory: $path"
+ fi
+ [[ -d $path && ! -L $path ]] || fail "AI rollback path is not a real directory: $path"
+ metadata=$(stat -c '%u:%g:%a' -- "$path") || fail "Cannot verify AI rollback path: $path"
+ [[ $metadata == "$uid:$gid:700" ]] || fail "AI rollback directory ownership or mode verification failed: $path"
+}
 finish_recovery() {
  local restored line bdf ack agent_ready attempt resources inventory_ready
  restored=$(qm config 100) || fail 'Cannot inspect restored VM configuration.'
@@ -134,6 +149,15 @@ for item in jared:1000 fran:1001 ai:1002; do
   [[ -f $f && $(stat -c '%u:%g:%a' "$f") == "$uid:$uid:600" ]] || fail "Existing $user authorized_keys ownership or mode differs"
   cmp -s "$f" "$bundle/keys/authorized/$user/authorized_keys" || fail "Existing $user authorized_keys differs; preserve and review"
  fi
+ if [[ $user == ai ]]; then
+  rollback_dir=/home/ai/rollback
+  if [[ -L $rollback_dir || ( -e $rollback_dir && ! -d $rollback_dir ) ]]; then
+   fail "AI rollback path is not a real directory: $rollback_dir"
+  fi
+  if [[ -d $rollback_dir && $(stat -c '%u:%g:%a' -- "$rollback_dir") != "$uid:$uid:700" ]]; then
+   fail "Existing AI rollback directory ownership or mode differs: $rollback_dir"
+  fi
+ fi
 done
 if [[ -e /etc/sudoers.d/ai || -L /etc/sudoers.d/ai ]]; then
  [[ -f /etc/sudoers.d/ai && ! -L /etc/sudoers.d/ai ]] || fail 'Existing ai sudo policy is not a regular file'
@@ -176,6 +200,9 @@ for item in jared:1000 fran:1001 ai:1002; do
  chmod 0700 "/home/$user"
  if [[ $user == ai ]]; then groups=sudo; else groups=sudo,users,systemd-journal; fi
  usermod -a -G "$groups" "$user"
+ if [[ $user == ai ]]; then
+  ensure_ai_rollback_directory /home/ai/rollback "$uid" "$uid"
+ fi
  install -d -m 0700 -o "$user" -g "$user" "/home/$user/.ssh"
  install -m 0600 -o "$user" -g "$user" -- "$bundle/keys/authorized/$user/authorized_keys" "/home/$user/.ssh/authorized_keys"
 done

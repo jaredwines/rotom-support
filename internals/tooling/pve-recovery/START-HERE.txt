@@ -36,6 +36,12 @@ INSTALL AND RUN
 WHAT TO ENTER
 [ ] REBUILD: confirm the fresh target and offline originals. Set missing user
     passwords privately when asked.
+[ ] Verify the recovered local rollback directory:
+
+    stat -c '%U:%G %a %n' /home/ai/rollback
+
+    Expected: ai:ai 700 /home/ai/rollback. The bootstrap creates the directory
+    if absent and verifies an existing one without restoring bundle contents.
 [ ] SSH-VERIFIED: first test Jared, Fran, ai, and intended root access from
     separate trusted clients and verify the existing PVE host fingerprint.
 [ ] Choose NAS or LOCAL for the VM archive. NAS uses the reviewed NFS source;

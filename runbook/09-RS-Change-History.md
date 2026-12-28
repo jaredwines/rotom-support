@@ -6,6 +6,15 @@
 
 **Terminology note (2026-12-24):** Earlier product-name references are generalized as “AI assistant.” Former account, alias, key-file, and project/path identifier segments are shown as `former-ai`. These are editorial placeholders, not current account names or paths. Dates, outcomes, and evidence provenance remain; exact historical identifiers are intentionally omitted.
 
+## 2026-12-27 — Add PVE rollback-root recovery support
+
+- **Files changed:** `runbook/05-Backup-and-Restore.md`, `guide/PVE-Recovery-Online-and-USB-Methods.md`, `internals/tooling/pve-recovery/bootstrap.sh`, `internals/tooling/pve-recovery/START-HERE.txt`, `internals/tooling/pve-recovery/README.md`, `internals/tooling/pve-recovery/tests/README.md`, `internals/tooling/pve-recovery/tests/test-bootstrap.py`, and this history.
+- **Status:** Bootstrap source and RS guidance updated. Physical recovery USB refresh remains blocked because the drive is not attached to Rotom.
+- **Changes:** The bootstrap shared by USB and Online Recovery now preflights `/home/ai/rollback/` before account/SSH changes. During `REBUILD`, it creates the missing directory as PVE AI UID:GID `1002:1002`, mode `0700`, before installing AI's authorized keys. It preserves contents when an existing real directory already has the exact owner and mode, and stops on a symlink, different object type, or unexpected metadata. It does not restore bundles or change backup jobs. Added operator verification and synthetic regression coverage.
+- **Evidence:** `bash -n`, the full synthetic PVE recovery suite, RS runbook/document/lint checks, guide checks, publisher tests, isolated preview, and `git diff --check` passed. Recovery tests cover directory creation, content preservation, preflight ordering, and refusal cases. Direct strict, key-only `ai-pve` access returned `ai`/`pve` and `stat` reported `ai:ai 700 /home/ai/rollback`. On Rotom, `lsblk` showed only the VM system disk and its partitions; no recovery USB was attached. Jared had reported formatting the 128GB USB, so the 2026-12-24 physical-media verification is historical and the USB must be rebuilt and verified before use.
+- **Cross-repository impact:** Reviewed HIS project system and README at `05e3749416f8a4f84f655cbc3cd5f9911ca0225d` and CRIF workflow/relationships at `ebf14f8b93177b7819b6df5851d2333f93571112`. RS remains the operating authority and HIS continues to route recovery to RS; this behavior change is compatible with those references. No downstream repository or installed configuration update is required.
+- **Outstanding:** Attach the owner-controlled USB to Rotom and rebuild/verify its credential-bearing bundle, root-level `START-HERE.txt`, and separate host-snapshot supplement under the guide's exact-target procedure. PVE Restic coverage of `/home/ai/rollback/` remains unverified.
+
 ## 2026-12-27 — Create the empty PVE local rollback root
 
 - **Files changed:** `runbook/05-Backup-and-Restore.md` and this history.

@@ -4,7 +4,7 @@
 **Document role:** Canonical source for Restic backup architecture, scope, retention, verification, restore evidence, and recovery boundaries
 **Recovery scope:** current Rotom guest, PVE host, whole-VM backups, and NAS protection boundaries; dated pre-migration evidence
 **Baseline verified:** Mixed evidence dates; see section-level evidence notes  
-**Documentation updated:** 2026-12-27 — Record local change rollback bundle policy and host status
+**Documentation updated:** 2026-12-27 — Record recovery-bootstrap support for local rollback root
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `04-NAS-and-Storage.md`, `06-Maintenance-and-Automation.md`, `07-Users-and-Permissions.md`
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
 **Maintenance rules:** [00 — RS maintenance contract](00-Rotom-Change-Log.md#current-documentation-maintenance-rules)
@@ -40,7 +40,11 @@ The rollback root, every bundle directory, and every nested directory are `ai:ai
 
 This local path does not change Restic, VM, NAS, or USB backup scope, jobs, retention, or recovery claims. Do not assume that a PVE local bundle is covered by its Restic configuration. Existing rollback files are not moved or reorganized by this policy.
 
-**Host status, checked 2026-12-27:** Rotom's `/home/ai/rollback/` is `ai:ai` mode `0700`; it currently contains the existing updater copy `rotom-support-sync.before-transaction-copy-cleanup-20261227` as `ai:ai` mode `0600`, directly in the root rather than in a date-and-change bundle. That existing copy was left in place. PVE's `/home/ai/rollback/` was created empty after Jared's separate authorization; it is `ai:ai` mode `0700`. The strict, key-only `ai-pve` path returned user `ai` and host `pve`. No bundle files were added, and no backup jobs, settings, or repositories were changed. Creation or other PVE changes require Jared's separate authorization and remain **PVE — Jared executes**. PVE Restic coverage of this location is unverified.
+**PVE — Jared executes**
+
+During `REBUILD`, the guarded bootstrap creates `/home/ai/rollback/` as UID:GID `1002:1002`, mode `0700`, if it is absent. Before changing accounts or SSH files, it rejects an existing symlink, non-directory, or directory with unexpected owner or mode. After account reconstruction it verifies the result and does not change contents of a correct existing directory. A focused synthetic test covers create, preserve, wrong owner/mode, non-directory and symlink cases. This creates the root directory only; it does not restore local rollback bundles, alter backup jobs, or establish PVE Restic coverage.
+
+**Host status, checked 2026-12-27:** Rotom's `/home/ai/rollback/` is `ai:ai` mode `0700`; it currently contains the existing updater copy `rotom-support-sync.before-transaction-copy-cleanup-20261227` as `ai:ai` mode `0600`, directly in the root rather than in a date-and-change bundle. That existing copy was left in place. PVE's `/home/ai/rollback/` was created empty after Jared's separate authorization; it is `ai:ai` mode `0700`. The strict, key-only `ai-pve` path returned user `ai` and host `pve`. No bundle files were added, and no backup jobs, settings, or repositories were changed. Creation or other PVE changes require Jared's separate authorization and remain **PVE — Jared executes**. PVE Restic coverage of this location is unverified. Jared later reported formatting the 128GB recovery USB; on 2026-12-27, Rotom sees no recovery USB attached, so its contents and mount are unavailable. Treat the USB as unprepared until rebuilt and verified; its earlier verification is historical.
 
 ## Navigation and Authority
 
