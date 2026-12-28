@@ -40,7 +40,7 @@ The rollback root, every bundle directory, and every nested directory are `ai:ai
 
 This local path does not change Restic, VM, NAS, or USB backup scope, jobs, retention, or recovery claims. Do not assume that a PVE local bundle is covered by its Restic configuration. Existing rollback files are not moved or reorganized by this policy.
 
-**Host status, checked 2026-12-27:** Rotom's `/home/ai/rollback/` is `ai:ai` mode `0700`; it currently contains the existing updater copy `rotom-support-sync.before-transaction-copy-cleanup-20261227` as `ai:ai` mode `0600`, directly in the root rather than in a date-and-change bundle. That existing copy was left in place. A direct strict, key-only `ai-pve` SSH check returned user `ai` and host `pve`; `/home/ai/rollback/` does not exist on PVE. No PVE directory or files were created or changed. Creating or changing PVE contents remains **PVE — Jared executes**. The PVE Restic coverage of this proposed location is unverified.
+**Host status, checked 2026-12-27:** Rotom's `/home/ai/rollback/` is `ai:ai` mode `0700`; it currently contains the existing updater copy `rotom-support-sync.before-transaction-copy-cleanup-20261227` as `ai:ai` mode `0600`, directly in the root rather than in a date-and-change bundle. That existing copy was left in place. PVE's `/home/ai/rollback/` was created empty after Jared's separate authorization; it is `ai:ai` mode `0700`. The strict, key-only `ai-pve` path returned user `ai` and host `pve`. No bundle files were added, and no backup jobs, settings, or repositories were changed. Creation or other PVE changes require Jared's separate authorization and remain **PVE — Jared executes**. PVE Restic coverage of this location is unverified.
 
 ## Navigation and Authority
 

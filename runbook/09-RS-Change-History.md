@@ -6,6 +6,14 @@
 
 **Terminology note (2026-12-24):** Earlier product-name references are generalized as “AI assistant.” Former account, alias, key-file, and project/path identifier segments are shown as `former-ai`. These are editorial placeholders, not current account names or paths. Dates, outcomes, and evidence provenance remain; exact historical identifiers are intentionally omitted.
 
+## 2026-12-27 — Create the empty PVE local rollback root
+
+- **Files changed:** `runbook/05-Backup-and-Restore.md` and this history.
+- **Implemented:** After Jared's separate explicit authorization, created only `/home/ai/rollback/` on PVE as `ai:ai` mode `0700`. No bundle, backup, or other file was created; no Restic, VM, NAS, or USB backup state changed.
+- **Verified:** A direct `ai-pve` SSH command with batch authentication and strict host-key checking confirmed `id -un`=`ai`, `hostname`=`pve`, `/home/ai` owner/group `ai:ai`, and the new rollback directory's owner/group/mode. The command checked that the target was absent before creation.
+- **Cross-repository impact:** No consumer interface or deployment configuration changed; no downstream repository update was required.
+- **Outstanding:** PVE Restic coverage of the local path is unverified. The standard date-and-change bundle layout is not yet populated; Rotom's existing updater copy remains unbundled.
+
 ## 2026-12-27 — Record independent local change rollback bundle policy
 
 - **Files changed:** `runbook/01-Rotom-Server-Inventory.md`, `runbook/05-Backup-and-Restore.md`, `runbook/08-Rotom-Directory-Tree.txt`, and this history.
