@@ -4,6 +4,14 @@
 
 ## Change History
 
+## 2026-12-29 — Add Gateway and NAS Ansible information checks
+
+- **Files changed:** Runbooks 01, 02, 06, 07, 08, this history, and the runbook structural checks.
+- **Implemented:** Added locked, no-sudo `ansible` accounts on Gateway and NAS, distinct target keys, strict host trust, and one-host CLI profiles in RC commit `a44a351`. NAS's local SSH user allowlist includes `ansible`; its separate root and `unifi-drive-ssh` access, restricted rsync command, exports, ACLs, and storage ownership were left intact. HIA's initial CLI-only structure and information playbook are published at `jaredwines/home-infrastructure-automation` commit `276f8d56d9d9862ef6fa2fe87ae24706eb958773`. The existing no-sudo PVE profile remains and the web interface is deferred.
+- **Verified:** Gateway and NAS strict key-only connections returned the intended account and host. The three one-host information checks each reported three successful tasks, `changed=0`, `unreachable=0`, and `failed=0`; no temporary module entries remained. Compose validation passed. NAS `sshd -t` passed and SSH was reloaded after the allowlist change. The Gateway/NAS keys use OpenSSH `restrict`; disabling Ansible TTY requests resolved the resulting PTY allocation failure. The PVE key policy remains unchanged. Account persistence across NAS reboot or appliance update, a full scan for pre-existing NAS UID 1100 ownership, and independent runtime-key backup and restore remain unverified.
+- **Documentation only:** Expanded the canonical one-host procedure and task route to Gateway, NAS, and PVE, recorded account and key boundaries, and clarified that Homepage reports only the retained offline container. No web UI, scheduled job, firewall rule, or additional downstream repository change was made.
+- **Cross-repository impact:** Reviewed CRIF at `ebf14f8b93177b7819b6df5851d2333f93571112` against RS baseline `3ed455c59b833e680a50f381d9a7fba43acad770`. RC commit `a44a351` contains the reviewed non-secret service configuration; HIA commit `276f8d56d9d9862ef6fa2fe87ae24706eb958773` contains its public CLI inputs. No downstream repository was modified as part of this RS update.
+
 ## 2026-12-29 — Record the PVE Ansible information check
 
 - **Files changed:** Runbooks 01, 02, 06, 07, 08, this history, and runbook structural checks.
