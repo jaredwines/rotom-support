@@ -472,9 +472,12 @@ Fran's separate Rotom key and alias remain pending verification. Do not infer Ro
 | Hosted Websites | `902:5004` | `/home/hosted-websites` | `/srv/rotom/{stacks,appdata}/hosted-websites` |
 | Game Servers | `995:5001` | `/home/game-servers` | `/srv/rotom/{stacks,appdata,secrets}/game-servers` |
 | Smart Home | `126:5003` | `/home/smart-home` | `/srv/rotom/{stacks,appdata}/smart-home` |
+| Offline Ansible CLI | `1100:1100` | `/nonexistent` | Container synthetic identity file under Platform appdata; see below |
 | Retained desktopcmd identity | `1001:1001` | `/opt/desktop-commander` | Residual home and workspace; service retired. Infisical also uses numeric UID 1001. |
 
 The five `/home/<service>` directories are absent even though NSS retains those fields. Do not recreate them as deployment or recovery roots. All service accounts are locked.
+
+**Rotom Ansible identity, verified 2026-12-29:** Local user and private group `ansible` are `1100:1100`; the password is locked, shell is `/usr/sbin/nologin`, NSS home is `/nonexistent`, and there are no supplementary groups or Ansible-specific sudo grant. It is separate from `ai` and the five domain accounts. `/srv/rotom/appdata/platform/ansible` is `root:platform` mode `0750`; its non-secret `passwd` file is `root:root` mode `0644` and is bound read-only as the container's `/etc/passwd`. It supplies synthetic container identity entries, not host SSH credentials. This does not establish Ansible accounts, sudo access, or key authentication on Gateway, NAS, or PVE. See [the offline service contract](02-Docker-Services.md#inspect-the-offline-ansible-cli).
 
 <a id="2-ownership-and-permission-contracts"></a>
 

@@ -4,6 +4,14 @@
 
 ## Change History
 
+## 2026-12-29 — Record the offline Ansible CLI on Rotom
+
+- **Files changed:** Runbooks 01, 02, 06, 07, 08, this history, and the runbook structural checks.
+- **Implemented:** Added a locked, non-login Rotom `ansible` account, the pinned offline one-off Compose definition in RC commit `312ae7d`, and a Platform Homepage card. No remote accounts, credentials, remote connectivity, or Ansible web UI were configured.
+- **Verified:** Compose validation and the credential-free one-off returned Ansible Core 2.22.1 and exit code 0. Docker inspection showed user `1100:1100`, network `none`, and read-only root; NSS, group and password-status checks confirmed the local identity. The Homepage API and rendered card showed the container as exited. The state is an offline home/test starting point, not a completed remote automation deployment.
+- **Documentation only:** Updated service and identity contracts, the Compose count and topology, the read-only inspection route, Homepage evidence, and revalidation coverage. Further remote provisioning and a repeat-run lifecycle need separate review.
+- **Cross-repository impact:** Rotom Compose contains the reviewed non-secret definition; RS records the resulting state. HIA and remote hosts were not modified. Existing recovery and other application interfaces remain unchanged.
+
 ## 2026-12-27 — Assign backup execution to an authorized operator
 
 - **Files changed:** Runbooks 01, 05, 06 and this history, and the total-loss recovery guide.

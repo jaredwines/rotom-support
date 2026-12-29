@@ -8,8 +8,8 @@
 #
 # CURRENT TOPOLOGY
 #
-# The reviewed deployment has 24 Compose definitions after Caddy replaced the
-# legacy proxy and Infisical was added on 2026-12-07. These are paths, not a
+# The reviewed deployment has 25 Compose definitions after the offline Ansible
+# addition on 2026-12-29. These are paths, not a
 # fresh runtime inventory. Container counts, stopped services, Arcane permissions,
 # and unresolved Docker-object ownership remain in 02-Docker-Services.md.
 # The retired rotom-docs rollback stack and network were removed on 2026-10-18.
@@ -20,6 +20,7 @@
 #     .git/                              Jared-owned nested Git metadata; public non-secret Compose history
 #     README.md, AGENTS.md, .gitignore   scope, agent routing, and exclusions for the nested repository
 #     platform/
+#       ansible/compose.yaml               offline one-off CLI; separate UID 1100
 #       arcane/compose.yaml
 #       cloudflare-ddns/compose.yaml        explicit container DNS 192.168.1.1
 #       command-center/compose.yaml         immutable image digest; loopback-only 8790
@@ -50,6 +51,7 @@
 #       homebridge/compose.yaml
 #   appdata/                              authoritative VM-local mutable state
 #     platform/
+#       ansible/passwd                      non-secret synthetic identity; read-only bind
 #       command-center/                     library.db plus active WAL/SHM; owner UID 10001, Platform GID
 #       seafile/{shared,database,backups}/  VM-local Seafile state and MariaDB dumps
 #       sambee/data/                         Sambee SQLite state; UID:GID 1000:1000
@@ -148,6 +150,7 @@
 #
 # CURRENT SERVICE IDENTITIES
 # platform          997:5002    NSS home /home/platform          physical home absent
+# ansible          1100:1100    NSS home /nonexistent            locked, nologin
 # command-center  10001:5002    container-only UID exception     no host NSS account
 # libraries         127:5000    NSS home /home/libraries         physical home absent
 # hosted-websites   902:5004    NSS home /home/hosted-websites   physical home absent

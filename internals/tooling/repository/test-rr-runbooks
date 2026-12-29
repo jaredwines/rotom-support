@@ -439,6 +439,10 @@ require_text 00-Rotom-Change-Log.md '### Required RS Validation'
 require_file internals/tooling/repository/test-rs-docs
 require_text 06-Maintenance-and-Automation.md 'For a non-Docker application without a supported HTTP(S) endpoint, document the exception'
 require_text 06-Maintenance-and-Automation.md "Seerr's Docker-only check below"
+require_text 01-Rotom-Server-Inventory.md '02-Docker-Services.md#inspect-the-offline-ansible-cli'
+require_text 02-Docker-Services.md '### Inspect the Offline Ansible CLI'
+require_text 02-Docker-Services.md 'An exited indicator alone does not establish'
+require_text 07-Users-and-Permissions.md 'This does not establish Ansible accounts'
 require_text 05-Backup-and-Restore.md '## Repository Assurance Procedure Status'
 require_text 03-Network-and-Domains.md 'three exact guest NFS sources and the two separate PVE'
 require_text guide/Editing-Docker-Compose.md 'Complete the canonical RC validation, reviewed commit, and push'
