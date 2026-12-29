@@ -31,6 +31,7 @@
 - For another application failure, establish its [current service contract](#2-current-service-contracts), exact Compose path, desired state, and applicable procedure below. If no recovery procedure covers the failure, retain read-only evidence and obtain a service-specific recovery plan before changing state.
 - For complete loss or recovery testing of Infisical and all contents at `secrets.rotom.casa`, use [document 05 — Complete Infisical Recovery Plan](05-Backup-and-Restore.md#complete-infisical-recovery-plan); this document retains the deployment contract.
 - To check the deliberately offline Ansible CLI, use [Inspect the Offline Ansible CLI](#inspect-the-offline-ansible-cli).
+- For an authorized PVE-only Ansible information check, use [Run the PVE Ansible Information Check](#run-the-pve-ansible-information-check).
 - Before deploying a new Docker application or adding its Homepage entry, use [Register a New Docker Application and Homepage Entry](#register-a-new-docker-application-and-homepage-entry).
 - For a completed movie or show missing from Jellyfin, follow [Completed Media Import Contract](#completed-media-import-contract) from the payload through Radarr or Sonarr import to Jellyfin detection.
 - To cancel a Seerr request that has already reached Sonarr, Radarr, or qBittorrent, use [Cancel an Active Seerr Delivery](#cancel-an-active-seerr-delivery). Do not assume deleting a Seerr request cancels downstream work.
@@ -378,7 +379,37 @@ getent passwd ansible
 id ansible
 ```
 
-On 2026-12-29 the retained container was `exited` with exit code `0`, user `1100:1100`, network `none`, and a read-only root filesystem. An exited indicator alone does not establish that an arbitrary job succeeded; inspect that job's own result. If the container is absent or differs, preserve evidence and investigate; do not infer that it should be restarted or replaced. Rerunning, supplying inventories or credentials, enabling networking, provisioning remote accounts, and removing the retained container require a separately reviewed and authorized plan. Revalidate this check when its image, identity, mounts, network, command, or lifecycle changes.
+On 2026-12-29 the retained container was `exited` with exit code `0`, user `1100:1100`, network `none`, and a read-only root filesystem. An exited indicator alone does not establish that an arbitrary job succeeded; inspect that job's own result. If the container is absent or differs, preserve evidence and investigate; do not infer that it should be restarted or replaced. The separately scoped PVE service and information check are described below. Rerunning the retained offline container, changing credentials or networking, provisioning additional accounts, and removing it require a separately reviewed and authorized plan. Revalidate this check when its image, identity, mounts, network, command, or lifecycle changes.
+
+### Run the PVE Ansible Information Check
+
+**Outcome and scope:** Run the existing minimal information playbook against PVE alone using the dedicated `ansible-pve` automation alias and no `become`. This starts and automatically removes a one-off container on Rotom and creates temporary module files under the PVE account; it is not a zero-write operation. It does not authorize Gateway or NAS access, sudo, playbook changes, or other PVE administration. PVE remains Jared-executed except for separately authorized scoped work; the initial check was explicitly directed by Jared. The `ansible-pve` service alias is separate from the verified `ai-pve` administration alias and does not replace or expand standing AI administration access.
+
+**Inputs and preflight:** The reviewed RC file is `/srv/rotom/stacks/platform/ansible/compose.yaml`; its `ansible-pve` service uses the pinned image in the current contract below. Docker's standard `bridge` permits outbound connectivity beyond PVE; inventory and `--limit` are not a firewall. The exact playbook is `/home/ai/projects/home-infrastructure-automation/playbooks/collect-system-information.yml`; it is currently an uncommitted HIA draft, not a pinned or published project release. Its observed SHA-256 on 2026-12-29 was `a8d36117bf4edc65282ff9a63f0bd0b7e71a0a21205ba92ec4811ca5215f98b6`. Inspect the actual file and re-review changes before use; a hash by itself is not authorization or a recovery copy. Verify the dedicated PVE identity, mounts, host trust and credential ownership against [document 07](07-Users-and-Permissions.md#current-service-identities) without displaying key or host-key material. Confirm current PVE authorization, independent administrator recovery, the intended destination and healthy Docker state.
+
+**Read-only**
+
+```bash
+sudo docker compose -f /srv/rotom/stacks/platform/ansible/compose.yaml config --quiet
+sha256sum /home/ai/projects/home-infrastructure-automation/playbooks/collect-system-information.yml
+ssh -o BatchMode=yes -o StrictHostKeyChecking=yes ai-pve 'id ansible'
+sudo stat -c '%n %u:%g %a' /srv/rotom/secrets/platform/ansible /srv/rotom/secrets/platform/ansible/id_ed25519_ansible_rotom_to_ansible_pve /srv/rotom/appdata/platform/ansible/pve-known-hosts /srv/rotom/appdata/platform/ansible/pve-ssh-config
+```
+
+**Stop conditions:** Stop if the task or PVE executor is not authorized, independent recovery or host trust is unverified, the playbook has not been reviewed, its scope or `become` setting changed, the account or file metadata differs, Compose validation fails, or the key or SSH policy is unexpected. Do not disable host-key checking, substitute `ai` or personal credentials, grant sudo, use a proxy, or broaden access to make the check pass.
+
+The command also executes a module and creates temporary files on PVE. Use it only after the above preflight and task-specific authorization.
+
+**Changes Rotom**
+
+```bash
+sudo docker compose -p ansible-pve -f /srv/rotom/stacks/platform/ansible/compose.yaml \
+  run --rm -T --no-deps ansible-pve ansible-playbook \
+  -i ansible-pve, --limit ansible-pve \
+  --ssh-common-args '-F /run/ansible/ssh_config' /work/collect-system-information.yml
+```
+
+**Verification and recovery:** On 2026-12-29 the dedicated key-only SSH check returned user `ansible` and host `pve`; the playbook reported three successful tasks, `changed=0`, `unreachable=0` and `failed=0`. Ansible's temporary module directory had no remaining entries; the base directory may remain. `--rm` removes the one-off container and its Docker logs: retain necessary output securely and avoid storing secrets. The separate retained `ansible-offline` is not this job; its Homepage status does not report the PVE result. On failure, stop and preserve sanitized evidence; do not broaden access or remove unrelated accounts, keys, containers or data. If a runtime key is lost, an authorized administrator can review a targeted replacement through the independent PVE administration path; no restore of this new key has been verified. Retain the target, playbook revision/hash, authorization, result, and unresolved checks without credentials. Revalidate after a playbook, identity, key, trust, mount, image, network or lifecycle change.
 
 ## Current Reference
 
@@ -392,7 +423,7 @@ The reviewed deployment had 22 Compose definitions on 2026-11-10, 23 after the 2
 
 | Domain | Compose definitions | Supported services |
 |---|---:|---|
-| Platform | 10 | Caddy with CaddyUI, Homepage with Glances, Arcane, Command Center, Cloudflare DDNS, Infisical, Rotom Support, Seafile, Sambee, offline Ansible CLI |
+| Platform | 10 | Caddy with CaddyUI, Homepage with Glances, Arcane, Command Center, Cloudflare DDNS, Infisical, Rotom Support, Seafile, Sambee, Ansible CLI |
 | Libraries | 9 | Jellyfin, Radarr, Sonarr, Prowlarr, qBittorrentVPN, RomM, Paperless, Seerr, Audiobookshelf |
 | Hosted Websites | 2 | Aloha Millworks, Jared Wines |
 | Game Servers | 2 | Palworld Jared, Palworld Fran |
@@ -408,7 +439,7 @@ Master Interview was retired on 2026-12-07. Its RC definition, container, image,
 
 | Service | Status | Important contract |
 |---|---|---|
-| Ansible CLI | Offline home/test starting point; retained one-off exited | `platform/ansible/compose.yaml`, RC commit `312ae7d`; `ghcr.io/ansible-community/community-ee-minimal@sha256:38cc13b57bd251b48290cd00354d62bb1a54cc15e8b91f060973445bc7c75821`; UID:GID `1100:1100`, network `none`, read-only root and read-only synthetic passwd bind. No host inventory, credentials, Docker socket, ports, web interface, or remote connectivity. Command was `ansible --version`; Ansible Core 2.22.1 exited successfully on 2026-12-29. The image maintainers advise against production use. [Inspect](#inspect-the-offline-ansible-cli); [identity](07-Users-and-Permissions.md#current-service-identities); [Homepage](06-Maintenance-and-Automation.md#homepage-card-standard). |
+| Ansible CLI | Offline version check and separately scoped PVE one-off | `platform/ansible/compose.yaml`, RC commits `312ae7d`, `bede3af`, `ecf1bc8`; pinned `ghcr.io/ansible-community/community-ee-minimal@sha256:38cc13b57bd251b48290cd00354d62bb1a54cc15e8b91f060973445bc7c75821`; UID:GID `1100:1100`, read-only root and synthetic passwd bind. The retained `ansible-offline` uses network `none`, has no credentials, and exited successfully after `ansible --version`. The separate `ansible-pve` mounts the dedicated key, PVE-only host record, SSH configuration and exact HIA playbook read-only; its standard Docker bridge has unrestricted outbound connectivity. Neither service mounts the Docker socket or publishes ports; no web interface is configured. Ansible Core 2.22.1 and the PVE information check passed on 2026-12-29. The image maintainers advise against production use. [Offline inspection](#inspect-the-offline-ansible-cli); [PVE check](#run-the-pve-ansible-information-check); [identity](07-Users-and-Permissions.md#current-service-identities); [Homepage](06-Maintenance-and-Automation.md#homepage-card-standard). |
 | Homepage and Glances | Supported active pair | One Compose file at `/srv/rotom/stacks/platform/homepage/compose.yaml`; Homepage explicitly uses LAN DNS `192.168.1.1` for reliable resolution of its monitored `*.rotom.casa` routes; Glances has no host listener |
 | Caddy and CaddyUI | Supported active service | `/srv/rotom/stacks/platform/caddy/compose.yaml`; host networking; Caddy image `applegater/caddyui-caddy:v2.69.12` binds ports 80/443, CaddyUI image `applegater/caddyui:v2.71.0` listens on `127.0.0.1:19081` with ingest on `127.0.0.1:19019`, and the Caddy admin API is loopback-only at `127.0.0.1:2019`. Caddy has a non-creating read-only `/mnt/nas-libraries/games` bind for RomM delivery. A boot-time mount failure can leave Caddy exited despite its `unless-stopped` restart policy; document 04 owns its scoped NAS recovery. Persistent data is under `/srv/rotom/appdata/platform/caddy` and `/srv/rotom/appdata/platform/caddyui`. CaddyUI requires sign-in; global TOTP enforcement is off and per-user TOTP remains optional. Its managed wildcard certificate uses Cloudflare DNS-01; credentials remain protected outside RC/RS. Retired proxy appdata and Caddy mounts to it have been removed; the pre-cutover Restic snapshot is the recovery copy. |
 | Infisical | Supported active service; bounded isolated recovery verified | `platform/infisical/compose.yaml`; pinned Infisical v0.167.23, PostgreSQL 14.20, and Redis 7.4.6; private Compose network and loopback-only `127.0.0.1:8871:8080`. Database and cache state are under `/srv/rotom/appdata/platform/infisical`; protected backend and bootstrap files are under `/srv/rotom/secrets/platform/infisical`. Its public HTTPS route is `https://secrets.rotom.casa`; Homepage has one HTTPS site monitor. The `prod` environment contains 17 copied Rotom credentials. Jared's 2026-12-08 cellular screenshot supports signed-in access to the organization overview; [document 03](03-Network-and-Domains.md#2-current-access-paths) owns external-access evidence. A scoped isolated restore from Restic snapshot `7be18512` booted the restored app against restored PostgreSQL and Redis and returned health `200`; [document 05](05-Backup-and-Restore.md#6-recovery-critical-historical-evidence) owns the recovery result and limits. Authenticated behavior of the restored app remains untested. |

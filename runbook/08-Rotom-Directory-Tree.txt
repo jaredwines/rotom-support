@@ -20,7 +20,7 @@
 #     .git/                              Jared-owned nested Git metadata; public non-secret Compose history
 #     README.md, AGENTS.md, .gitignore   scope, agent routing, and exclusions for the nested repository
 #     platform/
-#       ansible/compose.yaml               offline one-off CLI; separate UID 1100
+#       ansible/compose.yaml               offline CLI and on-demand PVE one-off; UID 1100
 #       arcane/compose.yaml
 #       cloudflare-ddns/compose.yaml        explicit container DNS 192.168.1.1
 #       command-center/compose.yaml         immutable image digest; loopback-only 8790
@@ -52,6 +52,7 @@
 #   appdata/                              authoritative VM-local mutable state
 #     platform/
 #       ansible/passwd                      non-secret synthetic identity; read-only bind
+#       ansible/{pve-known-hosts,pve-ssh-config}  PVE trust and alias inputs; read-only binds
 #       command-center/                     library.db plus active WAL/SHM; owner UID 10001, Platform GID
 #       seafile/{shared,database,backups}/  VM-local Seafile state and MariaDB dumps
 #       sambee/data/                         Sambee SQLite state; UID:GID 1000:1000
@@ -76,6 +77,7 @@
 #     game-servers/
 #     smart-home/
 #   secrets/                              root-protected; values never document
+#     platform/ansible/                    root-controlled dedicated PVE key directory; contents never document
 #     platform/command-center/password    exact read-only container secret; contents never document
 #     platform/seafile/seafile.env         Seafile runtime secrets; contents never document
 #     platform/sambee/                     protected Sambee credentials; contents never document

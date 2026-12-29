@@ -27,6 +27,7 @@ Choose the row that best matches the work. In the destination, read the current-
 | Docker-backed website unavailable | [02 — scoped website diagnosis and recovery](02-Docker-Services.md#diagnose-and-recover-a-docker-backed-website) |
 | Another container or application unavailable | [02 — application task router and service contracts](02-Docker-Services.md#start-by-task-or-symptom) |
 | Inspect the offline Ansible CLI container | [02 — offline Ansible CLI inspection](02-Docker-Services.md#inspect-the-offline-ansible-cli) |
+| Run the scoped PVE Ansible information check | [02 — PVE Ansible information check](02-Docker-Services.md#run-the-pve-ansible-information-check) |
 | Add a new Docker application or its Homepage entry | [02 — Docker application placement and Homepage registration](02-Docker-Services.md#register-a-new-docker-application-and-homepage-entry) |
 | Provision credentials for a new authenticated Docker or non-Docker Web UI | [07 — new Web UI credential gate](07-Users-and-Permissions.md#provision-a-new-authenticated-web-ui) |
 | Review, arrange, or update Homepage cards of any type | [06 — Homepage Card Standard](06-Maintenance-and-Automation.md#homepage-card-standard) |
@@ -116,7 +117,7 @@ On 2026-11-10, the reviewed deployment had 22 Compose definitions and the observ
 
 | Domain | Identity | Active roots | Current services |
 |---|---:|---|---|
-| Platform | `997:5002` | `/srv/rotom/{stacks,appdata,secrets}/platform` | Caddy with CaddyUI, Homepage with Glances, Arcane, Command Center, Cloudflare DDNS, Infisical, Rotom Support, Seafile, Sambee, offline Ansible CLI (separate identity) |
+| Platform | `997:5002` | `/srv/rotom/{stacks,appdata,secrets}/platform` | Caddy with CaddyUI, Homepage with Glances, Arcane, Command Center, Cloudflare DDNS, Infisical, Rotom Support, Seafile, Sambee, Ansible CLI (separate identity; offline check and on-demand PVE service) |
 | Libraries | `127:5000` | `/srv/rotom/{stacks,appdata,secrets}/libraries` | Jellyfin, Radarr, Sonarr, Prowlarr, qBittorrentVPN, RomM, Paperless, Seerr, Audiobookshelf |
 | Hosted Websites | `902:5004` | `/srv/rotom/{stacks,appdata}/hosted-websites` | Aloha Millworks, Jared Wines |
 | Game Servers | `995:5001` | `/srv/rotom/{stacks,appdata,secrets}/game-servers` | Palworld Jared, Palworld Fran |

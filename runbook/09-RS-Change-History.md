@@ -4,6 +4,14 @@
 
 ## Change History
 
+## 2026-12-29 — Record the PVE Ansible information check
+
+- **Files changed:** Runbooks 01, 02, 06, 07, 08, this history, and runbook structural checks.
+- **Implemented:** Added the PVE `ansible` identity with a locked password and no sudo, a dedicated key and strict host trust, and an on-demand service in RC commits `bede3af` and `ecf1bc8`. The owner chose Docker's standard bridge, whose outbound connectivity is not limited to PVE. The previously documented offline-only scope is superseded for the separate PVE service; the retained offline container remains.
+- **Verified:** Key-only SSH returned `ansible` and `pve`; the one-host, non-become information playbook reported three successful tasks, zero changes and no failures. PVE account, groups, lock state and no-sudo result were checked, as were Compose validation, the clean RC checkout and retained offline container. Temporary module entries were absent after the run. HIA remains an uncommitted local draft; new-key backup recovery and Gateway/NAS automation remain unverified.
+- **Documentation only:** Added the PVE procedure, account and secret-boundary references, task routing and tests; clarified that the Homepage card tracks only the retained offline check. Existing AI administration and independent recovery paths remain separate.
+- **Cross-repository impact:** Reviewed CRIF at `ebf14f8b93177b7819b6df5851d2333f93571112` against RS baseline `ddf12af3efebed20f0129662c021cd0bf910c9c0`. RC supplies the verified service configuration; the HIA playbook remains local and uncommitted, so its durable publication and recovery are unverified. No downstream repository was modified as part of this RS update.
+
 ## 2026-12-29 — Record the offline Ansible CLI on Rotom
 
 - **Files changed:** Runbooks 01, 02, 06, 07, 08, this history, and the runbook structural checks.
