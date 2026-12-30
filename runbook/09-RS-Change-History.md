@@ -4,6 +4,13 @@
 
 ## Change History
 
+## 2026-12-29 — Publish the expanded HIA health report
+
+- **Files changed:** `runbook/02-Docker-Services.md` and this history.
+- **Implemented:** Published HIA commit `5491702dbbc3b26299d41cb8f864487e3fea5c0c` with the read-only uptime and root-filesystem report and matching HIA documentation. The local HIA checkout fast-forwarded to the published commit. The existing Semaphore templates use the updated public playbook; no Semaphore task was started.
+- **Verified:** HIA `main`, its local checkout, and the published commit match. The playbook SHA-256 remains `d772404fab9bf37ff0735cfcdd562ea6aabe903c81c89dbd1b8d23a375cb3e3a`; syntax validation and the PVE, Gateway, and NAS CLI runs passed with six successful tasks, zero changes, no unreachable or failed hosts, and zero leftover target-side temporary directories. Semaphore runtime behavior after publication is unverified.
+- **Cross-repository impact:** Reviewed CRIF workflow `ebf14f8b93177b7819b6df5851d2333f93571112` for public HIA repository ID `1514984107`, baseline `d95dac915ad66c8f700204e8dd4dc612f40566c2`. The RC playbook bind path remains compatible. Semaphore's existing templates consume HIA `main`, so the expanded report is available for manual starts; no task was launched and no Caddy route or other downstream repository changed.
+
 ## 2026-12-29 — Extend the one-host Ansible health check
 
 - **Files changed:** `runbook/02-Docker-Services.md` and this history.
