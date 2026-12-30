@@ -4,6 +4,14 @@
 
 ## Change History
 
+## 2026-12-29 — Refresh HIA source and HIC status
+
+- **Files changed:** `runbook/02-Docker-Services.md` and this history.
+- **Documentation only:** Updated current HIA revision references to commit `1c17651312b28257a2d407f8357585f5cf689f29`. The intervening HIA changes document its planned structure and identify Home Infrastructure Compose (HIC) as the intended source for the fail-closed deployment scaffold; they do not change the active information playbook. Recorded that the public HIC repository currently has no commits or content, so no HIA Compose deployment integration is active.
+- **Verified:** `rs check` passed against the remote before this documentation change. HIA `main` and its local checkout match commit `1c17651312b28257a2d407f8357585f5cf689f29`; the existing information playbook SHA-256 remains `d772404fab9bf37ff0735cfcdd562ea6aabe903c81c89dbd1b8d23a375cb3e3a`. GitHub identifies HIC as public repository `1514984455` with no commits and size zero. HIS `main` now routes Ansible automation through HIA while preserving RS operational authority; CRIF records the verified HIA-to-HIS relationship. No RC or live-system change was made.
+- **Cross-repository impact:** HIA's read-only playbook mount and the existing Semaphore template paths remain unchanged. No Semaphore task was started; post-update task behavior remains unverified. No HIC deployment content or integration exists.
+- **Outstanding:** HIA Compose deployment, recovery automation, and the empty HIC source remain unimplemented. Do not use the fail-closed HIA entry points as active procedures.
+
 ## 2026-12-29 — Publish the expanded HIA health report
 
 - **Files changed:** `runbook/02-Docker-Services.md` and this history.
