@@ -4,6 +4,15 @@
 
 ## Change History
 
+## 2026-12-30 — Validate draft HIC staging syntax
+
+- **Files changed:** `runbook/02-Docker-Services.md` and this history.
+- **Status:** RS documentation only; HIA PR #3 and HIC PR #1 remain drafts.
+- **Changes:** Refresh the two draft PR revisions and record the final syntax result. Correct a malformed source-tree code fence in HIC PR #1's README. An initial syntax check exposed malformed YAML in the HIA proposal; the draft playbook was corrected before the final check.
+- **Verified:** HIC `main` remains `d8e711cd96ce7d4612e764c6f7df91c39c2776b1`; PR #1 remains open/draft at `d42f261232f4428edfceaa4472c61c5922b10668`. HIA `main` remains `92c6c1262f3748450f43f00fdb1d2ddfe0b55ced`; PR #3 remains open/draft at `73caa6e6a5aa69fb5e63f8cd85775f14026b8b11`. Four HIA manifest tests passed, its JSON manifest parsed, and `git diff --check` passed. The syntax check passed with the pinned community EE image using a network-isolated temporary container and read-only source bind; no playbook tasks ran.
+- **Cross-repository impact:** Reviewed CRIF `main` at `eecebaace40c75449a76c94e540c263871103126`. HIC-to-RS, HIC-to-HIA, HIA-to-HIS, and RS-to-HIC relationships remain unchanged. No HIS or CRIF change was made. No active Compose file, mount, permission, container, Semaphore template, or service changed. Pre-existing local HIA and HIC review work was preserved; validation used temporary copies.
+- **Outstanding:** The source checkout/ref, read-only HIC mount, staging mount and cleanup, host-side exact-path installer, metadata preservation, Compose validation, file-level rollback, and task/runtime checks remain unimplemented or unverified. Keep both PRs draft and do not sync HIC into `/srv/rotom/stacks`.
+
 ## 2026-12-30 — Propose a stage-only HIC bundle workflow
 
 - **Files changed:** `runbook/02-Docker-Services.md` and this history.
