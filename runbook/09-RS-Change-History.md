@@ -4,6 +4,14 @@
 
 ## Change History
 
+## 2026-12-30 — Check HIC destination directory access
+
+- **Files changed:** `runbook/02-Docker-Services.md` and this history.
+- **Verified:** A read-only parent-directory permission check for all 27 proposed Rotom destination files found that `ansible` could write none and `jared` could write 2 parent directories, but not the other 25. Destination ownership is mixed; neither identity is a uniform direct writer for the full map.
+- **Documentation only:** Record the exact destination access result. No permission, ownership, credential, HIC checkout, Compose file, or service changed.
+- **Cross-repository impact:** The existing CRIF relationships and HIC PR #1 status remain unchanged; the PR is still open and draft. No HIC or HIA repository was modified.
+- **Outstanding:** Choose and authorize a source-access and destination-writer design, then verify the exact mounts, ownership and mode handling, validation, and rollback before any cutover.
+
 ## 2026-12-29 — Verify HIC source and writer access boundaries
 
 - **Files changed:** `runbook/02-Docker-Services.md` and this history.
