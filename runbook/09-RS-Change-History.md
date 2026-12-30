@@ -4,6 +4,14 @@
 
 ## Change History
 
+## 2026-12-29 — Verify HIC source and writer access boundaries
+
+- **Files changed:** `runbook/02-Docker-Services.md` and this history.
+- **Verified:** Read-only checks found the staged HIC candidate checkout under `/home/jared/home-infrastructure-compose`, owned by `jared` with mode `0700`, and no configured Git credential helper. The host `ansible` identity (UID `1100`) cannot traverse `/home/jared` or read the candidate README. `/srv/rotom/stacks` is `root:root` mode `0755`, and its Ansible Compose file is `root:root` mode `0644`; neither `ansible` nor `jared` can write those exact targets directly as that account. A metadata scan found mixed ownership below the tree root, so per-destination permissions remain to be reviewed. The current Ansible Compose definition does not mount the candidate checkout or the Docker socket. No authentication attempt or write was made.
+- **Documentation only:** Record the independent source-access and deployment-writer blockers. Preserve the candidate checkout's staged work, existing live ownership, and the inactive status of HIC PR #1. No permissions, credentials, Compose files, or services changed.
+- **Cross-repository impact:** Reviewed CRIF `main` at `eecebaace40c75449a76c94e540c263871103126`; HIC-to-RS, HIC-to-HIA, and RS-to-HIC remain the relevant relationships. HIC PR #1 remains open and draft. No HIC, HIA, or other downstream repository was modified.
+- **Outstanding:** Select and authorize source authentication and a deployment writer, then review the precise source and destination mounts, ownership and mode handling, validation, and rollback. No cutover or service lifecycle action is authorized by the draft.
+
 ## 2026-12-29 — Record the proposed HIC source layout
 
 - **Files changed:** `runbook/02-Docker-Services.md` and this history.
