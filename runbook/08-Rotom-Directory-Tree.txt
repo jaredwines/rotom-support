@@ -16,6 +16,7 @@
 # Master Interview's stack, appdata, and private files were removed on 2026-12-07. The legacy proxy container, stack, appdata, and Caddy certificate mounts were also removed on 2026-12-07.
 #
 # /srv/rotom/
+#   hic-source/                         ansible:ansible mode 0700; clean HIC source checkout pinned at the draft revision recorded in 02; no automatic refresh
 #   stacks/
 #     .git/                              Jared-owned nested Git metadata; public non-secret Compose history
 #     README.md, AGENTS.md, .gitignore   scope, agent routing, and exclusions for the nested repository
@@ -53,6 +54,8 @@
 #     platform/
 #       ansible/passwd                      non-secret synthetic identity; read-only bind
 #       ansible/{pve,gateway,nas}-{known-hosts,ssh-config}  per-target trust and SSH inputs; read-only binds
+#       ansible/hic-stage/                  ansible:ansible mode 0700; staged one-unit HIC bundles
+#       ansible/hic-transactions/           root:root mode 0700; retained HIC install rollback snapshots
 #       command-center/                     library.db plus active WAL/SHM; owner UID 10001, Platform GID
 #       seafile/{shared,database,backups}/  VM-local Seafile state and MariaDB dumps
 #       sambee/data/                         Sambee SQLite state; UID:GID 1000:1000
@@ -129,10 +132,12 @@
 #   bin/
 #     backup-restic-to-nas
 #   sbin/
+#     hic-compose-deploy                   root:root mode 0755; manually invoked HIC file installer and rollback
 #     rotom-nas-docker-recovery
 #     rotom-restic-backup
 #     rotom-restic-backup-status-api
 #     rotom-seafile-nas-guard
+#   lib/hic-compose-deploy/compose-deployment-manifest.json  root:root mode 0644; exact one-unit HIC allowlist
 #     rotom-seafile-mariadb-dump
 #     weekly-host-maintenance
 #
@@ -241,7 +246,7 @@
 # /usr/local/bin/rr                                      compatibility wrapper
 # /home/jared/.config/rr/repository                      private path configuration
 # /srv/rotom/stacks/                                        nested public Git working tree for reviewed non-secret Compose configuration
-# https://github.com/jaredwines/rotom-compose               public off-site configuration-history copy; not a recovery or secret store
+# https://github.com/jaredwines/home-infrastructure-compose  public off-site configuration-history copy; not a recovery or secret store
 # Intentionally tracked repository content is RS; untracked/ignored/generated/Git-internal content is excluded.
 # Use the checkout resolved by rs path as the working source for all RS content.
 # Router/WAN, PVE, NAS control-plane, and NAS snapshot operation were owner-confirmed working on 2026-10-17;
