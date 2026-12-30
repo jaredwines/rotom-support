@@ -6,7 +6,7 @@
 **Document role:** Canonical source for Rotom LAN, DNS, Docker networking, ports, Cloudflare, Caddy, and domain routing
 **Hosts:** PVE hypervisor `pve` plus Debian VM `rotom`  
 **Baseline verified:** Mixed evidence dates; see section-level evidence notes  
-**Documentation updated:** 2026-12-29 — Record Semaphore access and the gated Caddy CLI route workflow
+**Documentation updated:** 2026-12-30 — Activate the Caddy CLI route workflow and publish Semaphore access
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `02-Docker-Services.md`, `04-NAS-and-Storage.md`  
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
 **Maintenance rules:** [00 — RS maintenance contract](00-Rotom-Change-Log.md#current-documentation-maintenance-rules)
@@ -86,29 +86,40 @@ Retain the time, vantage point, hostname, resolved address, direct/local-SNI/ext
 
 ## Add and verify a web route from the Caddy CLI
 
-**Selected target workflow:** use the `caddy` binary inside the existing Caddy container against a complete reviewed RC-owned configuration as the only route-write path. Use CaddyUI to inspect Caddy's live configuration. CaddyUI's `Caddy Config` page (`/caddy-config`) is documented as a read-only view of the complete running configuration. Its **Proxy Hosts** inventory is separate DB-managed state: CaddyUI's docs state that the database is the source of truth for those records and saving or syncing them pushes configuration to Caddy. A route written through the CLI can therefore appear in the live `Caddy Config` view without appearing as a managed **Proxy Hosts** row. Do not import the running Caddy configuration into CaddyUI or use its route forms, REST API, or **Sync Caddy** action in this workflow. See the [CaddyUI Import and Export documentation](https://github.com/X4Applegate/caddyui/wiki/Import-and-Export) and [Proxy Hosts documentation](https://github.com/X4Applegate/caddyui/wiki/Proxy-Hosts).
+**Codex route ownership:** use the Caddy CLI against the complete RC-owned JSON source for route changes, validation, and reloads. Inspect live route matchers and upstreams through the loopback-only Caddy admin API, extracting only the required hostname and dial fields; never print or retain the raw API response because the running configuration can contain protected values. CaddyUI is for human inspection only. Its database-managed **Proxy Hosts** inventory is separate from the live Caddy configuration, and a CLI-managed route may not appear in that inventory. Do not use CaddyUI forms, REST writes, imports, or **Sync Caddy** for route changes. Keep CaddyUI startup sync disabled so its database cannot overwrite CLI-managed routes.
 
-**Current activation gate (verified 2026-12-29):** the CLI-first workflow is selected but not active. The live RC Compose file sets `CADDYUI_SYNC_ON_START=1`, which tells CaddyUI to push its database state to Caddy at startup. The Caddy container's `/config/caddy/autosave.json` exists and its command uses `caddy run --resume` when that file exists. The mounted `/etc/caddy/Caddyfile` is the startup fallback only when the autosave file is absent; CaddyUI's `CADDYFILE_PATH` setting uses it for snippet definitions. Until a complete RC-owned CLI configuration is chosen and reconciled with the current live route set, and the RC startup path is changed so CaddyUI cannot overwrite CLI-only routes, **do not create or change a route from the CLI**. The current runtime config, CaddyUI database, and their route-by-route equivalence have not been compared in this RS task. A separately authorized RC transition must follow [Update Rotom Compose Configuration](02-Docker-Services.md#update-rotom-compose-configuration); this RS update does not change RC or live Caddy state.
+**Active source, verified 2026-12-30:** RC owns the complete JSON source `/srv/rotom/stacks/platform/caddy/caddy.json`, mounted read-only at `/etc/caddy/caddy.json`. Compose starts Caddy with `caddy run --config /etc/caddy/caddy.json`; `CADDYUI_SYNC_ON_START="0"` prevents CaddyUI from pushing its database at startup. The existing bootstrap Caddyfile remains mounted for CaddyUI snippet definitions and is not the Caddy startup source. The Cloudflare DNS token remains outside RC/RS at `/srv/rotom/secrets/platform/cloudflare_api_token.txt`, mounted read-only at `/run/secrets/cloudflare_api_token`; the startup command exports it as `CF_API_TOKEN`. The prior autosave file is not a startup source; a root-only pre-transition copy is retained at `/root/rollback/caddy-cli-source-20261230/autosave.json.before`.
 
 Use this procedure for an operator-facing web UI reached through `*.rotom.casa` or an existing supported public website on its own domain, after the application is deployed and its direct endpoint is healthy. Background-only applications and internal companion containers do not need a Caddy route. A configured `*.rotom.casa` route is publicly reachable by default under Jared's standing policy unless that exact hostname is explicitly marked private. A separate website domain needs its own public-exposure decision, DNS check, and certificate; the wildcard certificate does not cover it. A route does not replace application authentication. For a newly installed authenticated Web UI, complete the [document 07 credential gate](07-Users-and-Permissions.md#provision-a-new-authenticated-web-ui) before enabling this public-by-default route; an intentionally public website without authentication is exempt.
 
 ### Preconditions and CLI ownership
 
-Before the CLI workflow can be activated, all of the following must be true:
+Before each route change, verify the exact hostname, public/private decision, direct upstream scheme, host and port, and any required path, WebSocket, streaming, TLS, header, or timeout behavior from current service state. Confirm the direct endpoint responds from Rotom and that the route is present in the complete RC-owned JSON source. Stop if the application is unhealthy or exposure intent is uncertain. Preserve all unrelated route, matcher, certificate, module, and exception settings.
 
-1. The exact hostname, public/private decision, direct upstream scheme, host and port, and required path, WebSocket, streaming, TLS, header, or timeout behavior are verified from the service's current definition. The direct endpoint responds from Rotom. Stop if the service is unhealthy or the exposure policy is uncertain.
-2. A read-only review compares the full live Caddy configuration, current CaddyUI-managed state, current RC, the startup autosave behavior, and existing route-specific behavior. Preserve every existing route, matcher, certificate setting, module, and exception. Choose one complete RC-owned Caddy source (Caddyfile or JSON) only after verifying it can represent the whole active configuration and any protected credential references without committing secrets. A partial route fragment is not a startup source.
-3. RC's reviewed Caddy Compose configuration loads that exact source at startup and no longer lets `CADDYUI_SYNC_ON_START` push the UI database over it. Document the selected source path, adapter if applicable, validation command, reload command, and recovery point in RC and this RS procedure before the workflow is treated as active. Do not edit `autosave.json` directly or rely on an undocumented generated copy.
-4. CaddyUI remains an observation surface. Use its read-only `Caddy Config` page for the live config check; do not use **Proxy Hosts**, **Import from Caddy**, Caddyfile import, REST API writes, or **Sync Caddy**. A CaddyUI administrator login is still needed to inspect this page; do not claim UI verification until access is verified.
+For a new route, edit only `/srv/rotom/stacks/platform/caddy/caddy.json`, validate that same JSON using the Caddy CLI in the existing container, then reload it with the Caddy CLI. The CLI process must read the Cloudflare token from the protected mounted file into its environment without printing the token. Do not edit `autosave.json`, use a partial route fragment as startup config, or let CaddyUI sync its database over the route source. Codex verifies the live host matcher and upstream through the loopback admin API; CaddyUI remains available for human inspection.
 
-These conditions have not yet been met. The first CLI route change is blocked until the complete configuration-source transition is separately reviewed and applied through RC. No route, DNS record, certificate, firewall rule, or router setting is changed by this procedure's documentation update.
-
-### Route change after the activation gate passes
+### Add or update a route
 
 1. Confirm the direct upstream and application login as above. Make the hostname public or private decision explicit. For a private hostname, encode the reviewed access policy and exact allowed client networks in the same Caddy source; never assume a route is private by default. For a separate website domain, verify its public A/AAAA records and intended certificate path. Do not create DNS records as part of a route change unless separately authorized.
-2. Edit only the exact complete RC-owned source identified by the activated procedure from the command line. Preserve all unrelated route and global configuration. For a `*.rotom.casa` hostname, do not add a separate DNS record; the existing wildcard DNS covers it. Keep credentials and private key material outside RC and RS.
-3. From the existing Caddy container, validate and reload that same source using the Caddy CLI command recorded in RC. Caddy's [official command-line reference](https://caddyserver.com/docs/command-line) documents `caddy validate` and `caddy reload`; the exact path and adapter must be recorded after the transition establishes the canonical source. Stop on any validation or reload error. Do not substitute CaddyUI, edit the autosave JSON, or retry with another configuration.
-4. Inspect the live configuration in CaddyUI's read-only `Caddy Config` page and verify the expected hostname and upstream are present. Review only the fields needed for the check; do not copy raw configuration into chat, logs, or RS because it may contain sensitive values. Do not expect a CLI-written route to appear in the managed **Proxy Hosts** list unless it has been deliberately imported; do not import it to make the list look complete.
+2. Edit only `/srv/rotom/stacks/platform/caddy/caddy.json` from the command line. Preserve all unrelated route and global configuration. For a `*.rotom.casa` hostname, do not add a separate DNS record; the existing wildcard DNS covers it. Keep credentials and private key material outside RC and RS.
+3. Validate and reload that same source using the Caddy CLI. The protected token must be read from the mounted file without printing it:
+
+   **Read-only**
+
+   ```bash
+   sudo docker exec caddy /bin/sh -c 'export CF_API_TOKEN="$(cat /run/secrets/cloudflare_api_token)"; caddy validate --config /etc/caddy/caddy.json'
+   ```
+
+   After validation succeeds, reload the same configuration:
+
+   **Changes Rotom**
+
+   ```bash
+   sudo docker exec caddy /bin/sh -c 'export CF_API_TOKEN="$(cat /run/secrets/cloudflare_api_token)"; caddy reload --config /etc/caddy/caddy.json'
+   ```
+
+   Stop on any validation or reload error. Do not substitute CaddyUI, edit autosaved JSON, or retry with another configuration.
+4. Inspect the expected hostname matcher and upstream through the loopback Caddy admin API, extracting only those fields. Never print or retain the raw config response. Codex does not use CaddyUI for inspection; Jared can inspect the live config in CaddyUI. Do not expect a CLI-written route to appear in the managed **Proxy Hosts** list; do not import it to make that inventory look complete.
 5. Check the direct endpoint, then verify HTTPS with normal certificate validation and HTTP-to-HTTPS redirection. Replace the example host and port with verified values:
 
    **Read-only**
@@ -119,7 +130,7 @@ These conditions have not yet been met. The first CLI route change is blocked un
    curl -sS -o /dev/null -w '%{http_code} %{redirect_url}\n' --max-time 10 --resolve newapp.rotom.casa:80:127.0.0.1 http://newapp.rotom.casa/
    ```
 
-6. Confirm the HTTPS response is the expected page or login/redirect, HTTP returns `308` to HTTPS, and the certificate is trusted and valid for the hostname. For a public route, verify reachability from an off-network connection when available; a Rotom probe does not prove external reachability. Record hostname, upstream, exposure decision, expected response, certificate result, CaddyUI live-view result, and verification vantage point without credentials.
+6. Confirm the HTTPS response is the expected page or login/redirect, HTTP returns `308` to HTTPS, and the certificate is trusted and valid for the hostname. For a public route, verify reachability from an off-network connection when available; a Rotom or trusted-LAN probe does not prove off-network reachability. Record hostname, upstream, exposure decision, expected response, certificate result, sanitized live-config fields, and verification vantage point without credentials.
 
 If a check fails, compare the direct upstream, reviewed RC source, Caddy validation/reload result, live Caddy config, and sanitized Caddy logs. Stop before changing DNS, certificates, router forwarding, or another route. Revalidate this procedure when the Caddy or CaddyUI versions, RC startup source, wildcard DNS/certificate setup, upstream listener model, or public-by-default policy changes.
 
@@ -137,7 +148,7 @@ PVE firewalling is disabled and Rotom has no UFW installation. Jared accepted th
 
 ## Current Access Paths
 
-Caddy is host-networked and owns the guest's HTTP/HTTPS reverse-proxy listeners on ports 80 and 443. Current RC and runtime inspection on 2026-12-29 found the Caddy autosave file present, Caddy starting with `--resume`, and CaddyUI startup database sync enabled. CaddyUI can push its database to the live Caddy process, so the selected CLI-only route workflow is not active until the [activation gate above](#add-and-verify-a-web-route-from-the-caddy-cli) is completed. The existing route table records the documented live state after the 2026-12-07 migration; parity with the current CaddyUI database and autosaved JSON was not inspected in this task.
+Caddy is host-networked and owns the guest's HTTP/HTTPS reverse-proxy listeners on ports 80 and 443. Since 2026-12-30, Caddy starts from the complete RC-owned JSON source and CaddyUI startup sync is disabled. The [CLI route workflow](#add-and-verify-a-web-route-from-the-caddy-cli) is active. Codex uses Caddy CLI operations and sanitized loopback admin-API inspection; CaddyUI is reserved for human inspection. The current live route table was compared with the CLI-owned config after the transition.
 
 ### Public-by-default wildcard route policy
 
@@ -145,7 +156,7 @@ Jared's standing policy is that every configured `*.rotom.casa` reverse-proxy ro
 
 `caddy.rotom.casa` serves the public CaddyUI sign-in page. CaddyUI requires a password; global TOTP enforcement is off, and users may still enable TOTP for their own accounts. Caddy's administration API remains bound to `127.0.0.1:2019`, and CaddyUI's own listener remains bound to `127.0.0.1:19081`. Neither admin listener is public.
 
-Semaphore UI's only host publication is `127.0.0.1:3005`. No route was added for `ansible.rotom.casa`. The requested public route remains pending because the Caddy source-of-truth transition has not occurred and CaddyUI administrator login could not be verified. Do not use a default credential. After the CLI workflow is activated, add the route only through the documented Caddy CLI and inspect it in CaddyUI's read-only `Caddy Config` view. Under the standing wildcard policy, it will be public unless Jared identifies it as private. The verified Semaphore application login does not replace CaddyUI authentication.
+Semaphore UI remains published only on `127.0.0.1:3005` at the host. Caddy routes `https://ansible.rotom.casa` to that listener; the existing wildcard DNS/certificate path applies and the route is public under the standing wildcard policy. No separate DNS record or host listener was added. Rotom and three Check-Host nodes in Germany, India, and Poland received HTTPS `200` via public address `68.8.40.225` on 2026-12-30 ([check report](https://check-host.net/check-report/64f8b514k71f)). Application authentication remains required; administrator TOTP enrollment is still unverified.
 
 | Name | Upstream | Notes |
 |---|---|---|
@@ -167,12 +178,13 @@ Semaphore UI's only host publication is `127.0.0.1:3005`. No route was added for
 | `files.rotom.casa` | `127.0.0.1:8010` | Sambee; application authentication and WebSockets retained |
 | `seerr.rotom.casa` | `127.0.0.1:5055` | Application sign-in redirect verified |
 | `caddy.rotom.casa` | `127.0.0.1:19081` | Public CaddyUI password login; optional per-user TOTP; admin APIs remain loopback-only |
+| `ansible.rotom.casa` | `127.0.0.1:3005` | Public Semaphore UI over HTTPS; direct app listener remains loopback-only; HTTPS `200` verified from Rotom and three off-network nodes on 2026-12-30 ([report](https://check-host.net/check-report/64f8b514k71f)) |
 | `secrets.rotom.casa` | `127.0.0.1:8871` | Public Infisical sign-in route; trusted HTTPS `200` and HTTP `308` verified from Rotom. Three external nodes received HTTPS `200` on 2026-12-08; Jared then showed a signed-in Rotom organization overview over a cellular connection. |
 | `romm.rotom.casa` | `127.0.0.1:8081` | RomM file-delivery routing was checked at cutover; writable browser-upload storage is a separate contract in document 02 |
 | `pve.rotom.casa` | HTTPS `192.168.1.68:8006` | Public PVE UI; upstream certificate verification is skipped as before |
 | `rotom.casa` | Homepage on `192.168.1.69:3001` | Homepage requires `Host: rotom.casa`; HTTPS `200` verified |
 
-Read-only Caddy API inspection on 2026-12-08 found 21 explicit application host matchers, plus a wildcard fallback matcher. The 2026-12-13 Jared Wines addition brought the table to 22 hostnames; the fallback is not another application route. A [Check-Host HTTP probe](https://check-host.net/check-report/5df51603k21b) at 2026-12-08 20:05 PST returned HTTPS `200` for `secrets.rotom.casa` from nodes in India, Poland, and Sweden via public address `68.8.40.225`. This is a point-in-time response check; it did not verify the response body, authenticated sign-in, application workflow, or independent certificate trust.
+Read-only Caddy API inspection on 2026-12-08 found 21 explicit application host matchers, plus a wildcard fallback matcher. The 2026-12-13 Jared Wines addition brought the application route table to 22 hostnames. The 2026-12-30 Semaphore addition brings it to 23; the wildcard fallback is not another application route. A [Check-Host HTTP probe](https://check-host.net/check-report/5df51603k21b) at 2026-12-08 20:05 PST returned HTTPS `200` for `secrets.rotom.casa` from nodes in India, Poland, and Sweden via public address `68.8.40.225`. This is a point-in-time response check; it did not verify the response body, authenticated sign-in, application workflow, or independent certificate trust.
 
 Later on 2026-12-08, Jared supplied a phone screenshot with cellular `5G` shown and the signed-in Infisical Rotom organization overview at `secrets.rotom.casa`. The overview displayed one project and 17 secrets without revealing values. This supports authenticated off-network access to the organization overview at that time; it does not show a project opened, a particular secret retrieved, independent certificate-chain validation, or future availability.
 
