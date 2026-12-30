@@ -4,6 +4,14 @@
 
 ## Change History
 
+## 2026-12-30 — Clarify PVE Ansible key status in the service table
+
+- **Files changed:** `runbook/02-Docker-Services.md` and this history.
+- **Status:** Documentation only.
+- **Changes:** Corrected the Ansible service-table summary to state that the Gateway, NAS, and PVE Ansible target keys use OpenSSH `restrict`, while PVE's host-wide SSH policy remains unchanged. This resolves stale table wording against the current PVE preflight text and the verified key-change record below it.
+- **Evidence:** RS `main` at `fde9c8fc8734eb816802ff63753a04e7a52df252` records PVE's single Ansible authorized key with `restrict`, successful `sshd -t`, and the one-host check with six successful tasks and no changes or failures. HIA PR #4 subsequently updated HIA's instructions and README; it merged at `3b3c29ab256117fd32031008b025b4457fac620c` on 2026-12-30. No host, Compose, key, or service state changed for this documentation correction.
+- **Outstanding:** None.
+
 ## 2026-12-30 — Restrict the PVE Ansible SSH key
 
 - **Files changed:** `runbook/02-Docker-Services.md`, `runbook/07-Users-and-Permissions.md`, and this history.
