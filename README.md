@@ -49,7 +49,7 @@ All intentionally tracked files in these areas are RS components. Membership doe
 
 ## Supplementary guides
 
-Every tracked file under `guide/` is an RS component but remains outside the Core Numbered Reference Set and is validated separately. Use [PVE and Rotom Total-Loss Recovery](guide/PVE-and-Rotom-Total-Loss-Recovery.md) for blank-hardware disaster-recovery orchestration and acceptance. The repository mirror publishes the guide without making it a canonical operational fact owner.
+Every tracked file under `guide/` is an RS component but remains outside the Core Numbered Reference Set and is validated separately. Use [PVE and Rotom Total-Loss Recovery](guide/PVE-and-Rotom-Total-Loss-Recovery.md) for blank-hardware disaster-recovery orchestration and acceptance. HIS currently publishes a staged copy of this guide without making it a canonical operational fact owner in either repository; RS remains the operating authority until the migrated documentation is separately accepted.
 
 The [Rotom Architecture System](architecture/Rotom-Architecture-System.md) is an explanatory RS component. It helps readers understand the system but does not override current runbook facts or procedures.
 
