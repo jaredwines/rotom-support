@@ -4,6 +4,15 @@
 
 ## Change History
 
+## 2026-12-30 — Propose a stage-only HIC bundle workflow
+
+- **Files changed:** `runbook/02-Docker-Services.md` and this history.
+- **Status:** RS documentation only; HIA PR #3 and HIC PR #1 remain drafts.
+- **Changes:** Distinguish the existing `jared`-owned review checkout from the proposed, not-created read-only HIC source checkout. Record the HIA one-unit staging bundle design and a future manually invoked host-side installer boundary. HIA staging does not write live destinations, and no container lifecycle operation is part of the proposal.
+- **Verified:** HIC public `main` remains `d8e711cd96ce7d4612e764c6f7df91c39c2776b1`; PR #1 remains open/draft at `f6d8a7f2bbfdb9ca98378d726ca60d8aadf5f062`. HIA public `main` is `92c6c1262f3748450f43f00fdb1d2ddfe0b55ced`; PR #3 is open/draft at `00d6ea7bce5443cd1350f92d82d4dd562705035c`. The exact 27-file manifest matches the HIC PR #1 source layout at `26f6937300d3aa3caa71c20715786bbc41fd3043`; all four manifest unit tests passed on the reviewed branch head and `git diff --check` passed. The proposed runtime source path `/home/ai/projects/home-infrastructure-compose` does not exist. The existing local HIA checkout and the HIC review checkout were left untouched.
+- **Cross-repository impact:** Reviewed CRIF `main` at `eecebaace40c75449a76c94e540c263871103126`; the existing HIC-to-RS, HIC-to-HIA, HIA-to-HIS, and RS-to-HIC relationships remain accurate. No CRIF or HIS change was made. Neither HIA nor HIC draft was merged, and no host permissions, Compose files, mounts, containers, Semaphore templates, or services changed. The current Ansible information playbook hash remains `d772404fab9bf37ff0735cfcdd562ea6aabe903c81c89dbd1b8d23a375cb3e3a`.
+- **Outstanding:** The HIC runtime source/ref and read-only mount, staging bind ownership and cleanup, host-side exact-path installer, metadata preservation, Compose validation, file-level rollback, and all implementation/runtime checks remain unimplemented or unverified. Keep both PRs draft; do not sync the HIC proposal into `/srv/rotom/stacks` or activate the HIA staging playbook.
+
 ## 2026-12-30 — Check HIC destination directory access
 
 - **Files changed:** `runbook/02-Docker-Services.md` and this history.
