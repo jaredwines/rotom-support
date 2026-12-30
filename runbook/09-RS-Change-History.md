@@ -4,6 +4,13 @@
 
 ## Change History
 
+## 2026-12-29 — Extend the one-host Ansible health check
+
+- **Files changed:** `runbook/02-Docker-Services.md` and this history.
+- **Implemented:** Extended the existing HIA one-host information playbook with unprivileged uptime and root-filesystem capacity reads. The current RC mount already targets the same playbook path, so RC required no change. HIA's README and instructions are updated in the local checkout.
+- **Verified:** The playbook passed `ansible-playbook --syntax-check`, then ran PVE, Gateway, and NAS in that order. Each run reported six successful tasks, `changed=0`, `unreachable=0`, and `failed=0`; strict SSH checks found zero target-side Ansible temporary directories after each run. The exact local playbook SHA-256 is `d772404fab9bf37ff0735cfcdd562ea6aabe903c81c89dbd1b8d23a375cb3e3a`. The HIA files are staged locally but uncommitted because no Git author identity is configured. Published HIA `main` and Semaphore remain on the previous playbook until publication; no new Semaphore behavior was activated.
+- **Cross-repository impact:** Reviewed CRIF workflow `ebf14f8b93177b7819b6df5851d2333f93571112` for public HIA repository ID `1514984107`, baseline `d95dac915ad66c8f700204e8dd4dc612f40566c2`. The existing RC bind remains compatible; RS records the verified local CLI state; Semaphore still consumes published HIA `main`. No RC, HIA remote, Caddy, or other downstream repository was modified.
+
 ## 2026-12-29 — Select the Caddy CLI route workflow
 
 - **Files changed:** Runbooks 01, 02, 03, 07, the runbook structural checks, and this history.
