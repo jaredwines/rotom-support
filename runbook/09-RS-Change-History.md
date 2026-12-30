@@ -4,6 +4,15 @@
 
 ## Change History
 
+## 2026-12-30 — Verify Semaphore information checks after disabling TOTP
+
+- **Files changed:** `runbook/02-Docker-Services.md` and this history.
+- **Status:** Implemented and verified.
+- **Changes:** Ran the three saved public Semaphore templates after disabling server-side TOTP and recovery. Each task was started with only its saved template ID and fixed one-host `--limit`; no repository, inventory, playbook, arguments, or template settings were changed.
+- **Evidence:** Password login through the public Semaphore API succeeded (HTTP `204`). The templates used HIA `main` at `3b3c29ab256117fd32031008b025b4457fac620c`, the `HIA Production Inventory` resource referencing `inventories/production.yml`, and `playbooks/collect-system-information.yml` (SHA-256 `d772404fab9bf37ff0735cfcdd562ea6aabe903c81c89dbd1b8d23a375cb3e3a`). Semaphore task 5 (PVE), 6 (Gateway), and 7 (NAS) each reported six successful tasks, `changed=0`, `unreachable=0`, and `failed=0`. The selected hosts were `pve-host`, `gateway-host`, and `nas-host`; strict service SSH checks found no remaining Ansible temporary entries on any target.
+- **Cross-repository impact:** HIA and HIC sources were not changed; HIA `main` was verified at the recorded revision before the runs. No downstream repository was modified.
+- **Outstanding:** None.
+
 ## 2026-12-30 — Refresh HIC and HIA draft source pins
 
 - **Files changed:** `runbook/02-Docker-Services.md` and this history.
