@@ -6,7 +6,7 @@
 **Document role:** Canonical source for Rotom LAN, DNS, Docker networking, ports, Cloudflare, Caddy, and domain routing
 **Hosts:** PVE hypervisor `pve` plus Debian VM `rotom`  
 **Baseline verified:** Mixed evidence dates; see section-level evidence notes  
-**Documentation updated:** 2026-12-30 — Activate the Caddy CLI route workflow and publish Semaphore access
+**Documentation updated:** 2026-12-30 — Publish Semaphore access with TOTP disabled
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `02-Docker-Services.md`, `04-NAS-and-Storage.md`  
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
 **Maintenance rules:** [00 — RS maintenance contract](00-Rotom-Change-Log.md#current-documentation-maintenance-rules)
@@ -156,7 +156,7 @@ Jared's standing policy is that every configured `*.rotom.casa` reverse-proxy ro
 
 `caddy.rotom.casa` serves the public CaddyUI sign-in page. CaddyUI requires a password; global TOTP enforcement is off, and users may still enable TOTP for their own accounts. Caddy's administration API remains bound to `127.0.0.1:2019`, and CaddyUI's own listener remains bound to `127.0.0.1:19081`. Neither admin listener is public.
 
-Semaphore UI remains published only on `127.0.0.1:3005` at the host. Caddy routes `https://ansible.rotom.casa` to that listener; the existing wildcard DNS/certificate path applies and the route is public under the standing wildcard policy. No separate DNS record or host listener was added. Rotom and three Check-Host nodes in Germany, India, and Poland received HTTPS `200` via public address `68.8.40.225` on 2026-12-30 ([check report](https://check-host.net/check-report/64f8b514k71f)). Application authentication remains required; administrator TOTP enrollment is still unverified.
+Semaphore UI remains published only on `127.0.0.1:3005` at the host. Caddy routes `https://ansible.rotom.casa` to that listener; the existing wildcard DNS/certificate path applies and the route is public under the standing wildcard policy. No separate DNS record or host listener was added. Rotom and three Check-Host nodes in Germany, India, and Poland received HTTPS `200` via public address `68.8.40.225` after the TOTP setting change on 2026-12-30 ([check report](https://check-host.net/check-report/64f9f34fkb14)). Password authentication remains required; the server-side TOTP feature is disabled by the current RC setting.
 
 | Name | Upstream | Notes |
 |---|---|---|
@@ -178,7 +178,7 @@ Semaphore UI remains published only on `127.0.0.1:3005` at the host. Caddy route
 | `files.rotom.casa` | `127.0.0.1:8010` | Sambee; application authentication and WebSockets retained |
 | `seerr.rotom.casa` | `127.0.0.1:5055` | Application sign-in redirect verified |
 | `caddy.rotom.casa` | `127.0.0.1:19081` | Public CaddyUI password login; optional per-user TOTP; admin APIs remain loopback-only |
-| `ansible.rotom.casa` | `127.0.0.1:3005` | Public Semaphore UI over HTTPS; direct app listener remains loopback-only; HTTPS `200` verified from Rotom and three off-network nodes on 2026-12-30 ([report](https://check-host.net/check-report/64f8b514k71f)) |
+| `ansible.rotom.casa` | `127.0.0.1:3005` | Public Semaphore UI over HTTPS; direct app listener remains loopback-only; HTTPS `200` verified from Rotom and three off-network nodes after TOTP was disabled on 2026-12-30 ([report](https://check-host.net/check-report/64f9f34fkb14)) |
 | `secrets.rotom.casa` | `127.0.0.1:8871` | Public Infisical sign-in route; trusted HTTPS `200` and HTTP `308` verified from Rotom. Three external nodes received HTTPS `200` on 2026-12-08; Jared then showed a signed-in Rotom organization overview over a cellular connection. |
 | `romm.rotom.casa` | `127.0.0.1:8081` | RomM file-delivery routing was checked at cutover; writable browser-upload storage is a separate contract in document 02 |
 | `pve.rotom.casa` | HTTPS `192.168.1.68:8006` | Public PVE UI; upstream certificate verification is skipped as before |

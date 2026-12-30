@@ -4,6 +4,15 @@
 
 ## Change History
 
+## 2026-12-30 — Keep public Semaphore access password-only
+
+- **Files changed:** `runbook/01-Rotom-Server-Inventory.md`, `runbook/02-Docker-Services.md`, `runbook/03-Network-and-Domains.md`, `runbook/07-Users-and-Permissions.md`, and this history.
+- **Status:** Implemented and verified.
+- **Changes:** At Jared's direction, disabled Semaphore TOTP and TOTP recovery in RC (`SEMAPHORE_TOTP_ENABLED=false` and `SEMAPHORE_TOTP_ALLOW_RECOVERY=false`) while retaining the public HTTPS route and required password authentication. RC commit `574dd0a29e0e25e9f63135028c1b8e2399c31c72` was pushed to canonical HIC `main`; only `ansible-semaphore-1` was recreated. The Homepage link and Caddy route were already in place.
+- **Evidence:** Effective container environment reports both flags `false`; SQLite `user__totp` has zero rows; the container is running with zero restarts. Semaphore returned HTTP `200`, the Caddy HTTPS route returned `200` and HTTP redirected with `308`, and the Homepage services API returned `200` with the expected link. A fresh Check-Host probe after the container change returned HTTPS `200` from Germany, India, and Poland via `68.8.40.225` ([report](https://check-host.net/check-report/64f9f34fkb14)).
+- **Cross-repository impact:** HIC's RC deployment state is reflected here. HIA's stage-only draft remains inactive and was not changed; no downstream repository was modified.
+- **Outstanding:** None.
+
 ## 2026-12-30 — Publish Semaphore through the Caddy CLI route source
 
 - **Files changed:** `internals/tooling/repository/test-rr-runbooks`, `runbook/01-Rotom-Server-Inventory.md`, `runbook/02-Docker-Services.md`, `runbook/03-Network-and-Domains.md`, `runbook/06-Maintenance-and-Automation.md`, and this history.
