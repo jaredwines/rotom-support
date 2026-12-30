@@ -4,6 +4,15 @@
 
 ## Change History
 
+## 2026-12-30 — Prepare and stage the HIC Ansible unit
+
+- **Files changed:** `runbook/02-Docker-Services.md`, `runbook/08-Rotom-Directory-Tree.txt`, and this history.
+- **Status:** Host source and allowlist updated; one unit staged and verified. No live RC file or service changed.
+- **Changes:** Advanced `/srv/rotom/hic-source` to HIC PR #1 head `1944f6277c355fb44ab61772a5fc92d86cb0d999` and installed HIA PR #3's 28-file map from head `4611c24cbfa0868e719068c51eea48d03f6ddaaa`. Preserved the prior 27-file root manifest at `/srv/rotom/appdata/platform/ansible/hic-transactions/compose-deployment-manifest.before-4611c24.json`. Staged only `platform/ansible` under its commit-specific private stage path. The host installer was not invoked.
+- **Verified:** HIC origin is canonical and the detached source checkout is clean at `1944f6277c355fb44ab61772a5fc92d86cb0d999`. The installed manifest is `root:root` mode `0644`, contains 28 entries, and maps Caddy JSON. Its previous manifest backup is `root:root` mode `0600`. The installed helper's SHA-256 matches the HIA PR source. The one-file stage bundle declares the exact HIC commit, unit, source, and destination; source and stage SHA-256 values both equal `b0211fd21e75b2d0d89a3133103457b45ca043342a4afd43ebe7bd8f21e24d4e`. The staged Compose passed `docker compose config -q`. The pinned community EE ran with network disabled, read-only root, UID:GID `1100:1100`, dropped capabilities, and no Docker socket. HIA's 15 standard-library tests passed. The active RC checkout is clean and its Ansible Compose file has no staging mounts; that live file remains different from the candidate. No container lifecycle action occurred.
+- **Cross-repository impact:** HIC PR #1 and HIA PR #3 remain open drafts and neither default branch changed. No HIS or CRIF repository was modified.
+- **Outstanding:** Installing the staged unit would change `/srv/rotom/stacks/platform/ansible/compose.yaml`; it was left untouched under the existing no-live-stack boundary. Persistent CLI and Semaphore staging mounts remain inactive.
+
 ## 2026-12-30 — Verify Semaphore information checks after disabling TOTP
 
 - **Files changed:** `runbook/02-Docker-Services.md` and this history.
