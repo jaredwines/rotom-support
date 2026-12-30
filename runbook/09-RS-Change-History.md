@@ -4,6 +4,14 @@
 
 ## Change History
 
+## 2026-12-29 — Record the proposed HIC source layout
+
+- **Files changed:** `runbook/02-Docker-Services.md` and this history.
+- **Documentation only:** Correct the stale statement that HIC was empty. HIC is public repository ID `1427692148`, with `main` at `d8e711cd96ce7d4612e764c6f7df91c39c2776b1`. Record draft PR #1's proposed separate `hosts/rotom/` source and mapping to the existing `/srv/rotom/stacks/` destinations. The proposal is inactive; current paths and the existing Update RC procedure remain in force.
+- **Verified:** GitHub reports PR #1 open and draft at head `26f6937300d3aa3caa71c20715786bbc41fd3043`, based on HIC `main`. Its README and AGENTS.md identify `/home/jared/home-infrastructure-compose` as a separate candidate checkout and require RS review before use. The PR reports 27 unchanged renames; the prior local preflight recorded byte-for-byte parity for the five Rotom domain trees. No live Compose file or service changed. Runtime Compose validation was not run against the candidate paths because they are not deployed paths.
+- **Cross-repository impact:** Reviewed CRIF `main` at `eecebaace40c75449a76c94e540c263871103126`; its current relationship record covers HIC-to-RS, HIC-to-HIA, and RS-to-HIC. HIA's Compose deployment remains fail-closed, with no documented HIA writer to the live Rotom tree. No HIC, HIA, or other downstream repository was modified.
+- **Outstanding:** The HIC PR remains draft. Before cutover, the source checkout and authentication, authorized writer, path mapping, ownership and mode handling, validation, rollback, and adoption of the HIC source contract remain to be reviewed. No live sync or container lifecycle action is authorized by this proposal.
+
 ## 2026-12-29 — Refresh HIA source and HIC status
 
 - **Files changed:** `runbook/02-Docker-Services.md` and this history.
