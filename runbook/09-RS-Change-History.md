@@ -4,6 +4,15 @@
 
 ## Change History
 
+## 2026-12-30 — Activate the HIC one-unit staging profile
+
+- **Files changed:** `runbook/02-Docker-Services.md` and this history.
+- **Status:** Implemented and verified for one RC unit. No persistent service lifecycle action or target-host change.
+- **Changes:** Installed the staged `platform/ansible` Compose file from HIC PR #1 head `1944f6277c355fb44ab61772a5fc92d86cb0d999` using the reviewed host helper. RC commit `afae761a5c77ecf773f16d75834e612009bc2a31` was pushed to HIC `main`. The live profile now has read-only HIC and HIA inputs, a writable stage bind, and network isolation. Added the exact HIA PR #3 playbook and manifest files to the existing local HIA checkout for the referenced mounts; left its pre-existing `AGENTS.md` modification intact.
+- **Verified:** HIC source, staged bundle, and live RC Compose hashes match at `b0211fd21e75b2d0d89a3133103457b45ca043342a4afd43ebe7bd8f21e24d4e`. The helper retained transaction `platform_ansible-1944f6277c355fb44ab61772a5fc92d86cb0d999-228d0d73cc0c48d1b66cde8bb9001fc2` and preserved destination ownership, mode, and ACLs. Default and `tools`-profile Compose validation passed. A transient profile container passed Ansible syntax checking of the mounted stage playbook and was removed. Semaphore container ID `d836eb9799a87b2e291887587a8feb50dd1bd43de27a703acfa35fd884498a8e` remained running and unchanged. The HIA mounted files match HIA PR #3 blobs; their local SHA-256 values are recorded in document 02.
+- **Cross-repository impact:** HIC `main` advanced to the reviewed RC commit. HIC PR #1 and HIA PR #3 remain open drafts; GitHub reports HIC PR #1 not mergeable and HIA PR #3 mergeable. Neither was merged. No HIA default-branch, CRIF, or HIS source change was made.
+- **Outstanding:** The HIA runtime inputs remain untracked in the local HIA checkout; verify their recorded hashes against the reviewed draft before another stage run. No other mapped HIC unit was installed. HIC PR #1 needs its base and mergeability reconciled before any future merge.
+
 ## 2026-12-30 — Prepare and stage the HIC Ansible unit
 
 - **Files changed:** `runbook/02-Docker-Services.md`, `runbook/08-Rotom-Directory-Tree.txt`, and this history.
