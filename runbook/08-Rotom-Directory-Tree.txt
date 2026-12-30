@@ -137,7 +137,7 @@
 #     rotom-restic-backup
 #     rotom-restic-backup-status-api
 #     rotom-seafile-nas-guard
-#   lib/hic-compose-deploy/compose-deployment-manifest.json  root:root mode 0644; exact one-unit HIC allowlist
+#   lib/hic-compose-deploy/compose-deployment-manifest.json  root:root mode 0644; installed 27-file map at d42f261; excludes current draft Caddy JSON
 #     rotom-seafile-mariadb-dump
 #     weekly-host-maintenance
 #
