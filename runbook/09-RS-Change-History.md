@@ -4,6 +4,15 @@
 
 ## Change History
 
+## 2026-12-30 — Restrict the PVE Ansible SSH key
+
+- **Files changed:** `runbook/02-Docker-Services.md`, `runbook/07-Users-and-Permissions.md`, and this history.
+- **Status:** Implemented and verified; Gateway/NAS persistence, key recovery, and Semaphore MFA enrollment remain unresolved.
+- **Changes:** Added OpenSSH `restrict` to PVE's single Ansible authorized key while preserving its account, key, and server-wide SSH policy. A root-only rollback copy of the prior file is at `/root/rollback/2026-12-30-ansible-pve/authorized_keys.before`.
+- **Verified:** PVE `sshd -t` passed. The existing one-host information playbook succeeded with six successful tasks, `changed=0`, `unreachable=0`, and `failed=0`; no Ansible temporary directories remained. The Ansible account remains locked, without sudo or supplementary groups. No Compose or container definition changed.
+- **Cross-repository impact:** Reviewed CRIF workflow and relationships at `eecebaace40c75449a76c94e540c263871103126`. HIA local `AGENTS.md` at `e20993799fb0d9e9c4accc0bce777772325d3666` still says the PVE key policy remains unchanged. HIA was not modified; that downstream instruction needs a separately authorized update before future HIA work relies on it. No relationship record change is supported by this task.
+- **Outstanding:** Semaphore TOTP enrollment was not verified or changed because it requires the administrator's interactive authenticator enrollment. No approved independent recovery destination for the three runtime keys was available; use reviewed targeted rekeying through the independent admin path if a key is lost. Gateway/NAS account persistence across updates remains unverified because no update or reboot was performed.
+
 ## 2026-12-30 — Switch the public support site source to HIS
 
 - **Files changed:** `README.md`, `internals/publisher/README.md`, `runbook/00-Rotom-Change-Log.md`, `runbook/01-Rotom-Server-Inventory.md`, `runbook/06-Maintenance-and-Automation.md`, and this history.
