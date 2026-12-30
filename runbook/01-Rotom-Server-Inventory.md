@@ -4,7 +4,7 @@
 **Document role:** Task-first starting page, symptom router, architecture overview, and source map
 **Hosts:** PVE hypervisor `pve` and portable Debian VM `rotom`  
 **Baseline verified:** Mixed evidence dates; see section-level evidence notes  
-**Documentation updated:** 2026-12-29 — Route the Ansible information check for Gateway, NAS, and PVE
+**Documentation updated:** 2026-12-29 — Route Ansible CLI and Semaphore checks
 **Related canonical sources:** `02-Docker-Services.md`, `03-Network-and-Domains.md`, `04-NAS-and-Storage.md`, `05-Backup-and-Restore.md`, `06-Maintenance-and-Automation.md`, `07-Users-and-Permissions.md`, `08-Rotom-Directory-Tree.txt`, `09-RS-Change-History.md`
 **Maintenance rules:** [00 — RS maintenance contract](00-Rotom-Change-Log.md#current-documentation-maintenance-rules)
 
@@ -28,6 +28,7 @@ Choose the row that best matches the work. In the destination, read the current-
 | Another container or application unavailable | [02 — application task router and service contracts](02-Docker-Services.md#start-by-task-or-symptom) |
 | Inspect the offline Ansible CLI container | [02 — offline Ansible CLI inspection](02-Docker-Services.md#inspect-the-offline-ansible-cli) |
 | Run the one-host Ansible information check on Gateway, NAS, or PVE | [02 — Ansible information check](02-Docker-Services.md#run-the-ansible-information-check) |
+| Start the one-host Ansible information check from Semaphore UI | [02 — Semaphore information check](02-Docker-Services.md#use-semaphore-ui-for-the-ansible-information-check) |
 | Add a new Docker application or its Homepage entry | [02 — Docker application placement and Homepage registration](02-Docker-Services.md#register-a-new-docker-application-and-homepage-entry) |
 | Provision credentials for a new authenticated Docker or non-Docker Web UI | [07 — new Web UI credential gate](07-Users-and-Permissions.md#provision-a-new-authenticated-web-ui) |
 | Review, arrange, or update Homepage cards of any type | [06 — Homepage Card Standard](06-Maintenance-and-Automation.md#homepage-card-standard) |
@@ -117,7 +118,7 @@ On 2026-11-10, the reviewed deployment had 22 Compose definitions and the observ
 
 | Domain | Identity | Active roots | Current services |
 |---|---:|---|---|
-| Platform | `997:5002` | `/srv/rotom/{stacks,appdata,secrets}/platform` | Caddy with CaddyUI, Homepage with Glances, Arcane, Command Center, Cloudflare DDNS, Infisical, Rotom Support, Seafile, Sambee, Ansible CLI (separate identity; offline check and on-demand one-host checks for Gateway, NAS, and PVE) |
+| Platform | `997:5002` | `/srv/rotom/{stacks,appdata,secrets}/platform` | Caddy with CaddyUI, Homepage with Glances, Arcane, Command Center, Cloudflare DDNS, Infisical, Rotom Support, Seafile, Sambee, Ansible CLI and Semaphore UI (separate non-root identity; one-host checks for Gateway, NAS, and PVE; Semaphore is loopback-only) |
 | Libraries | `127:5000` | `/srv/rotom/{stacks,appdata,secrets}/libraries` | Jellyfin, Radarr, Sonarr, Prowlarr, qBittorrentVPN, RomM, Paperless, Seerr, Audiobookshelf |
 | Hosted Websites | `902:5004` | `/srv/rotom/{stacks,appdata}/hosted-websites` | Aloha Millworks, Jared Wines |
 | Game Servers | `995:5001` | `/srv/rotom/{stacks,appdata,secrets}/game-servers` | Palworld Jared, Palworld Fran |

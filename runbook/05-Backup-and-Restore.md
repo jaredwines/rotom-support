@@ -4,7 +4,7 @@
 **Document role:** Canonical source for Restic backup architecture, scope, retention, verification, restore evidence, and recovery boundaries
 **Recovery scope:** current Rotom guest, PVE host, whole-VM backups, and NAS protection boundaries; dated pre-migration evidence
 **Baseline verified:** Mixed evidence dates; see section-level evidence notes  
-**Documentation updated:** 2026-12-27 — Add PVE Restic rollback-root coverage
+**Documentation updated:** 2026-12-29 — Record Semaphore SQLite recovery limits
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `04-NAS-and-Storage.md`, `06-Maintenance-and-Automation.md`, `07-Users-and-Permissions.md`
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
 **Maintenance rules:** [00 — RS maintenance contract](00-Rotom-Change-Log.md#current-documentation-maintenance-rules)
@@ -592,6 +592,8 @@ Command Center's appdata and exact password file fall under `/srv`, while the wo
 Sambee's appdata and protected credential files fall under `/srv`; the worker creates `/var/backups/system-info/sqlite/sambee.db` as the preferred transactionally consistent database copy. This scope excludes the UniFi NAS payload and SMB appliance recovery.
 
 Seerr's protected local application configuration, including its settings and SQLite database, is under `/srv/rotom/appdata/libraries/seerr/config` and is therefore included by the existing `/srv` source scope. No Seerr-consistent staging or isolated Seerr restore is documented; the user-facing request flow remains intentionally deferred.
+
+Semaphore's persistent SQLite data is under `/srv/rotom/appdata/platform/ansible/semaphore`, and its protected application config is under `/srv/rotom/secrets/platform/ansible/semaphore-config`; both are within the `/srv` include, subject to the installed exclude file. The current worker stages the CaddyUI database and other listed SQLite databases, but not Semaphore's database. No Semaphore-consistent staging, isolated restore, or application recovery test is verified. Do not infer that broad `/srv` inclusion proves a transactionally consistent or usable Semaphore recovery point. The Backup Preservation Rule remains in force; any worker, schedule, or production-job change needs its separately authorized operator process.
 
 The VM-local `/srv/rotom/backup-staging` path is absent. Historical references to local fast-rollback archives below that root do not establish current availability.
 

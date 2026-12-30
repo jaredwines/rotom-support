@@ -7,7 +7,7 @@
 **Document role:** Canonical source for scheduled/routine maintenance, automation, monitoring behavior, and operational administration workflow
 **Hosts:** PVE hypervisor `pve` and Debian VM `rotom`  
 **Baseline verified:** Current state reconciled through 2026-10-17; Fran's PVE SSH access verified 2026-10-24; see outstanding items for remaining verification
-**Documentation updated:** 2026-12-29 — Clarify the Ansible Homepage card's scope
+**Documentation updated:** 2026-12-29 — Record the Semaphore Homepage card
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `02-Docker-Services.md`, `04-NAS-and-Storage.md`, `05-Backup-and-Restore.md`, `07-Users-and-Permissions.md`
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
 **Maintenance rules:** [00 — RS maintenance contract](00-Rotom-Change-Log.md#current-documentation-maintenance-rules)
@@ -87,7 +87,7 @@ The live card configuration is `/srv/rotom/appdata/platform/homepage/config/serv
 5. **Add card details.** Choose an appropriate icon. Add a link only when an operator-facing page exists. Each independently operated application card must have exactly one supported availability indicator when one is available: use `siteMonitor` for an authorized, supported operator-facing HTTP(S) endpoint, otherwise use Docker status for a Docker application. Preserve documented service-specific choices between supported indicators, including Seerr's Docker-only check below. For a non-Docker application without a supported HTTP(S) endpoint, document the exception with that card's configuration and omit the indicator; do not imply that the service is healthy. Never configure both indicators or invent an endpoint. Purpose-built monitoring widgets retain their widget behavior.
 6. **Review the result.** For a one-time audit, check every card against the placement, ordering, title, description, icon, link, and applicable availability rules. For a new or revised card, verify those details in the rendered Homepage and confirm unrelated cards and sections remain unchanged. A Homepage card change does not itself authorize a service deployment, lifecycle action, listener, route, DNS, certificate, or firewall change.
 
-**Ansible CLI, verified 2026-12-29:** The Platform card has no link and uses the `my-docker` status for retained container `ansible-offline`. Homepage rendered the card and its `Exited` indicator; the description identifies the intended idle state. This indicates only that offline container's state, not the result or network state of any on-demand Gateway, NAS, or PVE job. The [offline inspection](02-Docker-Services.md#inspect-the-offline-ansible-cli) and [Ansible information check](02-Docker-Services.md#run-the-ansible-information-check) own their respective scopes.
+**Semaphore UI, verified 2026-12-29:** The Platform card is named `Semaphore UI`, uses icon `mdi-console`, and has no `href`; its description says `Ansible task runner, local access only`. Its single `my-docker` indicator tracks container `ansible-semaphore-1` only. The card does not expose the loopback UI or establish task success, authentication, target reachability, or a public route. The retained `ansible-offline` status remains a separate CLI container indicator. Use document 02 for the [Semaphore task procedure](02-Docker-Services.md#use-semaphore-ui-for-the-ansible-information-check) and [CLI procedure](02-Docker-Services.md#run-the-ansible-information-check).
 
 ## Verify or Recover Repository Publication
 

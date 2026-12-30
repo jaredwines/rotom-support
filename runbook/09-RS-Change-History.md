@@ -4,6 +4,15 @@
 
 ## Change History
 
+## 2026-12-29 — Deploy and document Semaphore Ansible UI
+
+- **Files changed:** Runbooks 01, 02, 03, 05, 06, 07, the runbook structural checks, and this history.
+- **Implemented:** Added a pinned native Semaphore UI service to the existing Ansible Compose definition in RC commit `d8e711c`; retained the CLI containers. The UI runs as the local non-root `ansible` identity, persists its SQLite database under Platform appdata, and keeps protected app configuration under Platform secrets. It binds only to `127.0.0.1:3005`, has no Docker socket, and mounts the existing target SSH keys and trust configuration read-only. HIA documentation was merged through PR 1 at commit `d95dac915ad66c8f700204e8dd4dc612f40566c2`.
+- **Execution scope:** One HIA project with three manual Gateway, NAS, and PVE templates for the existing system-information playbook. Each uses the production inventory and a fixed non-overridable CLI `--limit`; branch, inventory, limit, and extra-argument prompts, schedules, automatic runs, webhooks, and other applications are not configured. The templates use HIA's public `main` branch. A Semaphore administrator can still edit templates and execute arbitrary code available to the service; limit admin access and review HIA changes before running tasks.
+- **Verified:** Semaphore v2.20.26 with bundled Ansible Core 2.20.12 is running with zero restarts and the loopback-only publication. Its administrator login was verified using the app-specific Infisical entry `ROTOM_SEMAPHORE_ADMIN_CREDENTIALS`, sourced from the approved Primary tier. TOTP is enabled in server configuration; administrator enrollment is unverified. Corrected task IDs 2, 3, and 4 (PVE, Gateway, NAS) each completed with three successful tasks, `changed=0`, `unreachable=0`, and `failed=0`; no target-side Ansible temporary directories remained. Task ID 1 records the first template failure: Semaphore did not forward native `task_params.limit`, so the templates now pass a fixed `--limit` argument.
+- **Access and recovery limits:** The Homepage Platform card has one Docker-status indicator, no link, and identifies the UI as local-only. No `ansible.rotom.casa` route was added because the required CaddyUI administrator login could not be verified. The existing Restic `/srv` source includes the appdata and protected config paths, but the worker does not stage Semaphore's SQLite database; coherent SQLite recovery and an isolated app restore remain unverified. No backup worker, schedule, or job was changed.
+- **Cross-repository impact:** Reviewed CRIF at `ebf14f8b93177b7819b6df5851d2333f93571112`. RC, HIA, and RS are the affected repositories; the existing CRIF relationships cover RS and RC, while no HIA edge is registered. HIA and RC changes were published within their explicit task scope; CRIF and other downstream repositories were not modified.
+
 ## 2026-12-29 — Add Gateway and NAS Ansible information checks
 
 - **Files changed:** Runbooks 01, 02, 06, 07, 08, this history, and the runbook structural checks.
