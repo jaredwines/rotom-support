@@ -6,7 +6,7 @@
 **Document role:** Canonical source for Linux accounts, UID/GID identities, groups, privileges, ACLs, and access policy
 **Hosts:** PVE hypervisor `pve`, Debian VM `rotom`, Cloud Gateway Ultra, and UNAS 2
 **Baseline verified:** Current state reconciled through 2026-10-15; SSH client and access evidence updated through 2026-10-24; Command Center exception verified 2026-10-24; Sambee ownership boundary verified 2026-11-09; see outstanding items for remaining verification
-**Documentation updated:** 2026-12-29 — Record Semaphore identity and account credentials
+**Documentation updated:** 2026-12-29 — Record Semaphore identity and Caddy route handoff
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `02-Docker-Services.md`, `04-NAS-and-Storage.md`, `06-Maintenance-and-Automation.md`  
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
 **Maintenance rules:** [00 — RS maintenance contract](00-Rotom-Change-Log.md#current-documentation-maintenance-rules)
@@ -283,7 +283,7 @@ Keep one secret per application login with name `ROTOM_<SERVICE>[_<ACCOUNT>]_CRE
 
 ### Provision a new authenticated Web UI
 
-**Outcome and scope:** For each newly installed Docker or non-Docker application with an authenticated operator-facing Web UI, establish and verify its administrator login before enabling a public route. Intentionally public websites, background-only workloads, and existing application accounts are outside this first-install procedure. This procedure does not authorize installing an application, resetting an existing password, changing another user's access, or creating a Caddy route. Use the application's owning deployment procedure and [document 03](03-Network-and-Domains.md#add-and-verify-a-web-ui-route-in-caddyui) for those separately intended actions.
+**Outcome and scope:** For each newly installed Docker or non-Docker application with an authenticated operator-facing Web UI, establish and verify its administrator login before enabling a public route. Intentionally public websites, background-only workloads, and existing application accounts are outside this first-install procedure. This procedure does not authorize installing an application, resetting an existing password, changing another user's access, or creating a Caddy route. Use the application's owning deployment procedure and [document 03](03-Network-and-Domains.md#add-and-verify-a-web-route-from-the-caddy-cli) for those separately intended actions.
 
 **Current inputs and authorization:** In the **Rotom Credentials** project, `prod` environment, the ordered installation choices are `ROTOM_PRIMARY_CREDENTIALS`, `ROTOM_SECONDARY_CREDENTIALS`, then `ROTOM_TERTIARY_CREDENTIALS`. Each is a protected `User:` and `Password:` pair. Password reuse across applications is an accepted owner decision; it means compromise or rotation of one pair can affect every application using it. The verified application login is recorded separately under the existing `ROTOM_<SERVICE>[_<ACCOUNT>]_CREDENTIALS` rule. A ticket or available credential alone does not authorize a service or account change. Preserve the application's supported recovery path and existing users.
 

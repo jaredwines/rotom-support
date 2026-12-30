@@ -4,6 +4,13 @@
 
 ## Change History
 
+## 2026-12-29 — Select the Caddy CLI route workflow
+
+- **Files changed:** Runbooks 01, 02, 03, 07, the runbook structural checks, and this history.
+- **Documentation only:** Record Jared's selected workflow: Caddy CLI is the sole route writer, while CaddyUI's live `Caddy Config` page is used for read-only inspection. Preserve the old route anchor for existing links, distinguish live configuration from CaddyUI's DB-managed Proxy Hosts rows, and keep public-by-default exposure policy in force. The workflow is selected but not active until a complete RC-owned source is reconciled and CaddyUI startup database sync is disabled. No route or RC change was made.
+- **Verified:** On 2026-12-29, live `/srv/rotom/stacks/platform/caddy/compose.yaml` inspection confirmed Caddy uses `caddy run --resume` when `/config/caddy/autosave.json` is present, and CaddyUI has `CADDYUI_SYNC_ON_START=1`. A read-only container check confirmed both the autosave JSON and bootstrap Caddyfile exist. The CaddyUI v2.71.0 image is deployed; upstream CaddyUI documentation inspected on 2026-12-29 distinguishes its read-only live Caddy Config view from the database-backed Proxy Hosts state. CaddyUI administrator login, current DB-to-live-config parity, and the complete CLI configuration source remain unverified; the `ansible.rotom.casa` route remains pending.
+- **Cross-repository impact:** Reviewed the current CRIF workflow and relationship record at `ebf14f8b93177b7819b6df5851d2333f93571112`. RS-to-RC is a documented operational relationship; this documentation-only update does not change RC. The later RC source-of-truth transition requires its own scoped review and RS/RC procedure. No downstream repository was modified.
+
 ## 2026-12-29 — Deploy and document Semaphore Ansible UI
 
 - **Files changed:** Runbooks 01, 02, 03, 05, 06, 07, the runbook structural checks, and this history.
