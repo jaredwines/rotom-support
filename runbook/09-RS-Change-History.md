@@ -4,6 +4,14 @@
 
 ## Change History
 
+## 2026-12-30 — Accept HIS for routine server procedures
+
+- **Files changed:** `AGENTS.md`, `README.md`, `guide/Editing-Docker-Compose.md`, `internals/agents/rotom-global-AGENTS.md`, `internals/publisher/README.md`, `internals/tooling/repository/test-rr-runbooks`, `runbook/00-Rotom-Change-Log.md`, `runbook/01-Rotom-Server-Inventory.md`, `runbook/02-Docker-Services.md`, `runbook/06-Maintenance-and-Automation.md`, and this history.
+- **Status:** Repository documentation and authority routing only. The owner accepted HIS as the routine-procedure authority for Rotom, Gateway, NAS, and PVE. RS remains available for recovery and rollback. No host, account, Compose, service lifecycle, or recovery-media change was made.
+- **Changes:** Updated RS root instructions, onboarding, the inventory router, current procedure references, the RC guide, and publisher documentation to route routine work to HIS. RS document 02 retains RC deployment-state, recovery, and rollback evidence, not routine procedure authority. The dated history below earlier entries remains unchanged as historical evidence. The accepted HIS authority decision is recorded in HIS project-system at commit `71e150e7c0e485d148859920f2dd79aec19968ce` (PR #25); HIA PR #6 and HIC PR #2 also merged authority-routing updates.
+- **Boundary and remaining gates:** HIA recovery packaging is not released, PVE recovery-media contents are not verified, and fresh-hardware recovery has not been rehearsed. The HIA recovery and full Compose deployment entries remain fail-closed. Do not infer that this authority decision activates those workflows or authorizes host changes. Client-specific installed instructions remain separate from repository source updates.
+- **Validation:** `bash internals/tooling/repository/test-rr-runbooks`, `python3 internals/tooling/repository/test-rs-docs`, `rs lint`, and `git diff --check` passed. The final diff was reviewed for authority routing, preserved history, safety boundaries, and unrelated changes.
+
 ## 2026-12-30 — Reconcile the merged HIC staging workflow
 
 - **Files changed:** `guide/Editing-Docker-Compose.md`, `runbook/01-Rotom-Server-Inventory.md`, `runbook/02-Docker-Services.md`, `runbook/08-Rotom-Directory-Tree.txt`, `runbook/09-RS-Change-History.md`, and `internals/tooling/repository/test-rr-runbooks`.

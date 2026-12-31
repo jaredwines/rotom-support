@@ -5,10 +5,10 @@
 <a id="02---rotom-docker-services-inventory"></a>
 
 **Documentation set:** Rotom Support
-**Document role:** Canonical source for Docker/Compose deployment, service contracts, and application operations
+**Document role:** RS reference for Docker/Compose as-built state, service contracts, and retained recovery/rollback guidance
 **Scope:** Rotom workload layer; the runtime reference records the current supported deployment and observed runtime discrepancy
 **Baseline verified:** Mixed evidence dates; see section-level evidence notes  
-**Documentation updated:** 2026-12-30 — Verify Semaphore tasks and HIC staging state
+**Documentation updated:** 2026-12-30 — Route routine Compose work to HIS
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `03-Network-and-Domains.md`, `04-NAS-and-Storage.md`, `05-Backup-and-Restore.md`, `06-Maintenance-and-Automation.md`, `07-Users-and-Permissions.md`
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
 **Maintenance rules:** [00 — RS maintenance contract](00-Rotom-Change-Log.md#current-documentation-maintenance-rules)
@@ -17,11 +17,12 @@
 
 ## Navigation and Authority
 
+- HIS owns routine procedures for Rotom, Gateway, NAS, and PVE. Use its current applicable procedure first; report and resolve a verified procedure gap in HIS. This RS document retains as-built service facts and recovery/rollback guidance, not routine procedure authority.
 - Start with **Current Docker Runtime and Deployment State** and **Current Service Contracts** for the supported runtime baseline.
 - Use **Reconstruction-Critical Information** only after reconciling it with the runtime reference and current live Compose/container evidence.
 - Treat the superseded `infra`, `media`, `gameserver`, `smarthome`, and `web` domain names as retired unless a current section explicitly identifies a surviving artifact.
 - Use **Outstanding / Needs Verification** before relying on an unverified behavior, and **Related Documentation** for storage, network, identity, backup, and automation ownership.
-- This file owns Docker/Compose deployment facts and application operations; it does not replace the canonical storage, network, backup, or permission contracts in documents 03–07.
+- This file retains RS Docker/Compose deployment facts and recovery/rollback guidance. HIS owns routine application procedures; this document does not replace the canonical storage, network, backup, or permission references in documents 03–07.
 
 **Critical safety:** Preserve existing identities, persistent data, non-creating NAS binds, and documented desired state. A Homepage entry, RC update, or healthy container does not authorize a lifecycle action or prove application behavior. Read the applicable procedure before changing state; NAS failures go to document 04 and recovery-point selection to document 05.
 
@@ -234,7 +235,7 @@ Revalidate this runbook when a website's desired deployment state, Compose path,
 
 #### Outcome, scope, and current inputs
 
-Use this procedure when Jared says **Update RC** or when preparing a separately authorized change to a tracked Rotom Compose destination. **RC** is the live, non-secret Compose configuration under `/srv/rotom/stacks`. HIC is its reviewed source repository, `jaredwines/home-infrastructure-compose` (repository ID `1427692148`). HIC `main` now uses the host-separated source tree; its current revision is `b3792456b9218072a1e765e17d9b4b0f2e4b5403`. HIC PR [#1](https://github.com/jaredwines/home-infrastructure-compose/pull/1) merged as `6e2e948b656dcedeb8b34e0506f4c9844ea956ec`.
+This section preserves verified RC mapping, delivery, rollback, and safety evidence. For a routine **Update RC** request, use HIS's current Update Rotom Compose Configuration procedure from the [HIS repository](https://github.com/jaredwines/home-infrastructure-support). Use the RS material below for recovery/rollback or supporting as-built evidence. **RC** is the live, non-secret Compose configuration under `/srv/rotom/stacks`. HIC is its reviewed source repository, `jaredwines/home-infrastructure-compose` (repository ID `1427692148`). HIC `main` now uses the host-separated source tree; its current revision is `b3792456b9218072a1e765e17d9b4b0f2e4b5403`. HIC PR [#1](https://github.com/jaredwines/home-infrastructure-compose/pull/1) merged as `6e2e948b656dcedeb8b34e0506f4c9844ea956ec`.
 
 HIC paths under `hosts/rotom/` map to existing destinations under `/srv/rotom/stacks`. Keep all live service directories and paths in place. The local deployment checkout `/srv/rotom/stacks` remains at `afae761a5c77ecf773f16d75834e612009bc2a31`, with its existing path layout. Do not fast-forward or pull the host-separated HIC tree into that live checkout. HIC source changes are reviewed in HIC; RC updates use the separate source checkout, the exact installed map, the one-unit Ansible stage, and the host helper. Neither a source change nor an RC file update authorizes a container lifecycle action.
 

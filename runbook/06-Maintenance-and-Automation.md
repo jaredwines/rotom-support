@@ -4,10 +4,10 @@
 <a id="8-outstanding--needs-verification"></a>
 
 **Documentation set:** Rotom Support
-**Document role:** Canonical source for scheduled/routine maintenance, automation, monitoring behavior, and operational administration workflow
+**Document role:** RS reference for verified automation state, recovery/rollback, publication history, and RS maintenance tooling
 **Hosts:** PVE hypervisor `pve` and Debian VM `rotom`  
 **Baseline verified:** Current state reconciled through 2026-10-17; Fran's PVE SSH access verified 2026-10-24; see outstanding items for remaining verification
-**Documentation updated:** 2026-12-30 — Link the Semaphore Homepage card to its public route
+**Documentation updated:** 2026-12-30 — Route routine procedures to HIS
 **Related canonical sources:** `01-Rotom-Server-Inventory.md`, `02-Docker-Services.md`, `04-NAS-and-Storage.md`, `05-Backup-and-Restore.md`, `07-Users-and-Permissions.md`
 **Index:** [01-Rotom-Server-Inventory.md](01-Rotom-Server-Inventory.md)  
 **Maintenance rules:** [00 — RS maintenance contract](00-Rotom-Change-Log.md#current-documentation-maintenance-rules)
@@ -16,8 +16,8 @@
 
 ## Navigation and Authority
 
-- This file owns timer/job scheduling and activation, routine maintenance, monitoring and Homepage presentation, and repository-publication operations. Backup scope, retention, assurance, and preservation remain in [document 05](05-Backup-and-Restore.md); storage guards in [04](04-NAS-and-Storage.md); deployment in [02](02-Docker-Services.md); network access in [03](03-Network-and-Domains.md); and identities in [07](07-Users-and-Permissions.md).
-- Use the task router and procedures below, then the numbered current-state references. The [Homepage Card Standard](#homepage-card-standard) covers every card type; [publication recovery](#verify-or-recover-repository-publication) covers the support site.
+- This file retains RS evidence for schedules, automation, monitoring, Homepage, publication, and RS maintenance tooling. HIS owns routine procedures for Rotom, Gateway, NAS, and PVE; use its current procedure when performing those tasks. Backup scope, retention, assurance, and preservation remain documented in [document 05](05-Backup-and-Restore.md); storage references in [04](04-NAS-and-Storage.md); deployment in [02](02-Docker-Services.md); network access in [03](03-Network-and-Domains.md); and identities in [07](07-Users-and-Permissions.md).
+- Use this RS task router for recovery/rollback and supporting state references. The [Homepage Card Standard](#homepage-card-standard) and [publication recovery](#verify-or-recover-repository-publication) sections retain the RS evidence; HIS owns current routine procedures.
 - Follow [document 00](00-Rotom-Change-Log.md#current-documentation-maintenance-rules) for RS maintenance and required validation. This document describes the installed helper and publication service without creating a second maintenance contract.
 - Treat retired automation and preserved historical evidence as context, not as active scheduling or execution instructions. Review **Outstanding / Needs Verification** before relying on an unverified behavior.
 - AI assistants must leave all Restic and VM backups and their settings alone. Preserve the [Backup Preservation Rule](05-Backup-and-Restore.md#backup-preservation-rule), existing schedules, and the action-point safeguards below.
@@ -226,7 +226,7 @@ For App authentication failures, stop and inspect the exact checkout, helper con
 
 ### Published site and source selection
 
-The public Rotom Support site currently publishes from the separate root-owned deployment clone `/srv/rotom/appdata/platform/mkdocs-rr/repository` using `https://github.com/jaredwines/home-infrastructure-support.git`, branch `main`. HIS `main` is the site-content source; RS `main` remains the operating reference for Rotom, Gateway, NAS, and PVE until the migrated documentation is separately reviewed and accepted as operational authority. Active publisher code is tracked under HIS [`scripts/publisher/`](https://github.com/jaredwines/home-infrastructure-support/tree/main/scripts/publisher/). RS [`internals/publisher/`](../internals/publisher/README.md) is the pre-cutover implementation snapshot and is not the source for the active scheduled publisher.
+The public Rotom Support site currently publishes from the separate root-owned deployment clone `/srv/rotom/appdata/platform/mkdocs-rr/repository` using `https://github.com/jaredwines/home-infrastructure-support.git`, branch `main`. HIS `main` is both the site-content source and the accepted routine-procedure authority for Rotom, Gateway, NAS, and PVE. RS remains available for recovery and rollback while HIA recovery packaging, recovery-media verification, and fresh-hardware rehearsal remain incomplete. Active publisher code is tracked under HIS [`scripts/publisher/`](https://github.com/jaredwines/home-infrastructure-support/tree/main/scripts/publisher/). RS [`internals/publisher/`](../internals/publisher/README.md) is the pre-cutover implementation snapshot and is not the source for the active scheduled publisher.
 
 **Verified 2026-12-14:** The installed `/usr/local/lib/rotom-support/build-input.py` matches its tracked source after removal of unused mappings for retired `internals/website/` files. The installed publisher passed `--validate-only` against RS revision `5cb3e66` without replacing the live site.
 

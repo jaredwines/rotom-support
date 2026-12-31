@@ -12,17 +12,17 @@ If a required dedicated SSH connection fails, investigate the cause using non-se
 
 ## Rotom administration
 
-Use the Rotom Support (RS) as the primary reference for Rotom administration, troubleshooting, configuration, migration, recovery, Docker, networking, storage, backups, permissions, maintenance, and services.
+Use Home Infrastructure Support (HIS) for routine procedures on Rotom, Gateway, NAS, and PVE. RS retains recovery and rollback procedures and supporting as-built evidence; it is not the routine procedure source. Use Steam Deck Support (SS) for Steam Deck operations.
 
 Resolve the local RS checkout with:
 
 `rs path`
 
-RS is all intentionally tracked content in the repository. The numbered documents `00`–`09` in the checkout's `runbook/` directory are the Core Numbered Reference Set. Documents `00`–`08` are the primary authority for Rotom's documented current state and operations; `09` holds protected dated change history. Other tracked areas, including `guide/`, are RS components with narrower roles and do not override the runbook.
+RS is all intentionally tracked content in the repository. The numbered documents `00`–`09` in the checkout's `runbook/` directory are the Core Numbered Reference Set. Documents `00`–`08` own RS maintenance and retained recovery/rollback references; `09` holds protected dated change history. Other tracked areas, including `guide/`, are RS components with narrower roles and do not override their applicable runbook owners. HIS owns routine procedures for the four server hosts.
 
 ## Rotom Compose terminology
 
-**RC** means **Rotom Compose**: the reviewed non-secret deployment configuration in `/srv/rotom/stacks` and its Git history. When Jared says **Update RC**, follow the canonical **Update Rotom Compose Configuration** procedure in RS document `02-Docker-Services.md`. This does not itself authorize a container lifecycle change or an RS update; make only the separately intended targeted service change after the reviewed RC workflow, and update RS when the verified result changes RS-documented state.
+**RC** means **Rotom Compose**: the reviewed non-secret deployment configuration in `/srv/rotom/stacks` and its Git history. When Jared says **Update RC**, follow HIS's current **Update Rotom Compose Configuration** procedure. RS document `02-Docker-Services.md` retains deployment-state and recovery/rollback evidence. An RC update does not itself authorize a container lifecycle change; update the owning repository when verified state changes.
 
 ## Linear tickets
 
@@ -32,7 +32,7 @@ Before changing Rotom:
 
 1. Resolve the RS checkout with `rs path`.
 2. Read the repository `AGENTS.md`.
-3. Read the relevant RS. Start with `runbook/01-Rotom-Server-Inventory.md` when unsure which document applies.
+3. Read the applicable HIS routine procedure. For recovery/rollback or RS maintenance, start with `runbook/01-Rotom-Server-Inventory.md` when unsure which RS document applies.
 4. Inspect the current live configuration.
 5. Compare live state with the documented state.
 6. Make the smallest targeted change.

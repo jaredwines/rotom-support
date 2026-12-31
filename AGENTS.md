@@ -4,13 +4,14 @@ This repository is the Git working copy for the Rotom Support (RS).
 
 ## Documentation authority
 
-**Terminology:** Within Rotom work, **RC** means **Rotom Compose**: the reviewed non-secret deployment configuration in `/srv/rotom/stacks` and its Git history. “Update RC” means follow the canonical **Update Rotom Compose Configuration** procedure in `runbook/02-Docker-Services.md`; it does not itself authorize a service lifecycle change or an RS update unless the verified Compose change changes RS-documented state.
+**Terminology:** Within Rotom work, **RC** means **Rotom Compose**: the reviewed non-secret deployment configuration in `/srv/rotom/stacks` and its Git history. “Update RC” means follow the current HIS **Update Rotom Compose Configuration** procedure; RS document 02 retains delivery, recovery, rollback, and as-built evidence. It does not itself authorize a service lifecycle change. Update the owning repository when verified state or procedure changes.
 
 - Rotom Support (RS) is all intentionally tracked content in this repository. Local untracked files, ignored files, temporary artifacts, generated output, and Git's internal metadata are not part of RS merely because they exist inside the checkout.
-- `runbook/` is the primary authority for Rotom's documented current state, operation, troubleshooting, configuration, maintenance, migration, recovery, Docker, networking, storage, backups, permissions, and services.
+- HIS (`jaredwines/home-infrastructure-support`, repository ID `1496725896`) is the accepted routine-procedure authority for Rotom, Gateway, NAS, and PVE. Use its current applicable procedure for routine work and report/correct verified gaps there.
+- RS retains the canonical recovery and rollback procedures and supporting as-built evidence. Use RS for recovery and rollback, not as the routine procedure source. Its current numbered runbook remains the authority for RS maintenance and for the retained RS recovery content.
 - `runbook/00-Rotom-Change-Log.md` is the canonical RS maintenance contract.
 - `runbook/01-Rotom-Server-Inventory.md` is the starting index when unsure which RS document applies.
-- Follow the current RS rather than duplicating its detailed procedures in this file.
+- Follow HIS for routine server work and RS for recovery/rollback; do not duplicate detailed procedures in this file.
 - Preserve historical entries as historical evidence. Do not silently rewrite old records to match current state.
 
 The current numbered runbook files `00`–`09` live under `runbook/` in the checkout resolved by `rs path`. They are the Core Numbered Reference Set within RS. Document `00` owns the maintenance contract and indexes the protected dated history in `09`. Relative links between these files remain within that directory.

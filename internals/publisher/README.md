@@ -1,6 +1,6 @@
 # Rotom Publisher Overview
 
-This directory contains the RS-era implementation and checks for the public Rotom Support repository mirror through 2026-12-30. The live site now builds from HIS `main`, using `home-infrastructure-support/scripts/publisher/`. These RS files are retained as the pre-cutover source snapshot for history and rollback comparison; they are not the source for the active scheduled publisher. The runbook remains the primary authority for Rotom operations and current state.
+This directory contains the RS-era implementation and checks for the public Rotom Support site through 2026-12-30. The live site now builds from HIS `main`, using `home-infrastructure-support/scripts/publisher/`. These RS files are retained as the pre-cutover source snapshot for history and rollback comparison; they are not the source for the active scheduled publisher. HIS owns routine procedures for Rotom, Gateway, NAS, and PVE; RS retains recovery/rollback documentation and supporting as-built evidence.
 
 ## Contents
 

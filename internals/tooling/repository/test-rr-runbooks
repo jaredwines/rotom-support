@@ -94,9 +94,9 @@ require_text 00-Rotom-Change-Log.md '`Work on ticket JAR-<number>` starts or res
 require_text 00-Rotom-Change-Log.md '`Resume ticket JAR-<number>` is equivalent.'
 require_text README.md "# Rotom Support"
 require_text README.md 'load its active instructions and this repository'
-require_text README.md 'Compare the documented state with read-only live evidence.'
-require_text README.md 'runbook/02-Docker-Services.md#diagnose-and-recover-a-docker-backed-website'
-require_text README.md 'runbook/04-NAS-and-Storage.md#diagnose-and-recover-a-configured-nas-mount'
+require_text README.md 'Compare documented state with read-only live evidence.'
+require_text README.md 'For routine service, storage, or access issues on Rotom, Gateway, NAS, or PVE, use the current HIS procedure.'
+require_text README.md 'runbook/01-Rotom-Server-Inventory.md#start-by-task-or-symptom'
 require_text 00-Rotom-Change-Log.md 'An RS commit or push does not install or activate those copies.'
 require_text README.md "Every other RS area, including areas and document types added in the future, is optimized for both AI assistants and humans"
 require_text AGENTS.md "## RS Git workflow"
@@ -107,7 +107,7 @@ require_text internals/README.md "Internals are optimized for both AI assistants
 require_text runbook/README.md "The runbook is optimized for AI assistants"
 require_text AGENTS.md 'follow the canonical [Linear Ticket Activation Contract]'
 require_text AGENTS.md 'Rotom Support (RS) is all intentionally tracked content in this repository'
-require_text AGENTS.md '`runbook/` is the primary authority for Rotom'
+require_text AGENTS.md 'HIS (`jaredwines/home-infrastructure-support`, repository ID `1496725896`) is the accepted routine-procedure authority'
 require_text AGENTS.md 'Use the checkout resolved by `rs path` as the working source for Rotom Support'
 require_text 00-Rotom-Change-Log.md 'No separate Available Sources copy is maintained or required.'
 require_text README.md 'Every tracked file under `guide/` is an RS component but remains outside the Core Numbered Reference Set'
@@ -133,7 +133,7 @@ require_file internals/publisher/sync
 require_file internals/publisher/test-publisher.py
 require_file internals/publisher/rotom-support-sync.timer
 require_text 01-Rotom-Server-Inventory.md "## Start by Task or Symptom"
-require_text 01-Rotom-Server-Inventory.md "### Maintaining the Runbook-First Model"
+require_text 01-Rotom-Server-Inventory.md "### Maintaining the RS Recovery and Rollback Reference"
 require_text 01-Rotom-Server-Inventory.md "00-Rotom-Change-Log.md#runbook-first-maintenance-standard"
 require_text 01-Rotom-Server-Inventory.md "SSH alias, target account, authentication method, or access-policy lookup"
 require_text 01-Rotom-Server-Inventory.md "Completed movie or show missing from Jellyfin"

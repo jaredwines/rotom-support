@@ -9,18 +9,18 @@ The RS describes supported state. It distinguishes **Current**, **Historical**, 
 This path is for people and AI assistants. For an administration or recovery task:
 
 1. If an AI assistant is doing the work, load its active instructions and this repository's [AGENTS.md](AGENTS.md) first. They define execution and safety boundaries; they do not replace the runbook.
-2. Open [01 - Rotom Server Inventory](runbook/01-Rotom-Server-Inventory.md) and choose the task or symptom.
-3. Follow its link to the canonical procedure in documents 02–07, or the path reference in 08. Read its current-state inputs, read-only preflight, stop conditions, and evidence dates before acting.
-4. Compare the documented state with read-only live evidence. If they conflict, investigate and report the discrepancy before making a change. Act only within the task's authorization, then verify the result.
-5. Treat architecture and guides as explanatory or task-supporting material; the numbered runbook owns current operational facts and procedures. Treat historical and retired material as evidence, not current instructions.
+2. For routine Rotom, Gateway, NAS, or PVE work, open the applicable current procedure in [Home Infrastructure Support (HIS)](https://github.com/jaredwines/home-infrastructure-support). Use RS for recovery and rollback, and for supporting as-built evidence.
+3. In an RS recovery or rollback task, open [01 - Rotom Server Inventory](runbook/01-Rotom-Server-Inventory.md) and follow its link to the owning RS reference. Read its current-state inputs, read-only preflight, stop conditions, and evidence dates before acting.
+4. Compare documented state with read-only live evidence. If they conflict, investigate and report the discrepancy before making a change. Act only within the task's authorization, then verify the result.
+5. Treat architecture and guides as explanatory or recovery-supporting material. The RS numbered runbook owns RS maintenance and retained recovery/rollback references; HIS owns routine server procedures. Treat historical and retired material as evidence, not current instructions.
 
-For a first route check, a Docker-backed website failure goes from [01's task router](runbook/01-Rotom-Server-Inventory.md#start-by-task-or-symptom) to [02's website procedure](runbook/02-Docker-Services.md#diagnose-and-recover-a-docker-backed-website). A NAS mount failure goes through the same router to [04's mount procedure](runbook/04-NAS-and-Storage.md#diagnose-and-recover-a-configured-nas-mount). Open the destination and identify its preflight and stop conditions before using any action command.
+For routine service, storage, or access issues on Rotom, Gateway, NAS, or PVE, use the current HIS procedure. If the task requires recovery or rollback, open [01's RS task router](runbook/01-Rotom-Server-Inventory.md#start-by-task-or-symptom) and follow the applicable RS reference. Read its preflight and stop conditions before using any action command.
 
 For an RS documentation change, follow [00 - RS Governance and Change Control](runbook/00-Rotom-Change-Log.md#current-documentation-maintenance-rules), the canonical maintenance contract. It covers content ownership, evidence, validation, and delivery. Read the [dated change history](runbook/09-RS-Change-History.md) when the task needs provenance.
 
 ## Documentation map
 
-The primary operational authority within RS is the Core Numbered Reference Set in `runbook/`:
+The Core Numbered Reference Set defines RS maintenance and retained recovery/rollback reference ownership. HIS owns routine server procedures:
 
 | Document | Purpose |
 | --- | --- |
@@ -35,11 +35,11 @@ The primary operational authority within RS is the Core Numbered Reference Set i
 | [08 - Rotom Directory Tree](runbook/08-Rotom-Directory-Tree.txt) | Current filesystem reference with historical paths clearly separated |
 | [09 - RS Change History](runbook/09-RS-Change-History.md) | Protected dated documentation and system-change history |
 
-The runbook is RS's primary authority for Rotom's documented current state, operation, troubleshooting, configuration, maintenance, migration, recovery, Docker, networking, storage, backups, permissions, and services. It is optimized for AI assistants, with human readability supporting oversight. Every other RS area, including areas and document types added in the future, is optimized for both AI assistants and humans. All RS optimization preserves accuracy, completeness, safety requirements, evidence, useful context, and authority boundaries. The current repository-area model and source map live in [01 - Rotom Server Inventory](runbook/01-Rotom-Server-Inventory.md).
+HIS (`jaredwines/home-infrastructure-support`, repository ID `1496725896`) is the accepted routine-procedure authority for Rotom, Gateway, NAS, and PVE. RS retains recovery and rollback procedures and supporting as-built evidence; it is not the routine procedure source. The runbook remains the canonical RS maintenance and retained recovery reference. It is optimized for AI assistants, with human readability supporting oversight. Every other RS area, including areas and document types added in the future, is optimized for both AI assistants and humans. All RS optimization preserves accuracy, completeness, safety requirements, evidence, useful context, and authority boundaries. The current repository-area model and source map live in [01 - Rotom Server Inventory](runbook/01-Rotom-Server-Inventory.md).
 
 ## Repository map
 
-- [`runbook/`](runbook/README.md) contains the authoritative Core Numbered Reference Set and primary operational documentation.
+- [`runbook/`](runbook/README.md) contains the authoritative Core Numbered Reference Set for RS maintenance and retained recovery/rollback references. HIS owns routine server procedures.
 - [`architecture/`](architecture/README.md) contains explanatory system architecture and orientation.
 - [`guide/`](guide/README.md) contains supplementary task and recovery guides that do not replace runbook authority.
 - [`internals/`](internals/README.md) contains agent support, repository tooling, validation, and publication implementation.
@@ -49,7 +49,7 @@ All intentionally tracked files in these areas are RS components. Membership doe
 
 ## Supplementary guides
 
-Every tracked file under `guide/` is an RS component but remains outside the Core Numbered Reference Set and is validated separately. Use [PVE and Rotom Total-Loss Recovery](guide/PVE-and-Rotom-Total-Loss-Recovery.md) for blank-hardware disaster-recovery orchestration and acceptance. HIS currently publishes a staged copy of this guide without making it a canonical operational fact owner in either repository; RS remains the operating authority until the migrated documentation is separately accepted.
+Every tracked file under `guide/` is an RS component but remains outside the Core Numbered Reference Set and is validated separately. Use [PVE and Rotom Total-Loss Recovery](guide/PVE-and-Rotom-Total-Loss-Recovery.md) for blank-hardware disaster-recovery orchestration and acceptance. HIS publishes a staged copy of this guide; RS retains the recovery and rollback reference while recovery packaging, recovery-media verification, and fresh-hardware rehearsal remain incomplete.
 
 The [Rotom Architecture System](architecture/Rotom-Architecture-System.md) is an explanatory RS component. It helps readers understand the system but does not override current runbook facts or procedures.
 

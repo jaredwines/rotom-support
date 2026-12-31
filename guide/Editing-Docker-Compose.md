@@ -111,7 +111,7 @@ A successful exit validates the configuration; it does not prove the application
 
 ### 6. Complete the HIC and Ansible gates, then apply only the authorized service change
 
-Complete HIC source review and publication, then use the exact one-unit Ansible stage and host-helper installation in the RS procedure. Do not Git-push or pull the live `/srv/rotom/stacks` checkout. Stop on any map, source pin, mount, helper, ownership, or Compose validation failure. A successful file installation does not authorize a service lifecycle action. If separately authorized, select the precise service and an appropriate application method after assessing dependencies and downtime. Compose can recreate containers; do not assume applying a service change is interruption-free. Avoid `down`, volume removal, image cleanup or broad restarts as routine editing steps.
+Complete HIC source review and publication through HIS's current procedure. For routine RC changes, follow HIS's current [Update Rotom Compose Configuration](https://github.com/jaredwines/home-infrastructure-support/blob/main/devices/rotom/runbooks/02-Docker-Services.md#update-rotom-compose-configuration) procedure. The RS section retains delivery and rollback evidence. Do not Git-push or pull the live `/srv/rotom/stacks` checkout. Stop on any map, source pin, mount, helper, ownership, or Compose validation failure. A successful file installation does not authorize a service lifecycle action. If separately authorized, select the precise service and an appropriate application method after assessing dependencies and downtime. Compose can recreate containers; do not assume applying a service change is interruption-free. Avoid `down`, volume removal, image cleanup or broad restarts as routine editing steps.
 
 ### 7. Verify and recover if needed
 
@@ -119,7 +119,7 @@ Check the affected container's status and logs, expected listener and service-sp
 
 ## Maintenance and Revalidation Triggers
 
-This supplementary guide illustrates the canonical workflow; the numbered runbooks own operational facts and procedures. When updating it:
+This supplementary guide illustrates the routine workflow only as explanatory material. HIS owns routine procedures; the RS numbered runbooks own RS maintenance and retained recovery/rollback references. When updating it:
 
 1. **Choose the right home.** Put changed operational facts and procedures in their owning runbook. Keep this guide's start path short and examples focused; follow the [RS maintenance contract](../runbook/00-Rotom-Change-Log.md#current-documentation-maintenance-rules).
 2. **Revalidate affected details.** Review after changes to Compose paths, projects, workloads, mounts, protected inputs, service ownership, networking, website routes, the RC workflow, validation, deployment, or recovery procedures. Compare documented examples with live state without exposing secrets.
