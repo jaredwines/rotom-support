@@ -1,5 +1,7 @@
 # 01 - Rotom Server Inventory
 
+> **Deprecated — historical reference only.** This inventory and its recovery links are not current operating instructions. RS PVE recovery content is unverified source material for possible future HIA Ansible work. Use current HIS procedures and HIA automation under their own authorization and verification rules.
+
 **Documentation set:** Rotom Support
 **Document role:** Task-first starting page, symptom router, architecture overview, and source map
 **Hosts:** PVE hypervisor `pve` and portable Debian VM `rotom`  

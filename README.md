@@ -1,5 +1,7 @@
 # Rotom Support Overview
 
+> **Deprecated — historical reference only.** The owner has retired RS as an operating authority. Use [HIS](https://github.com/jaredwines/home-infrastructure-support) for routine infrastructure procedures and [HIA](https://github.com/jaredwines/home-infrastructure-automation) for authorized automation. RS's PVE recovery material is **unverified historical source material** that may inform future HIA Ansible work; it is not a validated recovery procedure and does not need to pass a rehearsal before RS retirement. Do not use this repository as current operational instructions. GitHub archival and removal of Rotom's write access are separate completion steps.
+
 This repository is the Git working copy for **Rotom Support** (**RS**). RS is all intentionally tracked repository content; local untracked files, ignored files, temporary artifacts, generated output, and Git's internal metadata are not RS merely because they exist inside the checkout.
 
 The RS describes supported state. It distinguishes **Current**, **Historical**, **Retired**, **Proposed**, and **Needs Verification** information so that plans and old evidence are not mistaken for live configuration.
@@ -9,9 +11,9 @@ The RS describes supported state. It distinguishes **Current**, **Historical**, 
 This path is for people and AI assistants. For an administration or recovery task:
 
 1. If an AI assistant is doing the work, load its active instructions and this repository's [AGENTS.md](AGENTS.md) first. They define execution and safety boundaries; they do not replace the runbook.
-2. For routine Rotom, Gateway, NAS, or PVE work, open the applicable current procedure in [Home Infrastructure Support (HIS)](https://github.com/jaredwines/home-infrastructure-support). Use RS for recovery and rollback, and for supporting as-built evidence.
-3. In an RS recovery or rollback task, open [01 - Rotom Server Inventory](runbook/01-Rotom-Server-Inventory.md) and follow its link to the owning RS reference. Read its current-state inputs, read-only preflight, stop conditions, and evidence dates before acting.
-4. Compare documented state with read-only live evidence. If they conflict, investigate and report the discrepancy before making a change. Act only within the task's authorization, then verify the result.
+2. For all current Rotom, Gateway, NAS, and PVE procedures, use [Home Infrastructure Support (HIS)](https://github.com/jaredwines/home-infrastructure-support). Use [Home Infrastructure Automation (HIA)](https://github.com/jaredwines/home-infrastructure-automation) for authorized automation.
+3. RS's recovery and rollback documents are historical only. The PVE recovery content is unverified and may inform future HIA Ansible work after independent review; it does not authorize recovery action.
+4. Before any operational action, follow the current owning procedure, verify current state and prerequisites, and act only within authorization.
 5. Treat architecture and guides as explanatory or recovery-supporting material. The RS numbered runbook owns RS maintenance and retained recovery/rollback references; HIS owns routine server procedures. Treat historical and retired material as evidence, not current instructions.
 
 For routine service, storage, or access issues on Rotom, Gateway, NAS, or PVE, use the current HIS procedure. If the task requires recovery or rollback, open [01's RS task router](runbook/01-Rotom-Server-Inventory.md#start-by-task-or-symptom) and follow the applicable RS reference. Read its preflight and stop conditions before using any action command.
@@ -20,7 +22,7 @@ For an RS documentation change, follow [00 - RS Governance and Change Control](r
 
 ## Documentation map
 
-The Core Numbered Reference Set defines RS maintenance and retained recovery/rollback reference ownership. HIS owns routine server procedures:
+The Core Numbered Reference Set preserves historical RS documentation. It no longer owns current maintenance, recovery, or rollback procedures:
 
 | Document | Purpose |
 | --- | --- |
@@ -35,7 +37,7 @@ The Core Numbered Reference Set defines RS maintenance and retained recovery/rol
 | [08 - Rotom Directory Tree](runbook/08-Rotom-Directory-Tree.txt) | Current filesystem reference with historical paths clearly separated |
 | [09 - RS Change History](runbook/09-RS-Change-History.md) | Protected dated documentation and system-change history |
 
-HIS (`jaredwines/home-infrastructure-support`, repository ID `1496725896`) is the accepted routine-procedure authority for Rotom, Gateway, NAS, and PVE. RS retains recovery and rollback procedures and supporting as-built evidence; it is not the routine procedure source. The runbook remains the canonical RS maintenance and retained recovery reference. It is optimized for AI assistants, with human readability supporting oversight. Every other RS area, including areas and document types added in the future, is optimized for both AI assistants and humans. All RS optimization preserves accuracy, completeness, safety requirements, evidence, useful context, and authority boundaries. The current repository-area model and source map live in [01 - Rotom Server Inventory](runbook/01-Rotom-Server-Inventory.md).
+HIS is the accepted current procedure authority for Rotom, Gateway, NAS, and PVE. HIA owns authorized automation. RS remains a frozen historical record; PVE recovery content is unverified and is not a current runbook. The repository-area model and source map are preserved in [01 - Rotom Server Inventory](runbook/01-Rotom-Server-Inventory.md). Historical RS quality guidance says: “Every other RS area, including areas and document types added in the future, is optimized for both AI assistants and humans.” Historical comparison guidance says: “Compare documented state with read-only live evidence.” Neither sentence makes this deprecated repository an operational authority.
 
 ## Repository map
 

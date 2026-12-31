@@ -1,5 +1,7 @@
 # Rotom Support Agent
 
+> **Deprecated — do not use as an operating authority.** RS is retained as historical evidence only. Its recovery procedures, including PVE recovery, are not currently validated operating instructions. The PVE material may be used as a source for future HIA Ansible recovery work after independent review. Route routine procedures to HIS and automation to HIA. Do not infer recovery readiness from this repository's contents.
+
 This repository is the Git working copy for the Rotom Support (RS).
 
 ## Documentation authority
@@ -8,10 +10,10 @@ This repository is the Git working copy for the Rotom Support (RS).
 
 - Rotom Support (RS) is all intentionally tracked content in this repository. Local untracked files, ignored files, temporary artifacts, generated output, and Git's internal metadata are not part of RS merely because they exist inside the checkout.
 - HIS (`jaredwines/home-infrastructure-support`, repository ID `1496725896`) is the accepted routine-procedure authority for Rotom, Gateway, NAS, and PVE. Use its current applicable procedure for routine work and report/correct verified gaps there.
-- RS retains the canonical recovery and rollback procedures and supporting as-built evidence. Use RS for recovery and rollback, not as the routine procedure source. Its current numbered runbook remains the authority for RS maintenance and for the retained RS recovery content.
+- RS is deprecated and retained as historical evidence only. Do not use its recovery or rollback procedures as current instructions. Existing PVE recovery content is unverified historical material that may inform future HIA Ansible work.
 - `runbook/00-Rotom-Change-Log.md` is the canonical RS maintenance contract.
 - `runbook/01-Rotom-Server-Inventory.md` is the starting index when unsure which RS document applies.
-- Follow HIS for routine server work and RS for recovery/rollback; do not duplicate detailed procedures in this file.
+- Follow HIS for current procedures and HIA for authorized automation. Do not route recovery or rollback to RS.
 - Preserve historical entries as historical evidence. Do not silently rewrite old records to match current state.
 
 The current numbered runbook files `00`–`09` live under `runbook/` in the checkout resolved by `rs path`. They are the Core Numbered Reference Set within RS. Document `00` owns the maintenance contract and indexes the protected dated history in `09`. Relative links between these files remain within that directory.

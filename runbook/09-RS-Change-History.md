@@ -1,5 +1,13 @@
 # 09 - RS Change History
 
+## 2026-12-31 — Deprecate RS as an operating authority
+
+- **Files changed:** `README.md`, `AGENTS.md`, `runbook/00-Rotom-Change-Log.md`, `runbook/01-Rotom-Server-Inventory.md`, and this history.
+- **Status:** Documentation only; RS deprecated as an operating authority.
+- **Changes:** Owner directed retirement without requiring PVE recovery verification. The existing PVE recovery material is explicitly unverified historical source material for future HIA Ansible work. HIS owns current procedures; HIA owns future automation. No live recovery or infrastructure change was performed.
+- **Evidence:** Owner direction in this conversation; `rs check` passed before the edit. HIA/HIS routing updates and GitHub archive status remain to be completed.
+- **Outstanding:** Publish this change through the guarded `rs` workflow, update current HIS/HIA routing, archive RS on GitHub, and remove Rotom's write access when the owner completes that step. PVE recovery verification is not required for RS retirement.
+
 **Document role:** Protected dated RS change history; current maintenance rules remain in [00 - RS Governance and Change Control](00-Rotom-Change-Log.md#current-documentation-maintenance-rules).
 
 ## Change History
