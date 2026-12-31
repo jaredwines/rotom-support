@@ -16,12 +16,12 @@
 # Master Interview's stack, appdata, and private files were removed on 2026-12-07. The legacy proxy container, stack, appdata, and Caddy certificate mounts were also removed on 2026-12-07.
 #
 # /srv/rotom/
-#   hic-source/                         ansible:ansible mode 0700; clean HIC source checkout pinned at the draft revision recorded in 02; no automatic refresh
+#   hic-source/                         ansible:ansible mode 0700; clean HIC source checkout pinned to tested candidate 1944f627; no automatic refresh
 #   stacks/
-#     .git/                              Jared-owned nested Git metadata; public non-secret Compose history
+#     .git/                              Jared-owned nested Git metadata; path-preserving live checkout at afae761; do not fast-forward through HIC's host-separated source tree
 #     README.md, AGENTS.md, .gitignore   scope, agent routing, and exclusions for the nested repository
 #     platform/
-#       ansible/compose.yaml               offline CLI and on-demand one-host Gateway/NAS/PVE checks; UID 1100
+#       ansible/compose.yaml               offline CLI, one-host Gateway/NAS/PVE checks, and isolated one-unit staging profile; UID 1100
 #       arcane/compose.yaml
 #       cloudflare-ddns/compose.yaml        explicit container DNS 192.168.1.1
 #       command-center/compose.yaml         immutable image digest; loopback-only 8790
@@ -137,7 +137,7 @@
 #     rotom-restic-backup
 #     rotom-restic-backup-status-api
 #     rotom-seafile-nas-guard
-#   lib/hic-compose-deploy/compose-deployment-manifest.json  root:root mode 0644; installed 28-file map from HIC PR head 1944f627; includes Caddy JSON
+#   lib/hic-compose-deploy/compose-deployment-manifest.json  root:root mode 0644; installed 28-file map pinned to HIC candidate 1944f627; includes Caddy JSON
 #     rotom-seafile-mariadb-dump
 #     weekly-host-maintenance
 #
@@ -245,7 +245,7 @@
 # /usr/local/bin/rs                                      canonical installed helper
 # /usr/local/bin/rr                                      compatibility wrapper
 # /home/jared/.config/rr/repository                      private path configuration
-# /srv/rotom/stacks/                                        nested public Git working tree for reviewed non-secret Compose configuration
+# /srv/rotom/stacks/                                        live path-preserving deployment checkout; retain Git history, but do not sync HIC's host-separated layout here
 # https://github.com/jaredwines/home-infrastructure-compose  public off-site configuration-history copy; not a recovery or secret store
 # Intentionally tracked repository content is RS; untracked/ignored/generated/Git-internal content is excluded.
 # Use the checkout resolved by rs path as the working source for all RS content.

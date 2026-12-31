@@ -462,7 +462,10 @@ require_text 06-Maintenance-and-Automation.md 'it does not establish task succes
 require_text 07-Users-and-Permissions.md 'The account is not in `sudo`, `unifi-drive`, or `unifi-drive-ssh`'
 require_text 05-Backup-and-Restore.md '## Repository Assurance Procedure Status'
 require_text 03-Network-and-Domains.md 'three exact guest NFS sources and the two separate PVE'
-require_text guide/Editing-Docker-Compose.md 'Complete the canonical RC validation, reviewed commit, and push'
+require_text guide/Editing-Docker-Compose.md 'Complete HIC source review and publication'
+require_text runbook/02-Docker-Services.md 'Never include `/srv/rotom/secrets`, `/srv/rotom/appdata`, Docker volumes or `/var/lib/docker`, NAS data'
+require_text runbook/02-Docker-Services.md 'The staging playbook writes only beneath that stage root'
+require_text guide/Editing-Docker-Compose.md 'HIC source review and publication, one-unit Ansible stage and installation'
 
 if python3 - "$REPO_ROOT" <<'PY_CHECK'
 from pathlib import Path

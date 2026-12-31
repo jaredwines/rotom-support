@@ -4,6 +4,16 @@
 
 ## Change History
 
+## 2026-12-30 — Reconcile the merged HIC staging workflow
+
+- **Files changed:** `guide/Editing-Docker-Compose.md`, `runbook/01-Rotom-Server-Inventory.md`, `runbook/02-Docker-Services.md`, `runbook/08-Rotom-Directory-Tree.txt`, `runbook/09-RS-Change-History.md`, and `internals/tooling/repository/test-rr-runbooks`.
+- **Status:** Documentation only; HIC and HIA changes were merged and their descriptions reconciled. No additional RC unit or service lifecycle action.
+- **Changes:** Updated the inventory, current RC procedure, directory tree, supplementary Compose guide, and structural assertion for HIC PR #1 merged as `6e2e948b656dcedeb8b34e0506f4c9844ea956ec` and HIA PR #3 merged as `7af7a63cdefb6779cc2326ca14728cb9a43ba072`. Clarified HIC source versus live destinations, exact HIC revision pins, one-unit Ansible staging and host-helper installation, and the no-lifecycle boundary. Updated HIA PR #3's description to record its merged state and preserved PVE recovery mirror.
+- **Verified:** HIC `main` is `b3792456b9218072a1e765e17d9b4b0f2e4b5403`; comparison with tested candidate `1944f6277c355fb44ab61772a5fc92d86cb0d999` shows only `AGENTS.md` and `README.md` changed. The current 28-file source-to-live comparison returned zero content mismatches. HIA `main` is `7af7a63cdefb6779cc2326ca14728cb9a43ba072`; the local mounted HIA playbook and manifest Git blobs match that revision. The local HIC source checkout is clean at `1944f6277c355fb44ab61772a5fc92d86cb0d999`, and the live checkout is clean at `afae761a5c77ecf773f16d75834e612009bc2a31`. Default and `tools`-profile Compose validation passed. The local HIA checkout's modified `AGENTS.md` and untracked runtime inputs were preserved. No mapped unit beyond `platform/ansible` was installed, and no Semaphore task or staging playbook was run after the HIA merge. Required `test-rr-runbooks`, `test-guides`, `test-rs-docs`, `rs lint`, and `git diff --check` passed.
+- **Cross-repository impact:** Read-only CRIF review found its HIC-to-HIA relationship still describes the deployment mapping as unimplemented and fail-closed. That record needs a scoped update to reflect the merged stage-only map while preserving the full-deployment boundary. No CRIF files were changed.
+- **Outstanding:** No post-merge Semaphore task run was performed. The CRIF relationship entry still needs its scoped update; no CRIF files were changed.
+
+
 ## 2026-12-30 — Activate the HIC one-unit staging profile
 
 - **Files changed:** `runbook/02-Docker-Services.md` and this history.
